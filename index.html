@@ -144,7 +144,7 @@
       "name": "How do I install Formic?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Run one command in your project folder: npx formicai init. Use npx formicai init --new my-app to start a new Vite project. It puts the base of the system into src/formic, writes the config, the agent rules and the MCP server entry, so your AI tool knows the system from the start; after that npx formicai add <name> adds one component and only what it needs (the base is installed by default, --all installs every component), npx formicai docs <name> prints its props, and npx formicai doctor checks the setup. It needs Node 20 or newer."
+        "text": "Run one command in your project folder: npx formicai init. In an empty folder it starts a new Vite project named after the folder; in an existing project it adds Formic to it. It puts the base of the system into src/formic, writes the config, the agent rules and the MCP server entry, so your AI tool knows the system from the start; after that npx formicai add <name> adds one component and only what it needs (the base is installed by default, --all installs every component), npx formicai docs <name> prints its props, and npx formicai doctor checks the setup. It needs Node 20 or newer."
       }
     },
     {
@@ -564,7 +564,7 @@ spline-viewer::part(logo) {
               <button type="button" class="qs-example-btn" onclick="document.getElementById('example-modal').showModal()"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/></svg>show me an example</button>
               
             </div>
-            <p id="qs-new" role="tabpanel" aria-labelledby="qs-tab-new">In the terminal, run <code>npx formicai init --new my-app</code>, then <code>cd my-app &amp;&amp; npm run dev</code>; it scaffolds the app and the browser opens a page that says Formic is working.</p>
+            <p id="qs-new" role="tabpanel" aria-labelledby="qs-tab-new">In the terminal, make an empty folder and run <code>npx formicai init &amp;&amp; npm run dev</code> in it; it scaffolds the app and the browser opens a page that says Formic is working.</p>
             <div id="qs-existing" role="tabpanel" aria-labelledby="qs-tab-existing" hidden>
               <p>From the root of your Tailwind v4 app, run the command below. It does all of this for you and never overwrites your own files; <code>npx formicai add &lt;name&gt;</code> then adds one component and only what it needs, <code>npx formicai doctor</code> checks the setup, and <code>npx formicai update</code> refreshes Formic while keeping your edits:</p>
               <ul class="qs-list">
@@ -829,7 +829,7 @@ spline-viewer::part(logo) {
     </details>
     <details class="faq-item">
       <summary>How do I install Formic?</summary>
-      <p>Run one command in your project folder: npx formicai init. Use npx formicai init --new my-app to start a new Vite project. It puts the base of the system into src/formic, writes the config, the agent rules and the MCP server entry, so your AI tool knows the system from the start; after that npx formicai add &lt;name&gt; adds one component and only what it needs (the base is installed by default, --all installs every component), npx formicai docs &lt;name&gt; prints its props, and npx formicai doctor checks the setup. It needs Node 20 or newer.</p>
+      <p>Run one command in your project folder: npx formicai init. In an empty folder it starts a new Vite project named after the folder; in an existing project it adds Formic to it. It puts the base of the system into src/formic, writes the config, the agent rules and the MCP server entry, so your AI tool knows the system from the start; after that npx formicai add &lt;name&gt; adds one component and only what it needs (the base is installed by default, --all installs every component), npx formicai docs &lt;name&gt; prints its props, and npx formicai doctor checks the setup. It needs Node 20 or newer.</p>
     </details>
     <details class="faq-item">
       <summary>How do I use Formic after installing it?</summary>

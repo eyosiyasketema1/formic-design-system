@@ -14,6 +14,9 @@ that is what the Brief comment and the reviewer are for. What it can see:
 
   brief     a screen file (one that renders a Panel, StatCard, chart or
             DataTable) carries no /* Brief … Register: … */ comment
+  size      a brief that says Size: piece (one chart, table or form, or
+            options for one) mounts a sidebar; a file that mounts a sidebar
+            without a brief that says Size: page or app
   register  a file whose brief says Text renders charts or headline figures;
             one that says Visual renders figures or charts
   figures   more than five headline figures (StatCard / StatStrip items) in
@@ -42,6 +45,9 @@ CHARTS = ("LineChart", "BarChart", "DonutChart", "BarList", "ShareBar", "RadarCh
 FIGURES = ("StatCard", "StatStrip")
 PLACEHOLDER = re.compile(r">\s*(lorem ipsum|todo\b|placeholder|sample (text|data)|coming soon)", re.I)
 BRIEF = re.compile(r"/\*\s*Brief[\s\S]*?Register:\s*([A-Za-z]+)[\s\S]*?\*/")
+
+SIZE = re.compile(r"/\*\s*Brief(?:(?!\*/)[\s\S])*?Size:\s*(piece|page|app)\b", re.I)
+RAILS = re.compile(r"<(AppSidebar|ProjectSidebar|SidebarNav)\b")
 
 
 def array_len(src, start):
@@ -78,6 +84,13 @@ def check(path):
     register = brief.group(1).lower() if brief else None
     if is_screen and not brief:
         out.append("brief     no /* Brief … Register: … */ comment; write the reader, question, action and register before the markup")
+    size = SIZE.search(src)
+    size = size.group(1).lower() if size else None
+    has_rail = bool(RAILS.search(src)) or ("<AppShell" in src and not re.search(r"""rail=(?:"(?:none|chat)"|\{["'](?:none|chat)["']\})""", src))
+    if has_rail and size == "piece":
+        out.append("size      the brief says piece, but the file mounts a sidebar; one thing, or options for one, goes on a plain page: <AppShell rail=\"none\">")
+    if has_rail and size is None:
+        out.append("size      a sidebar with no Size in the brief; add 'Size: app' (or page) with the words of the request, or, if one thing was asked for, use <AppShell rail=\"none\">")
     has_chart = any(f"<{c}" in src for c in CHARTS)
     figure_count = len(re.findall(r"<StatCard\b", src)) + sum(array_len(src, m.end() - 1) for m in re.finditer(r"<StatStrip[^>]*?items=\{\[", src))
     if register == "text" and (has_chart or figure_count):

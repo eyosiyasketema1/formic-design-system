@@ -2,6 +2,7 @@
    Reader:   the person who just ran the installer, in the browser it opened
    Question: did it work, and what do I do next?
    Action:   open the folder in their AI tool and ask for a screen, in their own words
+   Size:     page
    Register: text
 */
 /* The first page. The first screen you ask your AI tool for replaces it;

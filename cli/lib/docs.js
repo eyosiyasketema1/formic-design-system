@@ -172,6 +172,9 @@ export async function reference(name, cwd = process.cwd()) {
   const idx = await catalogue();
   const proIdx = ((await proCatalogue())?.items ?? []).filter((i) => !idx.items.some((f) => f.name === i.name));
   const known = [...idx.items.map((i) => i.name), ...proIdx.map((i) => i.name)];
+  /* AGENTS.md and the code say AppShell; the registry says app-shell */
+  const kebab = name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+  if (!known.includes(name) && known.includes(kebab)) name = kebab;
   if (!known.includes(name) || name === ALL_ITEM || name === BASE_ITEM) {
     const near = nearest(name, known.filter((n) => n !== ALL_ITEM && n !== BASE_ITEM));
     die(`no component named "${name}" in the registry${near.length ? `; did you mean ${near.join(", ")}?` : ""} (formicai docs lists every name)`);

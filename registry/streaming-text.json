@@ -13,7 +13,7 @@
   "meta": {
     "formic": {
       "file": "components/StreamingText.tsx",
-      "version": "0.5.2"
+      "version": "0.6.0"
     }
   },
   "name": "streaming-text",

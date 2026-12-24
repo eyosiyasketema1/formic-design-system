@@ -3,8 +3,7 @@
 The command line for the [Formic AI Design System](https://formicai.dev): a token-driven React + Tailwind v4 design system for AI product interfaces, vendored into your project as `src/formic/` so your AI coding tool builds on it.
 
 ```
-npx formicai init --new my-app     # a new project
-npx formicai init                  # an existing project, from its folder
+npx formicai init && npm run dev   # in your folder: empty for a new project, or an existing one
 ```
 
 Needs Node 20 or newer and python3 (the gates and the config script are Python). No dependencies of its own.

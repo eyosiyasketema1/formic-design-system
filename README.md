@@ -30,7 +30,7 @@ Formic is vendored, not published to npm: you copy the files into your project a
 npx formicai init && npm run dev
 ```
 
-Then open that folder in your AI tool and say what you want to build, in your own words. The rules are already in the project. (`--new my-app` still works when you want the installer to create the folder.)
+Then open that folder in your AI tool and say what you want to build, in your own words. The rules are already in the project. (To have the installer create the folder too: `npx formicai init --new <name>`.)
 
 ### 2. By hand
 
