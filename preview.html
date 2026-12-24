@@ -1154,7 +1154,7 @@ const { useState, useEffect, useRef, useLayoutEffect, useMemo, useCallback, useI
 /* mirror of components/config.ts — the defaults an app chooses at
    formicai.dev/customize (apply_config.py writes the real one) */
 const FORMIC_CONFIG = { avatar: "initials", sidebar: "full", sidebarState: "expanded", motion: true };
-const FORMIC_VERSION = "0.5.2"; /* mirrors package.json; the gate checks they agree */
+const FORMIC_VERSION = "0.6.0"; /* mirrors package.json; the gate checks they agree */
 
 /* ═══════════ Primitives ═══════════ */
 /* Icons: real projects use @phosphor-icons/react through the Icon wrapper in
@@ -18733,7 +18733,7 @@ const SITE_FAQ = [
   },
   {
     "q": "How do I install Formic?",
-    "a": "Run one command in your project folder: npx formicai init. Use npx formicai init --new my-app to start a new Vite project. It puts the base of the system into src/formic, writes the config, the agent rules and the MCP server entry, so your AI tool knows the system from the start; after that npx formicai add <name> adds one component and only what it needs (the base is installed by default, --all installs every component), npx formicai docs <name> prints its props, and npx formicai doctor checks the setup. It needs Node 20 or newer."
+    "a": "Run one command in your project folder: npx formicai init. In an empty folder it starts a new Vite project named after the folder; in an existing project it adds Formic to it. It puts the base of the system into src/formic, writes the config, the agent rules and the MCP server entry, so your AI tool knows the system from the start; after that npx formicai add <name> adds one component and only what it needs (the base is installed by default, --all installs every component), npx formicai docs <name> prints its props, and npx formicai doctor checks the setup. It needs Node 20 or newer."
   },
   {
     "q": "How do I use Formic after installing it?",
@@ -19024,47 +19024,34 @@ function SiteFolds(props) {
 }
 
 function SetupPage() {
-  const [project, setProject] = useState("new");
   const example = (src, alt) => <img src={src} alt={alt} loading="lazy" className="block h-auto w-full rounded-md" />;
   return (
     <>
       <ShellTitle title="Quick Setup" note="Run it in a new project or an existing one. Needs Node 20 or newer." />
 
-      <SiteSection id="install" title="Install and run" note="Run this in your terminal.">
-        <Tabs variant="subtle" value={project} onChange={setProject} tabs={[
-          { key: "new", label: "New project", content: (
-            <div className="flex flex-col gap-3">
-              <CopyBar value="npx formicai init --new my-app" />
-              <CopyBar value="cd my-app && npm run dev" />
-              <p className="text-body text-ink-2">The first line creates the app. The second opens it in your browser.</p>
-            </div>
-          ) },
-          { key: "existing", label: "Existing project", content: (
-            <div className="flex flex-col gap-3">
-              <CopyBar value="npx formicai init && npm run dev" />
-              <p className="text-body text-ink-2">Run it from the main folder of your Tailwind v4 app. Your own pages stay as they are.</p>
-            </div>
-          ) },
-        ]} />
-        <SiteFolds key={project} multiple items={[
+      <SiteSection id="install" title="Install and run" note="One command, typed in your project folder.">
+        <CopyBar value="npx formicai init && npm run dev" />
+        <dl className="mb-2 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
+          <div><dt className="text-body font-semibold text-ink">New project</dt><dd className="mt-1 text-body text-ink-2">Make an empty folder with any name and run it there. The app takes the folder's name and opens in your browser.</dd></div>
+          <div><dt className="text-body font-semibold text-ink">Existing project</dt><dd className="mt-1 text-body text-ink-2">Run it in the main folder of your Tailwind v4 app. Your own pages stay as they are.</dd></div>
+        </dl>
+        <SiteFolds multiple items={[
           { key: "where", title: "Where do I type this?", content: example("./assets/example.png?v=3", "A terminal: first cd into your project folder, then npx formicai init && npm run dev") },
-          ...(project === "existing" ? [
-            { key: "does", title: "What does it add to my project?", content: (
-              <ul className="flex list-disc flex-col gap-1.5 pl-4">
-                <li>The system in <code>src/formic/</code>: styles, scripts and the base components. Your AI tool adds others when it needs them, or you run <code>npx formicai add &lt;name&gt;</code>.</li>
-                <li>Your choices in <code>src/formic/formic.config.json</code>: accent, palette, radius, rail.</li>
-                <li>Three CSS imports in your main stylesheet, plus the icon and avatar packages.</li>
-                <li>The rules your AI tool reads, such as <code>AGENTS.md</code> and <code>CLAUDE.md</code>.</li>
-                <li>The <code>npm run formic</code> check, which also runs before every commit.</li>
-              </ul>
-            ) },
-            { key: "css", title: "It could not find my stylesheet", content: (
-              <div className="flex flex-col gap-2">
-                <p>Add these three lines at the top of your main CSS file, in this order.</p>
-                <CopyBar wrap value={'@import "./formic/styles/fonts.css";\n@import "tailwindcss";\n@import "./formic/styles/formic.css";'} />
-              </div>
-            ) },
-          ] : []),
+          { key: "does", title: "What does it add?", content: (
+            <ul className="flex list-disc flex-col gap-1.5 pl-4">
+              <li>The system in <code>src/formic/</code>: styles, scripts and the base components. Your AI tool adds others when it needs them, or you run <code>npx formicai add &lt;name&gt;</code>.</li>
+              <li>Your choices in <code>src/formic/formic.config.json</code>: accent, palette, radius, rail.</li>
+              <li>Three CSS imports in your main stylesheet, plus the icon and avatar packages.</li>
+              <li>The rules your AI tool reads, such as <code>AGENTS.md</code> and <code>CLAUDE.md</code>.</li>
+              <li>The <code>npm run formic</code> check, which also runs before every commit.</li>
+            </ul>
+          ) },
+          { key: "css", title: "It could not find my stylesheet", content: (
+            <div className="flex flex-col gap-2">
+              <p>Add these three lines at the top of your main CSS file, in this order.</p>
+              <CopyBar wrap value={'@import "./formic/styles/fonts.css";\n@import "tailwindcss";\n@import "./formic/styles/formic.css";'} />
+            </div>
+          ) },
         ]} />
       </SiteSection>
 

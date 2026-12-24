@@ -97,7 +97,7 @@ The live list is `npx formicai add --list` or the registry above.
 
 ## How it works (workflow)
 
-- **Install:** `npx formicai init` inside a project (or `npx formicai init --new my-app` for a fresh Vite + React + Tailwind v4 app). The base goes to `src/formic/`, the CSS imports and icon package are wired, and the instruction files AI tools read are written.
+- **Install:** `npx formicai init` in your project folder (an empty folder becomes a fresh Vite + React + Tailwind v4 app). The base goes to `src/formic/`, the CSS imports and icon package are wired, and the instruction files AI tools read are written.
 - **Add what a screen needs:** `npx formicai add &lt;name&gt;` installs one component and its dependencies; `npx formicai docs &lt;name&gt;` prints its props.
 - **Prompt:** every prompt starts with `Use Formic (src/formic), read AGENTS.md, then ...`. AGENTS.md is the specification, so the request itself can be one line.
 - **Check:** `npx formicai gates` runs both gates on the app; `npx formicai doctor` checks the setup; `npx formicai update` brings vendored files to the latest version.

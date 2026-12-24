@@ -2,7 +2,7 @@
 
 Formic is vendored, so a version is the state of `main` you copied. `src/formic/VERSION` in an app records which one; re-running the installer moves it forward. Versions follow semver: while 0.x, a minor bump can change an API.
 
-## Unreleased
+## 0.6.0 · 2026-12-24
 
 ### Breaking
 
@@ -25,8 +25,9 @@ Formic is vendored, so a version is the state of `main` you copied. `src/formic/
 
 ### Changed
 
+- **AI tools build what was asked, at the size it was asked.** One chart, or options for one chart, is now a plain page with no sidebar, tiles or extra panels. The brief gains a `Size` line (piece, page or app), and `compose_check` fails a sidebar the request does not call for. A page of yours with a sidebar needs `Size: app` or `Size: page` in its brief the next time you commit it.
 - New apps no longer show the "Make it yours" card in the corner of every page; the link is on the welcome page. An older app can delete `src/CustomizeNudge.tsx` and its two lines in `src/main.tsx`.
-- Setup needs no prompt. Run `npx formicai init` in a new or an existing project, then ask your AI tool in your own words; the welcome page and the installer no longer hand out test prompts.
+- Setup needs no prompt. Run `npx formicai init` in an empty folder (the app takes its name) or an existing project, then ask your AI tool in your own words; the welcome page and the installer no longer hand out test prompts.
 - `Chip` sizes are 24, 28 and 32px (were 20, 24, 28), and `sm` and `md` use 14px text. Tags in `TagInput` and citation numbers grew with them.
 - **A mostly borderless look.** Cards, panels, tables, quiet buttons and fields are told apart by a soft fill instead of a line, in both modes and every palette. A container with no fill of its own draws a very light line (new token `--line-soft`, `border-line-soft`). Fields show a line only when focused (`--ink`) or invalid (`--red`). Menus, dialogs, checkboxes, switches and row dividers keep theirs. It comes from the classes you already use: `bg-surface shadow-card`, `bg-surface shadow-btn` and `.primitive-field`. If you copied field classes into your own code, change `border-line bg-field` to `border-transparent bg-surface`; on your own filled cards, replace `border border-line` with `shadow-card`.
 - `Button`: `outline` now looks the same as `secondary`, since only a line told them apart. The name still works.

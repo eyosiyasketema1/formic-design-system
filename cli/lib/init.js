@@ -19,10 +19,11 @@ import { addKey } from "./key.js";
 
 export const help = `formicai init [--new <dir>] [options]
 
-  Adds Formic to the project you are in, or starts a new one.
+  Adds Formic to the project you are in. In an empty folder it starts a new
+  app there, named after the folder.
 
   --new <dir>       scaffold a Vite + React + Tailwind v4 app in <dir> first
-                    ("." for the folder you are in)
+                    (only when you want the folder created for you)
   --all             install every component now; by default only the base
                     goes in (tokens, styles, primitives, the shared modules,
                     the gates) and components are added as they are needed
@@ -47,8 +48,8 @@ export const help = `formicai init [--new <dir>] [options]
   with --key activates the Formic Pro key and writes it to .env.local.
 
   Examples
-    npx formicai init --new my-app
-    npx formicai init                 # inside an existing project
+    npx formicai init                 # an empty folder, or an existing project
+    npx formicai init --new my-app    # creates the folder too
     npx formicai init --all           # every component now
     npx formicai init --preset eyJhY2NlbnQiOiIjMjU2M0VCIn0
     npx formicai init --key FORM-XXXX-XXXX-XXXX

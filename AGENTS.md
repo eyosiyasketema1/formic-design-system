@@ -43,13 +43,27 @@ import { Card, Chip, Icon } from "@/formic/components/primitives";
 import { StatCard, MetricRow } from "@/formic/components/StatCard";
 ```
 
-**Step 4: map the screen to the inventory before writing it.** List what the screen needs (a rail, a header, figures, a chart, a table, a form, a dialog) and name the Formic component for each from "What is in the box" below. Every row must resolve to a component; a row that resolves to "a div with classes" is where generic UI starts. **When a component you need is not in `src/formic/components`, run `npx formicai add <name>` (names: `npx formicai add --list`); never write a stand-in.** `init` installs the base only, so a missing file is the normal case, not a sign the component does not exist; `npx formicai docs <name>` prints its props and an example, and the Formic MCP server (`.mcp.json`) offers `list_components`, `component_docs` and `add_component` as tools.
+**Step 4: build what was asked, at the size it was asked.** Read the request for its size before anything else, and write it in the brief:
 
-**Step 5: when nothing fits, build the component, do not fake it.** A missing piece is normal, and it is never solved inline in a page. Stop, say so ("Formic has no X; building `src/formic/components/X.tsx`"), then build it the way the system builds its own: one file, composed from `primitives.tsx` and token utilities, control metrics (24/32/40/44 heights, `.corner-smooth`, `.optical-text`), the ramp, a typed variant union, demo content as `DEFAULT_*` prop defaults, fluid root (`w-full` plus a `max-w-*` cap), correct ARIA and the shared focus rule, reduced motion through `useReducedMotion()`, both themes for free because it only reads tokens. Take the time it needs; a screen that ships with a hand-rolled table because the table was "not worth a component" is the slop this file exists to prevent. Tell the user what you built and why, so it can be pulled upstream.
+| Size | The person asked for | You build | Never add |
+|---|---|---|---|
+| **piece** | one thing: a chart, a table, a form, a card, or "options" for one | that thing, on a plain page: `<AppShell rail="none" title="…">`, or inside the page they named | a sidebar, a menu, an account row, KPI tiles, extra tables or charts, a range filter, an export button |
+| **page** | one page: settings, a client's page, a report | that page; the rail only if the app already has other pages | menu items for pages that do not exist |
+| **app** | an app, a dashboard, an admin, or several pages | the shell with its rail, and the pages | pages nobody asked for |
 
-**Step 6: readability is not optional.** Body copy is `text-body text-ink`; secondary copy `text-body text-ink-2`, or `text-caption` for a hint; `text-ink-3` only on `text-caption`; nothing under 13px; never fade text with `opacity-*`; never `text-white` on a fill (use `text-canvas`); one accent button per view; numbers right-aligned with `tabular-nums`; labels in the reader's words. If a line is hard to read on the screenshot, it is a defect, not a style.
+When unsure, take the smaller size and offer the bigger one in a sentence. A sidebar lists real pages the person asked for, two or more; tabs, sections, charts and options on one page are never menu items.
 
-**Step 7: run both gates, fix every line, then report.** Not a grep by eye, the scripts:
+**Options are answers side by side, not an app.** "Give me four options for a line graph" is a piece: four panels on one plain page, in two columns (one on a phone), all the same size, on the same data and the same period, each holding one version of the thing that was asked for. Each panel has a short name and one line saying what that version is best at. The versions differ in the way the person named: "different ways to lay out and present the data" means a different structure (one line with the latest value stated, the line against a benchmark, small charts side by side, the change from zero), not a new colour or a smoother curve. No tabs that repeat the options, and nothing around them.
+
+A piece follows its own budget, not the tables below: the register only decides its tone, the figure, chart and table counts do not apply, and a set of options may hold as many charts as there are options (one small set of charts counts as one). Data the person did not give is a believable sample of *their* subject (investments for investments), said to be a sample in one line on the page.
+
+**Step 5: map the screen to the inventory before writing it.** List what the screen needs (a header, figures, a chart, a table, a form, a dialog; a rail only when Step 4 gives it one) and name the Formic component for each from "What is in the box" below. Every row must resolve to a component; a row that resolves to "a div with classes" is where generic UI starts. **When a component you need is not in `src/formic/components`, run `npx formicai add <name>` (names: `npx formicai add --list`); never write a stand-in.** `init` installs the base only, so a missing file is the normal case, not a sign the component does not exist; `npx formicai docs <name>` prints its props and an example, and the Formic MCP server (`.mcp.json`) offers `list_components`, `component_docs` and `add_component` as tools.
+
+**Step 6: when nothing fits, build the component, do not fake it.** A missing piece is normal, and it is never solved inline in a page. Stop, say so ("Formic has no X; building `src/formic/components/X.tsx`"), then build it the way the system builds its own: one file, composed from `primitives.tsx` and token utilities, control metrics (24/32/40/44 heights, `.corner-smooth`, `.optical-text`), the ramp, a typed variant union, demo content as `DEFAULT_*` prop defaults, fluid root (`w-full` plus a `max-w-*` cap), correct ARIA and the shared focus rule, reduced motion through `useReducedMotion()`, both themes for free because it only reads tokens. Take the time it needs; a screen that ships with a hand-rolled table because the table was "not worth a component" is the slop this file exists to prevent. Tell the user what you built and why, so it can be pulled upstream.
+
+**Step 7: readability is not optional.** Body copy is `text-body text-ink`; secondary copy `text-body text-ink-2`, or `text-caption` for a hint; `text-ink-3` only on `text-caption`; nothing under 13px; never fade text with `opacity-*`; never `text-white` on a fill (use `text-canvas`); one accent button per view; numbers right-aligned with `tabular-nums`; labels in the reader's words. If a line is hard to read on the screenshot, it is a defect, not a style.
+
+**Step 8: run both gates, fix every line, then report.** Not a grep by eye, the scripts:
 
 ```bash
 python3 src/formic/scripts/formic_check.py src     # how it was built: tokens, ramp, radii, no raw elements, no second kit
@@ -58,7 +72,7 @@ python3 src/formic/scripts/compose_check.py src    # what is on it: brief, regis
 
 `npm run formic` runs both (the installer adds the script). Both must print clean. A line that is a real exception carries a `formic-ok` comment with the reason. Finish the task with a short report: the components used, any component built, and the two gates' output. Work is not done while either fails.
 
-**On prompt length.** The user's request can be one line. This file is the specification; do not ask for design detail the system already decides (spacing, radius, weights, colours, which rail, which chart). Ask only about the brief: who reads the screen, what question it answers, what they do next.
+**On prompt length.** The user's request can be one line. This file is the specification; do not ask for design detail the system already decides (spacing, radius, weights, colours, which rail, which chart). What you may not decide for them is the size: a request for one chart is one chart (Step 4). Ask only about the brief: who reads the screen, what question it answers, what they do next.
 
 ## Composition intelligence: nothing on a screen without a reason
 
@@ -66,13 +80,14 @@ Formic can render anything; the system's value is in what it leaves out. AI-buil
 
 ### 1. Write the brief before the markup
 
-Before the first component, put a four-line comment at the top of the screen's file and keep it there:
+Before the first component, put a five-line comment at the top of the screen's file and keep it there:
 
 ```
 /* Brief
    Reader:   the studio lead, Monday morning, on a laptop
    Question: are we on track this month, and what needs me today?
    Action:   open the invoice or project that needs a decision
+   Size:     app (asked for: "a dashboard for the studio")
    Register: analytical (numbers first, a chart only for the one trend, a list of what needs action)
 */
 ```
@@ -118,7 +133,7 @@ An element goes on the screen only if all four are true. Write the answer in a c
 
 **Demo data is not an empty state.** When the user asks for a demo, sample, starter or test screen, fill it with the content the components ship as `DEFAULT_*` (Formic Studio, its clients, invoices in ETB, agents); an empty state is for a real app that has no data yet. A test prompt that comes back as zeros and "No data" has misread the brief.
 
-**The starter's welcome page is a placeholder.** In an app the installer scaffolded, the first screen the person asks for replaces it: `src/App.tsx` and `src/pages/Welcome.tsx` are yours, `src/main.tsx` stays as it is. The look is changed at https://formicai.dev/customize; mention it once after the first screen, and never put a card, banner or popup about it on the person's pages.
+**The starter's welcome page is a placeholder.** In an app the installer scaffolded, the first screen the person asks for replaces it: `src/App.tsx` is yours, delete `src/pages/Welcome.tsx` once nothing uses it, `src/main.tsx` stays as it is. The look is changed at https://formicai.dev/customize; mention it once after the first screen, and never put a card, banner or popup about it on the person's pages.
 
 ### 4. Budgets (per screen, at a normal laptop width)
 
@@ -245,11 +260,11 @@ When you build a page or a demo, the content is Formic's world: a design studio 
 **Data and structure:** SplitPane (`SplitPane.tsx`: two panes with a movable hairline, the chat-and-canvas shape; `children` [first, second], `direction` horizontal | vertical, `defaultSize` share or px, `size`/`onResize` controlled, `min`, `max`, `minSecond`, `collapsible`, `storageKey`, `stackBelow` (default 640, stacks the panes on narrow screens); the divider is a keyboard separator: arrows 16px, Shift 64px, Home/End, Enter resets), FileTree (`FileTree.tsx`: the files an agent touched; `nodes` [{name, children?, status added | modified | deleted, meta, open}], `selected` / `defaultSelected` / `onSelect(path, node)`; the rails' rows, keyboard tree), DataTable (the admin records list: declared `columns` with `render`, `selectable` rows with a mixed header box, a `toolbar` slot for search / filters / the one accent action, `actions` per row with `RowActions`, `pageSize` + `total` for the "Showing 1 to 5 of 25" footer with Pagination; cell helpers PersonCell, IconCell, ProgressCell, CountCell, StatusCell; Badge has an `orange` tone for pending), RecordsTable (the AI spreadsheet), FilterTable (tasks filtered by status), DiffTable, Accordion (`variant="grouped"` for rows on the page), Steps, Timeline, and the card family in `cards.tsx`: CardGroup (`columns` 1 to 4, or `orientation="inline"` for one surface with hairline-divided rows) with Card + CardHeader, CardMedia (icon tile or picture; `aspect="banner"` for the short 4:1 header image above a form), CardTitle, CardDescription, CardFooter, CardButton; the same markup is a stacked card in a grid and a row in a list.
 **Navigation:** AppShell (the rail from the config plus the page header and `.page-content`; every page, `rail="chat"` for a chat or agent page, `rail="none"` for one that stands alone), CommandPalette (`CommandPalette.tsx`: ⌘K for the whole app; `useCommandPalette()` wires the key and returns `open` / `show` / `close`; `groups` of `Command` {key, label, hint?, icon?, keys?, data?}, a `recent` group shows on an empty query; `onSelect(item, group)`; `search={(q) => groups}` for an index of your own; it is the search behind the rails' ⌘K), Tabs (underline for page sections; subtle, one flat pill, for views of one thing and filters; segmented is the same look), Pagination, Breadcrumbs, Menubar, TopBar (the strip above a page: title, a leading trigger, search, theme, notifications, the account menu; pair with `<AppSidebar user={null} />` for the rail-plus-bar shell), AppSidebar (dashboard rail, expanded / rail, sub-menus), ProjectSidebar (workspace rail: switcher, search, groups, row menus, edge / inset), SidebarNav (chat rail).
 
-**App shell.** Every page is an `AppShell`, no exceptions; it mounts the rail and renders the page header, so the page passes `title`, `caption`, `actions` and writes no `<h1>` and no rail of its own. The config says what the app's rail looks like; **the page's kind says which rail it gets**, and getting this wrong is the first thing a reader notices:
+**App shell.** Every page is an `AppShell`, but not every page has a rail: a **piece** (Step 4) always takes `rail="none"`. The shell mounts the rail and renders the page header, so the page passes `title`, `caption`, `actions` and writes no `<h1>` and no rail of its own. The config says what the app's rail looks like; **the page's kind says which rail it gets**, and getting this wrong is the first thing a reader notices:
 
 - A page inside the app (dashboard, records, settings, a client's page) takes the rail from the config: `<AppShell …>`.
 - A chat or agent page (a conversation, an agent working on a task, anything with a `PromptBar`) takes `rail="chat"`: the chat rail (`SidebarNav`: new chat, recent conversations, search) with the conversation's title strip beside it. The dashboard rail on a chat page is a defect, whatever the config says; a reader of a conversation wants their other conversations, not Reports and Settings.
-- A page that stands alone (sign-in, onboarding, a public form, a shared document) takes `rail="none"` and gets a slim header strip instead.
+- One thing, or options for one thing (a chart, a table, a form), and any page that stands alone (sign-in, onboarding, a public form, a shared document) takes `rail="none"` and gets a slim header strip instead.
 
 Page `actions` stay at their default size (40px): the search, theme, bell and account in the bar are all 40px, so a `size="sm"` button there breaks the line. An avatar that opens a menu is the button itself, never an avatar inside another box.
 

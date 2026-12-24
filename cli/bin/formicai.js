@@ -11,7 +11,7 @@ const version = JSON.parse(fs.readFileSync(path.join(here, "..", "package.json")
 
 const usage = `formicai ${version}: the Formic AI Design System
 
-  npx formicai init [--new <dir>]   add Formic to this project, or start a new app
+  npx formicai init                 add Formic to this folder, empty or an existing project
   npx formicai add <name…>          add components (formicai add --list shows them)
   npx formicai update               refresh the installed files from the registry
   npx formicai doctor               check the setup and say what to fix
