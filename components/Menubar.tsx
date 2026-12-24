@@ -62,7 +62,7 @@ export default function Menubar({
         >
           <button
             type="button"
-            className="flex h-7 shrink-0 items-center rounded-sm px-2.5 text-caption font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink aria-expanded:bg-hover aria-expanded:text-ink"
+            className="flex h-7 shrink-0 items-center nested-corner [--nest-r:var(--radius-control)] px-2.5 text-body font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink aria-expanded:bg-hover aria-expanded:text-ink"
           >
             {menu.label}
           </button>

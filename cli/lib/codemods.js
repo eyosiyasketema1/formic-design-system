@@ -165,9 +165,9 @@ function mapPalette(base, variants) {
   return { todo: `${base}: a ${s} tint ${prop} has no token; ${prop}-${s}, or ${prop}-line` };
 }
 
-const RAMP = [[8, "nano"], [10, "micro"], [11, "tiny"], [12, "small"], [13, "caption"], [14, "body"], [16, "lead"], [18, "title"], [20, "heading"], [24, "display"], [32, "display-lg"], [48, "display-xl"]];
+const RAMP = [[13, "caption"], [14, "body"], [16, "lead"], [18, "title"], [20, "heading"], [24, "display"], [32, "display-lg"], [48, "display-xl"]];
 const nearestStep = (px) => RAMP.reduce((best, [p, name]) => (Math.abs(p - px) < Math.abs(best[0] - px) ? [p, name] : best))[1];
-const SIZES = { xs: "small", sm: "caption", base: "body", lg: "lead", xl: "title", "2xl": "heading", "3xl": "display", "4xl": "display-lg", "5xl": "display-xl", "6xl": "display-xl", "7xl": "display-xl", "8xl": "display-xl", "9xl": "display-xl" };
+const SIZES = { xs: "caption", sm: "body", base: "body", lg: "lead", xl: "title", "2xl": "heading", "3xl": "display", "4xl": "display-lg", "5xl": "display-xl", "6xl": "display-xl", "7xl": "display-xl", "8xl": "display-xl", "9xl": "display-xl" };
 
 function mapType(base) {
   let m;
@@ -199,7 +199,7 @@ function mapShape(base) {
   if (/^rounded(-[trbl]{1,2})?-\[/.test(base)) return { todo: `${base}: an arbitrary radius; the scale is rounded-sm / control / md / card` };
   if (/^shadow(-(sm|md|lg|xl|2xl))?$/.test(base)) return { to: "shadow-card" };
   if (base === "shadow-inner") return { to: null, why: "inner shadows are not in the system" };
-  if (/^shadow-\[/.test(base)) return { todo: `${base}: an arbitrary shadow; elevation is a hairline (shadow-card, shadow-hairline)` };
+  if (/^shadow-\[/.test(base)) return { todo: `${base}: an arbitrary shadow; containers are told apart by fill (bg-surface shadow-card)` };
   if (/^drop-shadow(-\w+)?$/.test(base)) return { to: null, why: "drop shadows are not in the system" };
   if (base === "h-screen") return { to: "h-dvh" };
   if (base === "min-h-screen") return { to: "min-h-dvh" };
@@ -235,6 +235,14 @@ export function mapClassList(text, counts, todos) {
     const trail = /\s*$/.exec(out)[0];
     out = out.slice(0, out.length - trail.length) + " text-canvas" + trail;
     counts.palette = (counts.palette ?? 0) + 1;
+  }
+  /* 14px reading text never takes the lightest grey (the gate refuses the pair) */
+  if (touched && /(?<![\w:-])text-(?:body|lead)(?![\w-])/.test(out)) out = out.replace(/(?<![\w:-])text-ink-3(?![\w-])/g, "text-ink-2");
+  /* a filled container has no line (CLAUDE.md rule 12): the fill marks it */
+  const list = out.split(/\s+/);
+  if (touched && list.includes("bg-surface") && list.includes("border") && list.some((t) => /^rounded-(card|md)$/.test(t)) && list.some((t) => /^border-line(-strong)?$/.test(t))) {
+    out = out.replace(/(?<!\S)(?:border|border-line|border-line-strong)(?!\S)/g, "");
+    if (!list.includes("shadow-card")) out = out.replace(/(?<!\S)bg-surface(?!\S)/, "bg-surface shadow-card");
   }
   if (touched) {
     out = out.replace(/[ \t]{2,}/g, " ");
@@ -684,7 +692,7 @@ export const CODEMODS = [
   { name: "input", what: "<input …/> → <Input/>, with its <label> → <Field label=…>", run: input },
   { name: "element", what: "a raw <table>, <select>, <textarea> or <svg> gets a todo naming the component", run: element },
   { name: "palette", what: "Tailwind palette classes → tokens (bg-gray-100 → bg-inset, text-blue-600 → text-accent, …)", run: null },
-  { name: "type", what: "text-sm → text-caption, font-bold → font-semibold, tracking-wider → tracking-wide, …", run: null },
+  { name: "type", what: "text-sm → text-body, font-bold → font-semibold, tracking-wider → tracking-wide, …", run: null },
   { name: "shape", what: "rounded-lg → rounded-md, shadow-md → shadow-card, drop-shadow dropped, h-screen → h-dvh", run: null },
 ];
 

@@ -160,10 +160,10 @@ export function setAccent(color: string | null): { light: string; dark: string }
  * [data-palette="custom"] rules, the way the built-ins are written.
  * ───────────────────────────────────────────────────────── */
 const PAPER_NEUTRALS = {
-  light: { ink: "#1a1a1a", "ink-2": "#5c5c5c", "ink-3": "#6f6f6f", line: "#e5e5e5", "line-strong": "#cfcfcf", hover: "#f2f2f2", "hover-2": "#ececec", inset: "#e9e9e9", canvas: "#f7f7f7", surface: "#fdfdfd", field: "#f5f5f5" },
-  dark: { ink: "#f0efec", "ink-2": "#b0aeaa", "ink-3": "#8d8b86", line: "#2a2a29", "line-strong": "#3f3e3c", hover: "#232322", "hover-2": "#292928", inset: "#232322", canvas: "#131312", surface: "#1c1c1b", field: "#232322" },
+  light: { ink: "#1a1a1a", "ink-2": "#525252", "ink-3": "#666666", line: "#dcdcdc", "line-strong": "#cfcfcf", hover: "#f2f2f2", "hover-2": "#ececec", inset: "#e9e9e9", canvas: "#f7f7f7", surface: "#fdfdfd", field: "#f5f5f5", sidebar: "#f3f3f3" },
+  dark: { ink: "#f0efec", "ink-2": "#bdbbb7", "ink-3": "#9c9a95", line: "#333332", "line-strong": "#3f3e3c", hover: "#232322", "hover-2": "#292928", inset: "#232322", canvas: "#131312", surface: "#1c1c1b", field: "#232322", sidebar: "#181817" },
 } as const;
-const PALETTE_CHROMA: Record<string, number> = { ink: 0.012, "ink-2": 0.016, "ink-3": 0.016, line: 0.01, "line-strong": 0.014, hover: 0.008, "hover-2": 0.01, inset: 0.01, canvas: 0.006, surface: 0.003, field: 0.008 };
+const PALETTE_CHROMA: Record<string, number> = { ink: 0.012, "ink-2": 0.016, "ink-3": 0.016, line: 0.01, "line-strong": 0.014, hover: 0.008, "hover-2": 0.01, inset: 0.01, canvas: 0.006, surface: 0.003, field: 0.008, sidebar: 0.007 };
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const gam = (c: number) => { c = Math.max(0, Math.min(1, c)); return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; };
 function hexToOklch(hex: string): { L: number; C: number; H: number } {

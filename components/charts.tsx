@@ -37,6 +37,8 @@ const toneOf = (color: ChartColor | undefined, index: number): ChartColor =>
 /* Every interactive mark is at least this wide/tall (rule 15).
  * Bars get it as a per-series minimum, points as a padded hit area. */
 const HIT = 24;
+/** a size given in px follows the app's spacing scale (--density in tokens.css) */
+const dense = (px: number) => `calc(${px}px * var(--density, 1))`;
 
 export type Series = { name: string; color?: ChartColor; values: number[]; /** dashed: a comparison line (last period, the target) behind the real one */ style?: "solid" | "dashed" };
 
@@ -137,7 +139,7 @@ export function ChartLegend({ series }: { series: Series[] }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
       {series.map((s, i) => (
-        <span key={`${s.name}-${i}`} className="flex items-center gap-1.5 text-tiny text-ink-2">
+        <span key={`${s.name}-${i}`} className="flex items-center gap-1.5 text-caption text-ink-2">
           {s.style === "dashed"
             ? <span aria-hidden className="w-3.5 shrink-0 border-t border-dashed border-ink-3" />
             : <span className={`size-2 shrink-0 rounded-full ${SERIES_BG[toneOf(s.color, i)]}`} />}
@@ -235,7 +237,7 @@ export function BarChart({
         <div className={`flex flex-col gap-2.5 ${fill ? "flex-1 justify-around" : ""}`}>
           {labels.map((label, i) => (
             <div key={`${label}-${i}`} className="flex items-center gap-3">
-              <span className="w-20 shrink-0 truncate text-right text-caption text-ink-2 sm:w-24" title={label}>{label}</span>
+              <span className="w-24 shrink-0 truncate text-right text-body text-ink-2 sm:w-28" title={label}>{label}</span>
               <div className={`relative min-w-0 flex-1 ${stacked ? "flex h-6 overflow-hidden rounded-sm" : "flex flex-col gap-0.5"}`}>
                 {axis && tickValues.map((v) => (
                   <span key={v} aria-hidden className="pointer-events-none absolute inset-y-0 border-l border-dashed border-chart-track" style={{ left: `${(v / max) * 100}%` }} />
@@ -263,10 +265,10 @@ export function BarChart({
         </div>
         {axis && (
           <div aria-hidden className="mt-2 flex items-center gap-3">
-            <span className="w-20 shrink-0 sm:w-24" />
-            <div className="relative h-4 min-w-0 flex-1">
+            <span className="w-24 shrink-0 sm:w-28" />
+            <div className="relative h-5 min-w-0 flex-1">
               {tickValues.map((v) => (
-                <span key={v} className={`absolute top-0 text-tiny text-ink-3 tabular-nums ${v === 0 ? "" : v === max ? "-translate-x-full" : "-translate-x-1/2"}`} style={{ left: `${(v / max) * 100}%` }}>{format(v)}</span>
+                <span key={v} className={`absolute top-0 text-caption text-ink-3 tabular-nums ${v === 0 ? "" : v === max ? "-translate-x-full" : "-translate-x-1/2"}`} style={{ left: `${(v / max) * 100}%` }}>{format(v)}</span>
               ))}
             </div>
           </div>
@@ -289,14 +291,14 @@ export function BarChart({
           there and the bars would collapse to nothing. */}
       <div
         className={`overflow-x-auto ${fill ? "relative min-h-0 flex-1" : ""}`}
-        style={fill ? { minHeight: height } : undefined}
+        style={fill ? { minHeight: dense(height) } : undefined}
         onMouseLeave={hide}
       >
         {/* two columns (axis, plot) by two rows (bars, x labels): the axis
             spans only the bars row, so its top and bottom meet the gridlines */}
-        <div className={`grid grid-cols-[auto_1fr] grid-rows-[minmax(0,1fr)_auto] ${fill ? "absolute inset-0" : ""}`} style={fill ? undefined : { height: height + 20 }}>
+        <div className={`grid grid-cols-[auto_1fr] grid-rows-[minmax(0,1fr)_auto] ${fill ? "absolute inset-0" : ""}`} style={fill ? undefined : { height: dense(height + 24) }}>
           {axis ? (
-            <div aria-hidden className="relative w-10 pr-2 text-right text-tiny text-ink-3 tabular-nums">
+            <div aria-hidden className="relative w-12 pr-2 text-right text-caption text-ink-3 tabular-nums">
               {/* labels slide from their top edge at the ceiling to their bottom edge at the floor, so none is cut off */}
               {tickValues.map((v, i) => <span key={v} className="absolute right-2 leading-none" style={{ top: `${grid[i] * 100}%`, transform: `translateY(-${grid[i] * 100}%)` }}>{format(v)}</span>)}
             </div>
@@ -313,20 +315,20 @@ export function BarChart({
                 style={{ minWidth: columnMin }}
               >
                 {labelValues && valuePosition === "top" && (
-                  <span className="text-center text-tiny font-medium text-ink tabular-nums">
+                  <span className="text-center text-caption font-medium text-ink tabular-nums">
                     {compact(columnPeak[i])}
                   </span>
                 )}
                 {labelValues && valuePosition === "bar" && (
                   /* a spacer keeps the plot below the tallest possible label */
-                  <span aria-hidden className="h-4" />
+                  <span aria-hidden className="h-5" />
                 )}
                 {/* column-reverse makes the BOTTOM the main-start edge, so a
                     stack anchors with justify-start; justify-center would float it. */}
                 <div className={`relative flex h-full gap-0.5 ${stacked ? "flex-col-reverse items-center justify-start" : "items-end justify-center"}`}>
                   {labelValues && valuePosition === "bar" && (
                     <span
-                      className="pointer-events-none absolute inset-x-0 text-center text-tiny font-medium text-ink tabular-nums"
+                      className="pointer-events-none absolute inset-x-0 text-center text-caption leading-none font-medium text-ink tabular-nums"
                       style={{ bottom: `calc(${(columnPeak[i] / max) * 100}% + 4px)`, opacity: settled ? 1 : 0, transition: drawing ? `opacity 400ms var(--ease-out-quint) ${600 + i * 60}ms` : undefined }}
                     >
                       {compact(columnPeak[i])}
@@ -365,7 +367,7 @@ export function BarChart({
           <span />
           <div className="flex gap-1.5 pt-1">
             {labels.map((label, i) => (
-              <span key={`${label}-${i}`} className="min-w-0 flex-1 truncate text-center text-tiny text-ink-3" style={{ minWidth: columnMin }}>{label}</span>
+              <span key={`${label}-${i}`} className="min-w-0 flex-1 truncate text-center text-caption text-ink-3" style={{ minWidth: columnMin }}>{label}</span>
             ))}
           </div>
         </div>
@@ -465,7 +467,7 @@ export function LineChart({
           the right. Without one the first column is simply empty. */}
       <div className={`grid min-h-0 grid-cols-[auto_1fr] ${fill ? "flex-1 grid-rows-[minmax(0,1fr)_auto]" : "grid-rows-[auto_auto]"}`}>
         {axis ? (
-          <div aria-hidden className="flex flex-col justify-between pr-2 text-right text-tiny text-ink-3 tabular-nums">
+          <div aria-hidden className="flex flex-col justify-between pr-2 text-right text-caption text-ink-3 tabular-nums">
             {grid.map((t) => <span key={t} className="leading-none">{format(max - t * span)}</span>)}
           </div>
         ) : <span />}
@@ -475,13 +477,13 @@ export function LineChart({
           wrapper, so they track whatever height CSS settles on. */}
       <div
         className={`relative ${fill ? "min-h-0" : ""}`}
-        style={fill ? { minHeight: height } : undefined}
+        style={fill ? { minHeight: dense(height) } : undefined}
         onMouseLeave={() => { hide(); setCross(null); }}
       >
         <svg
           viewBox={`0 0 ${W} ${H}`}
           preserveAspectRatio="none"
-          style={{ ...(fill ? {} : { height }), ...(drawing ? { animation: "reveal-x 1400ms var(--ease-out-quint) both" } : {}) }}
+          style={{ ...(fill ? {} : { height: dense(height) }), ...(drawing ? { animation: "reveal-x 1400ms var(--ease-out-quint) both" } : {}) }}
           className={`block w-full overflow-visible ${fill ? "absolute inset-0 h-full" : ""}`}
           role="img"
           aria-label={series.map((s) => `${s.name}: ${s.values.map((v) => v.toLocaleString()).join(", ")}`).join(". ")}
@@ -627,7 +629,7 @@ export function LineChart({
           instead of twelve "O…" */}
       <div ref={labelRow} className="mt-2 flex min-w-0 shrink-0 justify-between">
         {labels.map((l, i) => (
-          <span key={`${l}-${i}`} className="min-w-0 truncate text-tiny text-ink-3">{i % every === 0 ? l : ""}</span>
+          <span key={`${l}-${i}`} className="min-w-0 truncate text-caption text-ink-3">{i % every === 0 ? l : ""}</span>
         ))}
       </div>
       </div>
@@ -699,12 +701,12 @@ export function DonutChart({
           onMouseEnter={() => setActive(i)}
           onFocus={() => setActive(i)}
           onBlur={() => setActive(null)}
-          className={`flex items-center gap-1.5 rounded-sm px-1 transition-colors duration-150 ${list ? "h-7 w-full gap-2.5 text-caption" : "h-6 text-tiny"} ${active === i ? "text-ink" : "text-ink-2"}`}
+          className={`flex items-center gap-1.5 rounded-sm px-1 transition-colors duration-150 ${list ? "h-7 w-full gap-2.5 text-body" : "h-6 text-caption"} ${active === i ? "text-ink" : "text-ink-2"}`}
         >
           <span className={`size-2 shrink-0 rounded-full ${SERIES_BG[tone]}`} />
           <span className={list ? "min-w-0 flex-1 truncate text-left" : undefined}>{seg.name}</span>
           {list && <span className="min-w-10 shrink-0 text-right font-medium whitespace-nowrap text-ink tabular-nums">{format(seg.value)}</span>}
-          <span className={`text-ink-3 tabular-nums ${list ? "w-9 shrink-0 text-right text-small" : ""}`}>{Math.round((seg.value / total) * 100)}%</span>
+          <span className={`text-ink-3 tabular-nums ${list ? "w-9 shrink-0 text-right text-caption" : ""}`}>{Math.round((seg.value / total) * 100)}%</span>
         </button>
       </li>
     );
@@ -712,7 +714,7 @@ export function DonutChart({
       <div className={`flex w-full ${list ? "flex-wrap items-center justify-center gap-6" : "flex-col items-center gap-4"} ${className}`}>
         <div
           className="relative shrink-0"
-          style={{ width: size, height: size, maxWidth: "100%" }}
+          style={{ width: dense(size), height: dense(size), maxWidth: "100%" }}
           role="img"
           aria-label={`${label}: ${segments.map((s) => `${s.name} ${format(s.value)}, ${Math.round((s.value / total) * 100)}%`).join("; ")}`}
           onMouseLeave={() => setActive(null)}
@@ -735,8 +737,8 @@ export function DonutChart({
           ) : (
             <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-0.5 px-4 text-center">
               <span className="text-title font-semibold text-ink tabular-nums">{format(lead.seg.value)}</span>
-              <span className="max-w-full truncate text-tiny text-ink-2">{lead.seg.name}</span>
-              {lead.seg.detail && <span className="max-w-full truncate text-tiny text-ink-3">{lead.seg.detail}</span>}
+              <span className="max-w-full truncate text-caption text-ink-2">{lead.seg.name}</span>
+              {lead.seg.detail && <span className="max-w-full truncate text-caption text-ink-3">{lead.seg.detail}</span>}
             </span>
           )}
         </div>
@@ -754,7 +756,7 @@ export function DonutChart({
     <div
       className={`relative shrink-0 ${className}`}
       /* intrinsically sized, but never wider than its container */
-      style={{ width: size, height: size, maxWidth: "100%" }}
+      style={{ width: dense(size), height: dense(size), maxWidth: "100%" }}
       role="img"
       aria-label={`${label}: ${value.toLocaleString()} of ${max.toLocaleString()}, ${Math.round(pct * 100)}%`}
     >
@@ -769,11 +771,11 @@ export function DonutChart({
       </svg>
       {/* under 80px there is room for the number alone, and only in small type */}
       {size < 80 ? (
-        <span className="absolute inset-0 flex items-center justify-center text-tiny font-semibold text-ink tabular-nums">{format(value)}</span>
+        <span className="absolute inset-0 flex items-center justify-center text-caption font-semibold text-ink tabular-nums">{format(value)}</span>
       ) : (
         <span className="absolute inset-0 flex flex-col items-center justify-center gap-0.5">
           <span className="text-title font-semibold text-ink tabular-nums">{drawing ? <CountUp value={value} format={compact} duration={1100} /> : compact(value)}</span>
-          <span className="text-tiny text-ink-3">{label}</span>
+          <span className="text-caption text-ink-3">{label}</span>
         </span>
       )}
     </div>
@@ -865,7 +867,7 @@ export function RadarChart({
           const tx = c > 0.2 ? "0" : c < -0.2 ? "-100%" : "-50%";
           const ty = sn > 0.2 ? "0" : sn < -0.2 ? "-100%" : "-50%";
           return (
-            <span key={`${a}-${i}`} aria-hidden className="absolute max-w-[30%] truncate text-tiny text-ink-3" style={{ left: `${x}%`, top: `${y}%`, transform: `translate(${tx}, ${ty})` }}>{a}</span>
+            <span key={`${a}-${i}`} aria-hidden className="absolute max-w-[30%] truncate text-caption text-ink-3" style={{ left: `${x}%`, top: `${y}%`, transform: `translate(${tx}, ${ty})` }}>{a}</span>
           );
         })}
         {series.map((s, si) => {
@@ -947,10 +949,10 @@ export function ScatterChart({
   return (
     <div className={`flex w-full flex-col gap-3 ${className}`}>
       <div className="grid grid-cols-[auto_1fr] grid-rows-[auto_auto]">
-        <div aria-hidden className="relative w-12 pr-2 text-right text-tiny text-ink-3 tabular-nums">
+        <div aria-hidden className="relative w-14 pr-2 text-right text-caption text-ink-3 tabular-nums">
           {yTicks.map((v) => <span key={v} className="absolute right-2 leading-none" style={{ top: `${100 - (v / maxY) * 100}%`, transform: `translateY(-${100 - (v / maxY) * 100}%)` }}>{formatY(v)}</span>)}
         </div>
-        <div className="relative" style={{ height }} onMouseLeave={() => { hide(); setCross(null); }}>
+        <div className="relative" style={{ height: dense(height) }} onMouseLeave={() => { hide(); setCross(null); }}>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" role="img" aria-label={`${yLabel} against ${xLabel}. ${points.map((p) => `${p.name}: ${formatX(p.x)}, ${formatY(p.y)}${p.size !== undefined ? `, ${sizeLabel} ${p.size}` : ""}`).join(". ")}`}>
             {yTicks.map((v) => <line key={`h${v}`} x1="0" x2="100" y1={100 - (v / maxY) * 100} y2={100 - (v / maxY) * 100} className="stroke-chart-track" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />)}
             {xTicks.map((v) => <line key={`v${v}`} x1={(v / maxX) * 100} x2={(v / maxX) * 100} y1="0" y2="100" className="stroke-chart-track" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />)}
@@ -993,9 +995,9 @@ export function ScatterChart({
           <ChartTip tip={tip} />
         </div>
         <span />
-        <div aria-hidden className="relative mt-2 h-4">
+        <div aria-hidden className="relative mt-2 h-5">
           {xTicks.map((v) => (
-            <span key={v} className={`absolute top-0 text-tiny text-ink-3 tabular-nums ${v === 0 ? "" : v === maxX ? "-translate-x-full" : "-translate-x-1/2"}`} style={{ left: `${(v / maxX) * 100}%` }}>{formatX(v)}</span>
+            <span key={v} className={`absolute top-0 text-caption text-ink-3 tabular-nums ${v === 0 ? "" : v === maxX ? "-translate-x-full" : "-translate-x-1/2"}`} style={{ left: `${(v / maxX) * 100}%` }}>{formatX(v)}</span>
           ))}
         </div>
       </div>
@@ -1116,10 +1118,10 @@ export function ActivityCalendar({
           {/* month names sit on the first column of the month they start in */}
           {Array.from({ length: weeks }, (_, col) => {
             const m = months.find((x) => x.col === col);
-            return <span key={col} aria-hidden className="relative h-4 text-tiny text-ink-3">{m && <span className="absolute left-0 whitespace-nowrap">{m.name}</span>}</span>;
+            return <span key={col} aria-hidden className="relative h-5 text-caption text-ink-3">{m && <span className="absolute left-0 whitespace-nowrap">{m.name}</span>}</span>;
           })}
           {Array.from({ length: 7 }, (_, row) => (
-            <span key={`d${row}`} aria-hidden className="self-center pr-1.5 text-right text-tiny leading-none text-ink-3" style={{ gridColumn: 1, gridRow: row + 2 }}>{row % 2 === 0 ? dayNames[row] : ""}</span>
+            <span key={`d${row}`} aria-hidden className="self-center pr-1.5 text-right text-caption leading-none text-ink-3" style={{ gridColumn: 1, gridRow: row + 2 }}>{row % 2 === 0 ? dayNames[row] : ""}</span>
           ))}
           {cells.map((c, i) => {
             const col = Math.floor(i / 7), row = i % 7;
@@ -1138,7 +1140,7 @@ export function ActivityCalendar({
         </div>
         <ChartTip tip={tip} />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-tiny text-ink-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-caption text-ink-3">
         <span>{format(sum)} in the last {weeks === 52 ? "year" : `${weeks} weeks`}</span>
         <span aria-hidden className="flex items-center gap-1">Less
           {LEVEL_CLASS.map((cls, i) => <span key={i} className={`size-2.5 rounded-[2px] ${cls}`} />)}
@@ -1185,13 +1187,13 @@ export function ShareBar({
         <div aria-hidden className="flex">
           {parts.map((p, i) => (
             <span key={`${p.name}-${i}`} className="flex min-w-0 flex-col gap-1 pr-2" style={{ width: `${shares[i]}%` }}>
-              <span className="truncate text-small text-ink-3"><span className="font-medium text-ink-2">{format(shares[i])}</span> {p.name}</span>
+              <span className="truncate text-caption text-ink-3"><span className="font-medium text-ink-2">{format(shares[i])}</span> {p.name}</span>
               <span className="h-1.5 w-px bg-ink-3" />
             </span>
           ))}
         </div>
       )}
-      <div role="group" aria-label={parts.map((p, i) => `${p.name} ${format(shares[i])}`).join(", ")} className="flex w-full gap-0.5 overflow-hidden rounded-control" style={{ height }}>
+      <div role="group" aria-label={parts.map((p, i) => `${p.name} ${format(shares[i])}`).join(", ")} className="flex w-full gap-0.5 overflow-hidden rounded-control" style={{ height: dense(height) }}>
         {parts.map((p, i) => {
           const tone = toneOf(p.color, i);
           const text = `${p.name} · ${format(shares[i])}`;
@@ -1340,7 +1342,7 @@ export function MiniBars({
     ) : bar(i, v, top);
   return (
     <div className={`flex w-full flex-col gap-2 ${className}`}>
-      <div role="img" aria-label={values.map((v, i) => bar(i, v, split?.[i] ?? 0)).join("; ")} className="relative flex w-full items-end justify-between gap-1.5" style={{ height }} onMouseLeave={hide}>
+      <div role="img" aria-label={values.map((v, i) => bar(i, v, split?.[i] ?? 0)).join("; ")} className="relative flex w-full items-end justify-between gap-1.5" style={{ height: dense(height) }} onMouseLeave={hide}>
         {values.map((v, i) => {
           const top = split?.[i] ?? 0;
           return (
@@ -1369,8 +1371,8 @@ export function MiniBars({
       </div>
       {legend && split && (
         <div className="flex flex-wrap gap-x-3 gap-y-1">
-          <span className="flex items-center gap-1.5 text-tiny text-ink-3"><span className={`size-1.5 rounded-full ${SERIES_BG[color]}`} />{names[0]}</span>
-          <span className="flex items-center gap-1.5 text-tiny text-ink-3"><span className={`size-1.5 rounded-full ${SERIES_BG[second]}`} />{names[1]}</span>
+          <span className="flex items-center gap-1.5 text-caption text-ink-3"><span className={`size-1.5 rounded-full ${SERIES_BG[color]}`} />{names[0]}</span>
+          <span className="flex items-center gap-1.5 text-caption text-ink-3"><span className={`size-1.5 rounded-full ${SERIES_BG[second]}`} />{names[1]}</span>
         </div>
       )}
     </div>
@@ -1453,7 +1455,7 @@ export function Gauge({
       </svg>
       <div className="absolute inset-x-0 top-[38%] text-center">
         <p className="text-display-lg font-semibold text-ink">{drawing ? <CountUp value={Math.round(p)} /> : Math.round(p)}%</p>
-        <p className="mt-1 text-small text-ink-3">{label}</p>
+        <p className="mx-auto mt-1 max-w-28 text-caption leading-snug text-pretty text-ink-3">{label}</p>
       </div>
     </div>
   );
@@ -1508,8 +1510,8 @@ export function BarList({
         const leader = i === 0;
         return (
           <div key={`${item.label}-${i}`} className="flex items-center gap-3">
-            {rank && <span className="w-4 shrink-0 text-right text-tiny text-ink-3 tabular-nums">{i + 1}</span>}
-            <span className={`w-28 shrink-0 truncate text-caption sm:w-36 ${leader ? "font-medium text-ink" : "text-ink-2"}`} title={item.label}>
+            {rank && <span className="w-4 shrink-0 text-right text-caption text-ink-3 tabular-nums">{i + 1}</span>}
+            <span className={`w-28 shrink-0 truncate text-body sm:w-36 ${leader ? "font-medium text-ink" : "text-ink-2"}`} title={item.label}>
               {item.label}
             </span>
             <div className={`relative h-2.5 min-w-0 flex-1 rounded-sm ${axis ? "" : "overflow-hidden bg-chart-track"}`}>
@@ -1526,7 +1528,7 @@ export function BarList({
                 }}
               />
             </div>
-            <span className="w-14 shrink-0 text-right text-caption font-semibold text-ink tabular-nums">{format(item.value)}</span>
+            <span className="w-14 shrink-0 text-right text-body font-semibold text-ink tabular-nums">{format(item.value)}</span>
           </div>
         );
       })}
@@ -1534,9 +1536,9 @@ export function BarList({
         <div aria-hidden className="flex items-center gap-3">
           {rank && <span className="w-4 shrink-0" />}
           <span className="w-28 shrink-0 sm:w-36" />
-          <div className="relative h-4 min-w-0 flex-1">
+          <div className="relative h-5 min-w-0 flex-1">
             {ticks.map((t) => (
-              <span key={t} className={`absolute top-0 text-tiny text-ink-3 tabular-nums ${t === 0 ? "" : t === 1 ? "-translate-x-full" : "-translate-x-1/2"}`} style={{ left: `${t * 100}%` }}>{format(ceiling * t)}</span>
+              <span key={t} className={`absolute top-0 text-caption text-ink-3 tabular-nums ${t === 0 ? "" : t === 1 ? "-translate-x-full" : "-translate-x-1/2"}`} style={{ left: `${t * 100}%` }}>{format(ceiling * t)}</span>
             ))}
           </div>
           <span className="w-14 shrink-0" />

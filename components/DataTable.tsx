@@ -112,19 +112,19 @@ export function DataTable<T extends { id: string }>({
     <div className={`flex w-full flex-col rounded-card bg-surface shadow-card ${className}`}>
       {toolbar && <div className="flex flex-wrap items-center gap-2 border-b border-line p-4">{toolbar}</div>}
       <div role="region" aria-label={`${label}, scrollable`} tabIndex={0} className="overflow-x-auto rounded-b-card">
-        <table className="w-full border-collapse text-caption">
+        <table className="w-full border-collapse text-body">
           <thead>
             <tr className="border-b border-line">
               {selectable && <th scope="col" className="w-10 px-4 py-3">{box(allOn, someOn, toggleAll, allOn ? "Deselect all rows" : "Select all rows")}</th>}
               {columns.map((c) => (
-                <th key={c.key} scope="col" style={{ width: c.width }} className={`px-4 py-3 text-small font-medium whitespace-nowrap text-ink-3 ${ALIGN[c.align ?? "start"]}`}>{c.header}</th>
+                <th key={c.key} scope="col" style={{ width: c.width }} className={`px-4 py-3 text-caption font-medium whitespace-nowrap text-ink-3 ${ALIGN[c.align ?? "start"]}`}>{c.header}</th>
               ))}
-              {actions && <th scope="col" className="px-4 py-3 text-right text-small font-medium text-ink-3">Actions</th>}
+              {actions && <th scope="col" className="px-4 py-3 text-right text-caption font-medium text-ink-3">Actions</th>}
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={columns.length + (selectable ? 1 : 0) + (actions ? 1 : 0)} className="p-0">{typeof empty === "string" ? <p className="px-4 py-10 text-center text-caption text-ink-2">{empty}</p> : empty}</td></tr>
+              <tr><td colSpan={columns.length + (selectable ? 1 : 0) + (actions ? 1 : 0)} className="p-0">{typeof empty === "string" ? <p className="px-4 py-10 text-center text-body text-ink-2">{empty}</p> : empty}</td></tr>
             )}
             {rows.map((row) => {
               const on = picked.includes(row.id);
@@ -150,7 +150,7 @@ export function DataTable<T extends { id: string }>({
       </div>
       {pageSize && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
-          <span className="text-caption text-ink-3 tabular-nums">Showing {from} to {to} of {count} entries</span>
+          <span className="text-body text-ink-2 tabular-nums">Showing {from} to {to} of {count} entries</span>
           {pageCount > 1 && <div className="ml-auto flex"><Pagination pageCount={pageCount} page={current} onChange={setPage} /></div>}
         </div>
       )}
@@ -165,8 +165,8 @@ export function PersonCell({ name, detail, src, kind }: { name: string; detail?:
     <span className="flex min-w-0 items-center gap-3">
       <Avatar name={name} src={src} kind={kind} size="lg" />
       <span className="min-w-0">
-        <span className="block truncate text-caption font-medium text-ink">{name}</span>
-        {detail && <span className="block truncate text-small text-ink-3">{detail}</span>}
+        <span className="block truncate text-body font-medium text-ink">{name}</span>
+        {detail && <span className="block truncate text-caption text-ink-3">{detail}</span>}
       </span>
     </span>
   );
@@ -178,8 +178,8 @@ export function IconCell({ icon, tile, name, detail }: { icon?: IconName; tile?:
     <span className="flex min-w-0 items-center gap-3">
       {tile ?? (icon && <IconTile icon={icon} />)}
       <span className="min-w-0">
-        <span className="block truncate text-caption font-medium text-ink">{name}</span>
-        {detail && <span className="block truncate text-small text-ink-3">{detail}</span>}
+        <span className="block truncate text-body font-medium text-ink">{name}</span>
+        {detail && <span className="block truncate text-caption text-ink-3">{detail}</span>}
       </span>
     </span>
   );
@@ -190,9 +190,9 @@ export function ProgressCell({ value, max = 100, label }: { value: number; max?:
   const pct = max === 0 ? 0 : Math.round((value / max) * 100);
   return (
     <span className="flex items-center gap-2.5">
-      <span className="w-9 shrink-0 text-right text-small text-ink-3 tabular-nums">{pct}%</span>
+      <span className="w-9 shrink-0 text-right text-caption text-ink-3 tabular-nums">{pct}%</span>
       <Progress value={value} max={max} label={label} tone="ink" className="min-w-16 flex-1" />
-      <span className="shrink-0 text-caption text-ink tabular-nums">{value}/{max}</span>
+      <span className="shrink-0 text-body text-ink tabular-nums">{value}/{max}</span>
     </span>
   );
 }
@@ -200,7 +200,7 @@ export function ProgressCell({ value, max = 100, label }: { value: number; max?:
 /* A number with the icon that says what it counts: 14 people, 23 lessons. */
 export function CountCell({ icon, value, label }: { icon: IconName; value: number | string; label: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-caption text-ink tabular-nums" aria-label={`${value} ${label}`}>
+    <span className="inline-flex items-center gap-1.5 text-body text-ink tabular-nums" aria-label={`${value} ${label}`}>
       <Icon name={icon} size={15} strokeWidth={2} className="text-ink-3" />
       {value}
     </span>

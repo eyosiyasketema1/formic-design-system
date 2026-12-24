@@ -13,7 +13,7 @@ Formic AI Design System is an independent open-source project by Eyosiyas Ketema
 - Composition intelligence: a brief before every screen, four registers (text, balanced, analytical, visual), an admission test for every element, and `scripts/compose_check.py` to catch the tells (AGENTS.md → Composition intelligence)
 - Tokens only: no hardcoded colors, sizes, radii, shadows, or easings
 - WCAG AA verified by script across every mode and palette
-- Flat elevation (hairline borders, no drop shadows), one easing curve
+- Flat elevation (soft fills instead of borders, no drop shadows), one easing curve
 - Two peer dependencies: React and Phosphor icons
 
 ---
@@ -30,7 +30,7 @@ Formic is vendored, not published to npm: you copy the files into your project a
 npx formicai init && npm run dev
 ```
 
-Then open your AI tool in that folder and paste one of the three test prompts on the page it opens (a dashboard, a course registration form, a settings page). (`--new my-app` still works when you want the installer to create the folder.)
+Then open that folder in your AI tool and say what you want to build, in your own words. The rules are already in the project. (`--new my-app` still works when you want the installer to create the folder.)
 
 ### 2. By hand
 
@@ -94,15 +94,15 @@ Light is the default everywhere. Dark is opt in:
 
 Palettes are token overrides: `data-palette="sage | twilight | clay | ocean"` (default is paper). Two more global scales work the same way: `data-radius="sharp | rounded | full"` (or any pixel value through `formic.config.json`, see the customizer), `data-corners="round"` for circular instead of squircle corners, `data-controls="pill"` for capsule buttons and inputs with cards left alone, `cardRadius` in the config for a card corner of its own, and `data-size="comfortable | spacious"`. For a runtime brand color, call `setAccent("#7c3aed")` from `components/theme.ts`, which derives AA-passing light and dark variants; `setAccent(null)` reverts.
 
-All of these choices, plus the avatar fallback, the sidebar's first variant and chart motion, live in one file: `formic.config.json`. Make them at [formicai.dev/customize](https://formicai.dev/customize) (light and dark side by side), copy the block it gives you into your AI tool, or edit the file and run `python3 src/formic/scripts/apply_config.py`. It fits the accent for both modes, writes the `data-*` attributes on `<html>` and the component defaults in `components/config.ts`. Re-running the installer keeps the file and re-applies it.
+All of these choices, plus the avatar fallback, the sidebar's first variant and chart motion, live in one file: `formic.config.json`. Make them at [formicai.dev/customize](https://formicai.dev/customize) (pick what to change, one thing at a time), copy the block it gives you into your AI tool, or edit the file and run `python3 src/formic/scripts/apply_config.py`. It fits the accent for both modes, writes the `data-*` attributes on `<html>` and the component defaults in `components/config.ts`. Re-running the installer keeps the file and re-applies it.
 
 ---
 
 ## Components
 
-**Conversation:** ChatThread, MessageBubble, StreamingText, PromptBar, ChatComposer, Markdown, CodeBlock, SelectionActions, ApprovalCard, ApprovalFlow, AskUserQuestions, InsightCards, RecommendationCard, ContextCards, ModelSelector, ContextMeter, Terminal, ImageResult + ImageResults, Sources + InlineCitation, ChatApp
+**Conversation:** ChatThread, MessageBubble, StreamingText, PromptBar, ChatComposer, Markdown, CodeBlock, SelectionActions, ApprovalCard, ApprovalFlow, AskUserQuestions, InsightCards, RecommendationCard, ModelSelector, ContextMeter, Terminal, ImageResult + ImageResults, Sources + InlineCitation, ChatApp
 
-**Feedback and agents:** NotificationList, EmptyState, ThinkingIndicator, ThinkingState, TaskRows, ToolChips, ToolCall, LoadingState, Progress, Skeleton, Alert, Toast
+**Feedback and agents:** NotificationList, EmptyState, ThinkingIndicator, ThinkingState, TaskRows, ToolCall, LoadingState, Progress, Skeleton, Alert, Toast
 
 **Forms:** Field, Input, Textarea, Select, Combobox, TagInput, Switch, Checkbox, FilterBar, Slider, RangeSlider, OTPInput, FileDropzone, DatePicker, DateRangePicker, Calendar, ColorPicker, InputCopy, InputGroup
 
@@ -112,7 +112,7 @@ All of these choices, plus the avatar fallback, the sidebar's first variant and 
 
 **Data and structure:** SplitPane, FileTree, DataTable, RecordsTable, FilterTable, DiffTable, Accordion, Steps, Timeline, CardGroup + Card parts (cards.tsx)
 
-**Navigation and shell:** AppShell, AppSidebar, ProjectSidebar, TopBar, SidebarNav, CommandPalette, Tabs, Pagination, Breadcrumbs, Menubar, SearchList
+**Navigation and shell:** AppShell, AppSidebar, ProjectSidebar, TopBar, SidebarNav, CommandPalette, Tabs, Pagination, Breadcrumbs, Menubar
 
 **Brand** (`components/brand.tsx`, `components/brand-logos.tsx`): FormicMark, BrandIcon (81 monochrome marks), BrandLogo (101 real full-colour logos)
 
@@ -142,9 +142,7 @@ It puts the system into `src/formic/` (the base by default: tokens, styles, the 
 @import "./formic/styles/formic.css";   /* tokens, palettes, Tailwind bridge, component sheets */
 ```
 
-**3. Restart your tool and name the system in the first prompt:**
-
-> Use Formic (src/formic). Read AGENTS.md first and follow its procedure. Then build …
+**3. Restart your tool** so it reads the new rules, then say what you want in your own words. If it ever ignores them, start with: Use Formic (src/formic) and read AGENTS.md first.
 
 **4. Check the result.** Formic output imports from `src/formic/components` and uses `text-ink`, `bg-surface`, `text-caption`, `rounded-card`. Generic output has hex colours, `text-sm`, `bg-gray-100`, `shadow-lg`, `font-bold`. If you get the second kind, paste `AGENTS.md` into the chat and ask for a redo.
 
@@ -176,7 +174,7 @@ skills/          the same SKILL.md in the layout `npx skills add` reads (mirrore
 scripts/         qa_check.py (the QA gate), check_sri.py, set_accent.py (brand colour → both modes), apply_config.py (formic.config.json → tokens, html attributes, component defaults)
 .github/         CI workflow, PR template, issue forms
 preview.html     standalone gallery, opens in any browser with no build
-index.html       the landing page
+index.html       forwards to preview.html (the retired landing page is still in it)
 CONTRIBUTING.md  how to contribute
 CLAUDE.md        the design rules and QA workflow
 AGENTS.md        instructions for AI tools consuming the system

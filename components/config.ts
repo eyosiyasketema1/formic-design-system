@@ -14,7 +14,7 @@ export type FormicConfig = {
    *  (DiceBear notionists, generated from the name), or a placeholder
    *  photo (pravatar, picked by the name) until real photos exist */
   avatar: "initials" | "doodle" | "photo";
-  /** which of the three rails on the Sidebar page the app is built on:
+  /** which of the three rails on the AppShell page the app is built on:
    *  full (AppSidebar, sections with sub-menus, collapse in the header),
    *  inset (ProjectSidebar, the page a surface card beside it) or
    *  edge (ProjectSidebar with a hairline edge, the page flat beside it) or

@@ -21,8 +21,9 @@ edited by hand. Every key is optional; a missing key keeps the system default.
       "type":    "base",           base | lg | xl   (the type ramp: 14, 15 or 16px base)
       "theme":   "light",          light | dark   (the app's starting theme)
       "avatar":  "initials",       initials | doodle | photo   (people without a src)
-      "sidebar": "full",           full | inset | edge | topbar   (the rails on the Sidebar page; topbar = the full rail plus a TopBar)
+      "sidebar": "full",           full | inset | edge | topbar   (the rails on the AppShell page; topbar = the full rail plus a TopBar)
       "sidebarState": "expanded",  expanded | rail       (full: expanded or icon rail; inset / edge: shown or hidden)
+      "sidebarLines": true,        the lines a rail draws (its edge, header, user row); false leaves the fill alone
       "font":    "Urbanist",       a face from the approved Google list (below)
       "layout":  "full",           full | medium | compact   (edge to edge, 80rem, or 64rem)
       "motion":  true              charts animate in
@@ -34,7 +35,7 @@ What it writes, deterministically:
               styles/tokens.css, each fitted to AA for its own surfaces
   font     -> --font-sans in styles/tokens.css and the Google Fonts @import in
               styles/fonts.css (the gallery's <link> tags in the repo)
-  palette, radius, size, type, theme, layout
+  palette, radius, size, type, theme, layout, sidebarLines
            -> data-* attributes on the <html> tag of the app's index.html
               (the nearest index.html with a #root above the formic folder).
               Inside the design-system repo there is no app, so this step is
@@ -74,6 +75,7 @@ DEFAULTS = {
     "avatar": "initials",
     "sidebar": "full",
     "sidebarState": "expanded",
+    "sidebarLines": True,
     "font": "Urbanist",
     "layout": "full",
     "motion": True,
@@ -204,8 +206,9 @@ def load(path):
         raise SystemExit(f"{path}: cardRadius must be auto or a number of pixels from 0 to 32 (got {cfg['cardRadius']!r})")
     if isinstance(cfg["cardRadius"], float):
         cfg["cardRadius"] = int(round(cfg["cardRadius"]))
-    if not isinstance(cfg["motion"], bool):
-        raise SystemExit(f"{path}: motion must be true or false")
+    for k in ("motion", "sidebarLines"):
+        if not isinstance(cfg[k], bool):
+            raise SystemExit(f"{path}: {k} must be true or false")
     if cfg["accent"] is not None:
         set_accent.hex_to_rgb(cfg["accent"])  # validates
     if cfg["palette"] == "custom":
@@ -245,7 +248,7 @@ def write_preview_mirrors(cfg):
     src = path.read_text()
     fc = f'const FORMIC_CONFIG = {{ avatar: "{cfg["avatar"]}", sidebar: "{cfg["sidebar"]}", sidebarState: "{cfg["sidebarState"]}", motion: {"true" if cfg["motion"] else "false"} }};'
     cz = (f'const CZ_DEFAULTS = {{ accent: "{(cfg["accent"] or DEFAULTS_ACCENT).lower()}", palette: "{cfg["palette"]}", paletteColor: "{(cfg["paletteColor"] or cfg["accent"] or DEFAULTS_ACCENT).lower()}", radius: {cfg["radius"] if isinstance(cfg["radius"], int) else json.dumps(cfg["radius"])}, cardRadius: {cfg["cardRadius"] if isinstance(cfg["cardRadius"], int) else json.dumps(cfg["cardRadius"])}, corners: "{cfg["corners"]}", controls: "{cfg["controls"]}", '
-          f'size: "{cfg["size"]}", type: "{cfg["type"]}", theme: "{cfg["theme"]}", avatar: "{cfg["avatar"]}", sidebar: "{cfg["sidebar"]}", sidebarState: "{cfg["sidebarState"]}", '
+          f'size: "{cfg["size"]}", type: "{cfg["type"]}", theme: "{cfg["theme"]}", avatar: "{cfg["avatar"]}", sidebar: "{cfg["sidebar"]}", sidebarState: "{cfg["sidebarState"]}", sidebarLines: {"true" if cfg["sidebarLines"] else "false"}, '
           f'font: "{cfg["font"]}", layout: "{cfg["layout"]}", motion: {"true" if cfg["motion"] else "false"} }};')
     new, n1 = re.subn(r"const FORMIC_CONFIG = \{[^}]*\};", fc, src, count=1)
     new, n2 = re.subn(r"const CZ_DEFAULTS = \{[^}]*\};", cz, new, count=1)
@@ -276,7 +279,7 @@ def write_html_attrs(path, cfg):
     if not m:
         raise SystemExit(f"{path}: no <html> tag")
     attrs = m.group(1)
-    attrs = re.sub(r'\s+data-(theme|palette|radius|corners|controls|size|type|layout)="[^"]*"', "", attrs)
+    attrs = re.sub(r'\s+data-(theme|palette|radius|corners|controls|size|type|layout|sidebar-lines)="[^"]*"', "", attrs)
     add = []
     if cfg["theme"] == "dark":
         add.append('data-theme="dark"')
@@ -296,6 +299,8 @@ def write_html_attrs(path, cfg):
         add.append(f'data-type="{cfg["type"]}"')
     if cfg["layout"] != "full":
         add.append(f'data-layout="{cfg["layout"]}"')
+    if not cfg["sidebarLines"]:
+        add.append('data-sidebar-lines="off"')
     tag = "<html" + attrs.rstrip() + ("" if not add else " " + " ".join(add)) + ">"
     new = src[: m.start()] + tag + src[m.end():]
     if new != src:
@@ -414,7 +419,7 @@ def main():
 
     # html attributes
     idx = app_index()
-    attrs = [f"{k}={cfg[k]}" for k in ("theme", "palette", "radius", "corners", "controls", "size", "type", "layout")]
+    attrs = [f"{k}={cfg[k]}" for k in ("theme", "palette", "radius", "corners", "controls", "size", "type", "layout")] + [f"sidebarLines={str(cfg['sidebarLines']).lower()}"]
     if idx:
         added = write_html_attrs(idx, cfg)
         print(f"  html     {', '.join(attrs)} -> <html {' '.join(added) if added else '(defaults, no attributes)'}> in {idx.name}")

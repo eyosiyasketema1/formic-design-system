@@ -29,8 +29,8 @@ These are the system's spine, and changes to them are a judgement call rather th
 
 - **Design tokens** — colors, the type ramp, radii, spacing, easing
 - **The rules in `CLAUDE.md`** themselves
-- **Control metrics** — the 24/32/36/40 height scale and its padding relationship
-- **Elevation and motion philosophy** — flat borders, one easing curve
+- **Control metrics** — the 24/32/40/44 height scale and its padding relationship
+- **Elevation and motion philosophy** — soft fills instead of borders, one easing curve
 - **Adding a dependency.** The answer is almost certainly no. Two peer dependencies is a feature.
 
 A PR that changes these without a prior issue will likely be asked to become an issue first. That is not a rejection of the idea, just of the order.
@@ -91,7 +91,7 @@ Glow ring: match the card's squircle corner
 - Hardcoded values where a token exists
 - A new dependency
 - `font-bold`, arbitrary `tracking-[...]`, `text-[14px]`, a `cubic-bezier()` literal — the gate catches all of these
-- Drop shadows. Elevation here is hairline borders, and the shadow tokens are 1px rings by design
+- Drop shadows. Containers are told apart by fill, and the shadow tokens are flat by design
 - A component change not mirrored into `preview.html`
 - Reformatting or restyling unrelated files alongside a real change
 

@@ -280,6 +280,7 @@ export default function PromptBar({
     return () => clearTimeout(t);
   }, [listening]);
   /* Move wrapped text above the controls, then grow to a compact maximum. */
+  const layoutFlips = useRef({ key: "", count: 0 });
   useLayoutEffect(() => {
     const input = inputRef.current;
     const controls = controlsRef.current;
@@ -292,7 +293,13 @@ export default function PromptBar({
     /* a narrow container (a phone, a side panel) cannot hold a usable inline
        input next to the model button, so the input takes its own row */
     const needsFullWidth = draft.includes("\n") || inlineInputWidth < 120 || measure.offsetWidth + 8 > inlineInputWidth;
-    if (needsFullWidth !== expanded) {
+    /* the two layouts can measure differently (styles still loading, a parent
+       that shrinks to fit), so one text at one size may switch out and back
+       once; without the limit the two answers chase each other forever */
+    const key = `${viewport}|${draft}`;
+    if (layoutFlips.current.key !== key) layoutFlips.current = { key, count: 0 };
+    if (needsFullWidth !== expanded && layoutFlips.current.count < 2) {
+      layoutFlips.current.count += 1;
       setExpanded(needsFullWidth);
     }
     const minHeight = 28;
@@ -393,7 +400,7 @@ export default function PromptBar({
           {/* single gliding highlight — appears once a row is hovered */}
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-x-1 rounded-sm bg-hover"
+            className="pointer-events-none absolute inset-x-1 nested-corner bg-hover"
             style={{
               top: rowBox?.top ?? 0,
               height: rowBox?.height ?? 0,
@@ -414,7 +421,7 @@ export default function PromptBar({
                   setActive(i);
                   setEngaged(true);
                 }}
-                className="relative z-10 flex h-9 w-full items-center rounded-sm"
+                className="relative z-10 flex h-9 w-full items-center nested-corner"
               >
                 <button
                   type="button"
@@ -427,17 +434,17 @@ export default function PromptBar({
                       {source.brand ? BRANDS[source.brand] : <Icon name={source.glyph ?? "clip"} size={15} strokeWidth={1.8} />}
                     </span>
                   )}
-                  <span className="shrink-0 text-caption font-medium text-ink">
+                  <span className="shrink-0 text-body font-medium text-ink">
                     {row.name}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-small text-ink-3">{row.desc}</span>
+                  <span className="min-w-0 flex-1 truncate text-caption text-ink-3">{row.desc}</span>
                 </button>
                 {source?.connect && (
                   <button
                     type="button"
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => setConnected((current) => !current)}
-                    className={`shrink-0 pr-2 pl-1 text-small font-medium transition-colors duration-150 ${
+                    className={`shrink-0 pr-2 pl-1 text-caption font-medium transition-colors duration-150 ${
                       connected ? "text-green" : "text-accent hover:underline"
                     }`}
                   >
@@ -448,11 +455,11 @@ export default function PromptBar({
             );
           })}
           {rows.length === 0 && (
-            <div className="flex h-9 items-center px-2 text-small text-ink-3">
+            <div className="flex h-9 items-center px-2 text-caption text-ink-3">
               No matches for “{query}”
             </div>
           )}
-          <div className="mt-1 border-t border-line px-2 pt-1.5 pb-1 text-tiny text-ink-3">
+          <div className="mt-1 border-t border-line px-2 pt-1.5 pb-1 text-caption text-ink-3">
             {menu === "at" ? "Type to search sources & files" : "Type to search commands"}
           </div>
         </div>
@@ -467,7 +474,7 @@ export default function PromptBar({
           {/* single gliding highlight — floats to the hovered / selected row */}
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-x-1 rounded-sm bg-hover"
+            className="pointer-events-none absolute inset-x-1 nested-corner bg-hover"
             style={{
               top: modelBox?.top ?? 0,
               height: modelBox?.height ?? 0,
@@ -489,10 +496,10 @@ export default function PromptBar({
                 selectModel(m);
                 inputRef.current?.focus();
               }}
-              className="relative z-10 flex h-7.5 w-full items-center gap-2 rounded-sm px-2 text-left"
+              className="relative z-10 flex h-7.5 w-full items-center gap-2 nested-corner px-2 text-left"
             >
-              <span className="min-w-0 flex-1 truncate text-caption font-medium text-ink">{m.name}</span>
-              <span className="shrink-0 text-tiny text-ink-3">{m.tag}</span>
+              <span className="min-w-0 flex-1 truncate text-body font-medium text-ink">{m.name}</span>
+              <span className="shrink-0 text-caption text-ink-3">{m.tag}</span>
               <span className={`shrink-0 text-ink ${m.key === model.key ? "" : "invisible"}`}>
                 <Icon name="check" size={13} strokeWidth={2.5} />
               </span>
@@ -502,7 +509,7 @@ export default function PromptBar({
       )}
       {/* ── composer ───────────────────────────────────── */}
       <div
-        className={`relative isolate flex flex-col overflow-hidden border border-line bg-surface shadow-card transition-[border-color,border-radius] duration-150 focus-within:border-line-strong ${
+        className={`corner-tight relative isolate flex flex-col overflow-hidden field-fill border border-transparent bg-surface transition-[border-color,border-radius] duration-150 focus-within:border-ink ${
           tall ? "gap-2.5 p-3.5" : "gap-1.5 p-1.5"
         } ${
           pill ? (attachments.length > 0 || wide ? "rounded-capsule" : "rounded-full") : tall ? "rounded-capsule" : "rounded-card"
@@ -522,10 +529,10 @@ export default function PromptBar({
         {queued.length > 0 && (
           <ul aria-label="Queued messages" className={`flex flex-col gap-0.5 pt-0.5 ${pill ? "px-1" : "px-0.5"}`}>
             {queued.map((text, i) => (
-              <li key={`${i}-${text}`} className="group/queued flex h-7 items-center gap-2 rounded-control px-2 text-caption text-ink-2 transition-colors duration-150 hover:bg-hover" style={{ animation: "pop-in 200ms var(--ease-out-quint) both" }}>
+              <li key={`${i}-${text}`} className="group/queued flex h-7 items-center gap-2 rounded-control px-2 text-body text-ink-2 transition-colors duration-150 hover:bg-hover" style={{ animation: "pop-in 200ms var(--ease-out-quint) both" }}>
                 <Icon name="clock" size={13} strokeWidth={2} className="shrink-0 text-ink-3" />
                 <span className="min-w-0 flex-1 truncate">{text}</span>
-                <span className="font-mono text-micro text-ink-3">queued</span>
+                <span className="font-mono text-caption text-ink-3">queued</span>
                 <button
                   type="button"
                   aria-label={`Edit queued message: ${text}`}
@@ -551,7 +558,7 @@ export default function PromptBar({
             {attachments.map((file, i) => (
               <span
                 key={`${file}-${i}`}
-                className={`flex h-6.5 items-center gap-1.5 bg-field py-1 pr-1 pl-1.5 text-tiny text-ink-2 shadow-hairline ${
+                className={`flex h-6.5 items-center gap-1.5 bg-field py-1 pr-1 pl-1.5 text-caption text-ink-2 shadow-hairline ${
                   pill ? "rounded-full" : "rounded-chip"
                 }`}
                 style={{ animation: "pop-in 200ms var(--ease-out-quint) both" }}
@@ -661,7 +668,7 @@ export default function PromptBar({
               setPlusOpen(false);
               setModelOpen((current) => !current);
             }}
-            className={`flex h-7 shrink-0 items-center gap-1 px-1.5 text-small font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink ${
+            className={`flex h-7 shrink-0 items-center gap-1 px-1.5 text-caption font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink ${
               pill ? "rounded-full" : "rounded-control"
             } ${wide ? "col-start-2 row-start-2 justify-self-start" : "col-start-3 row-start-1"}`}
           >
@@ -724,7 +731,7 @@ export default function PromptBar({
                   tabIndex={-1}
                   onMouseEnter={() => setSugAt(i)}
                   onClick={() => fill(text)}
-                  className={`flex h-7 w-full items-center gap-2 rounded-control px-2 text-left text-caption transition-colors duration-150 ${sugAt === i ? "bg-hover text-ink" : "text-ink-2 hover:bg-hover hover:text-ink"}`}
+                  className={`flex h-7 w-full items-center gap-2 rounded-control px-2 text-left text-body transition-colors duration-150 ${sugAt === i ? "bg-hover text-ink" : "text-ink-2 hover:bg-hover hover:text-ink"}`}
                 >
                   <Icon name="sparkles" size={13} strokeWidth={2} className="shrink-0 text-ink-3" />
                   <span className="min-w-0 flex-1 truncate">{text}</span>

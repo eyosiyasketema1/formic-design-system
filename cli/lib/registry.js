@@ -61,7 +61,7 @@ export async function isPro(name) {
    which is the item that was asked for) and npm dependencies. Pro items
    carry `pro: true`. `onRefused(name, err)` decides what a refused Pro item
    does: return true to leave it out (update does), otherwise it throws. */
-export async function resolve(names, { onRefused } = {}) {
+export async function resolve(names, { onRefused, onMissing } = {}) {
   const items = new Map();
   const order = [];
   const skipped = [];
@@ -69,7 +69,10 @@ export async function resolve(names, { onRefused } = {}) {
     if (items.has(name) || skipped.some((s) => s.name === name)) return;
     let it = await fetchItem(name);
     if (!it) {
-      if (!(await proNames()).includes(name)) die(`no item named "${name}" in the registry`);
+      if (!(await proNames()).includes(name)) {
+        if (onMissing && names.includes(name) && onMissing(name)) return;
+        die(`no item named "${name}" in the registry`);
+      }
       try { it = await fetchProItem(name); }
       catch (e) {
         if (e instanceof ProRefused && onRefused && onRefused(name, e)) { skipped.push({ name, error: e }); return; }
@@ -124,6 +127,10 @@ export function readLock(cwd, dir) {
 
 /* a lock from what was just resolved; files whose content on disk differs
    from the registry were kept by the person, so their hash is left out */
+/* components that left the free registry, and what does the same job; an app
+   that has one keeps its file, `update` just stops looking for it */
+export const RETIRED = { "tool-chips": "tool-call", "context-cards": "sources", "search-list": "command-palette" };
+
 export function lockFrom(previous, resolved, version, cwd) {
   const lock = { version, registry: BASE, items: { ...(previous?.items ?? {}) }, files: { ...(previous?.files ?? {}) } };
   for (const [name, it] of resolved.items) if (name !== ALL_ITEM) lock.items[name] = it.pro ? { version: it.meta?.formic?.version ?? version, pro: true } : it.meta?.formic?.version ?? version;

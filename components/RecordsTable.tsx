@@ -14,11 +14,11 @@ type Strength = "strong" | "weak" | "veryweak" | "none";
 type SortKey = "name" | "last" | "strength";
 type ColumnKey = "company" | "categories" | "last" | "strength" | "links" | "ai";
 const DEFAULT_COLUMN_WIDTHS: Record<ColumnKey, number> = {
-  company: 270,
-  categories: 275,
+  company: 300,
+  categories: 290,
   last: 190,
   strength: 210,
-  links: 175,
+  links: 200,
   ai: 240,
 };
 const STRENGTH: Record<Strength, { label: string; color: string; rank: number }> = {
@@ -284,7 +284,7 @@ function HeaderCell({ label, icon, sortKey, sort, onSort, onResizeStart, resizin
 function ConfigRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="relative flex h-8 items-center justify-between">
-      <span className="text-body text-ink-3">{label}</span>
+      <span className="text-body text-ink-2">{label}</span>
       {children}
     </div>
   );
@@ -307,7 +307,7 @@ function ConfigPicker({
       className="absolute right-0 top-[30px] z-30 w-[210px] rounded-md bg-surface p-1.5 shadow-overlay"
       style={{ animation: "pop-in 140ms var(--ease-out-quint) both", transformOrigin: "top right" }}
     >
-      <div className="px-2 pb-1 pt-0.5 text-tiny font-medium text-ink-3">{label}</div>
+      <div className="px-2 pb-1 pt-0.5 text-caption font-medium text-ink-3">{label}</div>
       <GlideMenu className="flex flex-col gap-px">
         {options.map((option) => (
           <button
@@ -317,7 +317,7 @@ function ConfigPicker({
             role="menuitemradio"
             aria-checked={selected === option.label}
             onClick={() => onSelect(option.label)}
-            className="relative z-10 flex h-8 w-full items-center gap-1.5 rounded-control px-1.5 text-left text-body font-medium text-ink"
+            className="relative z-10 flex h-8 w-full items-center gap-1.5 nested-corner [--nest-p:calc(var(--spacing)*1.5)] px-1.5 text-left text-body font-medium text-ink"
           >
             <span className="flex size-4 shrink-0 items-center justify-center text-ink-2">{option.icon}</span>
             <span className="min-w-0 flex-1 truncate">{option.label}</span>
@@ -346,7 +346,7 @@ function InputPicker({
       className="absolute right-0 top-[30px] z-30 w-[220px] rounded-md bg-surface p-1.5 shadow-overlay"
       style={{ animation: "pop-in 140ms var(--ease-out-quint) both", transformOrigin: "top right" }}
     >
-      <div className="px-2 pb-1 pt-0.5 text-tiny font-medium text-ink-3">Use values from</div>
+      <div className="px-2 pb-1 pt-0.5 text-caption font-medium text-ink-3">Use values from</div>
       <GlideMenu className="flex flex-col gap-px">
         {options.map((option) => {
           const checked = selected.includes(option);
@@ -358,9 +358,9 @@ function InputPicker({
               role="menuitemcheckbox"
               aria-checked={checked}
               onClick={() => onToggle(option)}
-              className="relative z-10 flex h-8 w-full items-center gap-1.5 rounded-control px-1.5 text-left text-body font-medium text-ink"
+              className="relative z-10 flex h-8 w-full items-center gap-1.5 nested-corner [--nest-p:calc(var(--spacing)*1.5)] px-1.5 text-left text-body font-medium text-ink"
             >
-              <span className={`flex size-4 shrink-0 items-center justify-center rounded-[5px] border ${checked ? "border-accent bg-accent text-canvas" : "border-line-strong text-transparent"}`}>
+              <span className={`flex size-4 shrink-0 items-center justify-center rounded-[5px] border ${checked ? "border-accent bg-accent text-canvas" : "border-line-control text-transparent"}`}>
                 <Glyph size={11} strokeWidth={2.4}><path d="m5 12 4 4L19 6" /></Glyph>
               </span>
               <span className="min-w-0 flex-1 truncate">{option}</span>
@@ -552,7 +552,7 @@ export default function RecordsTable({
   return (
     <div className={`records-shell${fill ? " is-fill" : ""}`}>
       <div
-        className="records-scroll"
+        className="records-scroll bg-surface shadow-card"
         tabIndex={0}
         aria-label="Companies table. Scroll horizontally and vertically to view all columns and records."
         onScroll={() => {
@@ -753,7 +753,7 @@ export default function RecordsTable({
               </button>
             </span>
             {groundingHelpOpen && (
-              <div className="absolute right-0 top-[30px] z-30 w-[230px] rounded-md px-3 py-2.5 text-small leading-relaxed shadow-overlay" style={{ color: "var(--tooltip-fg)", background: "var(--tooltip-bg)" }} role="status">
+              <div className="absolute right-0 top-[30px] z-30 w-[230px] rounded-md px-3 py-2.5 text-caption leading-relaxed shadow-overlay" style={{ color: "var(--tooltip-fg)", background: "var(--tooltip-bg)" }} role="status">
                 Grounding lets the model verify generated values against connected sources.
               </div>
             )}
@@ -769,9 +769,9 @@ export default function RecordsTable({
               {selectedInputs.length ? (
                 <span className="flex min-w-0 items-center gap-1">
                   {selectedInputs.slice(0, 2).map((input) => (
-                    <span key={input} className="max-w-[92px] truncate rounded-[5px] bg-accent-tint px-1.5 py-0.5 text-small font-medium text-accent">{input}</span>
+                    <span key={input} className="max-w-[92px] truncate rounded-[5px] bg-accent-tint px-1.5 py-0.5 text-caption font-medium text-accent">{input}</span>
                   ))}
-                  {selectedInputs.length > 2 && <span className="text-tiny font-medium text-ink-3">+{selectedInputs.length - 2}</span>}
+                  {selectedInputs.length > 2 && <span className="text-caption font-medium text-ink-3">+{selectedInputs.length - 2}</span>}
                 </span>
               ) : (
                 <span>Select inputs</span>
@@ -793,7 +793,7 @@ export default function RecordsTable({
             )}
           </ConfigRow>
           {/* prompt — @-mention chips inline. Quiet field focus per the
-             house rule: hairline strengthens, no accent ring. */}
+             house rule: the edge turns ink, no accent ring. */}
           <div
             contentEditable
             suppressContentEditableWarning
@@ -801,12 +801,12 @@ export default function RecordsTable({
             aria-label={`${prop.col} calculation prompt`}
             aria-multiline="true"
             spellCheck
-            className="mt-2 min-h-[88px] cursor-text rounded-md bg-inset p-3 text-body leading-relaxed shadow-hairline outline-none transition-[box-shadow] duration-150 focus:shadow-[0_0_0_1px_var(--line-strong)]"
+            className="mt-2 min-h-[88px] cursor-text rounded-md field-fill border border-transparent bg-surface p-3 text-body leading-relaxed outline-none transition-colors duration-150 focus:border-ink"
           >
             {meta.prompt ? (
               <span className="text-ink">
                 {meta.prompt.before}
-                {meta.prompt.chip && <span contentEditable={false} className="rounded-[5px] bg-accent-tint px-1.5 py-0.5 text-small font-medium text-accent">{meta.prompt.chip}</span>}
+                {meta.prompt.chip && <span contentEditable={false} className="rounded-[5px] bg-accent-tint px-1.5 py-0.5 text-caption font-medium text-accent">{meta.prompt.chip}</span>}
                 {meta.prompt.after}
               </span>
             ) : (
@@ -820,7 +820,7 @@ export default function RecordsTable({
               setCalc({ col: prop.col, resolved: 0 });
               setProp(null);
             }}
-            className="mt-2.5 flex h-9 w-full items-center justify-center gap-2 rounded-control text-caption font-medium text-ink shadow-btn transition-[background-color,transform] duration-150 hover:bg-hover active:scale-[0.98] disabled:opacity-60"
+            className="mt-2.5 flex h-10 w-full items-center justify-center gap-2 rounded-control bg-surface text-body font-medium text-ink shadow-btn transition-[background-color,transform] duration-150 hover:bg-hover active:scale-[0.98] disabled:opacity-60"
           >
             <Glyph size={14} strokeWidth={1.9}><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" /></Glyph>
             Go calculate
@@ -870,7 +870,7 @@ export default function RecordsTable({
           </GlideMenu>
           {moreSettingsOpen && (
             <div className="mt-2 border-t border-line pt-2" style={{ animation: "fade-up 160ms var(--ease-out-quint) both" }}>
-              <div className="pb-1 text-tiny font-medium text-ink-3">Behavior</div>
+              <div className="pb-1 text-caption font-medium text-ink-3">Behavior</div>
               <ConfigRow label="Required value">
                 <Switch size="sm" label="Required value" on={advancedSettings.required} onToggle={() => setAdvancedSettings((current) => ({ ...current, required: !current.required }))} />
               </ConfigRow>
@@ -891,7 +891,7 @@ export default function RecordsTable({
           className="fixed z-50 w-[260px] rounded-card bg-surface p-1.5 shadow-overlay"
           style={{ top: addOpen.y, left: addOpen.x, animation: "pop-in 160ms var(--ease-out-quint) both", transformOrigin: "top left" }}
         >
-          <div className="px-2 pb-1 pt-1 text-small font-medium text-ink-3">New property</div>
+          <div className="px-2 pb-1 pt-1 text-caption font-medium text-ink-3">New property</div>
           <GlideMenu className="flex flex-col gap-px">
             {NEW_PROPERTY_TYPES.map((type) => (
               <button
@@ -904,7 +904,7 @@ export default function RecordsTable({
                   setAiAdded(true);
                   setPendingOpenAi(true);
                 }}
-                className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-control px-2 text-left text-body text-ink"
+                className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left text-body text-ink"
               >
                 <span className="text-ink-2"><Glyph size={15}>{TYPE_GLYPHS[type]}</Glyph></span>
                 {type}
@@ -920,7 +920,7 @@ export default function RecordsTable({
           className="fixed z-50 w-[220px] rounded-card bg-surface p-1.5 shadow-overlay"
           style={{ top: tableMenuOpen.y, left: tableMenuOpen.x, animation: "pop-in 160ms var(--ease-out-quint) both", transformOrigin: "top right" }}
         >
-          <div className="px-2 pb-1 pt-1 text-small font-medium text-ink-3">Table options</div>
+          <div className="px-2 pb-1 pt-1 text-caption font-medium text-ink-3">Table options</div>
           <GlideMenu className="flex flex-col gap-px">
           <button
             data-menu-row
@@ -930,7 +930,7 @@ export default function RecordsTable({
               setTableMenuOpen(null);
               setAddOpen({ x: Math.min(position.x, window.innerWidth - 276), y: position.y });
             }}
-            className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-control px-2 text-left text-body text-ink"
+            className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left text-body text-ink"
           >
             <span className="text-ink-2"><Glyph size={15} strokeWidth={2}><path d="M12 5v14M5 12h14" /></Glyph></span>
             Add property
@@ -942,7 +942,7 @@ export default function RecordsTable({
               setColumnWidths({ company: 220, categories: 220, last: 155, strength: 180, links: 160, ai: 200 });
               setTableMenuOpen(null);
             }}
-            className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-control px-2 text-left text-body text-ink"
+            className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left text-body text-ink"
           >
             <span className="text-ink-2"><Glyph size={15}><path d="M4 8h16M7 4 3 8l4 4M17 4l4 4-4 4M4 16h16" /></Glyph></span>
             Compact columns
@@ -954,7 +954,7 @@ export default function RecordsTable({
               setColumnWidths({ ...(initialColumnWidthsRef.current ?? DEFAULT_COLUMN_WIDTHS) });
               setTableMenuOpen(null);
             }}
-            className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-control px-2 text-left text-body text-ink"
+            className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left text-body text-ink"
           >
             <span className="text-ink-2"><Glyph size={15}><path d="M3 12a9 9 0 1 0 3-6.7M3 4v6h6" /></Glyph></span>
             Reset column widths
@@ -967,7 +967,7 @@ export default function RecordsTable({
               setSelected(new Set());
               setTableMenuOpen(null);
             }}
-            className="relative z-10 flex h-9 w-full items-center gap-2.5 rounded-control px-2 text-left text-body text-ink"
+            className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left text-body text-ink"
           >
             <span className="text-ink-2"><Glyph size={15}><path d="M5 5l14 14M19 5 5 19" /></Glyph></span>
             Clear selection

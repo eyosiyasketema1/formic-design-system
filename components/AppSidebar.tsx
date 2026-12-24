@@ -195,7 +195,7 @@ export default function AppSidebar({
       >
         <Icon name={item.icon} size={16} strokeWidth={2} className="shrink-0" />
         {!rail && <span className="min-w-0 flex-1 truncate text-left text-body font-medium">{item.label}</span>}
-        {!rail && item.count && <span className="shrink-0 text-small font-medium text-ink-3 tabular-nums">{item.count}</span>}
+        {!rail && item.count && <span className="shrink-0 text-caption font-medium text-ink-3 tabular-nums">{item.count}</span>}
         {!rail && group && (
           <Icon name="chevron" size={14} strokeWidth={2} className={`shrink-0 text-ink-3 transition-transform duration-150 ${expanded ? "rotate-180" : ""}`} />
         )}
@@ -209,7 +209,7 @@ export default function AppSidebar({
         <Disclosure open={expanded} duration={220}>
           {/* children sit on a hairline that starts under the parent's icon,
               so the indent reads as hierarchy rather than a second list */}
-          <div className="mt-0.5 ml-4.5 flex flex-col gap-0.5 border-l border-line pl-3">
+          <div className="mt-0.5 ml-4.5 flex flex-col gap-0.5 border-l border-sidebar-line pl-3">
             {item.children!.map((child) => {
               const childOn = child.key === current;
               return (
@@ -221,8 +221,8 @@ export default function AppSidebar({
                   onClick={() => pick(child.key)}
                   className={`relative z-10 flex h-8 w-full items-center gap-2 rounded-control px-2 transition-colors duration-150 ${childOn ? "bg-hover-2 text-ink" : "text-ink-2 hover:text-ink"}`}
                 >
-                  <span className="min-w-0 flex-1 truncate text-left text-caption font-medium">{child.label}</span>
-                  {child.count && <span className="shrink-0 text-small text-ink-3 tabular-nums">{child.count}</span>}
+                  <span className="min-w-0 flex-1 truncate text-left text-body font-medium">{child.label}</span>
+                  {child.count && <span className="shrink-0 text-caption text-ink-3 tabular-nums">{child.count}</span>}
                 </button>
               );
             })}
@@ -238,17 +238,17 @@ export default function AppSidebar({
     <aside
       aria-label="Primary"
       data-variant={mode}
-      className={`flex h-full shrink-0 flex-col border-r border-line bg-sidebar transition-[width] duration-300 ${rail ? "w-14" : "w-60"} ${className}`}
+      className={`flex h-full shrink-0 flex-col border-r border-sidebar-line bg-sidebar transition-[width] duration-300 ${rail ? "w-14" : "w-(--rail-width,15rem)"} ${className}`}
       style={{ transitionTimingFunction: "var(--ease-out-quint)" }}
     >
       {/* Header: workspace mark, and the collapse / expand control in the
           same place in both variants, so the eye knows where to go back. */}
-      <div className={`flex shrink-0 ${rail ? (header === "bar" ? "h-14 items-center justify-center" : "flex-col items-center gap-1 py-2.5") : "h-14 items-center gap-2 px-3"} ${header === "bar" ? "border-b border-line" : ""}`}>
+      <div className={`flex shrink-0 ${rail ? (header === "bar" ? "h-14 items-center justify-center" : "flex-col items-center gap-1 py-2.5") : "h-14 items-center gap-2 px-3"} ${header === "bar" ? "border-b border-sidebar-line" : ""}`}>
         {/* with a bar header the collapsed rail shows only the way back; the mark returns with the name */}
         {!(rail && header === "bar") && (workspace.logo ? (
           <span className="flex size-7 shrink-0 items-center justify-center">{workspace.logo}</span>
         ) : (
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-ink text-small font-semibold text-canvas">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-ink text-caption font-semibold text-canvas">
             {workspace.monogram ?? workspace.name.slice(0, 1)}
           </span>
         ))}
@@ -256,12 +256,12 @@ export default function AppSidebar({
         {canFlip && (
           rail ? (
             <Tooltip label="Expand sidebar">
-              <IconButton label="Expand sidebar" onClick={flip} className={header === "bar" ? "size-8 rounded-control bg-surface text-ink-2 shadow-btn hover:bg-hover hover:text-ink" : "size-9 text-ink-3 hover:bg-hover-2 hover:text-ink"}>
+              <IconButton label="Expand sidebar" onClick={flip} size={header === "bar" ? "md" : "xs"} className={header === "bar" ? "bg-surface text-ink-2 shadow-btn hover:bg-hover hover:text-ink" : "size-9 text-ink-3 hover:bg-hover-2 hover:text-ink"}>
                 <Icon name={header === "bar" ? "chevron-right" : "sidebar"} size={15} strokeWidth={2} className={header === "bar" ? "" : "rotate-180"} />
               </IconButton>
             </Tooltip>
           ) : (
-            <IconButton label="Collapse sidebar" onClick={flip} className={header === "bar" ? "size-8 rounded-control bg-surface text-ink-2 shadow-btn hover:bg-hover hover:text-ink" : "text-ink-3 hover:bg-hover-2 hover:text-ink"}>
+            <IconButton label="Collapse sidebar" onClick={flip} size={header === "bar" ? "md" : "xs"} className={header === "bar" ? "bg-surface text-ink-2 shadow-btn hover:bg-hover hover:text-ink" : "text-ink-3 hover:bg-hover-2 hover:text-ink"}>
               <Icon name={header === "bar" ? "chevron-left" : "sidebar"} size={15} strokeWidth={2} />
             </IconButton>
           )
@@ -272,9 +272,9 @@ export default function AppSidebar({
         {sections.map((section, si) => (
           <div key={section.title ?? si} className={si ? "mt-4" : ""}>
             {section.title && !rail && (
-              <p className="mb-1 px-2.5 text-micro font-medium tracking-wide text-ink-3 uppercase">{section.title}</p>
+              <p className="mb-1 px-2.5 text-caption font-medium text-ink-3">{section.title}</p>
             )}
-            {section.title && rail && si > 0 && <div className="mx-2 mb-2 border-t border-line" />}
+            {section.title && rail && si > 0 && <div className="mx-2 mb-2 border-t border-sidebar-line" />}
             <GlideMenu className="flex flex-col gap-0.5" highlightClassName={rail ? "left-1/2 w-9 -translate-x-1/2 rounded-control bg-hover" : "inset-x-0 rounded-control bg-hover"}>
               {section.items.map(row)}
             </GlideMenu>
@@ -286,8 +286,8 @@ export default function AppSidebar({
       {rail && flyout && flyoutItem?.children && (
         <Popover id={flyoutId} role="menu" x={flyout.x} top={flyout.top} className="w-52" onClose={() => setFlyout(null)}>
           <div className="p-1.5">
-            <p className="px-2 pb-1 pt-1 text-micro font-medium tracking-wide text-ink-3 uppercase">{flyoutItem.label}</p>
-            <GlideMenu className="flex flex-col gap-0.5" highlightClassName="inset-x-0 rounded-sm bg-hover">
+            <p className="px-2 pb-1 pt-1 text-caption font-medium text-ink-3">{flyoutItem.label}</p>
+            <GlideMenu className="flex flex-col gap-0.5" highlightClassName="inset-x-0 nested-corner [--nest-p:calc(var(--spacing)*1.5)] bg-hover">
               {flyoutItem.children.map((child) => {
                 const childOn = child.key === current;
                 return (
@@ -298,10 +298,10 @@ export default function AppSidebar({
                     data-menu-row
                     aria-current={childOn ? "page" : undefined}
                     onClick={() => pick(child.key)}
-                    className={`relative z-10 flex h-8 w-full items-center gap-2 rounded-sm px-2 text-left transition-colors duration-150 ${childOn ? "bg-hover-2 text-ink" : "text-ink-2 hover:text-ink"}`}
+                    className={`relative z-10 flex h-8 w-full items-center gap-2 nested-corner [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left transition-colors duration-150 ${childOn ? "bg-hover-2 text-ink" : "text-ink-2 hover:text-ink"}`}
                   >
-                    <span className="min-w-0 flex-1 truncate text-caption font-medium">{child.label}</span>
-                    {child.count && <span className="shrink-0 text-small text-ink-3 tabular-nums">{child.count}</span>}
+                    <span className="min-w-0 flex-1 truncate text-body font-medium">{child.label}</span>
+                    {child.count && <span className="shrink-0 text-caption text-ink-3 tabular-nums">{child.count}</span>}
                   </button>
                 );
               })}
@@ -310,14 +310,14 @@ export default function AppSidebar({
         </Popover>
       )}
 
-      <div className={`mt-auto shrink-0 border-t border-line ${rail ? "flex flex-col items-center py-2" : "p-2.5"}`}>
+      <div className={`mt-auto shrink-0 border-t border-sidebar-line empty:hidden ${rail ? "flex flex-col items-center py-2" : "p-2.5"}`}>
         {footer !== undefined ? footer : user && (
           rail ? (
             <>
               {themeButton}
               <Tooltip label={user.name}>
                 <button type="button" aria-label={user.name} className="flex size-9 items-center justify-center rounded-control hover:bg-hover-2">
-                  <Avatar name={user.name} src={user.src} kind={user.kind} doodle={user.doodle} size="sm" />
+                  <Avatar name={user.name} src={user.src} kind={user.kind} doodle={user.doodle} size="sm" className="nested-corner [--nest-r:var(--radius-control)]" />
                 </button>
               </Tooltip>
             </>
@@ -326,8 +326,8 @@ export default function AppSidebar({
               <button type="button" className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-control px-2 text-left hover:bg-hover-2">
                 <Avatar name={user.name} src={user.src} kind={user.kind} doodle={user.doodle} size="sm" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-caption font-medium text-ink">{user.name}</span>
-                  {user.detail && <span className="block truncate text-small text-ink-3">{user.detail}</span>}
+                  <span className="block truncate text-body font-medium text-ink">{user.name}</span>
+                  {user.detail && <span className="block truncate text-caption text-ink-3">{user.detail}</span>}
                 </span>
                 <Icon name="ellipsis" size={14} strokeWidth={2} className="shrink-0 text-ink-3" />
               </button>

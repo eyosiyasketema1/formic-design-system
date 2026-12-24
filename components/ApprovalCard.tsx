@@ -95,7 +95,7 @@ export default function ApprovalCard({
   };
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="rounded-control bg-surface px-3 py-2 text-caption font-medium text-ink shadow-btn transition-colors duration-150 hover:bg-hover">
+      <button type="button" onClick={() => setOpen(true)} className="rounded-control bg-surface px-3 py-2 text-body font-medium text-ink shadow-btn transition-colors duration-150 hover:bg-hover">
         Open approval
       </button>
     );
@@ -104,14 +104,14 @@ export default function ApprovalCard({
   if (sent) {
     return (
       <div className="flex w-full max-w-80 items-center gap-3" style={{ animation: "pop-in 260ms var(--ease-out-quint) both" }}>
-        <Badge tone="green" free className="py-1 pr-2.5 pl-1 text-caption">
+        <Badge tone="green" free className="py-1 pr-2.5 pl-1 text-body">
           <span className="flex size-4.5 items-center justify-center rounded-full bg-green text-canvas">
             <Icon name="check" size={11} strokeWidth={3} />
           </span>
           Answers sent
         </Badge>
         {resettable && (
-          <button type="button" onClick={reset} className="text-small font-medium text-ink-3 transition-colors duration-150 hover:text-ink">
+          <button type="button" onClick={reset} className="text-caption font-medium text-ink-3 transition-colors duration-150 hover:text-ink">
             Start over
           </button>
         )}
@@ -151,8 +151,7 @@ export default function ApprovalCard({
                   </button>
                 );
               })}
-              <label className="-mx-1.5 flex items-center gap-2 rounded-control px-1.5 py-1 transition-colors duration-150 focus-within:bg-hover hover:bg-hover">
-                <span aria-hidden="true" className="size-4 shrink-0" />
+              <label className="primitive-field corner-smooth mt-1 flex h-10 items-center rounded-control border border-transparent bg-surface px-3">
                 <input
                   value={custom[qi] ?? ""}
                   onChange={(event) => {
@@ -175,7 +174,7 @@ export default function ApprovalCard({
               aria-label="Previous"
               disabled={qi === 0 || sent}
               onClick={() => setQi((current) => Math.max(0, current - 1))}
-              className="flex size-6 items-center justify-center rounded-[5px] text-ink-3 transition-colors duration-150 enabled:hover:bg-hover enabled:hover:text-ink-2 disabled:opacity-35"
+              className="flex size-6 items-center justify-center nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*3)] text-ink-3 transition-colors duration-150 enabled:hover:bg-hover enabled:hover:text-ink-2 disabled:opacity-35"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
             </button>
@@ -204,7 +203,7 @@ export default function ApprovalCard({
               aria-label="Next"
               disabled={last || sent}
               onClick={() => setQi((current) => Math.min(questions.length - 1, current + 1))}
-              className="flex size-6 items-center justify-center rounded-[5px] text-ink-3 transition-colors duration-150 enabled:hover:bg-hover enabled:hover:text-ink-2 disabled:opacity-35"
+              className="flex size-6 items-center justify-center nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*3)] text-ink-3 transition-colors duration-150 enabled:hover:bg-hover enabled:hover:text-ink-2 disabled:opacity-35"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
             </button>

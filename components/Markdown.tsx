@@ -47,7 +47,7 @@ function renderInline(text: string, keyBase: string, sourcesMap?: Map<string, So
         nodes.push(<InlineCitation key={key()} source={effectiveSources} />);
       } else {
         nodes.push(
-          <span key={key()} className="align-super text-micro font-medium text-ink-3 leading-none px-0.5">
+          <span key={key()} className="align-super text-caption font-medium text-ink-3 leading-none px-0.5">
             {citation}
           </span>
         );
@@ -310,7 +310,7 @@ export default function Markdown({
                   <thead>
                     <tr className="border-b border-line">
                       {block.header.map((cell, cellIndex) => (
-                        <th key={cellIndex} className="primitive-table-cell text-small font-medium whitespace-nowrap text-ink-3">
+                        <th key={cellIndex} className="primitive-table-cell text-caption font-medium whitespace-nowrap text-ink-3">
                           {renderInline(cell, `${key}-h${cellIndex}`, sourcesMap)}
                         </th>
                       ))}

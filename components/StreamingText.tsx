@@ -50,7 +50,7 @@ function SourceChip({ source }: { source: Source }) {
       href={source.href}
       target="_blank"
       rel="noreferrer"
-      className="ml-0 mr-1 translate-y-[-1px] align-middle hover:bg-hover hover:text-ink"
+      className="-my-1 ml-0 mr-1 translate-y-[-1px] align-middle hover:bg-hover hover:text-ink"
       style={{ animation: "pop-in 250ms var(--ease-out-quint) both" }}
     >
       <img src={sourceImage(source)} alt="" className="source-avatar size-3 rounded-[3px]" />
@@ -134,7 +134,7 @@ export default function StreamingText({
           className="ml-1.5 flex items-center gap-1.5 rounded-sm px-1 py-0.5 text-left transition-colors duration-150 hover:bg-hover"
         >
           <AvatarStack srcs={sources.map(sourceImage)} />
-          <span className="text-small text-ink-2">{sourceCount ?? sources.length} sources</span>
+          <span className="text-caption text-ink-2">{sourceCount ?? sources.length} sources</span>
         </button>
       </div>
       <Disclosure open={done && sourcesOpen} innerClassName="overflow-hidden">
@@ -145,11 +145,11 @@ export default function StreamingText({
                 href={source.href}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 rounded-sm px-1.5 py-1 text-small text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink"
+                className="flex items-center gap-2 nested-corner px-1.5 py-1 text-caption text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink"
               >
                 <img src={sourceImage(source)} alt="" className="source-avatar size-4 rounded-[4px]" />
                 <span className="animated-underline">{source.name}</span>
-                <span className="ml-auto font-mono text-micro text-ink-3">{source.domain}</span>
+                <span className="ml-auto font-mono text-caption text-ink-3">{source.domain}</span>
               </a>
             ))}
           </div>
@@ -159,7 +159,7 @@ export default function StreamingText({
         className="mt-2.5 transition-opacity duration-400"
         style={{ opacity: done ? 1 : 0, pointerEvents: done ? "auto" : "none" }}
       >
-        <p className="text-small font-medium text-ink-2">Follow-ups</p>
+        <p className="text-caption font-medium text-ink-2">Follow-ups</p>
         <div className="mt-0.5 flex flex-col">
           {followUps.map((text, i) => (
             <button
@@ -167,7 +167,7 @@ export default function StreamingText({
               type="button"
               onClick={() => onFollowUp?.(text)}
               className="-mx-1.5 flex items-center gap-2 rounded-sm border-b border-line
-                px-1.5 py-1.5 text-left text-caption text-ink transition-colors
+                px-1.5 py-1.5 text-left text-body text-ink transition-colors
                 duration-150 hover:bg-hover-2"
               style={done ? fadeUp(i, { duration: 350, stagger: 90 }) : { opacity: 0 }}
             >

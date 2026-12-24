@@ -37,7 +37,7 @@ function SpinnerRing({ active, children }: { active?: boolean; children?: ReactN
           />
         )}
       </svg>
-      <span className="relative text-micro font-semibold tabular-nums text-ink">{children}</span>
+      <span className="relative text-caption font-semibold tabular-nums text-ink">{children}</span>
     </span>
   );
 }
@@ -164,7 +164,7 @@ export default function TaskRows({
               <span className="min-w-0 flex-1 truncate text-body font-medium text-ink">
                 {row.label}
               </span>
-              <span className="text-caption text-ink-2 tabular-nums">{row.amount}</span>
+              <span className="text-body text-ink-2 tabular-nums">{row.amount}</span>
               <span aria-live="polite" className="contents">{pillFor(row)}</span>
               <span
                 aria-hidden="true"
@@ -189,8 +189,8 @@ export default function TaskRows({
                           className="flex items-center justify-between"
                           style={open ? fadeUp(j, { stagger: 100, delay: 120 }) : undefined}
                         >
-                          <span className="text-small text-ink-2">{d.label}</span>
-                          <span className="font-mono text-tiny text-ink-3 tabular-nums">
+                          <span className="text-caption text-ink-2">{d.label}</span>
+                          <span className="font-mono text-caption text-ink-3 tabular-nums">
                             {d.meta}
                           </span>
                         </div>

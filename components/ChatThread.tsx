@@ -6,7 +6,7 @@ import { fadeUp, StreamCaret, StreamText } from "./primitives";
  * A conversation column: user messages as right-aligned
  * bubbles, assistant replies flat on the canvas. The final
  * assistant message streams in word by word — embed richer
- * replies (StreamingText, ToolChips, ApprovalCard) as
+ * replies (StreamingText, ToolCalls, AskUserQuestions) as
  * MessageBubble children in a real app.
  * ───────────────────────────────────────────────────────── */
 export type ChatRole = "user" | "assistant";

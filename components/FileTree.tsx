@@ -140,7 +140,7 @@ export default function FileTree({
               onClick={() => choose(row)}
               onFocus={() => setFocused(row.path)}
               onKeyDown={(event) => onKey(event, row, i)}
-              className={`corner-smooth flex h-7 w-full items-center gap-1.5 rounded-sm pr-2 text-left text-caption transition-colors duration-150 ${isSelected ? "bg-hover-2 font-medium text-ink" : "text-ink hover:bg-hover"} ${row.node.status === "deleted" ? "line-through decoration-ink-3" : ""}`}
+              className={`corner-smooth flex h-7 w-full items-center gap-1.5 rounded-control pr-2 text-left text-body transition-colors duration-150 ${isSelected ? "bg-hover-2 font-medium text-ink" : "text-ink hover:bg-hover"} ${row.node.status === "deleted" ? "line-through decoration-ink-3" : ""}`}
               style={{ paddingLeft: `${8 + row.depth * 16}px` }}
             >
               <span className="flex size-4 shrink-0 items-center justify-center text-ink-3">
@@ -148,7 +148,7 @@ export default function FileTree({
               </span>
               <Icon name={row.node.icon ?? (row.folder ? "folder" : fileIcon(row.node.name))} size={14} strokeWidth={1.8} className={`shrink-0 ${isSelected ? "text-ink" : "text-ink-2"}`} />
               <span className="min-w-0 flex-1 truncate">{row.node.name}</span>
-              {row.node.meta && <span className="shrink-0 font-mono text-tiny tabular-nums text-ink-3">{row.node.meta}</span>}
+              {row.node.meta && <span className="shrink-0 font-mono text-caption tabular-nums text-ink-3">{row.node.meta}</span>}
               {row.node.status && <span className={`size-1.5 shrink-0 rounded-full ${STATUS_DOT[row.node.status]}`} role="img" aria-label={STATUS_TEXT[row.node.status]} />}
             </button>
           </li>

@@ -170,13 +170,13 @@ export default function CommandPalette({
         </label>
         <ul id={listId} role="listbox" aria-labelledby={labelId} className="min-h-0 flex-1 overflow-y-auto p-2">
           {rows.length === 0 && (
-            <li className="px-3 py-8 text-center text-caption text-ink-2">{emptyLabel}{query.trim() ? <> &ldquo;{query.trim()}&rdquo;</> : null}</li>
+            <li className="px-3 py-8 text-center text-body text-ink-2">{emptyLabel}{query.trim() ? <> &ldquo;{query.trim()}&rdquo;</> : null}</li>
           )}
           {rows.map((row, i) => {
             const first = i === 0 || rows[i - 1].group.key !== row.group.key;
             return (
               <li key={`${row.group.key}-${row.item.key}`} role="presentation">
-                {first && <p className={`px-3 pb-1 text-micro font-medium tracking-wide text-ink-3 uppercase ${i === 0 ? "pt-1" : "pt-3"}`}>{row.group.label}</p>}
+                {first && <p className={`px-3 pb-1 text-caption font-medium text-ink-3 ${i === 0 ? "pt-1" : "pt-3"}`}>{row.group.label}</p>}
                 <div
                   id={`${listId}-${i}`}
                   role="option"
@@ -187,8 +187,8 @@ export default function CommandPalette({
                   className={`corner-smooth flex h-10 cursor-pointer items-center gap-3 rounded-control px-3 transition-colors duration-150 ${i === cursor ? "bg-hover-2 text-ink" : "text-ink-2"}`}
                 >
                   <Icon name={row.item.icon ?? "chevron-right"} size={15} strokeWidth={2} className={`shrink-0 ${i === cursor ? "text-ink" : "text-ink-3"}`} />
-                  <span className="min-w-0 flex-1 truncate text-caption font-medium text-ink">{row.item.label}</span>
-                  {row.item.hint && <span className="min-w-0 max-w-[40%] truncate text-small text-ink-3">{row.item.hint}</span>}
+                  <span className="min-w-0 flex-1 truncate text-body font-medium text-ink">{row.item.label}</span>
+                  {row.item.hint && <span className="min-w-0 max-w-[40%] truncate text-caption text-ink-3">{row.item.hint}</span>}
                   {row.item.keys ? <Shortcut keys={row.item.keys} /> : i === cursor ? <Shortcut keys={["↵"]} /> : null}
                 </div>
               </li>
@@ -196,7 +196,7 @@ export default function CommandPalette({
           })}
         </ul>
         {footer && (
-          <div className="flex shrink-0 items-center gap-5 border-t border-line px-4 py-2.5 text-small text-ink-3">
+          <div className="flex shrink-0 items-center gap-5 border-t border-line px-4 py-2.5 text-caption text-ink-3">
             <span className="flex items-center gap-2"><Shortcut keys={["↑", "↓"]} /> move</span>
             <span className="flex items-center gap-2"><Shortcut keys={["↵"]} /> open</span>
             <span className="flex items-center gap-2"><Shortcut keys={["Esc"]} /> close</span>

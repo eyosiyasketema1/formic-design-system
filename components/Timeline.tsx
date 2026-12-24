@@ -51,11 +51,11 @@ export default function Timeline({
               <div className="flex items-baseline justify-between gap-3">
                 <p className="min-w-0 truncate text-body font-medium text-ink">{item.title}</p>
                 {item.time && (
-                  <span className="shrink-0 font-mono text-micro text-ink-3">{item.time}</span>
+                  <span className="shrink-0 font-mono text-caption text-ink-3">{item.time}</span>
                 )}
               </div>
               {item.description && (
-                <p className="mt-0.5 text-caption leading-relaxed text-ink-2">{item.description}</p>
+                <p className="mt-0.5 text-body leading-relaxed text-ink-2">{item.description}</p>
               )}
             </div>
           </li>

@@ -81,8 +81,8 @@ function ToastCard({
         <Icon name={icon.name} size={16} strokeWidth={2} className={`mt-px shrink-0 ${icon.className}`} />
       )}
       <div className="min-w-0 flex-1">
-        <p className="text-caption font-medium text-ink">{item.title}</p>
-        {item.description && <p className="mt-0.5 text-small text-ink-2">{item.description}</p>}
+        <p className="text-body font-medium text-ink">{item.title}</p>
+        {item.description && <p className="mt-0.5 text-caption text-ink-2">{item.description}</p>}
         {item.action && (
           <button
             type="button"
@@ -90,7 +90,7 @@ function ToastCard({
               item.action?.onClick();
               onDismiss();
             }}
-            className="animated-underline mt-0.5 flex h-6 items-center text-small font-medium text-accent"
+            className="animated-underline mt-0.5 flex h-6 items-center text-caption font-medium text-accent"
           >
             {item.action.label}
           </button>

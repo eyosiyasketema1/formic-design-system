@@ -13,7 +13,7 @@ import { Icon, IconButton, Popover } from "./primitives";
  * here and by DateRangePicker (extraction rule: one copy).
  * ───────────────────────────────────────────────────────── */
 export type DatePickerSize = "sm" | "md";
-const PICKER_HEIGHTS: Record<DatePickerSize, string> = { sm: "h-8", md: "h-9" };
+const PICKER_HEIGHTS: Record<DatePickerSize, string> = { sm: "h-8", md: "h-10" };
 export function PickerField({
   triggerId,
   layerId,
@@ -78,7 +78,7 @@ export function PickerField({
             onOpen();
           }
         }}
-        className={`primitive-field flex w-full items-center gap-2 rounded-control border border-line bg-field px-3 text-left transition-opacity duration-150 disabled:opacity-60 ${PICKER_HEIGHTS[size]} ${clearable && label ? "pr-9" : ""}`}
+        className={`primitive-field flex w-full items-center gap-2 rounded-control border border-transparent bg-surface px-3 text-left transition-opacity duration-150 disabled:opacity-60 ${PICKER_HEIGHTS[size]} ${clearable && label ? "pr-9" : ""}`}
       >
         <Icon name="calendar" size={14} strokeWidth={2} className="shrink-0 text-ink-3" />
         <span className={`min-w-0 flex-1 truncate text-body ${label ? "text-ink" : "text-ink-3"}`}>

@@ -3,8 +3,8 @@
 The command line for the [Formic AI Design System](https://formicai.dev): a token-driven React + Tailwind v4 design system for AI product interfaces, vendored into your project as `src/formic/` so your AI coding tool builds on it.
 
 ```
-npx formicai init --new my-app     # a new app, ready for the first prompt
-npx formicai init                  # Formic into the project you are in
+npx formicai init --new my-app     # a new project
+npx formicai init                  # an existing project, from its folder
 ```
 
 Needs Node 20 or newer and python3 (the gates and the config script are Python). No dependencies of its own.
@@ -43,7 +43,7 @@ CLAUDE.md              a Formic section (appended if you have one)
 .git/hooks/pre-commit  both gates on the .tsx/.jsx files of each commit
 ```
 
-Only the base goes in by default: `src/formic/components` holds the shared modules (`primitives`, `hooks`, `config`, `brand`, `theme`, `doodle`) and every other component is one `npx formicai add <name>` away, which is what AGENTS.md, the skill and the welcome page's test prompts tell the agent to do. `npx formicai init --all` installs every component up front.
+Only the base goes in by default: `src/formic/components` holds the shared modules (`primitives`, `hooks`, `config`, `brand`, `theme`, `doodle`) and every other component is one `npx formicai add <name>` away, which is what AGENTS.md and the skill tell the agent to do. `npx formicai init --all` installs every component up front.
 
 ## Presets
 
@@ -116,8 +116,8 @@ The codemods are written on regexes and a small tokenizer in plain Node, so the 
 | `input` | `<input …/>` becomes `<Input …/>`; a `<label>` around it, or just before it with a matching `htmlFor`, becomes `<Field label="…">`; checkbox, radio, range, date and the rest get a todo naming the component |
 | `element` | a raw `<table>`, `<select>`, `<textarea>` or `<svg>` gets a todo naming the component (DataTable, Select, Textarea, Icon or charts) |
 | `palette` | `bg-white` / `bg-gray-50` → `bg-surface`, `bg-gray-100/200` → `bg-inset`, `bg-gray-900` / `bg-black` → `bg-ink`, `text-gray-900` → `text-ink`, `text-gray-500/600/700` → `text-ink-2`, `text-gray-400` → `text-ink-3`, `border-gray-200/300` → `border-line`, an accent hue (blue, indigo, violet, purple, pink, rose, sky, cyan, teal) at 500 to 700 → `bg-accent` (with `text-canvas` on the fill) / `text-accent`, red / green / amber → `text-red` / `text-green` / `text-orange` and `-tint` for the 50/100 washes, `hover:bg-gray-100` → `hover:bg-hover`, a darker hover on a fill → `hover:opacity-90`, `focus:` border and ring colours dropped (the shared focus rule), `dark:` variants dropped (tokens carry dark mode); anything else palette-coloured (gradients, rings, fills, opacity suffixes) is a todo |
-| `type` | `text-xs` → `text-small`, `text-sm` → `text-caption`, `text-base` → `text-body`, `text-lg` → `text-lead`, `text-xl` → `text-title`, `text-2xl` → `text-heading`, `text-3xl` → `text-display`, `text-4xl` → `text-display-lg`, larger → `text-display-xl`, `text-[Npx]` → the nearest step; `font-bold` / `extrabold` / `black` → `font-semibold`; `tracking-tighter` → `tracking-tight`, `tracking-wider` / `widest` → `tracking-wide` |
-| `shape` | `rounded` / `rounded-md` → `rounded-control`, `rounded-lg` → `rounded-md`, `rounded-xl` and up → `rounded-card` (sides kept: `rounded-t-lg` → `rounded-t-md`), `rounded-full` stays; `shadow` / `shadow-sm` … `shadow-2xl` → `shadow-card`, `drop-shadow-*` and `shadow-inner` removed; `h-screen` → `h-dvh` |
+| `type` | `text-xs` → `text-caption`, `text-sm` → `text-body`, `text-base` → `text-body`, `text-lg` → `text-lead`, `text-xl` → `text-title`, `text-2xl` → `text-heading`, `text-3xl` → `text-display`, `text-4xl` → `text-display-lg`, larger → `text-display-xl`, `text-[Npx]` → the nearest step; `font-bold` / `extrabold` / `black` → `font-semibold`; `tracking-tighter` → `tracking-tight`, `tracking-wider` / `widest` → `tracking-wide` |
+| `shape` | `rounded` / `rounded-md` → `rounded-control`, `rounded-lg` → `rounded-md`, `rounded-xl` and up → `rounded-card` (sides kept: `rounded-t-lg` → `rounded-t-md`), `rounded-full` stays; `shadow` / `shadow-sm` … `shadow-2xl` → `shadow-card`, `drop-shadow-*` and `shadow-inner` removed; a filled card loses its `border` and gets `shadow-card` (the fill marks it); `h-screen` → `h-dvh` |
 
 What stays for you: the table (DataTable), the select, the textarea, a toggle, the page's layout on `AppShell`. `formic_check` on the file lists it all, and `formicai gates` prints clean when the file is done.
 

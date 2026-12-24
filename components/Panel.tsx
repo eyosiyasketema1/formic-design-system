@@ -26,7 +26,7 @@ export default function Panel({
   title?: ReactNode;
   /** one line under the title, muted */
   caption?: ReactNode;
-  /** controls that act on this panel — a select, a segmented toggle, a button */
+  /** controls that act on this panel — a select, subtle Tabs, a button */
   actions?: ReactNode;
   children: ReactNode;
   /** `md` for a section, `lg` for a hero panel */
@@ -42,7 +42,7 @@ export default function Panel({
         <div className="flex shrink-0 items-start justify-between gap-3">
           <div className="min-w-0">
             {title && <h3 className="truncate text-body font-medium text-ink">{title}</h3>}
-            {caption && <p className="mt-0.5 text-caption text-ink-3">{caption}</p>}
+            {caption && <p className="mt-0.5 text-body text-ink-2">{caption}</p>}
           </div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </div>

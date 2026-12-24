@@ -38,9 +38,9 @@ const resolveEasing = () =>
     ? getComputedStyle(document.documentElement).getPropertyValue("--ease-out-quint").trim()
     : "") || "ease-out";
 const control =
-  "inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-small text-ink transition-[background-color,color,transform] duration-150 hover:bg-hover active:scale-[0.96]";
+  "inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-1.5 text-caption text-ink transition-[background-color,color,transform] sm:px-2 duration-150 hover:bg-hover active:scale-[0.96]";
 const primary =
-  "inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-ink px-2.5 text-caption text-canvas shadow-hairline transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.96]";
+  "inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-ink px-2 text-caption text-canvas shadow-hairline transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.96]";
 export default function SelectionActions({
   lead = DEFAULT_LEAD,
   selected = DEFAULT_SELECTED,
@@ -354,7 +354,7 @@ export default function SelectionActions({
                       }}
                       aria-label="Describe edits"
                       placeholder="Describe edits"
-                      className="h-7 w-full bg-transparent pr-2.5 pl-3 text-caption text-ink outline-none placeholder:text-ink-3"
+                      className="h-7 w-full bg-transparent pr-2.5 pl-3 text-body text-ink outline-none placeholder:text-ink-3"
                     />
                   </form>
                 </div>

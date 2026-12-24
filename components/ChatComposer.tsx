@@ -44,7 +44,7 @@ function ReplySection({
         ...fadeUp(0, { duration: 400 }),
       }}
     >
-      <div className="flex items-center gap-1 text-small leading-[1.3]">
+      <div className="flex items-center gap-1 text-caption leading-[1.3]">
         <span className="font-medium text-ink">{label}</span>
         <span className="text-ink-2">{sub}</span>
         <span className="text-ink">for {time}</span>
@@ -94,7 +94,7 @@ export default function ChatComposer({
     setPhase("sent");
   };
   return (
-    <Card className="flex h-[288px] w-full max-w-95 flex-col self-start">
+    <Card className="corner-tight flex h-[288px] w-full max-w-95 flex-col self-start">
       {/* header — tabs + actions */}
       <div className="flex shrink-0 items-center justify-between border-b border-line p-1.5">
         <div className="flex items-center">
@@ -104,7 +104,7 @@ export default function ChatComposer({
               type="button"
               aria-pressed={tab === item}
               onClick={() => setTab(item)}
-              className={`rounded-sm px-2 py-[3px] text-body text-ink transition-[background-color,opacity] duration-150 ${tab === item ? "bg-field" : "opacity-50 hover:opacity-75"}`}
+              className={`nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 py-[3px] text-body text-ink transition-[background-color,opacity] duration-150 ${tab === item ? "bg-field" : "opacity-50 hover:opacity-75"}`}
             >
               {item}
             </button>
@@ -112,7 +112,7 @@ export default function ChatComposer({
         </div>
         <div className="flex items-center gap-1">
           {HEADER_ACTIONS.map(({ name, label }) => (
-            <IconButton key={name} label={label} className="text-ink-3 hover:bg-hover hover:text-ink-2">
+            <IconButton key={name} label={label} className="nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] text-ink-3 hover:bg-hover hover:text-ink-2">
               <Icon name={name} size={15} strokeWidth={2} />
             </IconButton>
           ))}
@@ -148,7 +148,7 @@ export default function ChatComposer({
         <div
           role="presentation"
           onClick={() => inputRef.current?.focus()}
-          className="primitive-field flex cursor-text flex-col gap-2 rounded-control border border-line bg-field p-2.5"
+          className="primitive-field flex cursor-text flex-col gap-2 rounded-control border border-transparent bg-surface p-2.5"
         >
           <input
             ref={inputRef}
@@ -162,7 +162,7 @@ export default function ChatComposer({
             className="min-h-4.5 bg-transparent text-body leading-[1.4] text-ink outline-none placeholder:text-ink-3"
           />
           <div className="flex items-center justify-end">
-            <SendButton enabled={canSend} onClick={send} />
+            <SendButton enabled={canSend} onClick={send} className="nested-corner [--nest-r:var(--radius-control)] [--nest-p:calc(var(--spacing)*2.5)]" />
           </div>
         </div>
       </div>

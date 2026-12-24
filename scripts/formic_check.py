@@ -31,8 +31,8 @@ What it catches:
   formic     a file that renders JSX and imports nothing from src/formic
   shell      a page that mounts AppSidebar / ProjectSidebar / TopBar itself instead
              of AppShell, so the sidebar choice in the config cannot reach it
-  readable   text-nano in a muted ink, body copy in text-ink-3, text faded with
-             opacity: the three ways copy stops being readable
+  readable   body copy in text-ink-3, text faded with
+             opacity: the two ways copy stops being readable
 
 --inventory is for an existing app: it lists every UI file with its issue count
 and whether it imports Formic, worst first, so a migration can be planned and
@@ -64,12 +64,12 @@ LINE_RULES = [
     ("colour", re.compile(r"\b(?:bg|text|border|ring|fill|stroke|from|to|via|divide|outline|shadow)-" + PALETTE + r"-\d{2,3}\b"), "a Tailwind palette class; Formic colours are tokens: ink / ink-2 / ink-3, canvas / surface / field / inset / hover, line, accent, green / red / orange and their -tint"),
     ("colour", re.compile(r"\b(?:bg-white|bg-black|text-white|text-black|border-white|border-black)\b"), "white / black by name; use bg-surface or bg-canvas, text-ink, text-canvas on coloured fills, so dark mode and every palette keep contrast"),
     ("colour", re.compile(r"\btext-[\w-]*\b[^\"'`]*(?<![:\w-])opacity-(?:[1-7]0|5|25|75)\b|(?<![:\w-])opacity-(?:[1-7]0|5|25|75)\b[^\"'`]*\btext-"), "text faded with opacity; faded text is the unreadable kind. Say the hierarchy with text-ink-2 / text-ink-3 and the size ramp instead"),
-    ("type", re.compile(r"\btext-(?:xs|sm|base|lg|xl|[2-9]xl)\b"), "Tailwind's type sizes; the ramp is text-tiny / small / caption / body / lead / title / heading / display / display-lg / display-xl"),
+    ("type", re.compile(r"\btext-(?:xs|sm|base|lg|xl|[2-9]xl)\b"), "Tailwind's type sizes; the ramp is text-caption (13, the smallest) / body / lead / title / heading / display / display-lg / display-xl"),
     ("type", re.compile(r"\btext-\[\d"), "an arbitrary font size; the ramp is integer and fixed, pick the nearest step"),
     ("type", re.compile(r"\bfont-(?:bold|extrabold|black)\b"), "font-bold; font-semibold is the maximum, for titles, names and key values, font-medium is the working weight"),
     ("type", re.compile(r"\btracking-(?:\[|tighter\b|wider\b|widest\b)"), "an off-scale tracking; only tracking-tight and tracking-wide exist"),
     ("shape", re.compile(r"\brounded(?:-[trbl]{1,2})?-(?:xs|lg|xl|2xl|3xl|4xl)\b|\brounded-\[(?![1-5]px\])|\brounded(?:-[trbl]{1,2})?(?=[\s\"'`])"), "an off-scale radius; the scale is rounded-sm 6 / chip 7 / control 8 / md 10 / card 14 / capsule 22, rounded-full for circles (tiny optical radii of 1 to 5px may stay arbitrary), and the app's radius choice rewrites all of them"),
-    ("shape", re.compile(r"\bshadow-(?:sm|md|lg|xl|2xl|inner)\b|\bdrop-shadow|\bshadow-\["), "a drop shadow; elevation is a hairline: shadow-hairline, shadow-card, shadow-btn, shadow-overlay"),
+    ("shape", re.compile(r"\bshadow-(?:sm|md|lg|xl|2xl|inner)\b|\bdrop-shadow|\bshadow-\["), "a drop shadow; containers are told apart by fill: bg-surface with shadow-card, shadow-btn or shadow-overlay"),
     ("shape", re.compile(r"cubic-bezier\("), "a cubic-bezier literal; the one easing is var(--ease-out-quint)"),
     ("shape", re.compile(r"\b(?:w|max-w|min-w|h|min-h)-\[\d+px\]"), "a hardcoded pixel dimension on layout; roots are fluid (w-full plus a max-w-* cap) and heights come from content or the control scale"),
     ("shape", re.compile(r"\bh-screen\b"), "h-screen; app shells use h-dvh so mobile browser chrome does not clip the rail"),
@@ -79,7 +79,6 @@ LINE_RULES = [
     ("element", re.compile(r"<table\b"), "a raw <table>; use DataTable (columns, rows, selection, row actions, footer paging, empty state)"),
     ("element", re.compile(r"<svg\b"), "an inline <svg>; icons are <Icon name=…/> from primitives (Phosphor), charts come from charts.tsx"),
     ("import", re.compile(r"from\s+[\"'](?:lucide-react|@heroicons/|react-icons|@tabler/icons|@radix-ui|@mui/|antd|@chakra-ui|@headlessui|recharts|chart\.js|react-chartjs|victory|nivo|@nivo|framer-motion|motion/react|@shadcn|cmdk|vaul|sonner)"), "a second UI kit, icon set, chart or motion library; Formic ships all of these and a mix reads as two products"),
-    ("readable", re.compile(r"\btext-nano\b[^\"'`]*\btext-ink-(?:2|3)\b|\btext-ink-(?:2|3)\b[^\"'`]*\btext-nano\b"), "8px letters in a muted ink; text-nano is for the letters inside a mini badge, in text-canvas on a fill, never running copy"),
     ("readable", re.compile(r"(?<![:\w-])text-ink-3\b[^\"'`]*(?<![:\w-])(?:text-body|text-lead)\b|(?<![:\w-])(?:text-body|text-lead)\b[^\"'`]*(?<![:\w-])text-ink-3\b"), "body copy in the mutest ink; text-ink-3 is for eyebrows, captions and hints, running text is text-ink or text-ink-2"),
 ]
 SHELLS = ("<AppSidebar", "<ProjectSidebar", "<TopBar")

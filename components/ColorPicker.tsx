@@ -184,7 +184,7 @@ export default function ColorPicker({
 
       {/* hex + eyedropper */}
       <div className="flex items-center gap-2">
-        <span className="corner-smooth flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-control bg-field px-2.5 transition-colors duration-150 focus-within:bg-hover-2">
+        <span className="corner-smooth flex h-10 min-w-0 flex-1 items-center gap-1.5 rounded-control field-fill border border-transparent bg-surface px-2.5 transition-colors duration-150 focus-within:border-ink">
           <span aria-hidden className="size-3.5 shrink-0 rounded-full" style={{ background: current, boxShadow: "var(--shadow-overlay)" }} />
           <span className="font-mono text-caption text-ink-3">#</span>
           <input
@@ -199,7 +199,7 @@ export default function ColorPicker({
           />
         </span>
         {eyedropper && (
-          <IconButton label="Pick a colour from the screen" onClick={pick} className="size-8 rounded-control bg-field text-ink-2 hover:bg-hover-2 hover:text-ink">
+          <IconButton label="Pick a colour from the screen" onClick={pick} className="size-10 rounded-control bg-field text-ink-2 hover:bg-hover-2 hover:text-ink">
             <Icon name="edit" size={14} strokeWidth={2} />
           </IconButton>
         )}

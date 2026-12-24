@@ -1,6 +1,6 @@
 /* `formicai init --new <dir>`: a Vite + React + Tailwind v4 app with the
-   Formic CSS stack wired, a welcome page with three test prompts and the
-   customizer nudge. The files are the templates in ../templates, the same
+   Formic CSS stack wired, a welcome page that says what to do next.
+   The files are the templates in ../templates, the same
    text install.sh writes; the QA gate keeps the two identical. */
 import fs from "node:fs";
 import path from "node:path";
@@ -31,7 +31,6 @@ export function writeScaffold(plan, appName, title) {
     "src/main.tsx": template("main.tsx"),
     "src/index.css": template("index.css"),
     "src/App.tsx": template("App.tsx"),
-    "src/CustomizeNudge.tsx": template("CustomizeNudge.tsx").replace("__FORMIC_INSTALL__", String(Math.floor(Date.now() / 1000))),
     "src/pages/Welcome.tsx": template("Welcome.tsx"),
     ".gitignore": "node_modules\ndist\n.DS_Store\n*.log\n",
   };

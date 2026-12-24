@@ -46,14 +46,14 @@ export default function FilterTable({
               type="button"
               aria-pressed={active}
               onClick={() => setFilter(key)}
-              className={`flex h-6.5 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-small
+              className={`flex h-6.5 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-caption
                 font-medium transition-[background-color,box-shadow,color] duration-200
                 ${active ? "bg-surface text-ink shadow-btn" : "text-ink-2 hover:bg-hover"}`}
             >
               {status && <span className="size-1.5 rounded-full" style={{ background: status.dot }} />}
               {status ? status.label : "All"}
               <span
-                className={`rounded-[4px] px-1 text-micro tabular-nums
+                className={`rounded-[4px] px-1 text-caption tabular-nums
                   ${active ? "bg-field text-ink-2" : "text-ink-3"}`}
               >
                 {countFor(key)}
@@ -71,7 +71,7 @@ export default function FilterTable({
         style={{ scrollbarWidth: "none" }}
       >
         <div className="min-w-[420px]">
-          <div className="grid grid-cols-[1.3fr_0.6fr_0.95fr_0.9fr] border-b border-line px-3 py-2 text-tiny font-medium text-ink-3">
+          <div className="grid grid-cols-[1.6fr_0.6fr_0.95fr_0.9fr] border-b border-line px-3 py-2 text-caption font-medium text-ink-3">
             <span>Task name</span>
             <span>Date</span>
             <span>Status</span>
@@ -83,15 +83,15 @@ export default function FilterTable({
             return (
               <Disclosure key={row.task} open={shown} className="border-b border-line last:border-0">
                   <div
-                    className="grid grid-cols-[1.3fr_0.6fr_0.95fr_0.9fr] items-center px-3 py-2
-                      text-small transition-colors duration-150 hover:bg-hover"
+                    className="grid grid-cols-[1.6fr_0.6fr_0.95fr_0.9fr] items-center px-3 py-2
+                      text-caption transition-colors duration-150 hover:bg-hover"
                   >
                     <span className="truncate font-medium text-ink">{row.task}</span>
                     <span className="text-ink-2 tabular-nums">{row.date}</span>
                     <span>
                       <span
-                        className={`inline-flex h-5 items-center rounded-[5px] px-1.5
-                          text-tiny font-medium ${status.pill}`}
+                        className={`inline-flex h-6 items-center rounded-[5px] px-2
+                          text-caption font-medium ${status.pill}`}
                       >
                         {status.label}
                       </span>

@@ -131,7 +131,7 @@ export default function FileDropzone({
         className={`flex w-full flex-col items-center justify-center gap-1.5 rounded-md border border-dashed px-6 py-7 transition-colors duration-150 ${
           dragging
             ? "border-accent bg-accent-tint"
-            : "border-line-strong bg-field hover:bg-hover"
+            : "field-fill border-transparent bg-surface hover:bg-hover"
         }`}
       >
         <Icon
@@ -140,8 +140,8 @@ export default function FileDropzone({
           strokeWidth={1.8}
           className={dragging ? "text-accent" : "text-ink-3"}
         />
-        <span className="text-caption font-medium text-ink">{label}</span>
-        {hint && <span className="text-small text-ink-3">{hint}</span>}
+        <span className="text-body font-medium text-ink">{label}</span>
+        {hint && <span className="text-caption text-ink-3">{hint}</span>}
       </button>
       {/* the zone button is the accessible control; the input is plumbing */}
       <input
@@ -160,7 +160,7 @@ export default function FileDropzone({
       {/* always mounted so rejections and confirmations actually announce */}
       <span role="status" aria-live="polite" className="block">
         <span className="sr-only">{announce}</span>
-        {error && <span className="mt-1.5 block text-small text-red">{error}</span>}
+        {error && <span className="mt-1.5 block text-caption text-red">{error}</span>}
       </span>
       {files.length > 0 && (
         <ul className="mt-2 flex flex-col gap-1.5">
@@ -171,8 +171,8 @@ export default function FileDropzone({
               style={{ animation: "fade-up 250ms var(--ease-out-quint) both" }}
             >
               <Icon name="file" size={14} strokeWidth={2} className="shrink-0 text-ink-3" />
-              <span className="min-w-0 flex-1 truncate text-caption text-ink">{file.name}</span>
-              <span className="shrink-0 font-mono text-micro text-ink-3">
+              <span className="min-w-0 flex-1 truncate text-body text-ink">{file.name}</span>
+              <span className="shrink-0 font-mono text-caption text-ink-3">
                 {formatSize(file.size)}
               </span>
               <IconButton

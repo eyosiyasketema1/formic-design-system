@@ -113,7 +113,7 @@ export default function NotificationList({
     <section aria-label={title} className={`flex w-full min-w-0 flex-col ${frame === "panel" ? "overflow-hidden rounded-card bg-surface shadow-card" : ""} ${className}`}>
       <header className={`flex items-center justify-between gap-3 ${frame === "panel" ? "px-4 pt-3 pb-2" : "pb-2"}`}>
         <span className="flex min-w-0 items-center gap-2">
-          <h2 className="truncate text-caption font-semibold text-ink">{title}</h2>
+          <h2 className="truncate text-body font-semibold text-ink">{title}</h2>
           {unread.length > 0 && <Badge tone="neutral">{unread.length} new</Badge>}
         </span>
         {unread.length > 0 && <Button variant="ghost" size="xs" onClick={() => markRead(unread.map((n) => n.id))}>Mark all read</Button>}
@@ -129,7 +129,7 @@ export default function NotificationList({
         ) : (
           groups.map((group, gi) => (
             <div key={group.section ?? gi}>
-              {group.section && <p className={`sticky top-0 z-10 pt-3 pb-1 font-mono text-micro tracking-wide text-ink-3 uppercase ${frame === "panel" ? "bg-surface px-4" : "bg-canvas px-1"}`}>{group.section}</p>}
+              {group.section && <p className={`sticky top-0 z-10 pt-3 pb-1 font-medium text-caption text-ink-3 ${frame === "panel" ? "bg-surface px-4" : "bg-canvas px-1"}`}>{group.section}</p>}
               <ul className="flex flex-col">
                 {group.items.map((n) => (
                   <li key={n.id} className="group/row relative">
@@ -145,11 +145,11 @@ export default function NotificationList({
                         {!n.read && <span aria-hidden className="absolute -top-0.5 -left-0.5 size-2.5 rounded-full bg-accent ring-2 ring-surface" />}
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className={`text-caption leading-snug text-ink ${n.read ? "" : "font-medium"}`}>
+                        <span className={`text-body leading-snug text-ink ${n.read ? "" : "font-medium"}`}>
                           {!n.read && <span className="sr-only">Unread: </span>}
                           {n.title}
                         </span>
-                        {n.body && <span className="line-clamp-2 text-small leading-snug text-ink-2">{n.body}</span>}
+                        {n.body && <span className="line-clamp-2 text-caption leading-snug text-ink-2">{n.body}</span>}
                         {n.actions && n.actions.length > 0 && (
                           <span className="mt-1.5 flex flex-wrap gap-1.5" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
                             {n.actions.map((a) => (
@@ -160,15 +160,15 @@ export default function NotificationList({
                       </span>
                       <span className="relative flex min-w-14 shrink-0 justify-end pt-0.5">
                         {/* the time by default; on hover or focus the row's two controls take its place, in a slot the title never reaches */}
-                        <span className="text-small tabular-nums text-ink-3 transition-opacity duration-150 group-hover/row:opacity-0 group-focus-within/row:opacity-0">{n.time}</span>
+                        <span className="text-caption tabular-nums text-ink-3 transition-opacity duration-150 group-hover/row:opacity-0 group-focus-within/row:opacity-0">{n.time}</span>
                         <span className="absolute -top-1 right-0 flex items-center gap-0.5 rounded-control bg-surface p-0.5 opacity-0 shadow-hairline transition-opacity duration-150 group-hover/row:opacity-100 group-focus-within/row:opacity-100" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
                           {!n.read && (
                             <Tooltip label="Mark read">
-                              <IconButton label="Mark read" onClick={() => markRead([n.id])} className="text-ink-3 hover:bg-hover-2 hover:text-ink"><Icon name="check" size={13} strokeWidth={2.2} /></IconButton>
+                              <IconButton label="Mark read" onClick={() => markRead([n.id])} className="nested-corner [--nest-r:var(--radius-control)] [--nest-p:calc(var(--spacing)*0.5)] text-ink-3 hover:bg-hover-2 hover:text-ink"><Icon name="check" size={13} strokeWidth={2.2} /></IconButton>
                             </Tooltip>
                           )}
                           <Tooltip label="Dismiss">
-                            <IconButton label="Dismiss" onClick={() => dismiss(n.id)} className="text-ink-3 hover:bg-hover-2 hover:text-ink"><Icon name="close" size={13} strokeWidth={2.2} /></IconButton>
+                            <IconButton label="Dismiss" onClick={() => dismiss(n.id)} className="nested-corner [--nest-r:var(--radius-control)] [--nest-p:calc(var(--spacing)*0.5)] text-ink-3 hover:bg-hover-2 hover:text-ink"><Icon name="close" size={13} strokeWidth={2.2} /></IconButton>
                           </Tooltip>
                         </span>
                       </span>

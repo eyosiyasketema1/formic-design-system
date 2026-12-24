@@ -33,7 +33,7 @@ export function Entity({ name, color = 1 }: { name: string; color?: ChartColor }
 }
 /* a delta in mono, coloured by meaning */
 export function Delta({ children, tone }: { children: ReactNode; tone: "up" | "down" }) {
-  return <code className={`font-mono text-tiny ${tone === "down" ? "text-red" : "text-green"}`}>{children}</code>;
+  return <code className={`font-mono text-caption ${tone === "down" ? "text-red" : "text-green"}`}>{children}</code>;
 }
 const DOT: Record<ChartColor, string> = { 1: "bg-chart-1", 2: "bg-chart-2", 3: "bg-chart-3", 4: "bg-chart-4", 5: "bg-chart-5" };
 
@@ -42,7 +42,7 @@ function Stage({ caption, action, children }: { caption: ReactNode; action?: Rea
   return (
     <div className="mt-2 overflow-hidden rounded-control bg-inset shadow-hairline">
       <div className="flex h-8 items-center justify-between gap-2 border-b border-line px-2.5">
-        <span className="min-w-0 truncate text-small text-ink-3 tabular-nums">{caption}</span>
+        <span className="min-w-0 truncate text-caption text-ink-2 tabular-nums">{caption}</span>
         {action ?? <Badge>Snapshot</Badge>}
       </div>
       <div className="bg-surface p-2">{children}</div>
@@ -65,7 +65,7 @@ export function CompareCard({ series = COMPARE, labels = WEEKS }: { series?: Com
           const last = s.values[s.values.length - 1] ?? 0;
           return (
             <div key={s.name} className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5 text-small text-ink-2">
+              <span className="flex items-center gap-1.5 text-caption text-ink-2">
                 <span aria-hidden className={`size-2 rounded-full ${DOT[s.color]}`} />
                 <span className="truncate">{s.name}</span>
               </span>
@@ -100,7 +100,7 @@ export function AnomalyCard({ data = ANOMALY, title = "High hosting spend", delt
   return (
     <Card className="p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-1.5 text-caption font-medium text-ink">
+        <span className="flex min-w-0 items-center gap-1.5 text-body font-medium text-ink">
           <Icon name="arrow-up" size={13} strokeWidth={2.5} className="shrink-0 text-red" />
           <span className="truncate">{title}</span>
         </span>
@@ -110,11 +110,11 @@ export function AnomalyCard({ data = ANOMALY, title = "High hosting spend", delt
         caption={`Over ${metric === "spend" ? `ETB ${Math.round(threshold / 1000)}K` : fmt(threshold)}`}
         action={
           <Tabs
-            variant="segmented"
+            variant="subtle"
             value={metric}
             onChange={(k) => setMetric(k as "spend" | "usage")}
             tabs={[{ key: "spend", label: "Spend" }, { key: "usage", label: "Usage" }]}
-            className="w-auto [&_[role=tab]]:h-6 [&_[role=tab]]:px-2 [&_[role=tab]]:text-small [&_[role=tablist]]:p-0.5"
+            className="w-auto! [&_[role=tab][aria-selected=false]]:text-ink-2 [&_[role=tab]]:h-6 [&_[role=tab]]:px-2 [&_[role=tab]]:text-caption [&_[role=tablist]>span]:bg-line-strong/60"
           />
         }
       >
@@ -123,7 +123,7 @@ export function AnomalyCard({ data = ANOMALY, title = "High hosting spend", delt
       <div className="mt-2 flex flex-wrap items-baseline gap-2">
         <span className="text-lead font-semibold text-ink tabular-nums">{formatMoney(last)} spent</span>
         <Delta tone="down">{delta}</Delta>
-        <span className="text-small text-ink-3">{compare}</span>
+        <span className="text-caption text-ink-3">{compare}</span>
       </div>
     </Card>
   );
@@ -141,7 +141,7 @@ export function AllocationCard({ segments = ALLOCATION, title = "Client concentr
   const active = segments.find((s) => s.name === selected) ?? segments[0];
   return (
     <Card className="p-3">
-      <span className="flex items-center gap-1.5 text-caption font-medium text-ink">
+      <span className="flex items-center gap-1.5 text-body font-medium text-ink">
         <span aria-hidden className={`size-2 rounded-full ${DOT[active.color]}`} />
         {title}
       </span>
@@ -171,7 +171,7 @@ export function AllocationCard({ segments = ALLOCATION, title = "Client concentr
               type="button"
               aria-pressed={on}
               onClick={() => setSelected(s.name)}
-              className={`corner-smooth flex h-6 items-center gap-1 rounded-full px-1.5 text-small transition-colors duration-150 ${on ? "bg-field text-ink" : "text-ink-2 hover:bg-hover hover:text-ink"}`}
+              className={`corner-smooth flex h-6 items-center gap-1 rounded-full px-1.5 text-caption transition-colors duration-150 ${on ? "bg-field text-ink" : "text-ink-2 hover:bg-hover hover:text-ink"}`}
             >
               <span aria-hidden className={`size-1.5 rounded-full ${DOT[s.color]}`} />
               {s.name} <span className="tabular-nums">{s.pct}%</span>
@@ -180,8 +180,8 @@ export function AllocationCard({ segments = ALLOCATION, title = "Client concentr
         })}
       </div>
       <div className="mt-3 rounded-control bg-inset px-2.5 py-2 shadow-hairline">
-        <span className="block text-small font-medium text-ink">{active.label}</span>
-        <span className="mt-0.5 block text-small leading-relaxed text-ink-3">{note}</span>
+        <span className="block text-caption font-medium text-ink">{active.label}</span>
+        <span className="mt-0.5 block text-caption leading-relaxed text-ink-3">{note}</span>
       </div>
     </Card>
   );
@@ -231,8 +231,8 @@ export default function InsightCards({
     <section aria-roledescription="carousel" aria-label={title} className={`w-full max-w-90 ${className}`}>
       <div className="flex items-center justify-between">
         <span className="flex items-baseline gap-1.5">
-          <span className="text-caption font-semibold text-ink">{title}</span>
-          <span className="text-caption text-ink-3 tabular-nums">{index + 1} / {pages.length}</span>
+          <span className="text-body font-semibold text-ink">{title}</span>
+          <span className="text-body text-ink-2 tabular-nums">{index + 1} / {pages.length}</span>
         </span>
         {pages.length > 1 && (
           <span className="flex items-center gap-0.5">
@@ -243,7 +243,7 @@ export default function InsightCards({
       </div>
       {/* the page remounts, so it fades in and its charts play their entrance */}
       <div key={page.key} aria-live="polite" style={{ animation: "fade-in 200ms ease-out both" }}>
-        <p className="mt-1.5 text-caption leading-relaxed text-ink-2">{prose}</p>
+        <p className="mt-1.5 text-body leading-relaxed text-ink-2">{prose}</p>
         <div className="mt-2"><Body /></div>
         <Button variant="secondary" size="sm" shape="pill" icon={<Icon name="sparkles" size={13} />} className="mt-2" onClick={() => onPrompt?.(prompt, page)}>{prompt}</Button>
       </div>

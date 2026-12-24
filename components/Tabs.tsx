@@ -6,33 +6,42 @@ import { Icon, type IconName } from "./primitives";
  * APG tablist: roving tabindex, arrow keys with automatic
  * activation, Home/End. One indicator slides to the active
  * tab with the house easing; the list scrolls on narrow
- * viewports instead of wrapping. Three looks, one component:
+ * viewports instead of wrapping. Two looks, one component:
  *
  *   underline  full-width row on a hairline, ink bar under the
  *              active tab: page sections
- *   segmented  a field-coloured track, the active tab is a raised
- *              surface pill: views of the same thing (Library /
- *              Recents), and toolbars
- *   subtle     no track, the active tab is a quiet hover-2 pill:
- *              filters and secondary navigation inside a panel
+ *   subtle     the active tab is one flat hover-2 pill: views of
+ *              the same thing, filters, toolbars, range pickers.
+ *              No track and no border, so never a box in a box
+ *   segmented  the same look as subtle, kept so existing apps
+ *              and prompts that name it still work
+ *
+ * The list scrolls, so it clips anything outside it: the focus
+ * ring is drawn inside the tab, not around it.
  * ───────────────────────────────────────────────────────── */
 export type TabItem = { key: string; label: string; icon?: IconName; content?: ReactNode };
 export type TabsVariant = "underline" | "segmented" | "subtle";
+/* one flat pill, shared by subtle and segmented */
+const PILL = {
+  list: "inline-flex max-w-full items-center gap-1",
+  tab: "corner-smooth h-8 rounded-control px-3",
+  indicator: "corner-smooth top-0 bottom-0 rounded-control bg-hover-2",
+};
 const LIST: Record<TabsVariant, string> = {
   underline: "flex w-full items-center gap-1 border-b border-line",
-  segmented: "corner-smooth inline-flex max-w-full items-center gap-0.5 rounded-md bg-field p-1",
-  subtle: "inline-flex max-w-full items-center gap-1",
+  segmented: PILL.list,
+  subtle: PILL.list,
 };
 const TAB: Record<TabsVariant, string> = {
   underline: "h-9 px-2.5",
-  segmented: "corner-smooth h-7 rounded-control px-3",
-  subtle: "corner-smooth h-8 rounded-control px-3",
+  segmented: PILL.tab,
+  subtle: PILL.tab,
 };
 /* the moving piece: a bar under the tab, or a pill behind it */
 const INDICATOR: Record<TabsVariant, string> = {
   underline: "bottom-0 h-0.5 rounded-full bg-ink",
-  segmented: "corner-smooth top-1 bottom-1 rounded-control bg-surface shadow-hairline",
-  subtle: "corner-smooth top-0 bottom-0 rounded-control bg-hover-2",
+  segmented: PILL.indicator,
+  subtle: PILL.indicator,
 };
 const DEFAULT_TABS: TabItem[] = [
   {
@@ -61,7 +70,7 @@ export default function Tabs({
 }: {
   /** the tab set; defaults to demo content */
   tabs?: TabItem[];
-  /** underline (default), segmented (raised pill on a track), subtle (quiet pill, no track) */
+  /** underline (default) or subtle (one flat pill); segmented is the same look as subtle */
   variant?: TabsVariant;
   /** controlled active key — omit and use defaultValue for uncontrolled */
   value?: string;
@@ -138,7 +147,7 @@ export default function Tabs({
               aria-controls={tab.content !== undefined ? panelId(tab.key) : undefined}
               tabIndex={isActive ? 0 : -1}
               onClick={() => select(tab.key)}
-              className={`relative flex shrink-0 items-center gap-1.5 text-caption font-medium whitespace-nowrap transition-colors duration-150 ${TAB[variant]} ${
+              className={`relative flex shrink-0 items-center gap-1.5 text-body font-medium whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-2! ${TAB[variant]} ${
                 isActive ? "text-ink" : "text-ink-3 hover:text-ink-2"
               }`}
             >

@@ -20,7 +20,7 @@ import { Icon, type IconName } from "./primitives";
  * ───────────────────────────────────────────────────────── */
 export function InputGroup({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div role="group" className={`corner-smooth flex w-full flex-col divide-y divide-line overflow-hidden rounded-md border border-line bg-field ${className}`}>
+    <div role="group" className={`corner-smooth flex w-full flex-col divide-y divide-line overflow-hidden rounded-md field-fill border border-transparent bg-surface transition-colors duration-150 focus-within:border-ink has-[[aria-invalid=true]]:border-red! ${className}`}>
       {children}
     </div>
   );
@@ -52,7 +52,7 @@ export function InputField({
   return (
     <div
       className={`group/field relative flex items-center gap-3 px-3 transition-colors duration-150 ${labelHidden ? "h-10" : "min-h-14 py-2"} ${
-        disabled ? "opacity-50" : focused ? "bg-surface" : "hover:bg-hover"
+        disabled ? "opacity-50" : focused ? "bg-hover" : "hover:bg-hover"
       } ${error ? "text-red" : ""} ${className}`}
       onClick={() => document.getElementById(id)?.focus()}
     >
@@ -60,7 +60,7 @@ export function InputField({
       <div className="flex min-w-0 flex-1 flex-col">
         <label
           htmlFor={id}
-          className={labelHidden ? "sr-only" : `text-small transition-colors duration-150 ${error ? "text-red" : focused ? "font-medium text-ink" : "text-ink-3"}`}
+          className={labelHidden ? "sr-only" : `text-caption transition-colors duration-150 ${error ? "text-red" : focused ? "font-medium text-ink" : "text-ink-3"}`}
         >
           {label}
         </label>
@@ -75,11 +75,9 @@ export function InputField({
           className="min-w-0 w-full bg-transparent text-body text-ink outline-none placeholder:text-ink-3"
           {...rest}
         />
-        {error && <span id={errorId} className="mt-0.5 text-small text-red">{error}</span>}
+        {error && <span id={errorId} className="mt-0.5 text-caption text-red">{error}</span>}
       </div>
-      {trailing && <span className="shrink-0 text-caption text-ink-3">{trailing}</span>}
-      {/* the focused row's hairline, drawn inside so the group's dividers stay put */}
-      <span aria-hidden className={`pointer-events-none absolute inset-0 border transition-colors duration-150 ${focused ? (error ? "border-red" : "border-line-strong") : "border-transparent"}`} />
+      {trailing && <span className="shrink-0 text-body text-ink-2">{trailing}</span>}
     </div>
   );
 }

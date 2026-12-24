@@ -45,7 +45,7 @@ function StepCircle({
         type="button"
         aria-label={`Go back to step: ${label}`}
         onClick={onClick}
-        className={`flex size-6 shrink-0 items-center justify-center rounded-full text-tiny font-medium transition-transform duration-150 hover:scale-110 ${classes}`}
+        className={`flex size-6 shrink-0 items-center justify-center rounded-full text-caption font-medium transition-transform duration-150 hover:scale-110 ${classes}`}
       >
         {visual}
       </button>
@@ -54,7 +54,7 @@ function StepCircle({
   return (
     <span
       aria-hidden
-      className={`flex size-6 shrink-0 items-center justify-center rounded-full text-tiny font-medium ${classes}`}
+      className={`flex size-6 shrink-0 items-center justify-center rounded-full text-caption font-medium ${classes}`}
     >
       {visual}
     </span>
@@ -85,13 +85,13 @@ export default function Steps({
         const labelBlock = (
           <>
             <p
-              className={`text-caption font-medium ${
-                state === "todo" ? "text-ink-3" : "text-ink"
+              className={`text-body font-medium ${
+                state === "todo" ? "text-ink-2" : "text-ink"
               }`}
             >
               {step.label}
             </p>
-            {step.description && <p className="text-small text-ink-3">{step.description}</p>}
+            {step.description && <p className="text-caption text-ink-3">{step.description}</p>}
           </>
         );
         if (vertical) {

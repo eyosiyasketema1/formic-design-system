@@ -33,7 +33,7 @@ export default function Alert({
   const spec = TONES[tone];
   return (
     <div
-      className={`flex w-full items-start gap-2.5 rounded-md p-3 shadow-hairline ${className}`}
+      className={`flex w-full items-start gap-2.5 rounded-md p-3 ${className}`}
       style={{ background: spec.background }}
     >
       {spec.icon && (
@@ -46,8 +46,8 @@ export default function Alert({
         />
       )}
       <div className="min-w-0 flex-1">
-        <p className="text-caption font-medium text-ink">{title}</p>
-        {children && <div className="mt-0.5 text-small leading-relaxed text-ink-2">{children}</div>}
+        <p className="text-body font-medium text-ink">{title}</p>
+        {children && <div className="mt-0.5 text-caption leading-relaxed text-ink-2">{children}</div>}
       </div>
       {onDismiss && (
         <IconButton

@@ -162,7 +162,7 @@ export default function DropdownMenu({
                 /* prevent the mousedown from stealing focus off the trigger */
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(entry)}
-                className={`flex h-8 items-center gap-2 rounded-sm px-2 text-body transition-colors duration-150 ${
+                className={`flex h-8 items-center gap-2 nested-corner px-2 text-body transition-colors duration-150 ${
                   entry.disabled
                     ? "cursor-default text-ink-3 opacity-60"
                     : `cursor-pointer ${entry.danger ? "text-red" : "text-ink"} ${

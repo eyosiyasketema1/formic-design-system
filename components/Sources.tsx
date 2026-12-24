@@ -71,12 +71,12 @@ const domainOf = (source: Source) => {
   try { return new URL(source.url).hostname.replace(/^www\./, ""); } catch { return source.url; }
 };
 
-/** the source's mark: favicon, brand mark, or initials; 16px, round */
+/** the source's mark: favicon, brand mark, or the first letter; 20px, round */
 export function SourceMark({ source, className = "" }: { source: Source; className?: string }) {
-  if (source.favicon) return <img src={source.favicon} alt="" className={`size-4 shrink-0 rounded-full bg-surface ${className}`} />;
-  if (source.brand) return <span className={`flex size-4 shrink-0 items-center justify-center rounded-full bg-inset text-ink-2 ${className}`}><BrandIcon name={source.brand} size={10} /></span>;
-  const initials = source.title.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("");
-  return <span aria-hidden className={`flex size-4 shrink-0 items-center justify-center rounded-full bg-inset text-nano font-semibold text-ink ${className}`}>{initials}</span>;
+  if (source.favicon) return <img src={source.favicon} alt="" className={`size-5 shrink-0 rounded-full bg-surface ${className}`} />;
+  if (source.brand) return <span className={`flex size-5 shrink-0 items-center justify-center rounded-full bg-inset text-ink-2 ${className}`}><BrandIcon name={source.brand} size={12} /></span>;
+  const initial = source.title.trim()[0]?.toUpperCase() ?? "";
+  return <span aria-hidden className={`flex size-5 shrink-0 items-center justify-center rounded-full bg-inset text-caption leading-none font-semibold text-ink ${className}`}>{initial}</span>;
 }
 
 /* ── InlineCitation ─────────────────────────────────────── */
@@ -110,7 +110,7 @@ export function InlineCitation({
         onFocus={show}
         onBlur={hide}
         onClick={() => (open ? close() : show())}
-        className={`relative -top-0.5 ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-sm bg-inset px-1 align-baseline text-tiny leading-none font-medium text-ink-2 transition-colors duration-150 hover:bg-hover-2 hover:text-ink ${className}`}
+        className={`relative -top-0.5 ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-inset px-1 align-baseline text-caption leading-none font-medium text-ink-2 transition-colors duration-150 hover:bg-hover-2 hover:text-ink ${className}`}
       >
         {label}
       </button>
@@ -132,14 +132,14 @@ function SourceCard({ source }: { source: Source }) {
     <div className="flex min-w-0 flex-col gap-1.5">
       <div className="flex items-center gap-2">
         <SourceMark source={source} />
-        <span className="min-w-0 truncate text-small text-ink-2">{domainOf(source)}</span>
-        <span className="ml-auto shrink-0 text-small tabular-nums text-ink-3">{source.id}</span>
+        <span className="min-w-0 truncate text-caption text-ink-2">{domainOf(source)}</span>
+        <span className="ml-auto shrink-0 text-caption tabular-nums text-ink-3">{source.id}</span>
       </div>
-      <p className="text-caption font-semibold leading-snug text-ink">{source.title}</p>
-      {source.quote && <p className="rounded-sm bg-inset px-2.5 py-2 text-caption leading-relaxed text-ink-2">&ldquo;{source.quote}&rdquo;</p>}
+      <p className="text-body font-semibold leading-snug text-ink">{source.title}</p>
+      {source.quote && <p className="rounded-sm bg-inset px-2.5 py-2 text-body leading-relaxed text-ink-2">&ldquo;{source.quote}&rdquo;</p>}
       <div className="flex items-center justify-between gap-2">
-        {source.meta ? <span className="min-w-0 truncate text-small text-ink-3">{source.meta}</span> : <span />}
-        <a href={source.url} target="_blank" rel="noreferrer" className="animated-underline inline-flex shrink-0 items-center gap-1 text-small font-medium text-accent">
+        {source.meta ? <span className="min-w-0 truncate text-caption text-ink-3">{source.meta}</span> : <span />}
+        <a href={source.url} target="_blank" rel="noreferrer" className="animated-underline inline-flex shrink-0 items-center gap-1 text-caption font-medium text-accent">
           Open <Icon name="external" size={12} strokeWidth={2} />
         </a>
       </div>
@@ -172,7 +172,7 @@ export default function Sources({
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((o) => !o)}
-        className="corner-smooth flex h-8 items-center gap-2 rounded-control px-2 text-small font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink"
+        className="corner-smooth flex h-8 items-center gap-2 rounded-control px-2 text-caption font-medium text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink"
       >
         <span className="flex -space-x-1">
           {sources.slice(0, 4).map((s) => <SourceMark key={s.id} source={s} className="ring-2 ring-canvas" />)}
@@ -191,11 +191,11 @@ export default function Sources({
                 onClick={() => onOpenSource?.(s)}
                 className="group flex min-h-10 items-center gap-3 rounded-control px-2 py-2 transition-colors duration-150 hover:bg-hover"
               >
-                <span className="w-4 shrink-0 text-small tabular-nums text-ink-3">{s.id}</span>
+                <span className="w-4 shrink-0 text-caption tabular-nums text-ink-3">{s.id}</span>
                 <SourceMark source={s} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-caption font-medium text-ink">{s.title}</span>
-                  <span className="block truncate text-small text-ink-3">{domainOf(s)}{s.meta ? ` · ${s.meta}` : ""}</span>
+                  <span className="block truncate text-body font-medium text-ink">{s.title}</span>
+                  <span className="block truncate text-caption text-ink-3">{domainOf(s)}{s.meta ? ` · ${s.meta}` : ""}</span>
                 </span>
                 <Icon name="external" size={14} strokeWidth={2} className="shrink-0 text-ink-3 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100" />
               </a>

@@ -29,6 +29,7 @@ const TOKEN_COLORS: Record<TokenKind, string> = {
   number: "var(--orange)",
   fn: "var(--ink)",
 };
+const LANGUAGE_NAMES: Record<CodeLanguage, string> = { ts: "TypeScript", js: "JavaScript", py: "Python", json: "JSON", bash: "Shell", css: "CSS", text: "Text" };
 function highlightLine(line: string, language: CodeLanguage): { text: string; kind: TokenKind }[] {
   if (language === "text") return [{ text: line, kind: "plain" }];
   const keywords = KEYWORDS[language];
@@ -102,12 +103,12 @@ export default function CodeBlock({
     <div className={`w-full min-w-0 ${className}`}>
       <div className="overflow-hidden rounded-card bg-surface shadow-card">
         <div className="primitive-card-bar flex items-center justify-between border-b border-line">
-          <span className="min-w-0 truncate font-mono text-micro tracking-wide text-ink-3 uppercase">
-            {filename ?? language}
+          <span className="min-w-0 truncate font-mono text-caption text-ink-3">
+            {filename ?? LANGUAGE_NAMES[language]}
           </span>
           <span className="flex items-center gap-1.5">
             {/* announce the confirmation; the icon swap alone is silent */}
-            <span aria-live="polite" className="text-micro text-ink-3">
+            <span aria-live="polite" className="text-caption text-ink-3">
               {copied ? "Copied" : ""}
             </span>
             <IconButton

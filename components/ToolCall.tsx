@@ -4,7 +4,7 @@ import Button from "./Button";
 import { Chip, Disclosure, Icon, Spinner, formatDuration, type IconName } from "./primitives";
 /* ─────────────────────────────────────────────────────────
  * TOOL CALL — one thing an agent did, and what came back
- * ToolChips summarises a run; this is one call in full. A row the
+ * One call in full; ToolCalls lists a whole run. A row the
  * reader can leave closed: state, what the tool was asked in plain
  * words, the tool's name, how long it took. Open, it shows the
  * input the agent sent and the output the tool returned, both as
@@ -73,10 +73,10 @@ function StateGlyph({ state }: { state: ToolCallState }) {
 function Block({ label, children, tone = "neutral" }: { label: string; children: ReactNode; tone?: "neutral" | "error" }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <span className="font-mono text-micro tracking-wide text-ink-3 uppercase">{label}</span>
+      <span className="font-medium text-caption text-ink-3">{label}</span>
       {typeof children === "string"
-        ? <pre className={`max-h-56 overflow-auto rounded-sm px-3 py-2 font-mono text-small leading-relaxed whitespace-pre-wrap ${tone === "error" ? "bg-red-tint text-red" : "bg-inset text-ink"}`}>{children}</pre>
-        : <div className="rounded-sm bg-inset px-3 py-2 text-caption text-ink">{children}</div>}
+        ? <pre className={`max-h-56 overflow-auto rounded-sm px-3 py-2 font-mono text-caption leading-relaxed whitespace-pre-wrap ${tone === "error" ? "bg-red-tint text-red" : "bg-inset text-ink"}`}>{children}</pre>
+        : <div className="rounded-sm bg-inset px-3 py-2 text-body text-ink">{children}</div>}
     </div>
   );
 }
@@ -98,31 +98,33 @@ export default function ToolCall({
   const bodyId = useId();
   const hasBody = call.input !== undefined || call.output !== undefined || call.error;
   return (
-    <div className={`w-full min-w-0 ${className}`}>
+    <div className={`@container w-full min-w-0 ${className}`}>
       <button
         type="button"
         aria-expanded={open}
         aria-controls={hasBody ? bodyId : undefined}
         disabled={!hasBody}
         onClick={() => setOpen((o) => !o)}
-        className="flex min-h-9 w-full items-center gap-3 rounded-control px-2 py-1.5 text-left transition-colors duration-150 enabled:hover:bg-hover disabled:cursor-default"
+        className="flex min-h-9 w-full items-center gap-3 nested-corner px-2 py-1.5 text-left transition-colors duration-150 enabled:hover:bg-hover disabled:cursor-default"
       >
         <span className="flex size-5 shrink-0 items-center justify-center"><StateGlyph state={call.state} /></span>
         {call.icon && <Icon name={call.icon} size={15} strokeWidth={1.8} className="shrink-0 text-ink-2" />}
-        <span className="min-w-0 flex-1 truncate text-caption font-medium text-ink">
+        <span className="min-w-0 flex-1 truncate text-body font-medium text-ink">
           {call.label}
         </span>
-        <Chip mono size="sm" className="hidden shrink-0 sm:inline-flex">{call.name}</Chip>
+        <span className="hidden shrink-0 @md:block"><Chip mono size="sm">{call.name}</Chip></span>
         {call.state === "running"
-          ? <span className="shrink-0 text-small text-ink-3">running</span>
-          : call.duration !== undefined && <span className="shrink-0 text-small tabular-nums text-ink-3">{formatDuration(call.duration)}</span>}
+          ? <span className="shrink-0 text-caption text-ink-3">running</span>
+          : call.duration !== undefined && <span className="shrink-0 text-caption tabular-nums text-ink-3">{formatDuration(call.duration)}</span>}
         {hasBody && <Icon name="chevron" size={14} strokeWidth={2} className={`shrink-0 text-ink-3 transition-transform duration-150 ${open ? "rotate-180" : ""}`} />}
       </button>
       {hasBody && (
         <Disclosure open={open} live={call.state === "error"}>
           <div id={bodyId} className="flex flex-col gap-3 px-2 pt-1 pb-3 pl-10">
+            {/* a narrow row gives its width to the title; the tool's name moves in here */}
+            <span className="@md:hidden"><Chip mono size="sm">{call.name}</Chip></span>
             {call.input !== undefined && <Block label="Input">{asText(call.input)}</Block>}
-            {call.state === "running" && <p className="text-caption text-ink-2">Waiting for {call.name}…</p>}
+            {call.state === "running" && <p className="text-body text-ink-2">Waiting for {call.name}…</p>}
             {call.output !== undefined && call.state !== "error" && <Block label="Output">{isValidElement(call.output) ? call.output : asText(call.output)}</Block>}
             {call.error && (
               <Block label="Error" tone="error">{call.error}</Block>

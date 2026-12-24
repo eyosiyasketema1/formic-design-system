@@ -111,12 +111,12 @@ export function CardMedia({
 
 export function CardTitle({ className = "", children }: { className?: string; children: ReactNode }) {
   const inline = useInline();
-  return <h3 className={`${inline ? "truncate text-caption font-medium" : "text-body font-semibold"} text-ink ${className}`}>{children}</h3>;
+  return <h3 className={`${inline ? "truncate text-body font-medium" : "text-body font-semibold"} text-ink ${className}`}>{children}</h3>;
 }
 
 export function CardDescription({ className = "", children }: { className?: string; children: ReactNode }) {
   const inline = useInline();
-  return <p className={`${inline ? "truncate text-small" : "text-caption"} text-ink-3 ${className}`}>{children}</p>;
+  return <p className={`${inline ? "truncate text-caption text-ink-3" : "text-body text-ink-2"} ${className}`}>{children}</p>;
 }
 
 /** actions: at the bottom of a grid card, at the trailing edge of a row */

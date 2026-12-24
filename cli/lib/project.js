@@ -239,5 +239,3 @@ export function seedConfig(cwd, content) {
   return stringify(cfg);
 }
 
-export const migrationPrompt = (dir, src) =>
-  `Use Formic (${dir}), read AGENTS.md, then migrate this whole app to Formic the way AGENTS.md (Migrating an existing app) says: run npx formicai inventory for the list, show me the plan, then folder by folder run npx formicai scope add <folder>, npx formicai migrate <file> --write on each file, finish each file by hand until both gates print clean. Keep every route, behaviour and data call; do not leave any page on the old UI.`;

@@ -163,7 +163,7 @@ export default function Calendar({
         <IconButton label="Previous month" onClick={() => moveMonth(-1, false)} className="text-ink-3 hover:bg-hover hover:text-ink">
           <Icon name="chevron-left" size={14} strokeWidth={2} />
         </IconButton>
-        <span aria-live="polite" className="text-caption font-medium text-ink">
+        <span aria-live="polite" className="text-body font-medium text-ink">
           {monthLabel}
         </span>
         <IconButton label="Next month" onClick={() => moveMonth(1, false)} className="text-ink-3 hover:bg-hover hover:text-ink">
@@ -182,7 +182,7 @@ export default function Calendar({
         {/* range mode drops the gaps so the band reads as one piece */}
         <div role="row" className={`grid grid-cols-7 pb-1 ${mode === "range" ? "gap-0" : "gap-1"}`}>
           {weekdays.map((weekday, index) => (
-            <span key={index} role="columnheader" aria-label={weekday.full} className="flex size-8 items-center justify-center text-micro font-medium text-ink-3 uppercase">
+            <span key={index} role="columnheader" aria-label={weekday.full} className="flex size-8 items-center justify-center text-caption font-medium text-ink-3">
               <span aria-hidden>{weekday.short}</span>
             </span>
           ))}
@@ -232,7 +232,7 @@ export default function Calendar({
                     setFocusDate(day);
                     select(day);
                   }}
-                  className={`flex size-8 items-center justify-center text-caption tabular-nums transition-colors duration-150 ${shape} ${
+                  className={`flex size-8 items-center justify-center text-body tabular-nums transition-colors duration-150 ${shape} ${
                     isSelected
                       ? "bg-ink font-medium text-canvas"
                       : dayDisabled
@@ -240,7 +240,7 @@ export default function Calendar({
                         : inBand || isPreviewEnd
                           ? "bg-accent-tint text-ink"
                           : "text-ink hover:bg-hover"
-                  } ${isToday && !isSelected ? "font-medium shadow-hairline" : ""}`}
+                  } ${isToday && !isSelected ? "font-medium shadow-[inset_0_0_0_1px_var(--line-control)]" : ""}`}
                 >
                   {day.getDate()}
                 </button>

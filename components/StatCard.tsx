@@ -46,7 +46,7 @@ const DELTA_ICONS: Record<DeltaTone, IconName> = {
 export function Delta({ tone = "up", children }: { tone?: DeltaTone; children: ReactNode }) {
   return (
     <span
-      className={`corner-smooth inline-flex h-5.5 shrink-0 items-center gap-0.5 rounded-chip px-1.5 text-tiny font-medium tabular-nums ${DELTA_TONES[tone]}`}
+      className={`corner-smooth inline-flex h-6 shrink-0 items-center gap-0.5 rounded-chip px-2 text-caption font-medium tabular-nums ${DELTA_TONES[tone]}`}
     >
       <Icon
         name={DELTA_ICONS[tone]}
@@ -129,8 +129,8 @@ export function StatCard({
   const centred = align === "center";
   const copy = (
     <div className={`min-w-0 ${centred ? "text-center" : ""}`}>
-      <div className="truncate text-caption font-medium text-ink">{label}</div>
-      {caption && <div className="mt-0.5 truncate text-small text-ink-3">{caption}</div>}
+      <div className="truncate text-body font-medium text-ink">{label}</div>
+      {caption && <div className="mt-0.5 truncate text-caption text-ink-3">{caption}</div>}
     </div>
   );
   const number = (
@@ -151,7 +151,7 @@ export function StatCard({
       <div className={`flex w-full items-center gap-3 rounded-control bg-inset p-3 shadow-hairline ${className}`}>
         {icon && <IconTile icon={icon} tone={iconTone} />}
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-small text-ink-3">{label}</span>
+          <span className="block truncate text-caption text-ink-3">{label}</span>
           <span className="block truncate text-lead font-semibold text-ink tabular-nums">{display ?? compact(value)}</span>
         </span>
         {delta && <Delta tone={deltaTone}>{delta}</Delta>}
@@ -164,7 +164,7 @@ export function StatCard({
         <span aria-hidden className={`w-0.75 shrink-0 rounded-full ${KEY_TONES[keyTone]}`} />
         <span className="min-w-0">
           <span className="flex items-center gap-2"><span className="text-title font-semibold text-ink tabular-nums">{display ?? compact(value)}</span>{delta && <Delta tone={deltaTone}>{delta}</Delta>}</span>
-          <span className="block truncate text-caption text-ink-3">{label}</span>
+          <span className="block truncate text-body text-ink-2">{label}</span>
         </span>
       </div>
     );
@@ -178,8 +178,8 @@ export function StatCard({
         </div>
         <div className="min-w-0">
           <div className="text-display font-semibold text-ink tabular-nums">{display ?? compact(value)}</div>
-          <div className="mt-0.5 truncate text-caption text-ink-2">{label}</div>
-          {caption && <div className="mt-0.5 truncate text-small text-ink-3">{caption}</div>}
+          <div className="mt-0.5 truncate text-body text-ink-2">{label}</div>
+          {caption && <div className="mt-0.5 truncate text-caption text-ink-3">{caption}</div>}
         </div>
         {chart}
         {period && <div className="mt-auto"><Chip tone="inset" size="sm">{period}</Chip></div>}
@@ -194,9 +194,9 @@ export function StatCard({
           <span className="text-display font-semibold text-ink tabular-nums">{display ?? compact(value)}</span>
         </div>
         <div className="min-w-0">
-          <div className="truncate text-caption font-medium text-ink">{label}</div>
+          <div className="truncate text-body font-medium text-ink">{label}</div>
           {(delta || caption) && (
-            <div className="mt-0.5 truncate text-small text-ink-3">
+            <div className="mt-0.5 truncate text-caption text-ink-3">
               {delta && <span className={`font-medium ${deltaTone === "down" ? "text-red" : deltaTone === "flat" ? "text-ink-2" : "text-green"}`}>{delta}</span>}
               {delta && caption ? " " : ""}
               {caption}
@@ -268,11 +268,11 @@ export function MetricRow({
     return (
       <div className="flex w-full flex-col gap-2 border-t border-line py-3 first:border-t-0">
         <div className="flex items-center justify-between gap-3">
-          <span className="min-w-0 truncate text-caption font-medium text-ink">{label}</span>
-          {value != null && <span className="shrink-0 text-caption text-ink-2 tabular-nums">{value}</span>}
+          <span className="min-w-0 truncate text-body font-medium text-ink">{label}</span>
+          {value != null && <span className="shrink-0 text-body text-ink-2 tabular-nums">{value}</span>}
         </div>
         <Progress value={Math.round(progress * 100)} label={`${label} progress`} tone="ink" />
-        {detail && <span className="block truncate text-small text-ink-3">{detail}</span>}
+        {detail && <span className="block truncate text-caption text-ink-3">{detail}</span>}
       </div>
     );
   }
@@ -281,9 +281,9 @@ export function MetricRow({
       <div className="flex w-full items-center gap-4 border-t border-line py-3 first:border-t-0">
         {leading}
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-small text-ink-3">{label}</span>
+          <span className="block truncate text-caption text-ink-3">{label}</span>
           <span className="mt-0.5 block text-display font-semibold text-ink tabular-nums">{value}</span>
-          {detail && <span className="mt-0.5 block truncate text-small text-ink-3">{detail}</span>}
+          {detail && <span className="mt-0.5 block truncate text-caption text-ink-3">{detail}</span>}
         </span>
         {delta && trendKind === "line" && <Delta tone={deltaTone}>{delta}</Delta>}
         {trend && (trendKind === "line"
@@ -298,22 +298,22 @@ export function MetricRow({
       {leading}
       {icon && !leading && <Icon name={icon} size={15} strokeWidth={2} className="shrink-0 text-ink-3" />}
       <span className="min-w-0 flex-1">
-        <span className={`block truncate text-caption ${detail ? "font-medium text-ink" : "text-ink-2"}`}>{label}</span>
-        {detail && <span className="block truncate text-small text-ink-3">{detail}</span>}
+        <span className={`block truncate text-body ${detail ? "font-medium text-ink" : "text-ink-2"}`}>{label}</span>
+        {detail && <span className="block truncate text-caption text-ink-3">{detail}</span>}
       </span>
       {progress !== undefined ? (
         <span className="flex w-36 shrink-0 flex-col items-end gap-1.5">
-          {value != null && <span className="text-caption font-medium text-ink tabular-nums">{value}</span>}
+          {value != null && <span className="text-body font-medium text-ink tabular-nums">{value}</span>}
           <Progress value={Math.round(progress * 100)} label={`${label} progress`} className="h-1" />
         </span>
       ) : (
         <>
           {trend && <span className="w-16 shrink-0"><MiniBars values={trend} track={false} height={24} /></span>}
-          {value != null && <span className="shrink-0 text-caption font-medium text-ink tabular-nums">{value}</span>}
-          {meta && <span className="w-10 shrink-0 text-right text-small text-ink-3 tabular-nums">{meta}</span>}
+          {value != null && <span className="shrink-0 text-body font-medium text-ink tabular-nums">{value}</span>}
+          {meta && <span className="w-10 shrink-0 text-right text-caption text-ink-3 tabular-nums">{meta}</span>}
         </>
       )}
-      {delta ? <Delta tone={deltaTone}>{delta}</Delta> : detail && progress === undefined && !leading ? <span className="text-caption text-ink-3">—</span> : null}
+      {delta ? <Delta tone={deltaTone}>{delta}</Delta> : detail && progress === undefined && !leading ? <span className="text-body text-ink-2">—</span> : null}
     </div>
   );
 }
@@ -363,7 +363,7 @@ export function StatStrip({ items = DEFAULT_STRIP, className = "" }: { items?: S
           <IconTile icon={item.icon} tone={item.iconTone ?? "neutral"} />
           <span className="min-w-0 flex-1 text-right">
             <span className={`block truncate text-heading font-semibold tabular-nums ${STRIP_TONES[item.tone ?? "neutral"]}`}>{item.display ?? compact(item.value ?? 0)}</span>
-            <span className="block truncate text-small text-ink-3">{item.label}</span>
+            <span className="block truncate text-caption text-ink-3">{item.label}</span>
           </span>
         </div>
       ))}

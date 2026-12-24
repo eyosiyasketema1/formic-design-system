@@ -92,12 +92,12 @@ function Readout({
           if (event.key === "Enter") { event.preventDefault(); commit(); }
           if (event.key === "Escape") { event.preventDefault(); setEditing(false); }
         }}
-        className="primitive-field corner-smooth h-7 w-16 shrink-0 rounded-control border border-line bg-field px-2 text-right text-caption text-ink outline-none tabular-nums"
+        className="primitive-field corner-smooth -my-1.5 h-10 w-16 shrink-0 rounded-control border border-transparent bg-surface px-2 text-right text-body text-ink outline-none tabular-nums"
       />
     );
   }
   if (!editable) {
-    return <span className="min-w-9 shrink-0 text-right text-caption tabular-nums text-ink-2">{format(value)}</span>;
+    return <span className="min-w-9 shrink-0 text-right text-body tabular-nums text-ink-2">{format(value)}</span>;
   }
   return (
     <button
@@ -105,7 +105,7 @@ function Readout({
       disabled={disabled}
       aria-label={`Edit ${label ? `${label} ` : ""}value, ${format(value)}`}
       onClick={() => { setText(String(value)); setEditing(true); }}
-      className="corner-smooth h-7 min-w-9 shrink-0 rounded-control px-1.5 text-right text-caption tabular-nums text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink disabled:hover:bg-transparent"
+      className="corner-smooth h-7 min-w-9 shrink-0 rounded-control px-1.5 text-right text-body tabular-nums text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink disabled:hover:bg-transparent"
     >
       {format(value)}
     </button>
@@ -117,7 +117,7 @@ function ThumbValue({ percent, text, show }: { percent: number; text: string; sh
   return (
     <span
       aria-hidden
-      className={`pointer-events-none absolute -top-7 -translate-x-1/2 rounded-chip px-1.5 py-0.5 font-mono text-tiny whitespace-nowrap transition-opacity duration-150 ${show ? "opacity-100" : "opacity-0"}`}
+      className={`pointer-events-none absolute -top-7 -translate-x-1/2 rounded-chip px-1.5 py-0.5 font-mono text-caption whitespace-nowrap transition-opacity duration-150 ${show ? "opacity-100" : "opacity-0"}`}
       style={{ left: `calc(8px + (100% - 16px) * ${percent / 100})`, background: "var(--tooltip-bg)", color: "var(--tooltip-fg)" }}
     >
       {text}
