@@ -2,6 +2,16 @@
 
 Formic is vendored, so a version is the state of `main` you copied. `src/formic/VERSION` in an app records which one; re-running the installer moves it forward. Versions follow semver: while 0.x, a minor bump can change an API.
 
+## Unreleased
+
+### Site
+
+- Ready UI: VoiceRoom, a pill of people that opens into a call card. React, HTML and an AI prompt, no packages.
+- Ready UI: CardDeck, a fan of cards that turns by itself, by swipe, click or keys, with a draft-to-deck entrance. React, HTML and an AI prompt, no packages.
+- Ready UI: SpotlightRow, a row of photos where the middle one grows into a card. React, HTML and an AI prompt, no packages.
+- Ready UI: ScatterHero, a pile of cards that opens around the headline as you scroll. React, HTML and an AI prompt, no packages.
+- Ready UI: one search, in the top bar, opening the same window as on the Components page. Animations play by themselves, names under the previews are smaller, and the side list has no heading.
+
 ## 0.6.0 · 2026-12-24
 
 ### Breaking
