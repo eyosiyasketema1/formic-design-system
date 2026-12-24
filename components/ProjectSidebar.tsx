@@ -96,7 +96,7 @@ const STATUS: Record<ProjectStatus, { dot: string; text: string }> = {
   error: { dot: "bg-red", text: "needs attention" },
 };
 /* the shared row: 32px, icon on the leading axis, label, trailing slot */
-const ROW = "group/row relative flex h-8 w-full min-w-0 items-center gap-2 rounded-control pr-1.5 pl-2 text-caption transition-colors duration-150";
+const ROW = "group/row relative flex h-8 w-full min-w-0 items-center gap-2 rounded-control pr-1.5 pl-2 text-body transition-colors duration-150";
 const ROW_REST = "text-ink-2 hover:bg-hover hover:text-ink";
 const ROW_ON = "bg-hover-2 font-medium text-ink";
 
@@ -115,7 +115,7 @@ export function ProjectSidebarTrigger({ open, toggle, className = "" }: { open: 
    drops its own right padding to keep the gap 8px when shown. */
 export function ProjectInset({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <main className={`m-2 flex min-w-0 flex-1 flex-col overflow-y-auto rounded-card bg-surface shadow-card ${className}`}>
+    <main className={`m-2 flex min-w-0 flex-1 flex-col overflow-y-auto rounded-card corner-apart bg-canvas shadow-card ${className}`}>
       {children}
     </main>
   );
@@ -198,7 +198,7 @@ export default function ProjectSidebar({
   return (
     <aside
       aria-label="Workspace"
-      className={`flex h-full w-64 shrink-0 flex-col gap-3 overflow-hidden bg-sidebar py-2 pl-2 ${inset ? "pr-0" : "border-r border-line pr-2"} ${className}`}
+      className={`flex h-full w-(--rail-width-project,16rem) shrink-0 flex-col gap-3 overflow-hidden bg-sidebar py-2 pl-2 ${inset ? "pr-0" : "border-r border-sidebar-line pr-2"} ${className}`}
     >
       {/* header: workspace switcher, then search + New as one block */}
       <div className="flex flex-col gap-2">
@@ -216,7 +216,7 @@ export default function ProjectSidebar({
             {currentWs?.logo ? (
               <span aria-hidden className="flex size-5 shrink-0 items-center justify-center">{currentWs.logo}</span>
             ) : (
-              <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-ink text-micro font-semibold text-canvas">
+              <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-ink text-caption font-semibold text-canvas">
                 {currentWs?.monogram ?? currentWs?.name.charAt(0)}
               </span>
             )}
@@ -225,7 +225,7 @@ export default function ProjectSidebar({
           </button>
         </DropdownMenu>
         <div className="flex flex-col gap-0.5">
-          <label className="group/row primitive-field corner-smooth relative flex h-8 items-center gap-2 rounded-control bg-field pr-1.5 pl-2 text-caption">
+          <label className="group/row primitive-field corner-smooth relative flex h-10 items-center gap-2 rounded-control border border-transparent bg-surface pr-[calc(var(--spacing)*1.5-1px)] pl-[calc(var(--spacing)*2-1px)] text-body">
             <Icon name="search" size={16} strokeWidth={1.8} className="shrink-0 text-ink-3" />
             <input
               ref={searchRef}
@@ -234,7 +234,7 @@ export default function ProjectSidebar({
               onChange={(event) => onSearch?.(event.target.value)}
               placeholder="Search…"
               aria-label="Search"
-              className="min-w-0 flex-1 bg-transparent text-caption text-ink outline-none placeholder:text-ink-3"
+              className="min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-3"
             />
             <Shortcut keys={["⌘", "K"]} quiet />
           </label>
@@ -257,14 +257,14 @@ export default function ProjectSidebar({
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setClosed((c) => ({ ...c, [g.key]: isOpen }))}
-                  className="flex h-7 min-w-0 flex-1 items-center gap-1 rounded-sm text-left font-mono text-micro tracking-wide text-ink-3 uppercase transition-colors duration-150 hover:text-ink"
+                  className="flex h-7 min-w-0 flex-1 items-center gap-1 rounded-sm text-left font-medium text-caption text-ink-3 transition-colors duration-150 hover:text-ink"
                 >
                   <span className="truncate">{g.label}</span>
                   <Icon name="chevron" size={12} strokeWidth={2} className={`shrink-0 transition-transform duration-300 ${isOpen ? "" : "-rotate-90"}`} style={{ transitionTimingFunction: "var(--ease-out-quint)" }} />
                 </button>
                 {g.onAdd && (
                   <Tooltip label={`Add to ${g.label}`}>
-                    <IconButton label={`Add to ${g.label}`} onClick={() => g.onAdd?.(g.key)} className="size-6 text-ink-3 opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 hover:bg-hover hover:text-ink [@media(hover:none)]:opacity-100">
+                    <IconButton label={`Add to ${g.label}`} onClick={() => g.onAdd?.(g.key)} className="size-6 nested-corner [--nest-r:var(--radius-control)] text-ink-3 opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 hover:bg-hover hover:text-ink [@media(hover:none)]:opacity-100">
                       <Icon name="plus" size={14} strokeWidth={2} />
                     </IconButton>
                   </Tooltip>
@@ -305,7 +305,7 @@ export default function ProjectSidebar({
                           </button>
                           {/* level 2: collapses on measured height (Disclosure), never an animated auto */}
                           <Disclosure open={expanded}>
-                            <ul className="relative ml-4 flex flex-col gap-px border-l border-line py-0.5 pl-2">
+                            <ul className="relative ml-4 flex flex-col gap-px border-l border-sidebar-line py-0.5 pl-2">
                               {item.children.map((child) => {
                                 const onChild = child.key === current;
                                 const cs = child.status ? STATUS[child.status] : null;
@@ -315,7 +315,7 @@ export default function ProjectSidebar({
                                       type="button"
                                       aria-current={onChild ? "page" : undefined}
                                       onClick={() => onSelect?.(child.key)}
-                                      className={`group/row corner-smooth flex h-7 w-full min-w-0 items-center gap-2 rounded-control pr-1.5 pl-2 text-caption transition-colors duration-150 ${onChild ? ROW_ON : ROW_REST}`}
+                                      className={`group/row corner-smooth flex h-7 w-full min-w-0 items-center gap-2 rounded-control pr-1.5 pl-2 text-body transition-colors duration-150 ${onChild ? ROW_ON : ROW_REST}`}
                                     >
                                       <span aria-hidden className="flex size-4 shrink-0 items-center justify-center">
                                         {child.icon ? <Icon name={child.icon} size={14} strokeWidth={1.8} /> : <span className={`size-1.5 rounded-full ${cs ? cs.dot : "bg-ink-3"}`} />}
@@ -353,7 +353,7 @@ export default function ProjectSidebar({
                         </span>
                         <span className="relative shrink-0">
                           <DropdownMenu align="end" menuWidth={200} items={itemActions} onSelect={(key) => onItemAction?.(item.key, key)}>
-                            <IconButton label={`More for ${item.label}`} className="size-6 text-ink-3 opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 hover:bg-hover-2 hover:text-ink [@media(hover:none)]:opacity-100">
+                            <IconButton label={`More for ${item.label}`} className="size-6 nested-corner [--nest-r:var(--radius-control)] text-ink-3 opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 hover:bg-hover-2 hover:text-ink [@media(hover:none)]:opacity-100">
                               <Icon name="dots-vertical" size={14} strokeWidth={2} />
                             </IconButton>
                           </DropdownMenu>
@@ -370,7 +370,7 @@ export default function ProjectSidebar({
 
       {/* footer: account menu + two quiet actions */}
       {user && (
-        <div className="flex items-center gap-1 border-t border-line pt-2">
+        <div className="flex items-center gap-1 border-t border-sidebar-line pt-2">
           <DropdownMenu align="start" menuWidth={240} items={userMenu} onSelect={(key) => { if (key === "settings") onSettings?.(); onUserAction?.(key); }}>
             <button type="button" aria-label="Open account menu" className={`${ROW} ${ROW_REST} corner-smooth min-w-0 flex-1`}>
               <Avatar name={user.name} src={user.src} kind={user.kind ?? FORMIC_CONFIG.avatar} size="sm" className="-ml-0.5" />

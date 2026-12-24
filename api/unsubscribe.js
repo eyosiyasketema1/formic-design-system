@@ -14,7 +14,7 @@ module.exports = async function handler(req, res) {
   const valid = Boolean(secret) && token.length === expected.length && crypto.timingSafeEqual(Buffer.from(token), Buffer.from(expected));
   const page = (title, body) => res.status(200).setHeader("Content-Type", "text/html; charset=utf-8").end(
     `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · Formic</title>` +
-    `<style>body{margin:0;background:#fff;color:#1a1a1a;font:15px/1.6 Urbanist,ui-sans-serif,system-ui,sans-serif}main{max-width:32rem;margin:18vh auto;padding:0 24px}h1{font-size:22px;font-weight:600;margin:0 0 8px}p{margin:0 0 12px;color:#5c5c5c}a{color:#557611}</style>` +
+    `<style>body{margin:0;background:#fff;color:#1a1a1a;font:15px/1.6 Urbanist,ui-sans-serif,system-ui,sans-serif}main{max-width:32rem;margin:18vh auto;padding:0 24px}h1{font-size:22px;font-weight:600;margin:0 0 8px}p{margin:0 0 12px;color:#525252}a{color:#557611}</style>` +
     `<main><h1>${title}</h1><p>${body}</p><p><a href="https://formicai.dev/">formicai.dev</a></p></main>`,
   );
   if (!email || !valid) return page("That link does not work", "It may be incomplete. Reply to any email from us and we will remove you by hand.");

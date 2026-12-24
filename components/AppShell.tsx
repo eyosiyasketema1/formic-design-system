@@ -99,6 +99,7 @@ export default function AppShell({
   /** the page header: in the TopBar when there is one, above the content otherwise */
   title?: ReactNode;
   caption?: ReactNode;
+  /** the page's buttons, at their default 40px so they line up with the search, theme and account beside them */
   actions?: ReactNode;
   /** the theme switch beside the profile (or in the TopBar). Omit both and the shell manages the theme itself through useTheme; give both to drive it from the app */
   theme?: "light" | "dark";
@@ -142,17 +143,18 @@ export default function AppShell({
     <header ref={headerRef} className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2">
         <div className="min-w-0">
-          {title && <h1 className="truncate text-display font-semibold tracking-tight text-ink">{title}</h1>}
-          {caption && <p className="mt-0.5 text-caption text-ink-2">{caption}</p>}
+          {title && <h1 className="truncate text-display font-semibold tracking-tight text-ink-title">{title}</h1>}
+          {caption && <p className="mt-0.5 text-body text-ink-2">{caption}</p>}
         </div>
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
     </header>
   );
   /* zero-height sticky wrapper, so the bar takes no room in the flow; the
-     negative margins undo the content padding and the column gap */
+     margins undo the content padding and the column gap, no more: the
+     header below keeps the page's top padding */
   const stickyBar = hasHeader && (
-    <div className={`sticky top-0 z-20 h-0 ${padding ? "-mx-6 -mt-6 -mb-6 sm:-mx-8 sm:-mt-8" : "-mb-6"}`} aria-hidden={!stuck}>
+    <div className={`sticky top-0 z-20 h-0 ${padding ? "-mx-6 -mt-6 sm:-mx-8 sm:-mt-8 sm:mb-2" : "-mb-6"}`} aria-hidden={!stuck}>
       <div
         className={`absolute inset-x-0 top-0 flex h-12 items-center justify-between gap-3 border-b border-line bg-surface px-6 transition-[opacity,transform] duration-150 sm:px-8 ${stuck ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
         style={{ transitionTimingFunction: "var(--ease-out-quint)" }}
@@ -166,7 +168,7 @@ export default function AppShell({
     <div className={`page-content flex min-w-0 flex-col gap-6 ${padding ? "p-6 sm:p-8" : ""}`}>
       {stickyBar}
       {header}
-      {isTopBar && caption && <p className="-mt-3 text-caption text-ink-2">{caption}</p>}
+      {isTopBar && caption && <p className="-mt-3 text-body text-ink-2">{caption}</p>}
       {children}
     </div>
   );
@@ -185,14 +187,14 @@ export default function AppShell({
   const strip = (withTheme: boolean) => (title || actions || withTheme) && (
     <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4">
       <div className="flex min-w-0 items-baseline gap-2">
-        {title && <h1 className="truncate text-lead font-semibold tracking-tight text-ink">{title}</h1>}
-        {caption && <p className="hidden truncate text-caption text-ink-3 sm:block">{caption}</p>}
+        {title && <h1 className="truncate text-lead font-semibold tracking-tight text-ink-title">{title}</h1>}
+        {caption && <p className="hidden truncate text-body text-ink-2 sm:block">{caption}</p>}
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {actions}
         {withTheme && (
           <Tooltip label={themeNow === "dark" ? "Light mode" : "Dark mode"}>
-            <IconButton label={themeNow === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={onThemeNow} className="text-ink-3 hover:bg-hover hover:text-ink">
+            <IconButton label={themeNow === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={onThemeNow} size="md" className="text-ink-3 hover:bg-hover hover:text-ink">
               <Icon name={themeNow === "dark" ? "sun" : "moon"} size={15} strokeWidth={1.8} />
             </IconButton>
           </Tooltip>

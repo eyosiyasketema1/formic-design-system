@@ -170,7 +170,7 @@ export default function AskUserQuestions({
           <Icon name="circle-check" size={16} strokeWidth={2} className="text-green" />
           Thanks, continuing.
         </div>
-        <p className="mt-1 text-caption text-ink-3">{Object.values(answers).filter((a) => !a.skipped).length} of {total} answered.</p>
+        <p className="mt-1 text-body text-ink-2">{Object.values(answers).filter((a) => !a.skipped).length} of {total} answered.</p>
       </Card>
     );
   }
@@ -186,9 +186,9 @@ export default function AskUserQuestions({
         </div>
       )}
       <div className="flex flex-col gap-1 px-5 pt-4">
-        {total > 1 && <p className="font-mono text-micro tracking-wide text-ink-3 uppercase">Question {index + 1} of {total}</p>}
+        {total > 1 && <p className="font-medium text-caption text-ink-3">Question {index + 1} of {total}</p>}
         <h3 ref={titleRef} id={`${id}-title`} tabIndex={-1} className="text-title font-semibold tracking-tight text-ink outline-none">{q.title}</h3>
-        {q.description && <p className="text-caption text-ink-3">{q.description}</p>}
+        {q.description && <p className="text-body text-ink-2">{q.description}</p>}
       </div>
 
       {q.freeText ? (
@@ -200,9 +200,9 @@ export default function AskUserQuestions({
             placeholder={q.freeTextPlaceholder ?? "Type your answer…"}
             aria-labelledby={`${id}-title`}
             rows={4}
-            className="primitive-field w-full resize-y rounded-control border border-line bg-field px-3 py-2 text-body text-ink outline-none placeholder:text-ink-3"
+            className="primitive-field w-full resize-y rounded-control border border-transparent bg-surface px-3 py-2 text-body text-ink outline-none placeholder:text-ink-3"
           />
-          <p className="mt-1.5 text-small text-ink-3">⌘ Enter to continue</p>
+          <p className="mt-1.5 text-caption text-ink-3">⌘ Enter to continue</p>
         </div>
       ) : (
         <div role={q.multiSelect ? "group" : "radiogroup"} aria-labelledby={`${id}-title`} className="flex flex-col gap-1 px-3 pt-4">
@@ -220,11 +220,11 @@ export default function AskUserQuestions({
                 >
                   <RadioCheck type={q.multiSelect ? "check" : "radio"} on={on} />
                   <span className="min-w-0 flex-1">
-                    <span className={`block text-caption ${on ? "font-medium text-ink" : "text-ink"}`}>{o.title}</span>
-                    {o.description && <span className="block text-small text-ink-3">{o.description}</span>}
+                    <span className={`block text-body ${on ? "font-medium text-ink" : "text-ink"}`}>{o.title}</span>
+                    {o.description && <span className="block text-caption text-ink-3">{o.description}</span>}
                   </span>
                   {i < 9 && (
-                    <kbd aria-hidden className={`flex size-5 shrink-0 items-center justify-center rounded-sm font-mono text-tiny ${on ? "bg-ink text-canvas" : "bg-inset text-ink-3"}`}>{i + 1}</kbd>
+                    <kbd aria-hidden className={`flex size-5 shrink-0 items-center justify-center rounded-sm font-mono text-caption ${on ? "bg-ink text-canvas" : "bg-inset text-ink-3"}`}>{i + 1}</kbd>
                   )}
                 </button>
                 {isOther && otherOn && (
@@ -236,7 +236,7 @@ export default function AskUserQuestions({
                       onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); submit(); } }}
                       placeholder={q.otherPlaceholder ?? "Tell me more…"}
                       aria-label="Other"
-                      className="primitive-field h-8 w-full rounded-control border border-line bg-field px-3 text-caption text-ink outline-none placeholder:text-ink-3"
+                      className="primitive-field h-10 w-full rounded-control border border-transparent bg-surface px-3 text-body text-ink outline-none placeholder:text-ink-3"
                     />
                   </div>
                 )}
@@ -248,7 +248,7 @@ export default function AskUserQuestions({
 
       <div className="mt-2 flex items-center gap-2 border-t border-line px-3 py-3">
         <Button variant="ghost" size="sm" icon={<Icon name="arrow-left" size={14} />} onClick={back} disabled={index === 0} aria-label="Previous question">Back</Button>
-        <span className="min-w-0 flex-1 truncate text-small text-ink-3">
+        <span className="min-w-0 flex-1 truncate text-caption text-ink-3">
           {q.freeText ? "" : q.multiSelect ? "Pick any, then Next. 1 to 9 toggles." : otherOn ? "Type, then Enter." : "Press 1 to 9 to choose."}
         </span>
         {q.skippable && <Button variant="ghost" size="sm" onClick={skip}>{skipLabel}</Button>}

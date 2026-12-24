@@ -101,7 +101,7 @@ export default function OTPInput({
             event.preventDefault();
             insertAt(index, event.clipboardData.getData("text"));
           }}
-          className="primitive-field size-10 min-w-0 rounded-control border border-line bg-field text-center text-title text-ink outline-none disabled:opacity-60"
+          className="primitive-field size-10 min-w-0 rounded-control border border-transparent bg-surface text-center text-title text-ink outline-none disabled:opacity-60"
         />
       ))}
     </div>

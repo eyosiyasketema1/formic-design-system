@@ -49,20 +49,20 @@ export default function InputCopy({
   const tone = status === "copied" ? "text-green" : status === "error" ? "text-red" : "text-ink-3 hover:text-ink";
   return (
     <div className={`flex w-full flex-col gap-1.5 ${className}`}>
-      {label && <label htmlFor={id} className="text-caption font-medium text-ink">{label}</label>}
+      {label && <label htmlFor={id} className="text-body font-medium text-ink">{label}</label>}
       <div className="flex items-center gap-2">
-        <span className="primitive-field corner-smooth flex h-9 min-w-0 flex-1 items-center gap-1 rounded-control border border-line bg-field pr-1 pl-3">
+        <span className="primitive-field corner-smooth flex h-10 min-w-0 flex-1 items-center gap-1 rounded-control border border-transparent bg-surface pr-1 pl-3">
           <input
             id={id}
             readOnly
             value={value}
             onFocus={(event) => event.currentTarget.select()}
             aria-label={label ? undefined : "Value to copy"}
-            className={`min-w-0 flex-1 bg-transparent text-caption text-ink outline-none ${mono ? "font-mono" : ""}`}
+            className={`min-w-0 flex-1 bg-transparent text-body text-ink outline-none ${mono ? "font-mono" : ""}`}
           />
           {variant === "icon" && (
             <Tooltip label={name}>
-              <IconButton label={name} onClick={copy} className={`size-7 rounded-sm transition-colors duration-150 hover:bg-hover ${tone}`}>
+              <IconButton label={name} onClick={copy} className={`size-8 nested-corner [--nest-r:var(--radius-control)] transition-colors duration-150 hover:bg-hover ${tone}`}>
                 <span key={status} className="flex" style={{ animation: "pop-in 200ms var(--ease-out-quint) both" }}>
                   <Icon name={glyph} size={15} strokeWidth={2} />
                 </span>

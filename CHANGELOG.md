@@ -2,6 +2,48 @@
 
 Formic is vendored, so a version is the state of `main` you copied. `src/formic/VERSION` in an app records which one; re-running the installer moves it forward. Versions follow semver: while 0.x, a minor bump can change an API.
 
+## Unreleased
+
+### Breaking
+
+- Removed three components that repeated another: `ToolChips` (use `ToolCalls`), `ContextCards` (use `Sources`) and `SearchList` (use `CommandPalette`). A copy already in your app keeps working; it just gets no more updates. Run `npx formicai@latest update`: older versions of the command stop when they meet a component that is gone.
+
+### Added
+
+- `sidebarLines` in `formic.config.json`: `false` removes every line the sidebar and the `TopBar` draw.
+- `.nested-corner` in `tokens.css`: concentric corners. A row or button inside a rounded, padded container gets inner = outer − border − padding, never below half the outer radius, at every radius and size setting.
+
+### Fixed
+
+- Controls inside a `corner-tight` container take its plain arc, so the gap stays even all the way round the corner.
+- `size` now reaches the whole page: the sidebars keep their width instead of taking the room, and chart heights grow with the rest.
+- Palettes now tint the sidebar too. Every palette except `paper` left it plain grey beside a tinted page; custom palettes as well.
+- `TopBar`: every control is 40px, including the rail's collapse button and the theme switch in the slim strip, and the account avatar is the button itself instead of a box in a box. `AppSidebar` draws no empty strip at its foot when it has no account row.
+- AppShell: the page title keeps its top padding (the hidden sticky bar was cancelling it).
+- `PromptBar` could switch between its one-line and two-line layouts without end and crash the page when the two measured differently, for example while styles were still loading.
+- `corners: "round"` now reaches buttons and cards, and tooltip text colours apply everywhere. A comment had been pasted into the middle of that rule in `tokens.css`.
+
+### Changed
+
+- New apps no longer show the "Make it yours" card in the corner of every page; the link is on the welcome page. An older app can delete `src/CustomizeNudge.tsx` and its two lines in `src/main.tsx`.
+- Setup needs no prompt. Run `npx formicai init` in a new or an existing project, then ask your AI tool in your own words; the welcome page and the installer no longer hand out test prompts.
+- `Chip` sizes are 24, 28 and 32px (were 20, 24, 28), and `sm` and `md` use 14px text. Tags in `TagInput` and citation numbers grew with them.
+- **A mostly borderless look.** Cards, panels, tables, quiet buttons and fields are told apart by a soft fill instead of a line, in both modes and every palette. A container with no fill of its own draws a very light line (new token `--line-soft`, `border-line-soft`). Fields show a line only when focused (`--ink`) or invalid (`--red`). Menus, dialogs, checkboxes, switches and row dividers keep theirs. It comes from the classes you already use: `bg-surface shadow-card`, `bg-surface shadow-btn` and `.primitive-field`. If you copied field classes into your own code, change `border-line bg-field` to `border-transparent bg-surface`; on your own filled cards, replace `border border-line` with `shadow-card`.
+- `Button`: `outline` now looks the same as `secondary`, since only a line told them apart. The name still works.
+- **Visible edges on checkboxes, switches and slider thumbs.** A new token, `--line-control`, draws them at 3:1 or better in both modes and all palettes. `--line` is one step stronger. The inline answer fields in `ApprovalCard` and `ApprovalFlow` are real fields now, and `InputGroup` shows focus and errors on its own edge.
+- `TagInput`: tags inside the field are fill only, no outline (`Chip` has a new `plain` tone for this).
+- **Fields are 40px high by default** (were 36): `Input`, `Select`, `Combobox`, `DatePicker`, `DateRangePicker`, `TagInput`, `InputCopy` and `ModelSelector` at `md`. Buttons share the scale, so a default button is 40 too and `lg` is 44; `TopBar` controls and `FilterBar`'s Clear follow. The hex box in `ColorPicker`, the searches in `SidebarNav` and `ProjectSidebar`, and the typed answers in `AskUserQuestions`, `ApprovalCard` and `ApprovalFlow` are 40 too. `sm` stays 32: pass `size="sm"` where a tight toolbar needs the old density. The `size` setting still scales all of them.
+- **Type: nothing is smaller than 13px.** Six small sizes became two: `text-body` (14px) for what people read or press, `text-caption` (13px) for hints, tags, counts, axis labels and keycaps. Buttons, menus, tables, sidebars and descriptions are 14px. `text-small`, `text-tiny`, `text-micro` and `text-nano` still work and now equal `text-caption`, so screens that used them get slightly larger text after an update. Tags and badges are 24px high, small labels are sentence case instead of tiny capitals, and `npx formicai migrate` maps `text-xs` to `text-caption` and `text-sm` to `text-body`.
+- `IconButton` takes `size` (`xs` 24, the default, `sm` 32, `md` 40, `lg` 44), the `Button` scale, so a three-dots menu beside a button is as tall as it.
+- Page titles in `AppShell` and `TopBar` use a softer ink (new token `--ink-title`, `text-ink-title`).
+- **Colour: stronger greys.** `--ink-2` and `--ink-3` are darker in light mode and lighter in dark mode, in every palette, and now read clearly on hovered, selected and inset rows too, not only on white. `--green` is a little deeper in light mode. Light chart colours are brighter.
+- `ToolCall` gives a narrow row to its title; the tool's name moves inside when the row is opened.
+
+- Anything inside a `rounded-card` or `rounded-md` fits its corners to the container automatically (buttons, fields, avatars, insets, inner cards). At the default setting controls in a card move from 8 to 7px; with `radius: "rounded"` from 12 to 9px.
+- Menus, pickers, menubar, search list, tool rows, card and field buttons use concentric corners, so some inner corners move by 1 to 4px.
+
+- `Tabs`: the `segmented` variant no longer draws a pill inside a track. It is now one flat pill with no track and no border, the same look as `subtle`. The name still works, so no code has to change.
+
 ## 0.5.2 · 2026-09-29
 
 ### Added

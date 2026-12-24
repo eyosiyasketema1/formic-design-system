@@ -71,7 +71,7 @@ export default function LoadingState({
   const [videoOk, setVideoOk] = useState(true);
   const { delays, dur, round } = PATTERNS[variant] ?? PATTERNS.Drive;
   const labelEl = <ShimmerLabel>{resolvedLabel}</ShimmerLabel>;
-  const elapsedEl = <span className="font-mono text-small text-ink-3 tabular-nums">{elapsed}</span>;
+  const elapsedEl = <span className="font-mono text-caption text-ink-3 tabular-nums">{elapsed}</span>;
   if (surfer) {
     return (
       <div role="status" className="flex w-fit flex-col items-start">
@@ -99,7 +99,7 @@ export default function LoadingState({
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center gap-1.5">
                 <LoaderGrid {...PATTERNS.Drive} />
-                <span className="px-3 text-center font-mono text-micro" style={{ color: "var(--tooltip-muted)" }}>
+                <span className="px-3 text-center font-mono text-caption" style={{ color: "var(--tooltip-muted)" }}>
                   Video unavailable
                 </span>
               </div>

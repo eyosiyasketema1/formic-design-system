@@ -58,9 +58,9 @@ export default function ThinkingIndicator({
         </svg>
       )}
       {/* the longest word reserves the width, so the line never shifts */}
-      <span aria-hidden className="inline-grid overflow-hidden text-caption">
+      <span aria-hidden className="inline-grid overflow-hidden text-body">
         <span className="invisible col-start-1 row-start-1 font-medium">{longest}</span>
-        <ShimmerLabel key={word} className="col-start-1 row-start-1 text-caption" style={reduced ? undefined : { animation: "shimmer-text 1.4s linear infinite, fade-up 240ms var(--ease-out-quint) both" }}>
+        <ShimmerLabel key={word} className="col-start-1 row-start-1 text-body" style={reduced ? undefined : { animation: "shimmer-text 1.4s linear infinite, fade-up 240ms var(--ease-out-quint) both" }}>
           {word}
         </ShimmerLabel>
       </span>

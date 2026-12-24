@@ -69,16 +69,16 @@ export default function ImageResult({
   const generating = state === "generating";
   return (
     <figure className={`group/image w-full min-w-0 max-w-130 ${className}`}>
-      <div className={`relative w-full overflow-hidden rounded-card bg-inset shadow-hairline ${ASPECT[aspect]}`}>
+      <div className={`relative w-full overflow-hidden rounded-card bg-surface shadow-card ${ASPECT[aspect]}`}>
         {state === "done" && (
           <>
             <img src={src} alt={alt} onLoad={() => setLoaded(true)} className={`absolute inset-0 size-full object-cover transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`} />
             {!loaded && <Skeleton className="absolute inset-0 h-full w-full rounded-none" />}
             {(onDownload || onRegenerate || onOpen) && (
               <div className="absolute top-2 right-2 flex items-center gap-1 rounded-control bg-surface p-1 opacity-0 shadow-overlay transition-opacity duration-150 group-focus-within/image:opacity-100 group-hover/image:opacity-100 [@media(hover:none)]:opacity-100">
-                {onDownload && <Tooltip label="Download"><IconButton label="Download" onClick={onDownload} className="text-ink-2 hover:bg-hover hover:text-ink"><Icon name="download" size={14} strokeWidth={2} /></IconButton></Tooltip>}
-                {onRegenerate && <Tooltip label="Regenerate"><IconButton label="Regenerate" onClick={onRegenerate} className="text-ink-2 hover:bg-hover hover:text-ink"><Icon name="retry" size={14} strokeWidth={2} /></IconButton></Tooltip>}
-                {onOpen && <Tooltip label="Open"><IconButton label="Open at full size" onClick={onOpen} className="text-ink-2 hover:bg-hover hover:text-ink"><Icon name="maximize" size={14} strokeWidth={2} /></IconButton></Tooltip>}
+                {onDownload && <Tooltip label="Download"><IconButton label="Download" onClick={onDownload} className="nested-corner [--nest-r:var(--radius-control)] text-ink-2 hover:bg-hover hover:text-ink"><Icon name="download" size={14} strokeWidth={2} /></IconButton></Tooltip>}
+                {onRegenerate && <Tooltip label="Regenerate"><IconButton label="Regenerate" onClick={onRegenerate} className="nested-corner [--nest-r:var(--radius-control)] text-ink-2 hover:bg-hover hover:text-ink"><Icon name="retry" size={14} strokeWidth={2} /></IconButton></Tooltip>}
+                {onOpen && <Tooltip label="Open"><IconButton label="Open at full size" onClick={onOpen} className="nested-corner [--nest-r:var(--radius-control)] text-ink-2 hover:bg-hover hover:text-ink"><Icon name="maximize" size={14} strokeWidth={2} /></IconButton></Tooltip>}
               </div>
             )}
           </>
@@ -87,7 +87,7 @@ export default function ImageResult({
           <div role="status" aria-live="polite" className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6">
             <Skeleton className="absolute inset-0 h-full w-full rounded-none" />
             <span className="relative flex size-10 items-center justify-center rounded-md bg-surface text-ink-2 shadow-hairline"><Icon name="image" size={18} strokeWidth={1.8} /></span>
-            <ShimmerLabel className="relative text-caption">Generating…</ShimmerLabel>
+            <ShimmerLabel className="relative text-body">Generating…</ShimmerLabel>
             {progress !== undefined && <Progress value={Math.round(progress * 100)} tone="ink" className="relative w-40" />}
           </div>
         )}
@@ -100,8 +100,8 @@ export default function ImageResult({
       {(prompt || meta || onUse || actions) && (
         <figcaption className="mt-2 flex items-start justify-between gap-3">
           <span className="min-w-0 flex-1">
-            {prompt && <span className="line-clamp-2 text-caption text-ink-2">{prompt}</span>}
-            {meta && state === "done" && <span className="mt-0.5 block text-small tabular-nums text-ink-3">{meta}</span>}
+            {prompt && <span className="line-clamp-2 text-body text-ink-2">{prompt}</span>}
+            {meta && state === "done" && <span className="mt-0.5 block text-caption tabular-nums text-ink-3">{meta}</span>}
           </span>
           {state === "done" && (actions ?? (onUse && <Button variant="accent" size="sm" icon={<Icon name="check" />} onClick={onUse}>Use image</Button>))}
         </figcaption>
@@ -154,7 +154,7 @@ export function ImageResults({
       </div>
       {(prompt || onUse) && (
         <div className="flex items-start justify-between gap-3">
-          {prompt && <span className="line-clamp-2 min-w-0 flex-1 text-caption text-ink-2">{prompt}</span>}
+          {prompt && <span className="line-clamp-2 min-w-0 flex-1 text-body text-ink-2">{prompt}</span>}
           {onUse && current && <Button variant="accent" size="sm" icon={<Icon name="check" />} onClick={() => onUse(current)}>Use this one</Button>}
         </div>
       )}

@@ -68,7 +68,7 @@ if { "${CLI[@]}" --help; for c in init add update doctor gates inventory scope m
 # the skill's two copies are one file (build_registry.py mirrors skill/SKILL.md into the layout `npx skills add` reads)
 cmp -s "$REPO/skill/SKILL.md" "$REPO/skills/formic-design-system/SKILL.md" && pass skill-mirror || fail skill-mirror "skills/formic-design-system/SKILL.md differs from skill/SKILL.md; run python3 scripts/build_registry.py"
 grep -q "^name: formic-design-system" "$REPO/skills/formic-design-system/SKILL.md" && grep -q "^description: " "$REPO/skills/formic-design-system/SKILL.md" && pass skill-frontmatter || fail skill-frontmatter
-grep -q "never write a stand-in" "$REPO/skill/SKILL.md" && grep -q "never write a stand-in" "$REPO/AGENTS.md" && grep -q "never write a stand-in" "$REPO/cli/templates/Welcome.tsx" && pass add-rule-everywhere || fail add-rule-everywhere "the add-not-fake rule is missing from the skill, AGENTS.md or the test prompts"
+grep -q "never write a stand-in" "$REPO/skill/SKILL.md" && grep -q "never write a stand-in" "$REPO/AGENTS.md" && pass add-rule-everywhere || fail add-rule-everywhere "the add-not-fake rule is missing from the skill or AGENTS.md"
 
 # ── init --new: dry run writes nothing, the real one scaffolds ──
 cd "$TMP"
@@ -276,6 +276,7 @@ export default function Old({ onSave }: { onSave: () => void }) {
         <Bell className="mr-2 inline h-4 w-4" /> Save
       </button>
       <p className="text-xs text-gray-400">Sent 3 days ago</p>
+      <p className="text-sm text-gray-400">Paid by transfer</p>
     </div>
   );
 }
@@ -286,7 +287,7 @@ grep -q "lucide-react" src/legacy/Old.tsx && pass migrate-dry-run-writes-nothing
 run migrate-write "${CLI[@]}" migrate src/legacy/Old.tsx --write
 grep -q '<Button variant="accent" icon="bell" onClick={onSave}>' src/legacy/Old.tsx && pass migrate-button || fail migrate-button "$(grep -n 'utton' src/legacy/Old.tsx | tr '\n' ' | ')"
 grep -q '<Field label="Client">' src/legacy/Old.tsx && grep -q '<Input className="mt-1" placeholder="Search" />' src/legacy/Old.tsx && pass migrate-field-input || fail migrate-field-input "$(grep -n 'nput\|Field' src/legacy/Old.tsx | tr '\n' ' | ')"
-grep -q 'rounded-card border border-line bg-surface p-6 shadow-card' src/legacy/Old.tsx && grep -q 'text-heading font-semibold text-ink' src/legacy/Old.tsx && grep -q 'text-small text-ink-3' src/legacy/Old.tsx && pass migrate-classes || fail migrate-classes "$(grep -n 'className' src/legacy/Old.tsx | tr '\n' ' | ')"
+grep -q 'rounded-card bg-surface p-6 shadow-card' src/legacy/Old.tsx && grep -q 'text-heading font-semibold text-ink' src/legacy/Old.tsx && grep -q 'text-caption text-ink-3' src/legacy/Old.tsx && grep -q 'text-body text-ink-2' src/legacy/Old.tsx && pass migrate-classes || fail migrate-classes "$(grep -n 'className' src/legacy/Old.tsx | tr '\n' ' | ')"
 grep -q 'lucide-react' src/legacy/Old.tsx && fail migrate-icons "lucide import left" || pass migrate-icons
 grep -q 'import { Icon } from "../formic/components/primitives";' src/legacy/Old.tsx && grep -q 'import Button from "../formic/components/Button";' src/legacy/Old.tsx && grep -q 'import Input, { Field } from "../formic/components/Input";' src/legacy/Old.tsx && pass migrate-imports || fail migrate-imports "$(grep -n '^import' src/legacy/Old.tsx | tr '\n' ' | ')"
 run migrate-passes-gate python3 src/formic/scripts/formic_check.py src/legacy/Old.tsx
@@ -296,6 +297,14 @@ rm -rf src/legacy
 
 # ── update: current, then an upstream change, a local edit, a conflict ──
 expect update-current "everything is current" "${CLI[@]}" update --dry-run
+# a component that left the registry: update skips it, keeps the file and forgets it
+printf 'export default function ToolChips() { return null; }\n' > src/formic/components/ToolChips.tsx
+LOCKF="$(ls src/formic/*lock* | head -1)"
+node -e 'const fs=require("fs"),f=process.argv[1],l=JSON.parse(fs.readFileSync(f));l.items["tool-chips"]="0.5.2";fs.writeFileSync(f,JSON.stringify(l,null,2)+"\n")' "$LOCKF"
+expect update-retired-says-so "tool-chips is no longer part of Formic.*add tool-call" "${CLI[@]}" update --dry-run
+run update-retired-goes-on "${CLI[@]}" update --yes
+[ -f src/formic/components/ToolChips.tsx ] && ! grep -q tool-chips "$LOCKF" && pass update-retired-keeps-file || fail update-retired-keeps-file
+rm -f src/formic/components/ToolChips.tsx
 python3 - "$TMP/registry" <<'PY'
 import json, sys
 from pathlib import Path

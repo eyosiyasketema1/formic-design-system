@@ -88,12 +88,12 @@ export default function Terminal({
       <div className="primitive-card-bar flex items-center justify-between gap-3 border-b border-line">
         <span className="flex min-w-0 items-center gap-2">
           <Icon name="terminal" size={13} strokeWidth={2} className="shrink-0 text-ink-3" />
-          <span className="min-w-0 truncate font-mono text-micro tracking-wide text-ink-3 uppercase">{title}</span>
+          <span className="min-w-0 truncate font-mono text-caption text-ink-3">{title}</span>
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
           {running ? (
             <>
-              <span className="flex items-center gap-1.5 text-micro text-ink-3"><Spinner size={11} /> running</span>
+              <span className="flex items-center gap-1.5 text-caption text-ink-3"><Spinner size={11} /> running</span>
               {onStop && (
                 <IconButton label="Stop" onClick={onStop} className="text-ink-3 hover:bg-hover hover:text-ink">
                   <Icon name="close" size={13} strokeWidth={2.2} />
@@ -102,11 +102,11 @@ export default function Terminal({
             </>
           ) : exitCode !== undefined ? (
             <>
-              {duration !== undefined && <span className="text-micro tabular-nums text-ink-3">{formatDuration(duration)}</span>}
+              {duration !== undefined && <span className="text-caption tabular-nums text-ink-3">{formatDuration(duration)}</span>}
               <Badge tone={exitCode === 0 ? "green" : "red"}>exit {exitCode}</Badge>
             </>
           ) : null}
-          <span aria-live="polite" className="text-micro text-ink-3">{copied ? "Copied" : ""}</span>
+          <span aria-live="polite" className="text-caption text-ink-3">{copied ? "Copied" : ""}</span>
           <IconButton label="Copy output" onClick={copy} className={copied ? "text-green" : "text-ink-3 hover:bg-hover hover:text-ink"}>
             <Icon name={copied ? "check" : "copy"} size={13} strokeWidth={2} />
           </IconButton>

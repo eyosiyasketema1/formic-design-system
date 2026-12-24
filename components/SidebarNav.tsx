@@ -116,11 +116,11 @@ function RailButton({
       <span className={`flex size-5 shrink-0 items-center justify-center ${active ? "text-ink" : "text-ink-2"}`}>
         {icon}
       </span>
-      <span className={`sidebar-copy ml-1.5 min-w-0 flex-1 truncate text-caption ${active ? "font-medium text-ink" : "text-ink-2"}`}>
+      <span className={`sidebar-copy ml-1.5 min-w-0 flex-1 truncate text-body ${active ? "font-medium text-ink" : "text-ink-2"}`}>
         {label}
       </span>
       {count && (
-        <span className="sidebar-copy mr-2 shrink-0 text-small font-medium tabular-nums text-ink-3">
+        <span className="sidebar-copy mr-2 shrink-0 text-caption font-medium tabular-nums text-ink-3">
           {count}
         </span>
       )}
@@ -147,14 +147,14 @@ function WorkspaceMenu({
         transformOrigin: "top left",
       }}
     >
-      <GlideMenu className="flex flex-col gap-px" highlightClassName="inset-x-0 rounded-control bg-hover-2">
+      <GlideMenu className="flex flex-col gap-px" highlightClassName="inset-x-0 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] bg-hover-2">
         <button
           data-menu-row
           type="button"
           onClick={onClose}
-          className="relative z-10 flex h-10 w-full items-center gap-1.5 rounded-control px-2 text-left"
+          className="relative z-10 flex h-10 w-full items-center gap-1.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left"
         >
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-chip bg-ink text-tiny font-semibold text-surface">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-chip bg-ink text-caption font-semibold text-surface">
             {workspace.monogram}
           </span>
           <span className="min-w-0 flex-1 truncate text-body font-medium text-ink">{workspace.name}</span>
@@ -171,7 +171,7 @@ function WorkspaceMenu({
             data-menu-row
             type="button"
             onClick={onClose}
-            className="relative z-10 flex h-9 w-full items-center gap-1.5 rounded-control px-2 text-left"
+            className="relative z-10 flex h-9 w-full items-center gap-1.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left"
           >
             <span className="flex size-5 shrink-0 items-center justify-center text-ink-2"><Icon name={item.icon} size={16} strokeWidth={2} /></span>
             <span className="min-w-0 flex-1 truncate text-body text-ink">{item.label}</span>
@@ -182,7 +182,7 @@ function WorkspaceMenu({
           data-menu-row
           type="button"
           onClick={onClose}
-          className="relative z-10 flex h-9 w-full items-center gap-1.5 rounded-control px-2 text-left"
+          className="relative z-10 flex h-9 w-full items-center gap-1.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left"
         >
           <span className="flex size-5 shrink-0 items-center justify-center text-ink-2"><Icon name="sign-out" size={16} strokeWidth={2} /></span>
           <span className="min-w-0 flex-1 truncate text-body text-ink">Sign out</span>
@@ -262,7 +262,7 @@ export default function SidebarNav({
     <aside
       data-sidebar-collapsed={collapsed}
       aria-label="Workspace navigation"
-      className={`relative flex shrink-0 overflow-hidden border-r border-line bg-sidebar transition-[width] ${fill ? "h-full" : "h-[600px]"} ${className}`}
+      className={`relative flex shrink-0 overflow-hidden border-r border-sidebar-line bg-sidebar transition-[width] ${fill ? "h-full" : "h-[600px]"} ${className}`}
       style={{
         width: collapsed ? SIDEBAR_MOTION.collapsedWidth : SIDEBAR_MOTION.expandedWidth,
         transitionDuration: `${SIDEBAR_MOTION.duration}ms`,
@@ -293,7 +293,7 @@ export default function SidebarNav({
             <span className="sidebar-logo flex size-5 shrink-0 items-center justify-center text-accent">
               {workspace.logo ?? <FormicMark size={18} className="text-accent" />}
             </span>
-            <span className="sidebar-copy ml-1.5 min-w-0 flex-1 truncate text-caption font-medium text-ink">
+            <span className="sidebar-copy ml-1.5 min-w-0 flex-1 truncate text-body font-medium text-ink">
               {workspace.name}
             </span>
             <span className="sidebar-copy ml-1 flex shrink-0 text-ink-3">
@@ -344,10 +344,10 @@ export default function SidebarNav({
           ))}
         </GlideGroup>
         <div className="mt-3 min-h-0 flex-1 overflow-y-auto">
-          <div className="sidebar-copy relative mx-2 mb-1 h-8">
+          <div className="sidebar-copy relative mx-2 mb-1 h-10">
             <div
               aria-hidden={searchOpen}
-              className={`absolute inset-0 flex items-center gap-1 px-2 font-mono text-micro tracking-wide text-ink-3 uppercase transition-[opacity,transform] ${searchOpen ? "pointer-events-none -translate-x-1 opacity-0" : "translate-x-0 opacity-100"}`}
+              className={`absolute inset-0 flex items-center gap-1 px-2 font-medium text-caption text-ink-3 transition-[opacity,transform] ${searchOpen ? "pointer-events-none -translate-x-1 opacity-0" : "translate-x-0 opacity-100"}`}
               style={{ transitionDuration: `${CHAT_SEARCH_MOTION.duration}ms`, transitionTimingFunction: CHAT_SEARCH_MOTION.easing }}
             >
               <span>Chats</span>
@@ -361,13 +361,13 @@ export default function SidebarNav({
               aria-hidden={collapsed || searchOpen}
               tabIndex={collapsed || searchOpen ? -1 : 0}
               onClick={() => setSearchOpen(true)}
-              className={`absolute right-0 top-0 z-10 flex size-8 items-center justify-center rounded-control text-ink-3 transition-[opacity,background-color,color,transform] hover:bg-hover-2 hover:text-ink active:scale-[0.96] ${searchOpen ? "pointer-events-none opacity-0" : "opacity-100"}`}
+              className={`absolute right-0 top-1 z-10 flex size-8 items-center justify-center rounded-control text-ink-3 transition-[opacity,background-color,color,transform] hover:bg-hover-2 hover:text-ink active:scale-[0.96] ${searchOpen ? "pointer-events-none opacity-0" : "opacity-100"}`}
               style={{ transitionDuration: `${CHAT_SEARCH_MOTION.duration}ms` }}
             >
               <Icon name="search" size={16} strokeWidth={2} />
             </button>
             <div
-              className={`absolute right-0 top-0 z-20 flex h-8 items-center overflow-hidden rounded-control bg-field text-ink-3 shadow-hairline transition-[width,opacity] focus-within:text-ink-2 ${searchOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}
+              className={`absolute right-0 top-0 z-20 flex h-10 items-center overflow-hidden rounded-control field-fill border border-transparent bg-surface text-ink-3 transition-[width,opacity] focus-within:border-ink focus-within:text-ink-2 ${searchOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}
               style={{
                 width: searchOpen ? "100%" : CHAT_SEARCH_MOTION.closedWidth,
                 transitionDuration: `${CHAT_SEARCH_MOTION.duration}ms`,
@@ -387,7 +387,7 @@ export default function SidebarNav({
                 }}
                 placeholder="Search chats"
                 aria-label="Search chat history"
-                className="ml-1.5 min-w-0 flex-1 bg-transparent text-caption text-ink outline-none placeholder:text-ink-3"
+                className="ml-1.5 min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-3"
               />
               <button
                 type="button"
@@ -395,7 +395,7 @@ export default function SidebarNav({
                 aria-hidden={!searchOpen}
                 tabIndex={searchOpen ? 0 : -1}
                 onClick={closeSearch}
-                className="flex size-8 shrink-0 items-center justify-center rounded-control text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover-2 hover:text-ink active:scale-[0.96]"
+                className="flex mr-0.5 size-8 shrink-0 items-center justify-center rounded-control text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-hover-2 hover:text-ink active:scale-[0.96]"
               >
                 <Icon name="close" size={16} strokeWidth={2} />
               </button>
@@ -421,18 +421,18 @@ export default function SidebarNav({
                     active ? "bg-hover-2 group-hover/glide:bg-transparent" : ""
                   }`}
                 >
-                  <span className={`sidebar-copy min-w-0 flex-1 truncate text-caption ${active ? "font-medium text-ink" : "text-ink-2"}`}>
+                  <span className={`sidebar-copy min-w-0 flex-1 truncate text-body ${active ? "font-medium text-ink" : "text-ink-2"}`}>
                     {item.label}
                   </span>
                 </button>
               );
             })}
             {query && visibleRecents.length === 0 && (
-              <div className="sidebar-copy mx-2 px-2 py-2 text-caption text-ink-3">No chats found</div>
+              <div className="sidebar-copy mx-2 px-2 py-2 text-body text-ink-2">No chats found</div>
             )}
           </GlideGroup>
         </div>
-        <div className="mx-2 mt-3 w-[208px] border-t border-line pt-2">
+        <div className="mx-2 mt-3 w-[208px] border-t border-sidebar-line pt-2">
           {onTheme && (
             <button
               type="button"
@@ -441,7 +441,7 @@ export default function SidebarNav({
               className="mb-0.5 flex h-8 w-full items-center gap-2 rounded-control px-2 text-left transition-colors duration-150 hover:bg-hover"
             >
               <span className="flex size-6 shrink-0 items-center justify-center text-ink-2"><Icon name={theme === "dark" ? "sun" : "moon"} size={15} strokeWidth={1.8} /></span>
-              <span className="sidebar-copy min-w-0 flex-1 truncate text-caption text-ink-2">{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+              <span className="sidebar-copy min-w-0 flex-1 truncate text-body text-ink-2">{theme === "dark" ? "Light mode" : "Dark mode"}</span>
             </button>
           )}
           <button
@@ -451,7 +451,7 @@ export default function SidebarNav({
             className="flex h-8 w-full items-center gap-2 rounded-control px-2 text-left transition-colors duration-150 hover:bg-hover"
           >
             <Avatar name={user.name} src={user.src} kind={user.kind ?? FORMIC_CONFIG.avatar} size="sm" className="shrink-0" />
-            <span className="sidebar-copy min-w-0 flex-1 truncate text-caption font-medium text-ink">{user.name}</span>
+            <span className="sidebar-copy min-w-0 flex-1 truncate text-body font-medium text-ink">{user.name}</span>
             <span className="sidebar-copy shrink-0 text-ink-3"><Icon name="sort" size={14} strokeWidth={2} /></span>
           </button>
         </div>

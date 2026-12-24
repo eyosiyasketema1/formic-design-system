@@ -24,7 +24,7 @@ export type RecommendationOption = {
 };
 const codeChip = (text: string, tone: "accent" | "orange") => (
   <code
-    className={`rounded-md px-1.5 py-0.5 font-mono text-small ${
+    className={`rounded-md px-1.5 py-0.5 font-mono text-caption ${
       tone === "accent" ? "bg-accent-tint text-accent" : "bg-orange-tint text-orange"
     }`}
   >
@@ -120,7 +120,7 @@ export default function RecommendationCard({
       {/* alternatives drawer — a distinctly new section of the card */}
       <Disclosure open={open}>
           <div className="border-t border-line bg-inset px-2 py-2">
-            <p className="px-1.5 pb-1 text-tiny font-medium text-ink-3">
+            <p className="px-1.5 pb-1 text-caption font-medium text-ink-3">
               Other options
             </p>
             {others.map(({ o, i }) => (
@@ -135,16 +135,16 @@ export default function RecommendationCard({
                   text-left transition-colors duration-150 hover:bg-hover"
               >
                 <Meter signal={o.signal} tone={o.tone} />
-                <span className="min-w-0 flex-1 truncate text-caption text-ink">{o.short}</span>
-                <span className="shrink-0 text-tiny text-ink-3">{o.label}</span>
+                <span className="min-w-0 flex-1 truncate text-body text-ink">{o.short}</span>
+                <span className="shrink-0 text-caption text-ink-3">{o.label}</span>
               </button>
             ))}
           </div>
       </Disclosure>
-      <div className="primitive-card-footer flex items-center justify-between gap-3 bg-inset">
+      <div className="primitive-card-footer flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-inset">
         <span className="flex items-center gap-2">
           <Meter signal={active.signal} tone={active.tone} />
-          <span className="text-caption font-medium text-ink-2">{active.label}</span>
+          <span className="text-body font-medium text-ink-2">{active.label}</span>
         </span>
         <span className="-mr-0.5 flex items-center gap-2">
           <Button

@@ -67,7 +67,7 @@ export default function EmptyState({
       </span>
       <div className="flex max-w-sm flex-col gap-1">
         <p className={`font-semibold text-ink ${sm ? "text-body" : "text-title"}`}>{heading}</p>
-        <p className={`text-ink-2 ${sm ? "text-caption" : "text-body"}`}>{description ?? spec.description}</p>
+        <p className="text-body text-ink-2">{description ?? spec.description}</p>
       </div>
       {(action || secondary) && (
         <div className={`flex flex-wrap items-center justify-center gap-2 ${sm ? "" : "mt-1"}`}>

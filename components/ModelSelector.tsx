@@ -44,8 +44,8 @@ export const DEFAULT_MODELS: Model[] = [
 ];
 
 function ProviderMark({ model, size = 16 }: { model: Model; size?: number }) {
-  if (model.brand) return <BrandIcon name={model.brand} size={size} className="shrink-0 text-ink-2" />;
-  return <span aria-hidden className="flex size-4 shrink-0 items-center justify-center rounded-full bg-inset text-nano font-semibold text-ink">{model.provider[0]?.toUpperCase()}</span>;
+  if (model.brand) return <span className="flex size-5 shrink-0 items-center justify-center text-ink-2"><BrandIcon name={model.brand} size={size} /></span>;
+  return <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-full bg-inset text-caption leading-none font-semibold text-ink">{model.provider[0]?.toUpperCase()}</span>;
 }
 
 export default function ModelSelector({
@@ -63,7 +63,7 @@ export default function ModelSelector({
   value?: string;
   defaultValue?: string;
   onChange?: (model: Model) => void;
-  /** the trigger's height: sm 32px for a composer toolbar, md 36px for a settings row */
+  /** the trigger's height: sm 32px for a composer toolbar, md 40px for a settings row */
   size?: "sm" | "md";
   align?: "start" | "end";
   /** the accessible name of the control */
@@ -117,7 +117,7 @@ export default function ModelSelector({
         aria-activedescendant={open ? `${listId}-${active}` : undefined}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={onKey}
-        className={`corner-smooth inline-flex items-center gap-2 rounded-control bg-surface text-ink shadow-btn transition-colors duration-150 hover:bg-hover ${size === "md" ? "h-9 px-3 text-body" : "h-8 px-2.5 text-caption"} ${className}`}
+        className={`corner-smooth inline-flex items-center gap-2 rounded-control bg-surface text-ink shadow-btn transition-colors duration-150 hover:bg-hover text-body ${size === "md" ? "h-10 px-3" : "h-8 px-2.5"} ${className}`}
       >
         <ProviderMark model={selected} size={size === "md" ? 16 : 14} />
         <span className="optical-text font-medium leading-none">{selected.name}</span>
@@ -127,7 +127,7 @@ export default function ModelSelector({
         <Popover id={listId} role="listbox" x={position.x} top={position.top} bottom={position.bottom} width={352} className="max-h-96 overflow-y-auto p-1" onClose={() => setOpen(false)}>
           {groups.map((g, gi) => (
             <div key={g.provider} role="group" aria-label={g.provider}>
-              <p className={`px-2 pb-1 text-micro font-medium tracking-wide text-ink-3 uppercase ${gi === 0 ? "pt-1" : "pt-2"}`}>{g.provider}</p>
+              <p className={`px-2 pb-1 text-caption font-medium text-ink-3 ${gi === 0 ? "pt-1" : "pt-2"}`}>{g.provider}</p>
               {g.items.map(({ m, i }) => {
                 const isActive = i === active, isSelected = m.key === current;
                 return (
@@ -140,17 +140,17 @@ export default function ModelSelector({
                     onMouseEnter={m.disabled ? undefined : () => setActive(i)}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => choose(m)}
-                    className={`corner-smooth flex items-start gap-2.5 rounded-control px-2 py-2 transition-colors duration-150 ${m.disabled ? "cursor-default" : "cursor-pointer"} ${isActive && !m.disabled ? "bg-hover-2" : ""}`}
+                    className={`corner-smooth flex items-start gap-2.5 nested-corner px-2 py-2 transition-colors duration-150 ${m.disabled ? "cursor-default" : "cursor-pointer"} ${isActive && !m.disabled ? "bg-hover-2" : ""}`}
                   >
-                    <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center"><ProviderMark model={m} size={14} /></span>
+                    <ProviderMark model={m} size={14} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2 overflow-hidden">
-                        <span className={`shrink-0 text-caption font-medium ${m.disabled ? "text-ink-3" : "text-ink"}`}>{m.name}</span>
-                        {m.tags?.map((t) => <Chip key={t} size="sm" className="hidden shrink-0 sm:inline-flex">{t}</Chip>)}
+                        <span className={`shrink-0 text-body font-medium ${m.disabled ? "text-ink-3" : "text-ink"}`}>{m.name}</span>
+                        {m.tags?.map((t) => <Chip key={t} size="sm" className="shrink-0 max-sm:hidden">{t}</Chip>)}
                       </span>
-                      {m.description && <span className={`block truncate text-small ${m.disabled ? "text-ink-3" : "text-ink-2"}`}>{m.description}</span>}
+                      {m.description && <span className={`block truncate text-caption ${m.disabled ? "text-ink-3" : "text-ink-2"}`}>{m.description}</span>}
                     </span>
-                    <span className="flex shrink-0 flex-col items-end gap-0.5 text-small tabular-nums text-ink-3">
+                    <span className="flex shrink-0 flex-col items-end gap-0.5 text-caption tabular-nums text-ink-3">
                       {m.context && <span>{m.context}</span>}
                       {m.price && <span>{m.price}</span>}
                     </span>

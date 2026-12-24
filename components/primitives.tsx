@@ -371,17 +371,19 @@ export function StreamCaret({ className = "" }: { className?: string }) {
 }
 
 /* ── Chip ──────────────────────────────────────────────── */
-export type ChipTone = "field" | "surface" | "inset";
+export type ChipTone = "field" | "surface" | "inset" | "plain";
 export type ChipSize = "xs" | "sm" | "md";
 const CHIP_TONES: Record<ChipTone, string> = {
   field: "bg-field text-ink-2 shadow-hairline",
   surface: "bg-surface text-ink shadow-btn",
   inset: "bg-inset text-ink-2 shadow-hairline",
+  /* fill only: a tag that already sits inside an outlined field */
+  plain: "bg-line text-ink",
 };
 const CHIP_SIZES: Record<ChipSize, string> = {
-  xs: "h-4.5 gap-1 rounded-[5px] px-[3px] text-micro",
-  sm: "h-5.5 rounded-chip px-1.5 text-tiny",
-  md: "h-7 gap-1.5 rounded-chip px-2 text-tiny",
+  xs: "h-6 gap-1 rounded-chip px-2 text-caption",
+  sm: "h-7 gap-1.5 rounded-chip px-2.5 text-body",
+  md: "h-8 gap-1.5 rounded-chip px-3 text-body",
 };
 export function Chip({
   as: As = "span",
@@ -452,12 +454,12 @@ export function OptionRow({
       onMouseEnter={disabled ? undefined : onHover}
       onMouseDown={(event) => event.preventDefault()}
       onClick={disabled ? undefined : onPick}
-      className={`flex h-8 items-center gap-2 rounded-sm px-2 text-body text-ink transition-colors duration-150 ${disabled ? "cursor-default opacity-50" : "cursor-pointer"} ${active ? "bg-hover" : ""} ${className}`}
+      className={`flex h-8 items-center gap-2 nested-corner px-2 text-body text-ink transition-colors duration-150 ${disabled ? "cursor-default opacity-50" : "cursor-pointer"} ${active ? "bg-hover" : ""} ${className}`}
     >
       {swatch && <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: swatch }} />}
       {icon && <Icon name={icon} size={14} strokeWidth={1.8} className="shrink-0 text-ink-2" />}
       <span className="min-w-0 flex-1 truncate">{children}</span>
-      {hint && <span className="shrink-0 text-small text-ink-3">{hint}</span>}
+      {hint && <span className="shrink-0 text-caption text-ink-3">{hint}</span>}
       {selected && <Icon name="check" size={14} strokeWidth={2.2} className="shrink-0 text-ink" />}
     </div>
   );
@@ -466,7 +468,7 @@ export function OptionRow({
 /* ── DiffStat ──────────────────────────────────────────── */
 export function DiffStat({ add, del = 0, className = "" }: { add: number; del?: number; className?: string }) {
   return (
-    <span className={`shrink-0 font-mono text-tiny tabular-nums ${className}`}>
+    <span className={`shrink-0 font-mono text-caption tabular-nums ${className}`}>
       <span className="text-green">+{add}</span>
       {del > 0 && <span className="text-red"> −{del}</span>}
     </span>
@@ -474,9 +476,12 @@ export function DiffStat({ add, del = 0, className = "" }: { add: number; del?: 
 }
 
 /* ── IconButton ────────────────────────────────────────── */
+/* the Button heights, so an icon button beside a button is as tall as it */
+const ICON_BUTTON_SIZES = { xs: "size-6 rounded-sm", sm: "size-8 corner-smooth rounded-control", md: "size-10 corner-smooth rounded-control", lg: "size-11 corner-smooth rounded-control" } as const;
 export function IconButton({
   label,
   onClick,
+  size = "xs",
   className = "",
   children,
   ...rest
@@ -484,6 +489,8 @@ export function IconButton({
   /** accessible name — required, the button has no text */
   label: string;
   onClick?: () => void;
+  /** 24, 32, 40 or 44px, the Button scale: match the button beside it */
+  size?: keyof typeof ICON_BUTTON_SIZES;
   className?: string;
   children: ReactNode;
 } & Record<string, unknown>) {
@@ -492,7 +499,7 @@ export function IconButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className={`flex size-6 shrink-0 items-center justify-center rounded-sm
+      className={`flex shrink-0 items-center justify-center ${ICON_BUTTON_SIZES[size]}
         transition-colors duration-150 ${className}`}
       {...rest}
     >
@@ -576,7 +583,7 @@ export function Badge({
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full font-medium
-        ${free ? "" : "h-5.5 px-2 text-tiny"} ${BADGE_TONES[tone]} ${className}`}
+        ${free ? "" : "h-6 px-2.5 text-caption"} ${BADGE_TONES[tone]} ${className}`}
       style={style}
     >
       {children}
@@ -591,7 +598,7 @@ export function RadioCheck({ type, on, mixed = false }: { type: "radio" | "check
     <span
       className={`flex size-4 shrink-0 items-center justify-center transition-colors duration-200
         ${type === "radio" ? "rounded-full" : "rounded-[5px]"}
-        ${filled ? "bg-ink text-canvas" : "shadow-[inset_0_0_0_1.5px_var(--line-strong)] text-transparent"}`}
+        ${filled ? "bg-ink text-canvas" : "shadow-[inset_0_0_0_1.5px_var(--line-control)] text-transparent"}`}
     >
       {type === "radio" ? (
         <span
@@ -645,7 +652,7 @@ export function Checkbox({
       </span>
       <span className="min-w-0">
         <span className="block text-body text-ink">{label}</span>
-        {description && <span className="block text-small text-ink-3">{description}</span>}
+        {description && <span className="block text-caption text-ink-3">{description}</span>}
       </span>
     </button>
   );
@@ -713,7 +720,7 @@ export function Switch({
       disabled={disabled}
       onClick={onToggle}
       className={`relative shrink-0 rounded-full transition-colors duration-150 disabled:opacity-60 ${spec.track} ${className}`}
-      style={{ background: on ? "var(--accent)" : "var(--line-strong)" }}
+      style={{ background: on ? "var(--accent)" : "var(--line-control)" }}
     >
       <span
         className={`absolute top-0.5 left-0.5 rounded-full bg-canvas shadow-btn transition-transform duration-150 ${spec.thumb}`}
@@ -799,7 +806,7 @@ export function Progress({
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={indeterminate ? undefined : Math.round(Math.min(max, Math.max(0, value)))}
-      className={`h-1.5 w-full overflow-hidden rounded-full bg-inset shadow-hairline ${className}`}
+      className={`h-1.5 w-full overflow-hidden rounded-full bg-chart-track ${className}`}
     >
       <div
         className={`h-full rounded-full ${tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : "bg-accent"} ${
@@ -830,7 +837,7 @@ export function Shortcut({ keys, quiet = false, className = "" }: { keys: string
       className={`inline-flex shrink-0 items-center gap-1 ${quiet ? "pointer-events-none opacity-0 transition-opacity duration-150 group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100" : ""} ${className}`}
     >
       {keys.map((k, i) => (
-        <kbd key={i} className="flex h-4.5 min-w-4.5 items-center justify-center rounded-[4px] bg-inset px-1 font-sans text-micro font-medium text-ink-3 shadow-hairline">{k}</kbd>
+        <kbd key={i} className="flex h-5 min-w-5 items-center justify-center rounded-[4px] bg-inset px-1 font-sans text-caption font-medium text-ink-3 shadow-hairline">{k}</kbd>
       ))}
     </span>
   );
@@ -880,9 +887,9 @@ export function Rating({
 export type AvatarSize = "sm" | "md" | "lg" | "xl";
 export type AvatarTone = 0 | 1 | 2 | 3;
 const AVATAR_SIZES: Record<AvatarSize, string> = {
-  sm: "size-6 text-micro",
-  md: "size-7 text-tiny",
-  lg: "size-10 text-caption",
+  sm: "size-6 text-caption",
+  md: "size-7 text-caption",
+  lg: "size-10 text-body",
   xl: "size-12 text-body",
 };
 /* The four system tint tones (accent / green / orange / neutral) —
@@ -964,7 +971,8 @@ export function Avatar({
         tone !== undefined ? AVATAR_TONES[tone] : toneOf(name)
       } ${AVATAR_SIZES[size]} ${className}`}
     >
-      {initialsOf(name)}
+      {/* 24px has room for one letter at the 13px floor */}
+      {size === "sm" ? initialsOf(name)[0] : initialsOf(name)}
     </span>
   );
 }
@@ -972,7 +980,7 @@ export function Avatar({
 /* ── Tooltip ───────────────────────────────────────────── */
 /* The chip surface is shared with the chart tooltips in charts.tsx —
  * extracted on second use so the two can never drift apart. */
-export const TOOLTIP_CHIP = "primitive-tooltip rounded-chip px-2 py-1 text-tiny font-medium whitespace-nowrap";
+export const TOOLTIP_CHIP = "primitive-tooltip rounded-chip px-2 py-1 text-caption font-medium whitespace-nowrap";
 export const TOOLTIP_CHIP_STYLE: CSSProperties = {
   background: "var(--tooltip-bg)",
   color: "var(--tooltip-fg)",
@@ -1221,7 +1229,7 @@ export function SendButton({
       className={`flex size-7 shrink-0 items-center justify-center ${round ? "rounded-full" : "rounded-control"}
         transition-[background-color,color,transform] duration-200 enabled:active:scale-[0.96] ${className}`}
       style={{
-        background: enabled ? "var(--ink)" : "var(--field)",
+        background: enabled ? "var(--ink)" : "var(--inset)",
         color: enabled ? "var(--surface)" : "var(--ink-3)",
         boxShadow: "var(--shadow-btn)",
       }}

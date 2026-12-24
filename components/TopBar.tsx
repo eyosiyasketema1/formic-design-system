@@ -13,7 +13,7 @@ import { FORMIC_CONFIG } from "./config";
  * bar" shell; the inset and edge rails do not need it, their user
  * sits at the foot of the rail.
  *
- * One line, 56px, hairline below, on --canvas so the page reads as
+ * One line, 56px, every control in it 40px, hairline below, on --canvas so the page reads as
  * one surface with it. Fluid: the search field gives way first.
  * ───────────────────────────────────────────────────────── */
 export type TopBarUser = { name: string; src?: string; kind?: AvatarKind };
@@ -57,15 +57,15 @@ export default function TopBar({
   user?: TopBarUser | null;
   userMenu?: MenuEntry[];
   onUserAction?: (key: string) => void;
-  /** anything else on the right, before the account */
+  /** anything else on the right, before the account. Every control in the bar is 40px: leave buttons at their default size, never `size="sm"` */
   actions?: ReactNode;
   className?: string;
 }) {
-  const ctl = "size-9 rounded-control bg-surface text-ink-2 shadow-btn transition-colors duration-150 hover:bg-hover hover:text-ink";
+  const ctl = "bg-surface text-ink-2 shadow-btn transition-colors duration-150 hover:bg-hover hover:text-ink";
   return (
-    <header className={`flex h-14 w-full shrink-0 items-center gap-3 border-b border-line bg-canvas px-4 sm:px-6 ${className}`}>
+    <header className={`flex h-14 w-full shrink-0 items-center gap-3 border-b border-sidebar-line bg-canvas px-4 sm:px-6 ${className}`}>
       {leading}
-      <h1 className="min-w-0 shrink-0 truncate text-heading font-semibold tracking-tight text-ink">{title}</h1>
+      <h1 className="min-w-0 shrink-0 truncate text-heading font-semibold tracking-tight text-ink-title">{title}</h1>
       <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
         {search && (
           <Input
@@ -80,7 +80,7 @@ export default function TopBar({
         {actions}
         {onTheme && (
           <Tooltip label={theme === "dark" ? "Light mode" : "Dark mode"}>
-            <IconButton label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={onTheme} className={ctl}>
+            <IconButton label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={onTheme} size="md" className={ctl}>
               <Icon name={theme === "dark" ? "sun" : "moon"} size={16} strokeWidth={1.8} />
             </IconButton>
           </Tooltip>
@@ -88,7 +88,7 @@ export default function TopBar({
         {notifications !== null && (
           <Tooltip label={notifications ? `${notifications} unread` : "Notifications"}>
             <span className="relative inline-flex">
-              <IconButton label={notifications ? `Notifications, ${notifications} unread` : "Notifications"} onClick={onNotifications} className={ctl}>
+              <IconButton label={notifications ? `Notifications, ${notifications} unread` : "Notifications"} onClick={onNotifications} size="md" className={ctl}>
                 <Icon name="bell" size={16} strokeWidth={1.8} />
               </IconButton>
               {notifications > 0 && <span aria-hidden className="pointer-events-none absolute top-2 right-2 size-2 rounded-full bg-accent ring-2 ring-canvas" />}
@@ -97,8 +97,8 @@ export default function TopBar({
         )}
         {user && (
           <DropdownMenu align="end" menuWidth={220} items={userMenu} onSelect={(key) => onUserAction?.(key)}>
-            <button type="button" aria-label="Open account menu" className="corner-smooth flex size-9 items-center justify-center rounded-control bg-surface shadow-btn transition-colors duration-150 hover:bg-hover">
-              <Avatar name={user.name} src={user.src} kind={user.kind ?? FORMIC_CONFIG.avatar} size="md" />
+            <button type="button" aria-label="Open account menu" className="corner-smooth flex rounded-avatar transition-opacity duration-150 hover:opacity-90">
+              <Avatar name={user.name} src={user.src} kind={user.kind ?? FORMIC_CONFIG.avatar} size="lg" className="corner-smooth" />
             </button>
           </DropdownMenu>
         )}

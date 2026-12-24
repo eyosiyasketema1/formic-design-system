@@ -33,7 +33,6 @@
     "https://formicai.dev/r/combobox.json",
     "https://formicai.dev/r/command-palette.json",
     "https://formicai.dev/r/config.json",
-    "https://formicai.dev/r/context-cards.json",
     "https://formicai.dev/r/context-meter.json",
     "https://formicai.dev/r/data-table.json",
     "https://formicai.dev/r/date-picker.json",
@@ -68,7 +67,6 @@
     "https://formicai.dev/r/prompt-bar.json",
     "https://formicai.dev/r/recommendation-card.json",
     "https://formicai.dev/r/records-table.json",
-    "https://formicai.dev/r/search-list.json",
     "https://formicai.dev/r/select.json",
     "https://formicai.dev/r/selection-actions.json",
     "https://formicai.dev/r/sidebar-nav.json",
@@ -88,7 +86,6 @@
     "https://formicai.dev/r/timeline.json",
     "https://formicai.dev/r/toast.json",
     "https://formicai.dev/r/tool-call.json",
-    "https://formicai.dev/r/tool-chips.json",
     "https://formicai.dev/r/top-bar.json"
   ],
   "title": "Formic, every component",

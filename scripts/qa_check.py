@@ -41,6 +41,16 @@ for _shadow_file in ("styles/tokens.css", "preview.html"):
         if val != "none" and not val.startswith("0 0 0 "):
             fails.append(f"{_shadow_file}: {m.group(1)} is a drop shadow ({val!r}) — rings only (rule 12)")
 
+# ── 1c. Concentric corners (rule 3): one formula, mirrored; the corners rule stays whole ──
+_nest = lambda p: re.search(r"\.nested-corner \{.*?/\* end concentric corners \*/", (ROOT / p).read_text(), re.S)
+_nest_src = _nest("styles/tokens.css")
+for _nest_file in ["preview.html"] + (["ready-ui.html"] if (ROOT / "ready-ui.html").exists() else []):
+    _nest_copy = _nest(_nest_file)
+    if not _nest_src or not _nest_copy or _nest_src.group(0) != _nest_copy.group(0):
+        fails.append(f"{_nest_file}: the concentric-corner block differs from styles/tokens.css (rule 3)")
+if ':root[data-corners="round"] .primitive-field { corner-shape: round; }' not in (ROOT / "styles/tokens.css").read_text():
+    fails.append('styles/tokens.css: the data-corners="round" rule is broken')
+
 # ── 2. WCAG contrast for every mode × palette ───────────────
 def lum(h):
     h = h.lstrip("#")
@@ -101,6 +111,17 @@ PAIRS = [  # (fg var | literal, bg var, minimum, label)
     ("--green", "--surface", 4.5, "added lines on cards"),
     ("--red", "--surface", 4.5, "deletions on cards"),
     ("--ink-3", "--field", 4.5, "placeholder text on fields"),
+    ("--ink-2", "--field", 4.5, "secondary text on field"),
+    ("--ink-2", "--sidebar", 4.5, "secondary text on sidebar"),
+    ("--ink-2", "--hover", 4.5, "secondary text on hover"),
+    ("--ink-2", "--hover-2", 4.5, "secondary text on hover-2"),
+    ("--ink-2", "--inset", 4.5, "secondary text on inset"),
+    ("--ink-3", "--sidebar", 4.5, "muted text on sidebar"),
+    ("--ink-3", "--hover", 4.5, "muted text on hover"),
+    ("--ink-3", "--hover-2", 4.5, "muted text on hover-2"),
+    ("--ink-3", "--inset", 4.5, "muted text on inset"),
+    ("--green", "--hover-2", 4.5, "diff counts on a hovered row"),
+    ("--green", "--inset", 4.5, "diff counts on inset"),
     ("--accent", "--surface", 4.5, "code keywords on cards"),
     ("--orange", "--surface", 4.5, "code numbers on cards"),
     ("--canvas", "--ink", 4.5, "canvas text on ink fills (primary buttons, active page)"),
@@ -114,6 +135,16 @@ PAIRS = [  # (fg var | literal, bg var, minimum, label)
     ("--chart-3", "--canvas", 3.0, "chart series 3 on canvas"),
     ("--chart-4", "--canvas", 3.0, "chart series 4 on canvas"),
     ("--chart-5", "--canvas", 3.0, "chart series 5 on canvas"),
+    ("--ink-title", "--canvas", 4.5, "page title"),
+    # Text on the soft fills (rule 12): cards, fields, quiet buttons, hovers.
+    *[(_t, _b, 4.5, f"{_t[2:]} on {_b[2:]}") for _t in ("--ink-2", "--ink-3") for _b in ("--fill-card", "--fill-field", "--fill-btn", "--fill-hover", "--fill-hover-2", "--fill-inset")],
+    *[("--ink", _b, 4.5, f"button label on {_b[2:]}") for _b in ("--fill-btn-in", "--fill-btn-hover", "--fill-btn-in-hover")],
+    *[(_t, "--fill-card", 4.5, f"{_t[2:]} text on a card") for _t in ("--accent", "--green", "--red", "--orange")],
+    *[(f"--chart-{_n}", "--fill-card", 3.0, f"chart series {_n} on a card") for _n in (2, 3, 4, 5)],
+    *[("--line-control", _b, 3.0, f"control outline on {_b[2:]}") for _b in ("--fill-card", "--fill-field")],
+    # A checkbox or switch is recognised by its edge, so the edge is non-text
+    # UI (rule 5) on every surface it can sit on.
+    *[("--line-control", _b, 3.0, f"control outline on {_b[2:]}") for _b in ("--canvas", "--surface", "--field", "--sidebar", "--hover", "--hover-2", "--inset")],
     ("--accent", "--accent-tint", 4.5, "accent icon / text on the accent tint (StatCard lead tile)"),
     ("--accent", "--chart-track", 3.0, "BarList leader / Gauge lit ticks on the track"),
     ("--ink-3", "--chart-track", 3.0, "BarList rest bars on the track"),
@@ -151,6 +182,14 @@ def resolve(var, vars_, sel_chain):
             return "#%02x%02x%02x" % tuple(round(x * pa + y * (1 - pa)) for x, y in zip(ra, rb))
     return None
 
+# sidebarLines only works if every line of a rail goes through --sidebar-line
+for _f in ("AppSidebar", "ProjectSidebar", "SidebarNav", "TopBar"):
+    if re.search(r"\bborder-line\b(?!-)", (ROOT / f"components/{_f}.tsx").read_text()):
+        fails.append(f"components/{_f}.tsx: a rail line uses border-line; use border-sidebar-line so sidebarLines reaches it")
+# a palette that skips --sidebar leaves a plain grey rail beside a tinted page
+for _sel, _vars in themes.items():
+    if "data-palette" in _sel and "--sidebar" not in _vars:
+        fails.append(f"themes.css: {_sel} does not set --sidebar")
 for label, vars_ in palette_sets():
     _dark = label.endswith("dark")
     _pal = label.split()[0]
@@ -159,6 +198,8 @@ for label, vars_ in palette_sets():
         fgv = fg if fg.startswith("#") else resolve(fg, vars_, _chain)
         bgv = resolve(bg, vars_, _chain)
         if not fgv or not bgv:
+            if "--line-control" == fg or (bg.startswith("--fill-") and not bg.startswith("--fill-btn-")):
+                fails.append(f"contrast: {label} {what} could not be resolved; keep both tokens a hex or one color-mix")
             continue
         r = cr(fgv, bgv)
         if r < mn:
@@ -192,6 +233,145 @@ for _sel, _truth in ((":root", base_light), (':root[data-theme="dark"]', tokens.
         if var in _truth and _truth[var].lower() != val.lower():
             fails.append(f"drift: index.html {_sel} has {var}: {val} but tokens.css says {_truth[var]}")
 
+# ── 1d. Gallery copy stays short (rule 24): page notes, example captions, no duplicates ──
+_pv = open("preview.html", encoding="utf-8").read()
+_notes = re.findall(r'\{ id: "([\w-]+)", group: "[^"]+", title: "(?:[^"\\]|\\.)*", note: "((?:[^"\\]|\\.)*)"', _pv)
+if not _notes:
+    fails.append("preview.html: no page notes found, the gallery copy check cannot run")
+for _id, _n in _notes:
+    if len(_n) > 80 or "\\u2014" in _n or "\u2014" in _n:
+        fails.append(f"preview.html: page note for '{_id}' must be one short sentence (80 characters at most, no em dash)")
+for _part in re.split(r"\nfunction (?=Page_\w+\()", _pv)[1:]:
+    _labels = re.findall(r'GalleryCard label="([^"]+)"', _part)
+    for _l in _labels:
+        if len(_l) > 40:
+            fails.append(f"preview.html: example caption over 40 characters: {_l[:60]}")
+    for _l in sorted({x for x in _labels if _labels.count(x) > 1}):
+        fails.append(f"preview.html: {_part.split('(')[0]} repeats the caption '{_l}' (captions are deep links)")
+
+# ── 1e. Nothing under 13px (rule 2): the ramp's floor, and no old size names in our own source ──
+for _f in ("styles/tokens.css", "preview.html", "ready-ui.html", "landing.tailwind.css"):
+    if not (ROOT / _f).exists():
+        continue
+    for _n, _v in re.findall(r"(--text-[\w-]+):\s*([\d.]+)px", (ROOT / _f).read_text()):
+        if float(_v) < 13:
+            fails.append(f"{_f}: {_n} is {_v}px; nothing is smaller than 13px (rule 2)")
+for _p in sorted((ROOT / "components").glob("*.tsx")) + sorted((ROOT / "cli/templates").glob("*.tsx")) + [ROOT / "preview.html", ROOT / "ready-ui.html", ROOT / "styles/records.css"]:
+    if not _p.exists():
+        continue
+    for _i, _l in enumerate(_p.read_text().split("\n"), 1):
+        if re.match(r"\s*--text-", _l):
+            continue
+        if re.search(r"(?<![\w-])text-(?:nano|micro|tiny|small)(?![\w-])|var\(--text-(?:nano|micro|tiny|small)\)", _l):
+            fails.append(f"{_p.relative_to(ROOT)}:{_i}: an old small-text name; use text-caption, 13px (rule 2)")
+
+for _w, _t in (("components/primitives.tsx", (ROOT / "components/primitives.tsx").read_text()), ("preview.html", (ROOT / "preview.html").read_text())):
+    if 'xs: "h-6 gap-1 rounded-chip px-2 text-caption",\n  sm: "h-7 gap-1.5 rounded-chip px-2.5 text-body",\n  md: "h-8 gap-1.5 rounded-chip px-3 text-body",' not in _t:
+        fails.append(f"{_w}: Chip sizes are 24 / 28 / 32px with 13 / 14 / 14px text (rule 2)")
+
+# ── 1f. Fields and buttons share one height, 40px by default (rule 11) ──
+for _f, _pat in (("Input", r"INPUT_HEIGHTS"), ("Select", r"SELECT_HEIGHTS"), ("Combobox", r"HEIGHTS"), ("DatePicker", r"PICKER_HEIGHTS"), ("TagInput", r"MIN_HEIGHTS"), ("Button", r"const SIZES")):
+    _src = (ROOT / f"components/{_f}.tsx").read_text()
+    _map = re.search(_pat + r"[^=]*= \{(.*?)\};", _src, re.S)
+    if not _map or not re.search(r'\bmd: "(?:min-)?h-10 ?', _map.group(1)):
+        fails.append(f"components/{_f}.tsx: the md height is not h-10 (40px); fields and buttons share it (rule 11)")
+    if _src.count('size = "md"') != (2 if _f == "DatePicker" else 1):
+        fails.append(f"components/{_f}.tsx: the default size is not md (rule 11)")
+for _n in ("CBX_HEIGHTS", "TAG_MIN_HEIGHTS", "IN_INPUT_HEIGHTS", "SEL_SELECT_HEIGHTS", "DP_PICKER_HEIGHTS"):
+    if not re.search(_n + r' = \{[^}]*md: "(?:min-)?h-10[ "]', _pv):
+        fails.append(f"preview.html: {_n} md is not h-10 (rule 11)")
+if 'md: "h-10 gap-2 px-4' not in _pv:
+    fails.append("preview.html: the Button md height is not h-10 (rule 11)")
+for _f, _s in (("InputCopy", "corner-smooth flex h-10 min-w-0"), ("ModelSelector", 'size === "md" ? "h-10 '), ("TopBar", 'onClick={onTheme} size="md"'), ("TopBar", 'onClick={onNotifications} size="md"'), ("TopBar", 'kind={user.kind ?? FORMIC_CONFIG.avatar} size="lg"'), ("AppSidebar", 'size={header === "bar" ? "md" : "xs"}')):
+    for _where, _txt in ((f"components/{_f}.tsx", (ROOT / f"components/{_f}.tsx").read_text()), (f"preview.html ({_f})", _pv)):
+        if _s not in _txt:
+            fails.append(f"{_where}: the md height is not 40px (rule 11)")
+# page actions share a line with 40px controls, so the shell's own examples never pass small ones
+for _m in re.finditer(r"<(?:AppShell|TopBar)\b[^\n]*(?:\n\s+(?=actions=)[^\n]*)?", _pv):
+    if re.search(r'actions=\{.*size="(?:xs|sm)"', _m.group(0), re.S):
+        fails.append("preview.html: AppShell / TopBar actions use a small button; leave them at 40px (rule 11)")
+
+# the customizer's preview pane copies every :root rule; splitting a selector inside :is() once lost all the card colours
+if "function czSelectors(" not in _pv or 'sel.split(",")' in _pv:
+    fails.append("preview.html: czBuildScope must split selectors with czSelectors, not at every comma")
+
+# ── 1g. Soft surfaces (rule 12): one block, mirrored; fields are filled, checkboxes and thumbs keep an edge ──
+_soft = lambda p: re.search(r"/\* Soft surfaces:.*?/\* end soft surfaces \*/", (ROOT / p).read_text(), re.S)
+_edge = re.search(r"--line-control: [^;]+;", (ROOT / "styles/tokens.css").read_text())
+if not _soft("styles/tokens.css"):
+    fails.append("styles/tokens.css: the soft surfaces block is missing (rule 12)")
+for _f in ("preview.html", "ready-ui.html"):
+    if not (ROOT / _f).exists():
+        continue
+    if not _edge or _edge.group(0) not in (ROOT / _f).read_text():
+        fails.append(f"{_f}: --line-control is missing or differs from styles/tokens.css")
+    if not _soft(_f) or not _soft("styles/tokens.css") or _soft(_f).group(0) != _soft("styles/tokens.css").group(0):
+        fails.append(f"{_f}: the soft surfaces block differs from styles/tokens.css; copy it whole (rule 12)")
+for _p in sorted((ROOT / "components").glob("*.tsx")) + [ROOT / _x for _x in ("preview.html", "ready-ui.html") if (ROOT / _x).exists()]:
+    for _i, _l in enumerate(_p.read_text().split("\n"), 1):
+        _where = f"{_p.relative_to(ROOT)}:{_i}"
+        if re.search(r"(primitive-field|field-fill)[ \"]", _l) and re.search(r"className|const box", _l) and not ("border-transparent" in _l and "bg-surface" in _l):
+            fails.append(f"{_where}: a field is `border border-transparent bg-surface`; its fill marks it (rule 12)")
+        if re.search(r"primitive-field|field-fill", _l) and re.search(r"(?<![\w-])h-[78](?![\w.-])", _l):
+            fails.append(f"{_where}: a field under 40px; use h-10 (rule 11)")
+        if re.search(r"border border-line(-strong)?(?= )[^\"`]*bg-surface|bg-surface[^\"`]*border border-line(-strong)?[ \"`]", _l):
+            fails.append(f"{_where}: a filled container has no line; use bg-surface with shadow-card, or bg-canvas for an unfilled one (rule 12)")
+        for _c in re.findall(r"[\"`]([^\"`]*)[\"`]", _l):
+            if re.search(r"(?<![\w-])shadow-btn(?![\w-])", _c) and " " in _c and not re.search(r"(?<![\w:-])bg-", _c):
+                fails.append(f"{_where}: shadow-btn without a bg-* class is invisible; add bg-surface (rule 12)")
+            if "border-line-control" in _c and "bg-surface" in _c:
+                fails.append(f"{_where}: only a checkbox draws --line-control; a field is border-transparent (rule 12)")
+# fields that are not a .primitive-field, by name
+for _f in ("ColorPicker", "InputGroup", "PromptBar", "FileDropzone", "SidebarNav", "RecordsTable"):
+    if "field-fill" not in (ROOT / f"components/{_f}.tsx").read_text():
+        fails.append(f"components/{_f}.tsx: its field lost .field-fill, so it has neither a fill nor a line (rule 12)")
+for _f, _n in (("RecordsTable", 1), ("primitives", 2)):
+    if len(re.findall(r"line-control", (ROOT / f"components/{_f}.tsx").read_text())) < _n:
+        fails.append(f"components/{_f}.tsx: a checkbox or switch lost its --line-control edge (rule 5)")
+for _f, _n in (("styles/tokens.css", 4), ("styles/records.css", 1), ("preview.html", 5)):
+    if (ROOT / _f).read_text().count("1.5px var(--line-control)") < _n:
+        fails.append(f"{_f}: a slider thumb or checkbox lost its --line-control edge (rule 5)")
+for _f in ("styles/tokens.css", "preview.html", "ready-ui.html"):
+    if (ROOT / _f).exists() and not re.search(r"\.primitive-field:focus-within \{\s*border-color: var\(--ink\)", (ROOT / _f).read_text()):
+        fails.append(f"{_f}: a focused field's edge must be --ink (rule 6)")
+for _f in ("styles/tailwind-theme.css", "preview.html", "ready-ui.html"):
+    if (ROOT / _f).exists() and "--color-line-control: var(--line-control);" not in (ROOT / _f).read_text():
+        fails.append(f"{_f}: the border-line-control utility is not generated")
+    if (ROOT / _f).exists() and "--color-line-soft: var(--line-soft);" not in (ROOT / _f).read_text():
+        fails.append(f"{_f}: the border-line-soft utility is not generated")
+
+# ── 1h. Every copy of every palette matches its source, dark blocks included ──
+_all = {}
+for _src in (tokens, themes):
+    for _sel, _vars in _src.items():
+        _all.setdefault(_sel, {}).update(_vars)
+_rings = re.findall(r"--shadow-btn: ([^;]+);", (ROOT / "styles/tokens.css").read_text())
+for _f in ("preview.html", "ready-ui.html", "landing.tailwind.css"):
+    if not (ROOT / _f).exists():
+        continue
+    _txt = (ROOT / _f).read_text()
+    for _sel, _vars in parse_blocks(_txt).items():
+        for _k, _v in _vars.items():
+            if _k in _all.get(_sel, {}) and _all[_sel][_k].lower() != _v.lower():
+                fails.append(f"drift: {_f} {_sel} has {_k} {_v}; the source says {_all[_sel][_k]}")
+    _have = [x.replace(" ", "") for x in re.findall(r"--shadow-btn: (0[^;]+);", _txt)]
+    # the retired landing page keeps the older outlined look (it only forwards)
+    if _f != "landing.tailwind.css" and _have != [x.replace(" ", "") for x in _rings]:
+        fails.append(f"drift: {_f} --shadow-btn differs from styles/tokens.css")
+
+# the docs may not print a size by hand (that is how the Typography page once
+# listed 10px after the ramp had moved), and copyable code obeys the floor too
+_doc = re.search(r"const DOC_TYPE = \[(.*?)\n\];", _pv, re.S)
+if not _doc or re.search(r"\d+px", _doc.group(1)):
+    fails.append("preview.html: DOC_TYPE must list samples and classes only; the page reads the sizes from the tokens")
+elif set(re.findall(r'"text-([\w-]+)', _doc.group(1))) != {_n for _n, _v in re.findall(r"--text-([\w-]+):\s*([\d.]+)px", (ROOT / "styles/tokens.css").read_text())}:
+    fails.append("preview.html: DOC_TYPE does not list the same steps as styles/tokens.css")
+for _f in ("preview.html", "ready-ui.html"):
+    if (ROOT / _f).exists():
+        for _i, _l in enumerate((ROOT / _f).read_text().split("\n"), 1):
+            if re.search(r"font-size: ?(?:\d|1[0-2])px|text-\[(?:\d|1[0-2])px\]|(?<![\w-])text-xs(?![\w-])", _l):
+                fails.append(f"{_f}:{_i}: text under 13px (rule 2)")
+
 # ── 3a1c. Type scale drift: tokens.css ↔ preview px values ──
 _scale_src = dict(re.findall(r"(--text-[\w-]+):\s*([\d.]+px)", (ROOT / "styles" / "tokens.css").read_text()))
 _scale_pv = dict(re.findall(r"(--text-[\w-]+):\s*([\d.]+px)", (ROOT / "preview.html").read_text()))
@@ -200,6 +380,22 @@ for name, val in _scale_src.items():
         fails.append(f"type-scale drift: {name} missing from preview.html")
     elif _scale_pv[name] != val:
         fails.append(f"type-scale drift: {name} is {val} in tokens.css but {_scale_pv[name]} in preview.html")
+
+# ── 3a1d. The focus block is copied whole (rule 6) ──────────
+# A page that takes the ring without its nested exception draws an accent
+# ring around the text inside every field. Any stylesheet or root page that
+# declares a global :focus-visible must carry tokens.css's block unchanged.
+def _focus_blocks(css):
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    found = re.findall(r"(?:^|[\n}{;>])\s*:focus-visible\s*\{((?:[^{}]|\{[^{}]*\})*)\}", css)
+    return [re.sub(r"\s+", "", b) for b in found]
+_focus_src = _focus_blocks((ROOT / "styles" / "tokens.css").read_text())
+if len(_focus_src) != 1 or "&:is(input,textarea," not in _focus_src[0]:
+    fails.append("focus: styles/tokens.css must hold exactly one :focus-visible block with its text-entry exception nested inside (rule 6)")
+else:
+    for _fp in sorted((ROOT / "styles").glob("*.css")) + [ROOT / "landing.tailwind.css"] + sorted(ROOT.glob("*.html")):
+        if any(b != _focus_src[0] for b in _focus_blocks(_fp.read_text())):
+            fails.append(f"focus: {_fp.name} has its own version of the :focus-visible block; copy the one in styles/tokens.css whole (rule 6)")
 
 # ── 3a1b. Type scale: integer steps only (rule 2) ───────────
 for src_path in (ROOT / "styles" / "tokens.css", ROOT / "preview.html"):
@@ -277,7 +473,7 @@ try:
             fails.append(f"config: components/config.ts {k} is {_ts_vals.get(k)} but formic.config.json says {want} (run scripts/apply_config.py)")
         if _pv_vals.get(k) != want:
             fails.append(f"config: preview.html FORMIC_CONFIG {k} is {_pv_vals.get(k)} but formic.config.json says {want} (rule 9)")
-    for k in ("accent", "palette", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "avatar", "sidebar", "sidebarState", "font", "layout", "motion"):
+    for k in ("accent", "palette", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "avatar", "sidebar", "sidebarState", "sidebarLines", "font", "layout", "motion"):
         want = str(_cfg.get(k, "auto" if k == "cardRadius" else None)).lower()
         if _cz_vals.get(k, "").strip().lower() != want:
             fails.append(f"config: customizer CZ_DEFAULTS {k} is {_cz_vals.get(k)} but formic.config.json says {want}")
@@ -359,7 +555,7 @@ try:
     for _m in re.finditer(r'cat > "\$APP/(src/[^"]+\.tsx?)" <<\'EOF\'\n(.*?)\nEOF\n', _inst, re.S):
         _name = _m.group(1)
         _tmp = Path("/tmp/ds-qa-scaffold-" + _name.replace("/", "-"))
-        _tmp.write_text(_m.group(2).replace("__FORMIC_INSTALL__", "0"))
+        _tmp.write_text(_m.group(2))
         r = subprocess.run(["npx", "-y", "esbuild", "--loader:.tsx=tsx", "--loader:.ts=ts", "--jsx=automatic", "--log-level=error", "--outfile=/tmp/ds-qa-scaffold.out.js", str(_tmp)], capture_output=True, text=True, timeout=120)
         if r.returncode != 0:
             _e = re.search(r"ERROR: (.*)", r.stderr)

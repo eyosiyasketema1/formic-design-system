@@ -18,7 +18,7 @@ import { Icon } from "./primitives";
  *
  * `leading` is the label at the start ("Filters", with the filter
  * icon); `trailing` is whatever sits at the end besides search — a
- * compare toggle, a segmented view switch. Everything is in the same
+ * compare toggle, a Tabs view switch. Everything is in the same
  * wrapping row, so nothing is ever clipped: when the row is full, the
  * next control goes to the next line. Never put a filter row in a
  * container with overflow-hidden and nowrap; if it does not fit, it
@@ -37,7 +37,7 @@ export default function FilterBar({
   clearLabel = "Clear",
   className = "",
 }: {
-  /** the filter controls — selects, segmented toggles, date pickers */
+  /** the filter controls — selects, subtle Tabs, date pickers */
   children: ReactNode;
   /** label at the start, e.g. "Filters"; rendered with the filter icon */
   leading?: ReactNode;
@@ -54,7 +54,7 @@ export default function FilterBar({
   return (
     <div role="group" aria-label="Filters" className={`flex w-full min-w-0 flex-wrap items-center gap-2 ${className}`}>
       {leading && (
-        <span className="flex h-8 shrink-0 items-center gap-1.5 pr-1 text-caption text-ink-3">
+        <span className="flex h-10 shrink-0 items-center gap-1.5 pr-1 text-body text-ink-2">
           <Icon name="filter" size={14} strokeWidth={2} />
           {leading}
         </span>
@@ -64,7 +64,7 @@ export default function FilterBar({
           from forcing a scrollbar at 360px */}
       <div className="flex min-w-0 flex-wrap items-center gap-2 [&>*]:max-w-full">{children}</div>
       {active > 0 && onClear && (
-        <Button variant="ghost" size="sm" icon={<Icon name="filter-off" />} onClick={onClear}>
+        <Button variant="ghost" icon={<Icon name="filter-off" />} onClick={onClear}>
           {clearLabel} · {active}
         </Button>
       )}

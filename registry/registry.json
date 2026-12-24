@@ -422,24 +422,6 @@
     },
     {
       "dependencies": [],
-      "description": "Retrieved chunks enter once, then remain available.",
-      "files": [
-        {
-          "path": "components/ContextCards.tsx",
-          "target": "~/src/formic/components/ContextCards.tsx",
-          "type": "registry:file"
-        }
-      ],
-      "name": "context-cards",
-      "registryDependencies": [
-        "https://formicai.dev/r/formic.json",
-        "https://formicai.dev/r/primitives.json"
-      ],
-      "title": "Context Cards",
-      "type": "registry:item"
-    },
-    {
-      "dependencies": [],
       "description": "How much of the model's window a thread has used.",
       "files": [
         {
@@ -844,7 +826,6 @@
         "https://formicai.dev/r/combobox.json",
         "https://formicai.dev/r/command-palette.json",
         "https://formicai.dev/r/config.json",
-        "https://formicai.dev/r/context-cards.json",
         "https://formicai.dev/r/context-meter.json",
         "https://formicai.dev/r/data-table.json",
         "https://formicai.dev/r/date-picker.json",
@@ -879,7 +860,6 @@
         "https://formicai.dev/r/prompt-bar.json",
         "https://formicai.dev/r/recommendation-card.json",
         "https://formicai.dev/r/records-table.json",
-        "https://formicai.dev/r/search-list.json",
         "https://formicai.dev/r/select.json",
         "https://formicai.dev/r/selection-actions.json",
         "https://formicai.dev/r/sidebar-nav.json",
@@ -899,7 +879,6 @@
         "https://formicai.dev/r/timeline.json",
         "https://formicai.dev/r/toast.json",
         "https://formicai.dev/r/tool-call.json",
-        "https://formicai.dev/r/tool-chips.json",
         "https://formicai.dev/r/top-bar.json"
       ],
       "title": "Formic, every component",
@@ -1306,24 +1285,6 @@
     },
     {
       "dependencies": [],
-      "description": "Command search with live filtering.",
-      "files": [
-        {
-          "path": "components/SearchList.tsx",
-          "target": "~/src/formic/components/SearchList.tsx",
-          "type": "registry:file"
-        }
-      ],
-      "name": "search-list",
-      "registryDependencies": [
-        "https://formicai.dev/r/formic.json",
-        "https://formicai.dev/r/primitives.json"
-      ],
-      "title": "Search List",
-      "type": "registry:item"
-    },
-    {
-      "dependencies": [],
       "description": "A combobox on the quiet field style.",
       "files": [
         {
@@ -1675,24 +1636,6 @@
         "https://formicai.dev/r/primitives.json"
       ],
       "title": "Tool Call",
-      "type": "registry:item"
-    },
-    {
-      "dependencies": [],
-      "description": "An agent run as compact rows: tool calls with inline chips, then file-diff chips summarizing the edits.",
-      "files": [
-        {
-          "path": "components/ToolChips.tsx",
-          "target": "~/src/formic/components/ToolChips.tsx",
-          "type": "registry:file"
-        }
-      ],
-      "name": "tool-chips",
-      "registryDependencies": [
-        "https://formicai.dev/r/formic.json",
-        "https://formicai.dev/r/primitives.json"
-      ],
-      "title": "Tool Chips",
       "type": "registry:item"
     },
     {

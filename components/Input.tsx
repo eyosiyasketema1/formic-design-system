@@ -50,7 +50,7 @@ export function Field({
     : children;
   return (
     <div className={`flex w-full flex-col gap-1.5 ${className}`}>
-      <label id={labelId} htmlFor={controlId} className="text-caption font-medium text-ink">
+      <label id={labelId} htmlFor={controlId} className="text-body font-medium text-ink">
         {label}
         {required && (
           <span aria-hidden className="text-red">
@@ -61,11 +61,11 @@ export function Field({
       </label>
       {control}
       {error ? (
-        <p id={`${id}-error`} role="alert" className="text-small text-red">
+        <p id={`${id}-error`} role="alert" className="text-caption text-red">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-small text-ink-3">
+        <p id={`${id}-hint`} className="text-caption text-ink-3">
           {hint}
         </p>
       ) : null}
@@ -73,7 +73,7 @@ export function Field({
   );
 }
 export type InputSize = "sm" | "md";
-const INPUT_HEIGHTS: Record<InputSize, string> = { sm: "h-8", md: "h-9" };
+const INPUT_HEIGHTS: Record<InputSize, string> = { sm: "h-8", md: "h-10" };
 export default function Input({
   size = "md",
   width = "w-full",
@@ -98,7 +98,7 @@ export default function Input({
     <span
       data-invalid={invalid || undefined}
       onClick={() => innerRef.current?.focus()}
-      className={`primitive-field flex ${width} cursor-text items-center gap-2 rounded-control border border-line bg-field px-3 ${INPUT_HEIGHTS[size]} ${className}`}
+      className={`primitive-field flex ${width} cursor-text items-center gap-2 rounded-control border border-transparent bg-surface px-3 ${INPUT_HEIGHTS[size]} ${className}`}
     >
       {leadingIcon && <Icon name={leadingIcon} size={14} strokeWidth={2} className="shrink-0 text-ink-3" />}
       <input
@@ -125,7 +125,7 @@ export function Textarea({
     <span
       data-invalid={invalid || undefined}
       onClick={() => innerRef.current?.focus()}
-      className={`primitive-field flex w-full cursor-text rounded-control border border-line bg-field px-3 py-2 ${className}`}
+      className={`primitive-field flex w-full cursor-text rounded-control border border-transparent bg-surface px-3 py-2 ${className}`}
     >
       <textarea
         ref={innerRef}

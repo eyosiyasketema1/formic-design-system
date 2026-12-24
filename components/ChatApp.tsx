@@ -91,7 +91,7 @@ export default function ChatApp({
   };
   return (
     /* demo app frame — a fixed-height shell like ChatComposer's card */
-    <div className={`flex h-[560px] w-full overflow-hidden rounded-card border border-line bg-canvas shadow-card ${className}`}>
+    <div className={`flex h-[560px] w-full overflow-hidden rounded-card corner-apart bg-canvas shadow-card ${className}`}>
       <div className="hidden shrink-0 md:flex">
         <SidebarNav fill activeTitle={activeTitle} />
       </div>

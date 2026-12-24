@@ -19,7 +19,7 @@ import { Chip, Icon, OptionRow, Popover } from "./primitives";
  * Works inside Field, which injects id / aria-describedby / invalid.
  * ───────────────────────────────────────────────────────── */
 export type TagInputSize = "sm" | "md";
-const MIN_HEIGHTS: Record<TagInputSize, string> = { sm: "min-h-8 py-1", md: "min-h-9 py-1" };
+const MIN_HEIGHTS: Record<TagInputSize, string> = { sm: "min-h-8 py-1", md: "min-h-10 py-1" };
 
 export const DEFAULT_TAGS = ["brand", "web", "retainer"];
 export const DEFAULT_TAG_SUGGESTIONS = ["brand", "web", "print", "retainer", "motion", "packaging", "signage", "photography", "copy", "launch"];
@@ -137,17 +137,17 @@ export default function TagInput({
     else if (event.key === "Escape") { if (open) { event.preventDefault(); setOpen(false); } else if (query) { event.preventDefault(); setQuery(""); } }
   };
 
-  const chipSize = size === "sm" ? "sm" : "md";
+  const chipSize = size === "sm" ? "xs" : "sm";
   return (
     <>
       <span
         ref={anchorRef}
         data-invalid={invalid || reason ? true : undefined}
         onClick={() => inputRef.current?.focus()}
-        className={`primitive-field flex ${width} cursor-text flex-wrap items-center gap-1.5 rounded-control border border-line bg-field px-2 transition-opacity duration-150 ${disabled ? "opacity-60" : ""} ${MIN_HEIGHTS[size]} ${className}`}
+        className={`primitive-field flex ${width} cursor-text flex-wrap items-center gap-1.5 rounded-control border border-transparent bg-surface px-2 transition-opacity duration-150 ${disabled ? "opacity-60" : ""} ${MIN_HEIGHTS[size]} ${className}`}
       >
         {tags.map((tag, index) => (
-          <Chip key={tag} tone="inset" size={chipSize} className={`max-w-full ${marked && index === tags.length - 1 ? "bg-hover-2 text-ink" : ""}`}>
+          <Chip key={tag} tone="plain" size={chipSize} className={`max-w-full ${marked && index === tags.length - 1 ? "bg-line-strong" : ""}`}>
             <span className="min-w-0 truncate">{tag}</span>
             {!disabled && (
               <button
@@ -186,9 +186,9 @@ export default function TagInput({
           onKeyDown={onKeyDown}
           className="h-6 min-w-0 flex-1 bg-transparent px-1 text-body text-ink outline-none placeholder:text-ink-3"
         />
-        {max !== undefined && !full && tags.length > 0 && <span className="ml-auto shrink-0 pr-1 text-small tabular-nums text-ink-3">{tags.length}/{max}</span>}
+        {max !== undefined && !full && tags.length > 0 && <span className="ml-auto shrink-0 pr-1 text-caption tabular-nums text-ink-3">{tags.length}/{max}</span>}
       </span>
-      {reason && <p id={`${autoId}-reason`} role="alert" className="mt-1.5 text-small text-red">{reason}</p>}
+      {reason && <p id={`${autoId}-reason`} role="alert" className="mt-1.5 text-caption text-red">{reason}</p>}
       {open && position && rows > 0 && (
         <Popover x={position.x} top={position.top} bottom={position.bottom} width={position.width} id={listboxId} role="listbox" className="max-h-60 overflow-y-auto p-1" onClose={() => setOpen(false)}>
           {shown.map((s, index) => (

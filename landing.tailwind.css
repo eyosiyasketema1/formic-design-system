@@ -7,18 +7,18 @@
 /* ── Design tokens (mirrors styles/tokens.css) ── */
 :root {
   --ink: #1a1a1a;
-  --ink-2: #5c5c5c;
-  --ink-3: #6f6f6f;
-  --line: #e5e5e5;
+  --ink-2: #525252;
+  --ink-3: #666666;
+  --line: #dcdcdc;
   --line-strong: #cfcfcf;
   --hover: #f2f2f2;
   --hover-2: #ececec;
   --inset: #e9e9e9;
   --accent: #557611;      /* lime, fitted to AA on white AND on its own 10% tint (accent-soft, lead tiles) */
-  --chart-1: var(--accent); --chart-2: #0f766e; --chart-3: #6d28d9; --chart-4: #a16207; --chart-5: #be185d;
+  --chart-1: var(--accent); --chart-2: #0f857b; --chart-3: #7c5ce8; --chart-4: #b06f0a; --chart-5: #cf3f7b;
   --chart-track: color-mix(in srgb, var(--ink) 14%, var(--surface));
   --orange: #a34a08;
-  --green: #15803d;
+  --green: #126c33;
   --red: #b91c1c;
   --canvas: #ffffff;
   --surface: #ffffff;
@@ -35,11 +35,11 @@
   --tooltip-bg: #1f1f1f;
   --tooltip-fg: #f2f1ef;
   --tooltip-muted: #9a9a9a;
-  --shadow-btn: 0 0 0 1px rgba(0,0,0,0.07);
+  --shadow-btn: 0 0 0 1px rgba(0,0,0,0.14);
   --shadow-card: 0 0 0 1px var(--line);
   --shadow-overlay: 0 0 0 1px var(--line-strong);
   --shadow-field: none;
-  --text-lead: 16px; --text-body: 14px; --text-caption: 13px; --text-small: 12px; --text-tiny: 11px; --text-micro: 10px; --text-nano: 8px;
+  --text-lead: 16px; --text-body: 14px; --text-caption: 13px; --text-small: var(--text-caption); --text-tiny: var(--text-caption); --text-micro: var(--text-caption); --text-nano: var(--text-caption);
   --text-title: 18px; --text-heading: 20px; --text-display: 24px; --text-display-lg: 32px; --text-display-xl: 48px;
   --radius-sm: 6px; --radius-chip: 7px; --radius-control: 8px; --radius-md: 10px; --radius-card: 14px; --radius-capsule: 22px;
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
@@ -47,8 +47,8 @@
 }
 :root[data-theme="dark"] {
   --ink: #f0efec;
-    --scrim: rgba(0, 0, 0, 0.55); --ink-2: #b0aeaa; --ink-3: #8d8b86;
-  --line: #2a2a29; --line-strong: #3f3e3c;
+    --scrim: rgba(0, 0, 0, 0.55); --ink-2: #bdbbb7; --ink-3: #9c9a95;
+  --line: #333332; --line-strong: #3f3e3c;
   --hover: #232322; --hover-2: #292928; --inset: #232322;
   --accent: #a5e12a; --orange: #e08514; --green: #22c55e; --red: #f87171;
   --chart-1: var(--accent); --chart-2: #29a3e0; --chart-3: #9d3be3; --chart-4: #e0a329; --chart-5: #e02985;
@@ -56,7 +56,7 @@
   --green-tint: #16281c;
   --red-tint: #2e1a19;
   --tooltip-bg: #2c2c2b; --tooltip-muted: #9c9a95;
-  --shadow-btn: 0 0 0 1px rgba(255,255,255,0.09);
+  --shadow-btn: 0 0 0 1px rgba(255,255,255,0.16);
   --shadow-card: 0 0 0 1px var(--line);
   --shadow-overlay: 0 0 0 1px var(--line-strong);
   --shadow-field: none;
@@ -184,71 +184,71 @@ input[type="range"].color-picker-hue:focus-visible { outline: 2px solid var(--ac
 a:hover .animated-underline, .animated-underline:hover { background-size: 100% 1px; }
 /* ── Palettes (paper is the base :root) ── */
 :root[data-palette="sage"] {
-  --ink:#1c211c; --ink-2:#5a635a; --ink-3:#687168;
-  --line:#e2e7e0; --line-strong:#c9d1c7;
+  --ink:#1c211c; --ink-2: #505950; --ink-3: #5f685f;
+  --line:#d8ded6; --line-strong:#c9d1c7;
   --hover:#eef2ec; --hover-2:#e7ece5; --inset:#e7ece5;
   --canvas:#f6f8f4; --surface:#fcfdfb; --field:#f0f3ee;
   --accent:#40724f; --green-tint:#ecf6ee;
 }
 :root[data-palette="twilight"] {
-  --ink:#1b1d28; --ink-2:#5a5d70; --ink-3:#696c7f;
-  --line:#e3e5ee; --line-strong:#c9ccde;
+  --ink:#1b1d28; --ink-2: #505366; --ink-3: #606376;
+  --line:#d9dbe8; --line-strong:#c9ccde;
   --hover:#edeff6; --hover-2:#e6e8f2; --inset:#e6e8f2;
   --canvas:#f5f6fa; --surface:#fcfcfe; --field:#eff1f7;
   --accent:#4353d9;
 }
 :root[data-palette="clay"] {
-  --ink:#241d18; --ink-2:#675c53; --ink-3:#75695f;
-  --line:#ece4dc; --line-strong:#d6cabf;
+  --ink:#241d18; --ink-2: #5d5249; --ink-3: #6c6056;
+  --line:#e3dad0; --line-strong:#d6cabf;
   --hover:#f3ece5; --hover-2:#ede5dd; --inset:#ede5dd;
   --canvas:#faf6f2; --surface:#fefcfa; --field:#f4eee8;
   --accent:#a44a22;
 }
 :root[data-palette="ocean"] {
-  --ink:#172223; --ink-2:#556468; --ink-3:#617075;
-  --line:#e0e8ea; --line-strong:#c5d2d6;
+  --ink:#172223; --ink-2: #4b5a5e; --ink-3: #58676c;
+  --line:#d5dfe2; --line-strong:#c5d2d6;
   --hover:#eaf1f2; --hover-2:#e3ebed; --inset:#e3ebed;
   --canvas:#f3f7f8; --surface:#fbfdfd; --field:#edf3f4;
   --accent:#0e7490;
 }
 :root[data-palette="sage"][data-theme="dark"] {
-  --ink:#eef1ec; --ink-2:#adb5ac; --ink-3:#8b938a;
-  --line:#272c28; --line-strong:#3a413b;
+  --ink:#eef1ec; --ink-2: #bac2b9; --ink-3: #9aa299;
+  --line:#303531; --line-strong:#3a413b;
   --hover:#212622; --hover-2:#272c28; --inset:#212622;
   --canvas:#121513; --surface:#1b1f1c; --field:#212622;
   --accent:#7fb08d; --green-tint:#16281c;
 }
 :root[data-palette="twilight"][data-theme="dark"] {
-  --ink:#eeeef4; --ink-2:#aeafc0; --ink-3:#8f91a4;
-  --line:#27272f; --line-strong:#3b3b46;
+  --ink:#eeeef4; --ink-2: #bbbccd; --ink-3: #9ea0b3;
+  --line:#303039; --line-strong:#3b3b46;
   --hover:#222229; --hover-2:#27272f; --inset:#222229;
   --canvas:#131318; --surface:#1c1c23; --field:#222229;
   --accent:#8b97ff;
 }
 :root[data-palette="clay"][data-theme="dark"] {
-  --ink:#f2ede8; --ink-2:#b5aca2; --ink-3:#948a81;
-  --line:#2d2721; --line-strong:#423a32;
+  --ink:#f2ede8; --ink-2: #c2b9af; --ink-3: #a39990;
+  --line:#363029; --line-strong:#423a32;
   --hover:#262019; --hover-2:#2d2721; --inset:#262019;
   --canvas:#16120f; --surface:#201b17; --field:#262019;
   --accent:#d98253;
 }
 :root[data-palette="ocean"][data-theme="dark"] {
-  --ink:#ebf1f2; --ink-2:#a9b6b9; --ink-3:#879699;
-  --line:#252c2e; --line-strong:#3a4548;
+  --ink:#ebf1f2; --ink-2: #b6c3c6; --ink-3: #96a5a8;
+  --line:#2e373a; --line-strong:#3a4548;
   --hover:#1f2628; --hover-2:#252c2e; --inset:#1f2628;
   --canvas:#101516; --surface:#191f21; --field:#1f2628;
   --accent:#45a5c4;
 }
-/* Elements focused by script for screen-reader position (page headings,
-   the active step) carry tabindex="-1", so Tab can never reach them — a
-   ring there is never a keyboard affordance, only noise on click. */
-[tabindex="-1"]:focus-visible { outline: none; }
-input:focus-visible, textarea:focus-visible { outline: none; }
 :root { color-scheme: light dark; }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 body { background: var(--canvas); color: var(--ink); font-family: "Urbanist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; transition: background-color 250ms ease, color 250ms ease; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+/* Mirrors the focus block in styles/tokens.css; copy it whole (qa_check.py compares) */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  &:is(input, textarea, [contenteditable="true"], [tabindex="-1"]) { outline: none; }
+}
 .primitive-icon-button { display:flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:6px; }
 .optical-text { text-box: trim-both cap alphabetic; }
 .corner-smooth { corner-shape: squircle; }
@@ -1162,7 +1162,7 @@ header.site { animation: heroLift 1.2s var(--ease-out-quint) 0s backwards; }
 .comp-item:hover { color: var(--ink); }
 .comp-item.ai { color: var(--accent); }
 .comp-dot {
-  font-size: 10px;
+  font-size: var(--text-caption);
   color: var(--ink-3);
   padding: 0 6px;
   flex-shrink: 0;
@@ -1330,9 +1330,9 @@ header.site { animation: heroLift 1.2s var(--ease-out-quint) 0s backwards; }
 /* Pro waitlist form, inside its modal */
 .pro-form { margin-top: 16px; }
 .pro-row { display: flex; gap: 8px; }
-.pro-row input { flex: 1 1 auto; min-width: 0; height: 40px; padding: 0 14px; border-radius: var(--radius-control); border: 1px solid var(--line); background: var(--field); color: var(--ink); font: inherit; font-size: var(--text-body); corner-shape: squircle; }
+.pro-row input { flex: 1 1 auto; min-width: 0; height: 40px; padding: 0 14px; border-radius: var(--radius-control); border: 1px solid var(--line); background: var(--field); color: var(--ink); font: inherit; font-size: var(--text-body); corner-shape: squircle; transition: border-color 150ms; }
 .pro-row input::placeholder { color: var(--ink-3); }
-.pro-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pro-row input:focus { border-color: var(--line-strong); }
 .pro-row .lbtn { height: 40px; white-space: nowrap; }
 .pro-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .pro-note { margin: 10px 0 12px; font-size: var(--text-small); color: var(--ink-3); }

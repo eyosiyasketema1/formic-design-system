@@ -27,7 +27,7 @@ export const help = `formicai preset
     npx formicai init --preset eyJhY2NlbnQiOiIjMjU2M0VCIn0
 `;
 
-export const CONFIG_KEYS = ["accent", "palette", "paletteColor", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "avatar", "sidebar", "sidebarState", "font", "layout", "motion"];
+export const CONFIG_KEYS = ["accent", "palette", "paletteColor", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "avatar", "sidebar", "sidebarState", "sidebarLines", "font", "layout", "motion"];
 
 export function encode(obj) {
   const sorted = Object.fromEntries(Object.entries(obj).sort(([a], [b]) => a.localeCompare(b)));

@@ -19,7 +19,7 @@ const DEFAULT_CRUMBS: Crumb[] = [
   { key: "invoice", label: "Invoice 1042" },
 ];
 const linkClass =
-  "flex h-6 max-w-40 items-center rounded-sm px-1 text-caption text-ink-3 transition-colors duration-150 hover:bg-hover hover:text-ink";
+  "flex h-6 max-w-40 items-center rounded-sm px-1 text-body text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink";
 function CrumbLink({ crumb, onNavigate }: { crumb: Crumb; onNavigate?: (key: string) => void }) {
   if (crumb.href) {
     return (
@@ -89,7 +89,7 @@ export default function Breadcrumbs({
               {isLast ? (
                 <span
                   aria-current="page"
-                  className="flex h-6 max-w-48 items-center px-1 text-caption font-medium text-ink"
+                  className="flex h-6 max-w-48 items-center px-1 text-body font-medium text-ink"
                 >
                   <span className="min-w-0 truncate">{crumb.label}</span>
                 </span>

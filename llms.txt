@@ -8,7 +8,8 @@
 
 ## Pages
 
-- [Landing page](https://formicai.dev/): what Formic is, quick start, the rules in short.
+- [Quick Setup](https://formicai.dev/preview.html#/setup): install in a new or an existing project, the downloadable skill.
+- [About](https://formicai.dev/preview.html#/about): what Formic is, its rules in short, questions, contact.
 - [Component gallery](https://formicai.dev/preview.html): every component live, with a copyable prompt per page.
 - [Customize](https://formicai.dev/customize): accent, palette, radius, font, rail and layout; copies a config block for your AI tool.
 

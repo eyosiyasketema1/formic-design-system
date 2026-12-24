@@ -11,6 +11,7 @@
   "avatar": "initials",
   "sidebar": "full",
   "sidebarState": "expanded",
+  "sidebarLines": true,
   "font": "Urbanist",
   "layout": "full",
   "motion": true

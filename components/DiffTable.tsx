@@ -84,8 +84,8 @@ export default function DiffTable({
     <div className="w-full">
       <div className="relative overflow-hidden rounded-card bg-surface shadow-card">
         <div className="primitive-card-bar flex items-center justify-between border-b border-line">
-          <span className="text-caption font-medium text-ink">{title}</span>
-          {settled && !accepted && <span className="text-tiny text-ink-3">Click changed rows to toggle</span>}
+          <span className="text-body font-medium text-ink">{title}</span>
+          {settled && !accepted && <span className="text-caption text-ink-3">Click changed rows to toggle</span>}
         </div>
         <table className="w-full table-fixed border-collapse text-left">
           <colgroup>
@@ -96,7 +96,7 @@ export default function DiffTable({
           <thead>
             <tr className="border-b border-line">
               {["Page", "Section", "Client"].map((h) => (
-                <th key={h} className="primitive-table-cell text-small font-medium text-ink-3">
+                <th key={h} className="primitive-table-cell text-caption font-medium text-ink-3">
                   {h}
                 </th>
               ))}
@@ -137,7 +137,7 @@ export default function DiffTable({
                   </td>
                   <td className="primitive-table-cell">
                     <span
-                      className="inline-flex h-5.5 items-center gap-1.5 rounded-full bg-inset px-2 text-tiny font-medium shadow-hairline transition-opacity duration-200"
+                      className="inline-flex h-6 items-center gap-1.5 rounded-full bg-inset px-2 text-caption font-medium shadow-hairline transition-opacity duration-200"
                       style={{ opacity: out ? 0.55 : 1 }}
                     >
                       <span className={`size-1.5 rounded-full ${DOT[row.dept] ?? "bg-ink-3"}`} />
@@ -145,7 +145,7 @@ export default function DiffTable({
                     </span>
                   </td>
                   <td
-                    className="primitive-table-cell text-caption whitespace-nowrap transition-colors duration-200"
+                    className="primitive-table-cell text-body whitespace-nowrap transition-colors duration-200"
                     style={{
                       color: out ? "var(--red)" : "var(--ink-2)",
                       textDecorationLine: out ? "line-through" : "none",
@@ -187,12 +187,12 @@ export default function DiffTable({
                           {added.id}
                         </span>
                         <span className="primitive-table-cell">
-                          <span className="inline-flex h-5.5 items-center gap-1.5 rounded-full bg-surface px-2 text-tiny font-medium shadow-hairline">
+                          <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-surface px-2 text-caption font-medium shadow-hairline">
                             <span className="size-1.5 rounded-full bg-green" />
                             <span className="text-ink-2">{added.dept}</span>
                           </span>
                         </span>
-                        <span className="primitive-table-cell text-caption transition-colors duration-200" style={{ color: edits[added.key] ? "var(--green)" : "var(--ink-3)" }}>
+                        <span className="primitive-table-cell text-body transition-colors duration-200" style={{ color: edits[added.key] ? "var(--green)" : "var(--ink-3)" }}>
                           <span className="flex items-center justify-between gap-2">
                             <span className="min-w-0 truncate">{added.email}</span>
                             <IncludedMark included={edits[added.key]} tone="green" />
@@ -215,7 +215,7 @@ export default function DiffTable({
               <Badge
                 tone="green"
                 free
-                className="py-1 pr-2.5 pl-1 text-caption"
+                className="py-1 pr-2.5 pl-1 text-body"
                 style={{ animation: "pop-in 180ms var(--ease-out-quint) both" }}
               >
                 <span className="flex size-4.5 items-center justify-center rounded-full bg-green text-canvas">
@@ -225,7 +225,7 @@ export default function DiffTable({
               </Badge>
             ) : (
               <>
-                <span className="text-tiny tabular-nums text-ink-3">
+                <span className="text-caption tabular-nums text-ink-3">
                   {removals} {removals === 1 ? "removal" : "removals"} · {additions} {additions === 1 ? "addition" : "additions"}
                 </span>
                 <span className="flex items-center gap-1.5">

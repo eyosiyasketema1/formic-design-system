@@ -8,11 +8,11 @@ const glyph = (icon: ReactNode | IconName) => (typeof icon === "string" ? <Icon 
  * BUTTON — the workhorse control
  *
  * Fills      primary (ink) · destructive (red) · accent · success — flat, no inner sheen
- * Quiet      secondary (surface) · outline (border) · ghost (bare)
+ * Quiet      secondary (soft fill) · outline (older name, same look) · ghost (bare)
  * Soft       accent-soft · destructive-soft (tint + tone text)
  * Inline     link (accent text, animated underline)
  *
- * Sizes xs (24) / sm (32) / md (36) / lg (40); shape square
+ * Sizes xs (24) / sm (32) / md (40) / lg (44); shape square
  * (rounded-control) or pill. States: hover, active press,
  * disabled (opacity — keeps the variant's identity in both
  * modes), loading (spinner, clicks ignored). icon / iconEnd
@@ -46,7 +46,7 @@ export type ButtonShape = "square" | "pill";
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-ink text-canvas enabled:hover:opacity-90",
   secondary: "bg-surface text-ink shadow-btn enabled:hover:bg-hover",
-  outline: "border border-line-strong text-ink enabled:hover:bg-hover",
+  outline: "bg-surface text-ink shadow-btn enabled:hover:bg-hover",
   ghost: "text-ink-2 enabled:hover:bg-hover-2 enabled:hover:text-ink",
   link: "animated-underline !px-1 text-accent enabled:hover:opacity-90 disabled:pointer-events-none",
   destructive: "bg-red text-canvas enabled:hover:opacity-90",
@@ -56,14 +56,14 @@ const VARIANTS: Record<ButtonVariant, string> = {
   success: "bg-green text-canvas enabled:hover:opacity-90",
 };
 /* Control metrics (CLAUDE.md rule 11): heights shared with the form
- * fields (24 / 32 / 36 / 40 — a md button lines up with a md input),
+ * fields (24 / 32 / 40 / 44 — a md button lines up with a md input),
  * horizontal padding ≈ height/3 on the spacing scale, icons sized to
  * the button — callers never measure. */
 const SIZES: Record<ButtonSize, string> = {
-  xs: "h-6 gap-1 px-2 text-tiny [&_svg]:size-3",
-  sm: "h-8 gap-1.5 px-3 text-caption [&_svg]:size-3.5",
-  md: "h-9 gap-2 px-3.5 text-body [&_svg]:size-3.5",
-  lg: "h-10 gap-2 px-4 text-lead [&_svg]:size-4",
+  xs: "h-6 gap-1 px-2 text-caption [&_svg]:size-3",
+  sm: "h-8 gap-1.5 px-3 text-body [&_svg]:size-3.5",
+  md: "h-10 gap-2 px-4 text-body [&_svg]:size-4",
+  lg: "h-11 gap-2 px-4.5 text-lead [&_svg]:size-4",
 };
 export default function Button({
   children = "Button",

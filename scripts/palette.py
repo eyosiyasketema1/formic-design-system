@@ -26,16 +26,16 @@ import set_accent  # noqa: E402
 # paper's neutrals, the lightness the palette keeps
 PAPER = {
     "light": {
-        "ink": "#1a1a1a", "ink-2": "#5c5c5c", "ink-3": "#6f6f6f",
-        "line": "#e5e5e5", "line-strong": "#cfcfcf",
+        "ink": "#1a1a1a", "ink-2": "#525252", "ink-3": "#666666",
+        "line": "#dcdcdc", "line-strong": "#cfcfcf",
         "hover": "#f2f2f2", "hover-2": "#ececec", "inset": "#e9e9e9",
-        "canvas": "#f7f7f7", "surface": "#fdfdfd", "field": "#f5f5f5",
+        "canvas": "#f7f7f7", "surface": "#fdfdfd", "field": "#f5f5f5", "sidebar": "#f3f3f3",
     },
     "dark": {
-        "ink": "#f0efec", "ink-2": "#b0aeaa", "ink-3": "#8d8b86",
-        "line": "#2a2a29", "line-strong": "#3f3e3c",
+        "ink": "#f0efec", "ink-2": "#bdbbb7", "ink-3": "#9c9a95",
+        "line": "#333332", "line-strong": "#3f3e3c",
         "hover": "#232322", "hover-2": "#292928", "inset": "#232322",
-        "canvas": "#131312", "surface": "#1c1c1b", "field": "#232322",
+        "canvas": "#131312", "surface": "#1c1c1b", "field": "#232322", "sidebar": "#181817",
     },
 }
 # chroma per token: mid tones carry the hue, near-white and near-black barely
@@ -43,9 +43,9 @@ CHROMA = {
     "ink": 0.012, "ink-2": 0.016, "ink-3": 0.016,
     "line": 0.010, "line-strong": 0.014,
     "hover": 0.008, "hover-2": 0.010, "inset": 0.010,
-    "canvas": 0.006, "surface": 0.003, "field": 0.008,
+    "canvas": 0.006, "surface": 0.003, "field": 0.008, "sidebar": 0.007,
 }
-ORDER = ["ink", "ink-2", "ink-3", "line", "line-strong", "hover", "hover-2", "inset", "canvas", "surface", "field"]
+ORDER = ["ink", "ink-2", "ink-3", "line", "line-strong", "hover", "hover-2", "inset", "canvas", "surface", "field", "sidebar"]
 
 
 # ── sRGB <-> OKLCH ─────────────────────────────────────────
@@ -117,7 +117,7 @@ def css_blocks(name, pal):
         return (f"{sel} {{\n  --ink: {t['ink']}; --ink-2: {t['ink-2']}; --ink-3: {t['ink-3']};\n"
                 f"  --line: {t['line']}; --line-strong: {t['line-strong']};\n"
                 f"  --hover: {t['hover']}; --hover-2: {t['hover-2']}; --inset: {t['inset']};\n"
-                f"  --canvas: {t['canvas']}; --surface: {t['surface']}; --field: {t['field']};\n"
+                f"  --canvas: {t['canvas']}; --surface: {t['surface']}; --field: {t['field']}; --sidebar: {t['sidebar']};\n"
                 f"  --accent: {t['accent']};\n}}\n")
     return block(f':root[data-palette="{name}"]', pal["light"]), block(f':root[data-palette="{name}"][data-theme="dark"]', pal["dark"])
 

@@ -49,8 +49,8 @@ function Breakdown({ used, max, parts, cost, model, headline = true }: { used: n
   return (
     <div className="flex flex-col gap-2.5">
       {headline && <div className="flex items-baseline justify-between gap-3">
-        <span className="text-caption font-semibold text-ink">{formatTokens(used)} of {formatTokens(max)}</span>
-        <span className={`text-small tabular-nums ${TONE_TEXT[tone(share)]}`}>{Math.round(share * 100)}%</span>
+        <span className="text-body font-semibold text-ink">{formatTokens(used)} of {formatTokens(max)}</span>
+        <span className={`text-caption tabular-nums ${TONE_TEXT[tone(share)]}`}>{Math.round(share * 100)}%</span>
       </div>}
       {parts && parts.length > 0 && (
         <>
@@ -59,7 +59,7 @@ function Breakdown({ used, max, parts, cost, model, headline = true }: { used: n
           </div>
           <ul className="flex flex-col gap-1">
             {parts.map((p, i) => (
-              <li key={p.label} className="flex items-center gap-2 text-small">
+              <li key={p.label} className="flex items-center gap-2 text-caption">
                 <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: `var(--chart-${(i % 5) + 1})` }} />
                 <span className="min-w-0 flex-1 truncate text-ink-2">{p.label}</span>
                 <span className="tabular-nums text-ink">{formatTokens(p.tokens)}</span>
@@ -69,12 +69,12 @@ function Breakdown({ used, max, parts, cost, model, headline = true }: { used: n
         </>
       )}
       {(cost || model) && (
-        <div className="flex items-center justify-between gap-3 border-t border-line pt-2 text-small text-ink-3">
+        <div className="flex items-center justify-between gap-3 border-t border-line pt-2 text-caption text-ink-3">
           <span className="min-w-0 truncate">{model}</span>
           {cost && <span className="tabular-nums">{cost}</span>}
         </div>
       )}
-      {share >= 0.8 && <p className={`text-small ${TONE_TEXT[tone(share)]}`}>{share >= 0.95 ? "Nearly full: older messages will be trimmed." : "Filling up: start a new thread for a new topic."}</p>}
+      {share >= 0.8 && <p className={`text-caption ${TONE_TEXT[tone(share)]}`}>{share >= 0.95 ? "Nearly full: older messages will be trimmed." : "Filling up: start a new thread for a new topic."}</p>}
     </div>
   );
 }
@@ -116,8 +116,8 @@ export default function ContextMeter({
     return (
       <div className={`flex w-full min-w-0 flex-col gap-2 ${className}`} role="group" aria-label={`${label}: ${text}`}>
         <div className="flex items-baseline justify-between gap-3">
-          <span className="text-caption font-medium text-ink">{label}</span>
-          <span className="text-small tabular-nums text-ink-2">{text} · <span className={TONE_TEXT[tone(share)]}>{Math.round(share * 100)}%</span></span>
+          <span className="text-body font-medium text-ink">{label}</span>
+          <span className="text-caption tabular-nums text-ink-2">{text} · <span className={TONE_TEXT[tone(share)]}>{Math.round(share * 100)}%</span></span>
         </div>
         <Breakdown used={used} max={max} parts={parts} cost={cost} model={model} headline={false} />
       </div>
@@ -136,7 +136,7 @@ export default function ContextMeter({
         onFocus={show}
         onBlur={hide}
         onClick={() => (open ? close() : show())}
-        className={`corner-smooth inline-flex h-8 items-center gap-2 rounded-control px-2 text-small tabular-nums text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink ${className}`}
+        className={`corner-smooth inline-flex h-8 items-center gap-2 rounded-control px-2 text-caption tabular-nums text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink ${className}`}
       >
         <Ring share={share} />
         <span>{text}</span>

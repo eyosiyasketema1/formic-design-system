@@ -12,7 +12,7 @@ import path from "node:path";
 import { Plan, say, skip, warn, note, die, bold, grey, detectProject, installArgs, installAllArgs, stringify, capture } from "./util.js";
 import { BASE, BASE_ITEM, ALL_ITEM, LOCK, resolve, depName, lockFrom, lockText, readLock } from "./registry.js";
 import { checkNewDir, writeScaffold, scaffoldPackageJson } from "./scaffold.js";
-import { writeAgentFiles, writeHook, writePackageJson, wireCss, writeComponentsJson, eslintIgnore, seedConfig, migrationPrompt, uiFiles } from "./project.js";
+import { writeAgentFiles, writeHook, writePackageJson, wireCss, writeComponentsJson, eslintIgnore, seedConfig, uiFiles } from "./project.js";
 import { install as installMcp } from "./mcp.js";
 import { decode as decodePreset, applyPreset } from "./preset.js";
 import { addKey } from "./key.js";
@@ -189,8 +189,7 @@ async function init(flags) {
     if (dryRun) { note(`\nDry run: nothing was written.`); return 0; }
     note(`\nDone. Run it:`);
     note(appDir === "." ? "  npm run dev        # the browser opens a page that says Formic is working\n" : `  cd ${appDir} && npm run dev        # the browser opens a page that says Formic is working\n`);
-    note("Then open your AI tool (Claude Code, Cursor, Antigravity, Copilot, any of them) in this folder and paste one of the three test prompts on that page (a dashboard, a course registration form, a settings page).\n");
-    note(`After that, start every prompt with:  Use Formic (src/formic), read AGENTS.md, then  and say what you want.\n`);
+    note("Then open this folder in your AI tool (Claude Code, Cursor, Copilot, Codex, any of them) and say what you want to build, in your own words. The Formic rules are already in the project.\n");
     note("Info: your own colours, font and rail come from https://formicai.dev/customize (copy, paste into the same chat, or npx formicai init --preset <code>).");
     note("      Only the base is installed; your AI tool adds each component it needs with npx formicai add <name> (the MCP server in .mcp.json does the same).");
     note("      The Formic gates run on every commit; `npm run formic` runs them any time.\n");
@@ -199,14 +198,13 @@ async function init(flags) {
 
   eslintIgnore(plan, project.eslintConfig, dir, Boolean(flags["eslint-ignore"]));
   if (dryRun) { note(`\nDry run: nothing was written.`); return 0; }
-  if (cssWired && depsWired) note("\nDone. Open your AI tool in this folder and paste:");
+  if (cssWired && depsWired) note("\nDone. Your own pages are untouched.");
   else {
     note("\nDone, with one thing left by hand:");
     if (!depsWired) note(`  • ${installArgs(project.pm, resolved.dependencies).flat(2).join(" ")}`);
     if (!cssWired) note(`  • In your global CSS (Tailwind v4), in this order:\n       @import "<path to>/${dir}/styles/fonts.css";\n       @import "tailwindcss";\n       @import "<path to>/${dir}/styles/formic.css";`);
-    note("Then open your AI tool in this folder and paste:");
   }
-  note(`  ${migrationPrompt(dir, srcDir)}\n`);
+  note("Open this folder in your AI tool and say what you want, in your own words: a new screen, or \"move this app to Formic\". The Formic rules are already in the project.\n");
   if (plan.exists(srcDir)) {
     const inv = capture("python3", [`${dir}/scripts/formic_check.py`, "--inventory", srcDir], plan.cwd).out.trim().split("\n").pop();
     if (inv) note(`Inventory: ${inv}\n`);

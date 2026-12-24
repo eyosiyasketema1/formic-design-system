@@ -246,7 +246,7 @@ export default function ApprovalFlow({
   if (sent) {
     return (
       <div className="flex w-full max-w-80 items-center gap-3" style={{ animation: "pop-in 260ms var(--ease-out-quint) both" }}>
-        <Badge tone="green" free className="gap-1.5 py-1 pr-2.5 pl-1 text-caption">
+        <Badge tone="green" free className="gap-1.5 py-1 pr-2.5 pl-1 text-body">
           {/* the tick is text-canvas so dark mode keeps contrast (rule 2) */}
           <span className="flex size-4.5 items-center justify-center rounded-full bg-green text-canvas">
             <Icon name="check" size={11} strokeWidth={3} />
@@ -254,7 +254,7 @@ export default function ApprovalFlow({
           {t.sentMessage}
         </Badge>
         {resettable && (
-          <button type="button" onClick={reset} className="text-small font-medium text-ink-3 transition-colors duration-150 hover:text-ink">
+          <button type="button" onClick={reset} className="text-caption font-medium text-ink-3 transition-colors duration-150 hover:text-ink">
             Start over
           </button>
         )}
@@ -326,16 +326,13 @@ export default function ApprovalFlow({
                           >
                             {/* the shared primitive, not a hand-rolled copy */}
                             <RadioCheck type={question.type} on={on} />
-                            <span className={`min-w-0 text-caption transition-colors duration-200 ${on ? "text-ink" : "text-ink-2"}`}>
+                            <span className={`min-w-0 text-body transition-colors duration-200 ${on ? "text-ink" : "text-ink-2"}`}>
                               {option}
                             </span>
                           </button>
                         );
                       })}
-                      {/* focus-within is the only focus affordance here: the input
-                          is outside .primitive-field, and tokens.css suppresses
-                          input:focus-visible on the assumption of that wrapper. */}
-                      <label data-menu-row className="relative z-10 flex items-center gap-1.5 rounded-control py-1 pr-2 pl-1 transition-colors duration-150 focus-within:bg-hover">
+                      <label className="primitive-field corner-smooth relative z-10 mt-1 flex h-10 items-center rounded-control border border-transparent bg-surface px-3">
                         <input
                           value={custom[qIdx] ?? ""}
                           tabIndex={active ? 0 : -1}
@@ -353,7 +350,7 @@ export default function ApprovalFlow({
                           }}
                           placeholder={t.customPlaceholder}
                           aria-label="Custom answer"
-                          className="min-w-0 flex-1 bg-transparent pl-1.5 text-caption text-ink outline-none placeholder:text-ink-3"
+                          className="min-w-0 flex-1 bg-transparent pl-1.5 text-body text-ink outline-none placeholder:text-ink-3"
                         />
                       </label>
                     </GlideMenu>
@@ -370,7 +367,7 @@ export default function ApprovalFlow({
               className="enabled:hover:text-ink disabled:opacity-35">
               <Icon name="chevron-left" size={14} strokeWidth={2} />
             </IconButton>
-            <span className="inline-flex items-center text-small font-medium tracking-tight text-ink-3 tabular-nums" style={{ lineHeight: 1 }}>
+            <span className="inline-flex items-center text-caption font-medium tracking-tight text-ink-3 tabular-nums" style={{ lineHeight: 1 }}>
               <RollingDigits value={`${qi + 1} / ${questions.length}`} />
             </span>
             <IconButton label="Next question" disabled={last} onClick={() => goTo(qi + 1)}

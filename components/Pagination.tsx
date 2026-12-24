@@ -80,7 +80,7 @@ export default function Pagination({
                 aria-label={`Page ${entry}`}
                 aria-current={entry === current ? "page" : undefined}
                 onClick={() => go(entry)}
-                className={`flex h-8 min-w-8 shrink-0 items-center justify-center rounded-control px-1 text-caption font-medium tabular-nums transition-colors duration-150 ${
+                className={`flex h-8 min-w-8 shrink-0 items-center justify-center rounded-control px-1 text-body font-medium tabular-nums transition-colors duration-150 ${
                   entry === current
                     ? "bg-ink text-canvas"
                     : "text-ink-2 hover:bg-hover hover:text-ink"

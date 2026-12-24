@@ -20,7 +20,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Plan, say, skip, warn, note, die, bold, grey, cyan, detectProject, installArgs, askYesNo, installedVersion } from "./util.js";
-import { LOCK, resolve, sha, depName, lockFrom, lockText, readLock, configDerived } from "./registry.js";
+import { LOCK, RETIRED, resolve, sha, depName, lockFrom, lockText, readLock, configDerived } from "./registry.js";
 import { render } from "./diff.js";
 import { mask, readKey, reportRefusal } from "./pro.js";
 
@@ -50,11 +50,13 @@ export async function run(flags) {
   const lock = readLock(plan.cwd, dir);
   if (!lock || !lock.items) die(`${dir}/${LOCK} is missing, so nothing is known to be installed; run formicai init (it records what is there) and then update`);
   const names = Object.keys(lock.items);
-  const refused = [];
-  const resolved = await resolve(names, { onRefused: (name, e) => { refused.push({ name, e }); return true; } });
+  const refused = [], gone = [];
+  const resolved = await resolve(names, { onRefused: (name, e) => { refused.push({ name, e }); return true; }, onMissing: (name) => !lock.items[name]?.pro && gone.push(name) > 0 });
+  for (const name of gone) delete lock.items[name];
   const upstream = resolved.items.get("formic")?.meta?.formic?.version ?? "unknown";
   const local = installedVersion(plan.cwd, dir);
   note(`\n${bold("formicai update")} ${grey(`${local} installed, ${upstream} in the registry, ${names.length} items${dryRun ? ", dry run" : ""}`)}\n`);
+  for (const name of gone) skip(`${name} is no longer part of Formic; your copy stays as it is${RETIRED[name] ? `. For new work: npx formicai add ${RETIRED[name]}` : ""}`);
   if (refused.length) {
     const creds = readKey(plan.cwd);
     skip(`Formic Pro: ${refused.map((r) => r.name).join(", ")} skipped, ${creds ? `the key ${mask(creds.key)} was refused` : "no key"}`);

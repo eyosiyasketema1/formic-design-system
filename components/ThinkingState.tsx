@@ -186,7 +186,7 @@ export default function ThinkingState({
             {v.query && (
               <div className="flex h-6 items-center gap-2 px-1.5" style={{ animation: expanded ? "fade-up 300ms var(--ease-out-quint) both" : undefined }}>
                 <Icon name="search" strokeWidth={2} className="shrink-0 text-ink-3" />
-                <span className="text-caption text-ink-2">{v.query}</span>
+                <span className="text-body text-ink-2">{v.query}</span>
               </div>
             )}
             {v.rows.slice(0, visible).map((row, i) => {
@@ -200,11 +200,11 @@ export default function ThinkingState({
                     <Spinner className="text-ink-2" />
                   )
                 )}
-                <span className={`min-w-0 truncate text-caption ${variant === "Reasoning" ? "whitespace-normal leading-relaxed text-ink-2" : "font-medium text-ink"} ${variant === "Search" ? "animated-underline" : ""}`}>
+                <span className={`min-w-0 truncate text-body ${variant === "Reasoning" ? "whitespace-normal leading-relaxed text-ink-2" : "font-medium text-ink"} ${variant === "Search" ? "animated-underline" : ""}`}>
                   {row.primary}
                 </span>
                 {row.secondary && (
-                  <span className={`shrink-0 text-tiny text-ink-3 ${row.mono ? "font-mono" : ""}`}>
+                  <span className={`shrink-0 text-caption text-ink-3 ${row.mono ? "font-mono" : ""}`}>
                     {row.secondary}
                   </span>
                 )}
@@ -249,7 +249,7 @@ export default function ThinkingState({
               );
             })}
             {v.more && stage >= 3 && (
-              <span className="text-small text-ink-3" style={{ animation: "fade-in 300ms ease-out both" }}>
+              <span className="text-caption text-ink-3" style={{ animation: "fade-in 300ms ease-out both" }}>
                 {v.more}
               </span>
             )}

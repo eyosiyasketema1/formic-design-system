@@ -28,7 +28,7 @@ export type ComboboxOption = {
   disabled?: boolean;
 };
 export type ComboboxSize = "sm" | "md";
-const HEIGHTS: Record<ComboboxSize, string> = { sm: "h-8", md: "h-9" };
+const HEIGHTS: Record<ComboboxSize, string> = { sm: "h-8", md: "h-10" };
 
 export const DEFAULT_COMBOBOX_OPTIONS: ComboboxOption[] = [
   { value: "northwind", label: "Northwind Bank", hint: "Addis Ababa" },
@@ -160,7 +160,7 @@ export default function Combobox({
         ref={anchorRef}
         data-invalid={invalid || undefined}
         onClick={() => { inputRef.current?.focus(); if (!open) show(); }}
-        className={`primitive-field flex ${width} cursor-text items-center gap-2 rounded-control border border-line bg-field px-3 transition-opacity duration-150 ${disabled ? "opacity-60" : ""} ${HEIGHTS[size]} ${className}`}
+        className={`primitive-field flex ${width} cursor-text items-center gap-2 rounded-control border border-transparent bg-surface px-3 transition-opacity duration-150 ${disabled ? "opacity-60" : ""} ${HEIGHTS[size]} ${className}`}
       >
         {selected?.swatch ? <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: selected.swatch }} />
           : (selected?.icon ?? leadingIcon) && <Icon name={selected?.icon ?? leadingIcon!} size={14} strokeWidth={2} className="shrink-0 text-ink-3" />}
@@ -188,7 +188,7 @@ export default function Combobox({
         />
         {loading ? <Spinner size={12} className="shrink-0 text-ink-3" />
           : current ? (
-            <IconButton label="Clear" onClick={clear} onMouseDown={(event: MouseEvent) => event.preventDefault()} className="-mr-1.5 size-6 shrink-0 text-ink-3 hover:bg-hover hover:text-ink" tabIndex={-1}>
+            <IconButton label="Clear" onClick={clear} onMouseDown={(event: MouseEvent) => event.preventDefault()} className="-mr-1.5 size-6 nested-corner [--nest-r:var(--radius-control)] [--nest-p:calc(var(--spacing)*1.5)] shrink-0 text-ink-3 hover:bg-hover hover:text-ink" tabIndex={-1}>
               <Icon name="close" size={12} strokeWidth={2.2} />
             </IconButton>
           ) : <Icon name="chevron" size={14} strokeWidth={2} className={`shrink-0 text-ink-3 transition-transform duration-150 ${open ? "rotate-180" : ""}`} />}
@@ -196,9 +196,9 @@ export default function Combobox({
       {open && position && (
         <Popover x={position.x} top={position.top} bottom={position.bottom} width={position.width} id={listboxId} role="listbox" className="max-h-60 overflow-y-auto p-1" onClose={() => setOpen(false)}>
           {loading && shown.length === 0 ? (
-            <p className="flex h-8 items-center gap-2 px-2 text-caption text-ink-3"><Spinner size={12} /> Looking…</p>
+            <p className="flex h-8 items-center gap-2 px-2 text-body text-ink-2"><Spinner size={12} /> Looking…</p>
           ) : rows === 0 ? (
-            <p className="flex h-8 items-center px-2 text-caption text-ink-3">{emptyMessage}</p>
+            <p className="flex h-8 items-center px-2 text-body text-ink-2">{emptyMessage}</p>
           ) : (
             <>
               {shown.map((option, index) => (
