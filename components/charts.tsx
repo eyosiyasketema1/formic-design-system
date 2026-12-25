@@ -841,7 +841,7 @@ export function DonutChart({
           )}
         </div>
         {legend && (
-          <ul className={list ? "flex min-w-44 flex-1 flex-col gap-0.5" : "flex w-full flex-wrap justify-center gap-x-3.5 gap-y-1.5"}>
+          <ul className={list ? "flex min-w-56 flex-1 flex-col gap-0.5" : "flex w-full flex-wrap justify-center gap-x-3.5 gap-y-1.5"}>
             {arcs.map(rowFor)}
           </ul>
         )}
