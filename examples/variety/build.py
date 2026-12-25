@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Build one app of the variety test the way an install would have it.
 
-  python3 examples/variety/build.py <name> [--check] [--font urbanist.woff2]
+  python3 examples/variety/build.py <name> [--check] [--font face.woff2]
 
 Copies the system to a scratch app (src/formic), puts examples/variety/<name>/
 beside it as src/app, applies that app's own formic.config.json with the real
 apply_config.py, and bundles src/app/App.tsx into <name>.html. --check only
-runs the two gates."""
+runs the two gates. With --font the face the app chose is written into the page,
+which then loads nothing from outside."""
 import base64, json, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
@@ -47,6 +48,10 @@ with tempfile.TemporaryDirectory(dir=TOOLS) as tmp:
     fonts = re.search(r'@import url\("([^"]+)"\)', (formic / "styles" / "fonts.css").read_text())
     tag = re.search(r"<html[^>]*>", (app / "index.html").read_text()).group(0)
     head = f'<link rel="stylesheet" href="{fonts.group(1)}">' if fonts else ""
+    if fonts and opt("--font"):
+        family = re.search(r"family=([^:&]+)", fonts.group(1)).group(1).replace("+", " ")
+        data = base64.b64encode(Path(opt("--font")).read_bytes()).decode()
+        head = f'<style>@font-face{{font-family:"{family}";font-weight:300 800;font-display:block;src:url(data:font/woff2;base64,{data}) format("woff2")}}</style>'
     js = (app / "app.js").read_text().replace("</script", "<\\/script")
     dest = HERE / f"{name}.html"
     dest.write_text(f'<!DOCTYPE html>\n{tag}\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>{name}</title>\n{head}\n<style>{(app / "app.css").read_text()}</style>\n</head>\n<body>\n<div id="root"></div>\n<script>{js}</script>\n</body>\n</html>\n')
