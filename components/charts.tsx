@@ -388,10 +388,10 @@ export function BarChart({
                     /* centred on its bar; over the last bar it grows to the left
                        instead, so the plot's edge never cuts it */
                     <span
-                      className={`pointer-events-none absolute inset-x-0 z-10 flex ${i === labels.length - 1 ? "flex-row-reverse" : ""}`}
-                      style={{ justifyContent: "safe center", bottom: `calc(${(columnPeak[i] / span) * 100}% + 8px)`, opacity: settled ? 1 : 0, transition: drawing ? "opacity 400ms var(--ease-out-quint) 700ms" : undefined }}
+                      className="pointer-events-none absolute inset-x-0 z-10 flex"
+                      style={{ direction: i === labels.length - 1 ? "rtl" : "ltr", justifyContent: "safe center", bottom: `calc(${(columnPeak[i] / span) * 100}% + 8px)`, opacity: settled ? 1 : 0, transition: drawing ? "opacity 400ms var(--ease-out-quint) 700ms" : undefined }}
                     >
-                      <CalloutPill style={{ position: "static", flexShrink: 0 }}>{callout}</CalloutPill>
+                      <CalloutPill style={{ position: "static", flexShrink: 0, direction: "ltr" }}>{callout}</CalloutPill>
                     </span>
                   )}
                   {series.map((s, si) => {
