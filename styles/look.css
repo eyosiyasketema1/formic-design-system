@@ -244,6 +244,8 @@
   --fill-btn-in: var(--surface);
   --fill-btn-in-hover: var(--inset);
 }
+/* a grey pill disappears on the grey page: there the chosen tab is a step up, like a button */
+:root[data-look="bold"]:not([data-theme="dark"]) .tab-on:where(:not(:is(.bg-surface, .shadow-overlay, aside) *)) { background-color: var(--fill-btn); }
 /* capsules and circles are plain arcs: a squircle at full radius reads as a square */
 :root[data-look="bold"] :is(.corner-smooth, .primitive-field) { corner-shape: round; }
 /* The bar that stays while the page scrolls is the page itself: its own

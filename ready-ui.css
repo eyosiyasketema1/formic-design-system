@@ -1456,6 +1456,9 @@ body {
   --btn-hover: var(--fill-btn-in-hover);
   box-shadow: none;
 }
+:root[data-look="bold"]:not([data-theme="dark"]) .frame-demo .tab-on {
+  background-color: var(--hover-2);
+}
 [data-theme="dark"] .shell-logo {
   filter: brightness(0) invert(1);
 }
@@ -1949,6 +1952,9 @@ a:focus-visible {
   --fill-btn-hover: var(--inset);
   --fill-btn-in: var(--surface);
   --fill-btn-in-hover: var(--inset);
+}
+:root[data-look="bold"]:not([data-theme="dark"]) .tab-on:where(:not(:is(.bg-surface, .shadow-overlay, aside) *)) {
+  background-color: var(--fill-btn);
 }
 :root[data-look="bold"] :is(.corner-smooth, .primitive-field) {
   corner-shape: round;

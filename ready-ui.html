@@ -301,6 +301,7 @@ body {
 :root[data-look="bold"] .frame a[aria-current="page"] { background-color: var(--nav-on); color: var(--on-nav); }
 /* and a piece sits on a white card, which is the page it was drawn for */
 :root[data-look="bold"] .frame-demo { --canvas: var(--surface); --btn: var(--fill-btn-in); --btn-hover: var(--fill-btn-in-hover); box-shadow: none; }
+:root[data-look="bold"]:not([data-theme="dark"]) .frame-demo .tab-on { background-color: var(--hover-2); }
 [data-theme="dark"] .shell-logo { filter: brightness(0) invert(1); }
 /* Mirrors the focus block in styles/tokens.css; copy it whole (qa_check.py compares) */
 :focus-visible {
@@ -558,6 +559,8 @@ a:focus-visible { border-radius: var(--radius-sm); }
   --fill-btn-in: var(--surface);
   --fill-btn-in-hover: var(--inset);
 }
+/* a grey pill disappears on the grey page: there the chosen tab is a step up, like a button */
+:root[data-look="bold"]:not([data-theme="dark"]) .tab-on:where(:not(:is(.bg-surface, .shadow-overlay, aside) *)) { background-color: var(--fill-btn); }
 /* capsules and circles are plain arcs: a squircle at full radius reads as a square */
 :root[data-look="bold"] :is(.corner-smooth, .primitive-field) { corner-shape: round; }
 /* The bar that stays while the page scrolls is the page itself: its own
@@ -2459,8 +2462,8 @@ const TABS_TAB = {
   subtle: "corner-smooth h-8 rounded-control px-3",
 };
 const TABS_INDICATOR = {
-  segmented: "corner-smooth top-0 bottom-0 rounded-control bg-hover-2",
-  subtle: "corner-smooth top-0 bottom-0 rounded-control bg-hover-2",
+  segmented: "corner-smooth top-0 bottom-0 rounded-control tab-on bg-hover-2",
+  subtle: "corner-smooth top-0 bottom-0 rounded-control tab-on bg-hover-2",
 };
 function Tabs({ tabs, value, onChange, variant = "subtle", label, className = "" }) {
   const listRef = useRef(null);
@@ -3641,7 +3644,7 @@ function ShellSearch({ label, onOpen }) {
   );
 }
 const SHELL_TAB = "corner-smooth flex h-8 items-center px-2.5 text-body font-medium whitespace-nowrap no-underline transition-colors duration-150";
-const shellTab = (on) => `${SHELL_TAB} ${on ? "bg-hover-2 text-ink" : "text-ink-2 hover:bg-hover-2 hover:text-ink"}`;
+const shellTab = (on) => `${SHELL_TAB} ${on ? "tab-on bg-hover-2 text-ink" : "text-ink-2 hover:bg-hover-2 hover:text-ink"}`;
 /* in the bar from a tablet up, in the menu's foot on a phone */
 function ShellCoffee({ className }) {
   return (

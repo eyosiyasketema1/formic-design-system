@@ -5809,6 +5809,9 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   --fill-btn-in: var(--surface);
   --fill-btn-in-hover: var(--inset);
 }
+:root[data-look="bold"]:not([data-theme="dark"]) .tab-on:where(:not(:is(.bg-surface, .shadow-overlay, aside) *)) {
+  background-color: var(--fill-btn);
+}
 :root[data-look="bold"] :is(.corner-smooth, .primitive-field) {
   corner-shape: round;
 }

@@ -1392,6 +1392,8 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
   --fill-btn-in: var(--surface);
   --fill-btn-in-hover: var(--inset);
 }
+/* a grey pill disappears on the grey page: there the chosen tab is a step up, like a button */
+:root[data-look="bold"]:not([data-theme="dark"]) .tab-on:where(:not(:is(.bg-surface, .shadow-overlay, aside) *)) { background-color: var(--fill-btn); }
 /* capsules and circles are plain arcs: a squircle at full radius reads as a square */
 :root[data-look="bold"] :is(.corner-smooth, .primitive-field) { corner-shape: round; }
 /* The bar that stays while the page scrolls is the page itself: its own
@@ -8695,7 +8697,7 @@ const TB_DEFAULT_TABS = [
 const TB_PILL = {
   list: "inline-flex max-w-full items-center gap-1",
   tab: "corner-smooth h-8 rounded-control px-3",
-  indicator: "corner-smooth top-0 bottom-0 rounded-control bg-hover-2",
+  indicator: "corner-smooth top-0 bottom-0 rounded-control tab-on bg-hover-2",
 };
 const TB_LIST = {
   underline: "flex w-full items-center gap-1 border-b border-line",
@@ -20054,7 +20056,7 @@ function ShellSearch({ label, onOpen }) {
   );
 }
 const SHELL_TAB = "corner-smooth flex h-8 items-center px-2.5 text-body font-medium whitespace-nowrap no-underline transition-colors duration-150";
-const shellTab = (on) => `${SHELL_TAB} ${on ? "bg-hover-2 text-ink" : "text-ink-2 hover:bg-hover-2 hover:text-ink"}`;
+const shellTab = (on) => `${SHELL_TAB} ${on ? "tab-on bg-hover-2 text-ink" : "text-ink-2 hover:bg-hover-2 hover:text-ink"}`;
 /* in the bar from a tablet up, in the menu's foot on a phone */
 function ShellCoffee({ className }) {
   return (
