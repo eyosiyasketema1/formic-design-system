@@ -16,3 +16,7 @@ Until that patch is in, no rule points an AI to `guides/variety.md`, so the new 
 | 20 | the accent has two values | and `--bright` with `--nav-bright` / `--on-nav-bright`, written by the same scripts |
 | 21 | config keys | add `look`, `mood`, `pattern` |
 | 14 | the bar on a scrolled page has a line under it | in the bold look it has no line: it is the page's colour and cards fade out under it |
+
+## The level (Dec 25)
+
+`guides/variety.md` section 3 now fixes the quality: four or more shapes, one painted card with a number and a chart, a pattern for the rest, large light figures, few words, no table on the first screen. `compose_check.py` counts it for any brief with an `Opening:` line. Four dashboards were built from the rules alone by AIs that had not seen the lime one; `examples/variety/compare.html` shows them beside it. Also changed: the `lines` pattern, `--figure-weight` (written by `apply_config.py`), near-neutral grounds and no default face in `pick_look.py`, capsules in `LevelTile`, `MarkColor` in `ShareBar`, a bright `Gauge`, the theme switch without an account in `AppSidebar`, a new page starting at its top in `AppShell`, and the project rail closing on a phone.
