@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""Build ai-guide.html from the guide at the top of llms-full.txt.
+"""Build llms-full.txt and ai-guide.html.
 
-The .txt is what AI assistants fetch; the .html is the same text for people,
-with margins, a white page and readable type. Run after editing the guide:
+llms-full.txt is what AI assistants fetch: the guide at its top (written by
+hand, there), then README.md and AGENTS.md as they stand. ai-guide.html is the
+guide alone for people, with margins, a white page and readable type. Run after
+editing the guide, README.md or AGENTS.md:
 
     python3 scripts/build_ai_guide.py
+    python3 scripts/build_ai_guide.py --check    # exit 1 when either is stale (the gate runs this)
 
 The text is shown as written (Markdown marks and all), wrapped, with bare
 links made clickable. Served at /llm-info (vercel.json rewrite).
 """
 import html
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,9 +43,9 @@ a:hover { text-decoration-color: currentColor; }
 """
 
 
-def main() -> None:
-    text = SRC.read_text()
-    guide = text.split("\n---\n", 1)[0]
+def main() -> int:
+    guide = SRC.read_text().split("\n---\n", 1)[0]
+    full = "\n\n---\n\n".join(s.strip() for s in (guide, (ROOT / "README.md").read_text(), (ROOT / "AGENTS.md").read_text())) + "\n"
     body = URL.sub(lambda m: f'<a href="{m.group(1)}">{m.group(1)}</a>', html.escape(guide, quote=False))
     page = f"""<!doctype html>
 <html lang="en">
@@ -66,9 +70,16 @@ Plain-text version with the README and AGENTS.md: <a href="/llms-full.txt">https
 </body>
 </html>
 """
-    OUT.write_text(page)
-    print(f"wrote {OUT.relative_to(ROOT)} ({len(page)} bytes)")
+    files = {SRC: full, OUT: page}
+    if "--check" in sys.argv[1:]:
+        stale = [p.name for p, body in files.items() if not p.exists() or p.read_text() != body]
+        print(f"build_ai_guide: {', '.join(stale)} out of date; run python3 scripts/build_ai_guide.py" if stale else "build_ai_guide: llms-full.txt and ai-guide.html are current")
+        return 1 if stale else 0
+    for p, body in files.items():
+        p.write_text(body)
+        print(f"wrote {p.relative_to(ROOT)} ({len(body)} bytes)")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

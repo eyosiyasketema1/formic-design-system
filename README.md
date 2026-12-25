@@ -37,13 +37,13 @@ Then open that folder in your AI tool and say what you want to build, in your ow
 ```bash
 git clone --depth 1 https://github.com/eyosiyasketema1/formic-design-system.git /tmp/formic
 mkdir -p your-project/src/formic
-cp -r /tmp/formic/styles /tmp/formic/components your-project/src/formic/
+cp -r /tmp/formic/styles /tmp/formic/components /tmp/formic/guides your-project/src/formic/
 cp /tmp/formic/AGENTS.md your-project/AGENTS.md
 ```
 
 ### 3. Download the ZIP
 
-Green **Code** button on this repo, then **Download ZIP**, and copy `styles/` and `components/` into `your-project/src/formic/`.
+Green **Code** button on this repo, then **Download ZIP**, and copy `styles/`, `components/` and `guides/` into `your-project/src/formic/`.
 
 ### Peer dependencies
 
@@ -132,7 +132,7 @@ A rules file alone is not enough: if the components are not in the project, ever
 npx formicai init
 ```
 
-It puts the system into `src/formic/` (the base by default: tokens, styles, the shared modules, the scripts; `npx formicai add <name>` adds each component and what it needs as your AI tool asks for it, `npx formicai docs <name>` prints its props, and `--all` installs every component up front), wires the CSS and installs the icon and avatar packages when it can see where, adds a pre-commit hook that runs the two gates, and writes `AGENTS.md`, `.cursor/rules/formic-design-system.mdc`, `.github/copilot-instructions.md`, `.claude/skills/formic-design-system/SKILL.md`, and a Formic section in `CLAUDE.md`. Re-run it to update (`src/formic/VERSION` says which release you have); it never overwrites your own files. In an app that already has pages it marks the source folder `legacy` in `package.json`, so the gates and the hook leave the old files alone until `npx formicai scope add <folder>` brings a folder in; `npx formicai migrate <file> --write` does the mechanical part of each page (palette classes to tokens, the scales, a plain button, an input under a label, lucide icons) and leaves a `formic-todo` at every spot it could not decide (AGENTS.md → Migrating an existing app). Read [`install.sh`](install.sh) first if you like to know what you are piping into bash.
+It puts the system into `src/formic/` (the base by default: tokens, styles, the shared modules, the scripts, the guides; `npx formicai add <name>` adds each component and what it needs as your AI tool asks for it, `npx formicai docs <name>` prints its props, and `--all` installs every component up front), wires the CSS and installs the icon and avatar packages when it can see where, adds a pre-commit hook that runs the two gates, and writes `AGENTS.md`, `.cursor/rules/formic-design-system.mdc`, `.github/copilot-instructions.md`, `.claude/skills/formic-design-system/SKILL.md`, and a Formic section in `CLAUDE.md`. Re-run it to update (`src/formic/VERSION` says which release you have); it never overwrites your own files. In an app that already has pages it marks the source folder `legacy` in `package.json`, so the gates and the hook leave the old files alone until `npx formicai scope add <folder>` brings a folder in; `npx formicai migrate <file> --write` does the mechanical part of each page (palette classes to tokens, the scales, a plain button, an input under a label, lucide icons) and leaves a `formic-todo` at every spot it could not decide (the steps are in `src/formic/guides/migrating.md`). Read [`install.sh`](install.sh) first if you like to know what you are piping into bash.
 
 **2. Wire the CSS** (Tailwind v4, three lines in this order), only if `init` said it could not find your global stylesheet; a scaffolded app already has it. `npx formicai doctor` confirms the setup.
 
@@ -152,7 +152,7 @@ Per tool: **Claude Code** reads `CLAUDE.md` and the project skill (`npx skills a
 
 ## Contributing
 
-Contributions are welcome. **[CONTRIBUTING.md](CONTRIBUTING.md)** covers what gets merged, what's a maintainer decision, and how to pass review on the first try. `CLAUDE.md` holds the design rules themselves; `AGENTS.md` is the condensed version for AI coding tools.
+Contributions are welcome. **[CONTRIBUTING.md](CONTRIBUTING.md)** covers what gets merged, what's a maintainer decision, and how to pass review on the first try. `CLAUDE.md` holds the rules for changing the system; `AGENTS.md` holds the rules for building with it.
 
 Bugs, questions, and proposals all go through [issues](https://github.com/eyosiyasketema1/formic-design-system/issues).
 
@@ -169,15 +169,17 @@ It checks forbidden patterns, WCAG contrast for every mode and palette, token dr
 ```
 styles/          fonts.css, formic.css (imports the rest), tokens.css (source of truth), themes.css, tailwind-theme.css, brands.css, sidebar.css, records.css
 components/      React components + primitives.tsx, hooks.ts, theme.ts
-skill/           SKILL.md (the source) and formic-design-system.skill, the installable AI skill
-skills/          the same SKILL.md in the layout `npx skills add` reads (mirrored by build_registry.py)
+guides/          what AGENTS.md points to and an AI reads only when needed: components.md (props), config.md (the look), migrating.md (existing apps)
+skill/           SKILL.md (the source) and formic-design-system.skill, the installable AI skill (built)
+skills/          the same skill in the layout `npx skills add` reads (built by build_registry.py)
 scripts/         qa_check.py (the QA gate), check_sri.py, set_accent.py (brand colour → both modes), apply_config.py (formic.config.json → tokens, html attributes, component defaults)
 .github/         CI workflow, PR template, issue forms
 preview.html     standalone gallery, opens in any browser with no build
 index.html       forwards to preview.html (the retired landing page is still in it)
 CONTRIBUTING.md  how to contribute
 CLAUDE.md        the design rules and QA workflow
-AGENTS.md        instructions for AI tools consuming the system
+AGENTS.md        the rules an AI reads before building a screen with the system
+docs/            roadmap.md and releasing.md, for maintainers
 cli/             the formicai command (npx formicai init | add | update | doctor | gates | inventory | scope | migrate)
 registry/        one JSON per component, built from the sources, served at formicai.dev/r/
 install.sh       the older one-command install script, kept working (also at formicai.dev/install.sh)

@@ -122,7 +122,7 @@ async function init(flags) {
       if (f.target.endsWith("formic.config.json")) { plan.write(f.target, seedConfig(plan.cwd, f.content)); n++; continue; }
       plan.write(f.target, f.content); n++;
     }
-    if (!dryRun) say(`${dir}/styles, ${dir}/components and ${dir}/scripts (Formic ${version}, ${n} files${flags.all ? ", every component" : isNew ? `, the base plus ${NEW_APP_ITEMS.join(" and ")}` : ", the base"})`);
+    if (!dryRun) say(`${dir}/styles, ${dir}/components, ${dir}/scripts and ${dir}/guides (Formic ${version}, ${n} files${flags.all ? ", every component" : isNew ? `, the base plus ${NEW_APP_ITEMS.join(" and ")}` : ", the base"})`);
     if (!dryRun && !flags.all) skip(`components are added as they are needed: npx formicai add <name> (npx formicai add --list shows them; --all installs every one now)`);
     const skill = resolved.files.find((f) => f.target.endsWith("SKILL.md"));
     if (skill && !dryRun) say(skill.target);
@@ -168,7 +168,7 @@ async function init(flags) {
   const legacy = existingUi.length ? [srcDir] : [];
   writePackageJson(plan, dryRun && isNew ? project.pkg : JSON.parse(fs.readFileSync(path.join(plan.cwd, "package.json"), "utf8")), dir, srcDir, { legacy });
   if (legacy.length && !dryRun) note(`    your existing pages are marked legacy (package.json → formic.legacy: ["${srcDir}"]): the gates and the hook leave them alone until you move a folder into scope with formicai scope add <folder>`);
-  writeAgentFiles(plan, dir, srcDir);
+  writeAgentFiles(plan, dir);
   if (!flags["no-mcp"]) installMcp(plan);
   if (!isNew) writeHook(plan, dir);
 
