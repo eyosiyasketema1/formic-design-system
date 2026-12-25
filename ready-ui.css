@@ -1447,6 +1447,8 @@ body {
 }
 :root[data-look="bold"] .frame-demo {
   --canvas: var(--surface);
+  --btn: var(--fill-btn-in);
+  --btn-hover: var(--fill-btn-in-hover);
   box-shadow: none;
 }
 [data-theme="dark"] .shell-logo {
