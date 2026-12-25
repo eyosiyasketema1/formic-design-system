@@ -173,6 +173,7 @@ export function BarChart({
   horizontal = false,
   format = compact,
   animate = FORMIC_CONFIG.motion,
+  onSelect,
   className = "",
 }: {
   labels?: string[];
@@ -196,6 +197,8 @@ export function BarChart({
   format?: (n: number) => string;
   /** bars grow in from the baseline once, column by column; off for live-updating charts */
   animate?: boolean;
+  /** a column was pressed, e.g. to zoom into that month; the event says where */
+  onSelect?: (index: number, event: React.MouseEvent<HTMLButtonElement>) => void;
   className?: string;
 }) {
   const { tip, show, hide } = useTip();
@@ -227,6 +230,7 @@ export function BarChart({
   const columnMin = stacked ? HIT : series.length * HIT;
 
   const onEnter = (event: React.MouseEvent | React.FocusEvent, node: ReactNode) => {
+    if (event.type === "focus" && !event.currentTarget.matches(":focus-visible")) return; /* focus moved here by script after a press */
     const [x, y] = anchorOf(event);
     show(x, y, node);
   };
@@ -250,6 +254,7 @@ export function BarChart({
                     <button
                       key={`${s.name}-${si}`}
                       type="button"
+                      onClick={onSelect && ((e) => onSelect(i, e))}
                       aria-label={`${s.name}, ${label}: ${value.toLocaleString()}`}
                       onMouseEnter={(e) => onEnter(e, text)}
                       onFocus={(e) => onEnter(e, text)}
@@ -343,6 +348,7 @@ export function BarChart({
                       <button
                         key={`${s.name}-${si}`}
                         type="button"
+                        onClick={onSelect && ((e) => onSelect(i, e))}
                         aria-label={`${s.name}, ${label}: ${value.toLocaleString()}`}
                         onMouseEnter={(e) => onEnter(e, text)}
                         onFocus={(e) => onEnter(e, text)}

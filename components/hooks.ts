@@ -1,5 +1,6 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type RefObject } from "react";
+import { flushSync } from "react-dom";
 /* ─────────────────────────────────────────────────────────
  * HOOKS — shared timing utilities
  *
@@ -12,6 +13,8 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
  *                    layered Escape, ref-counted scroll lock
  *   useReducedMotion live prefers-reduced-motion flag for JS-driven
  *                    motion (count-ups, staggers) that CSS can't gate
+ *   usePresence      keep a closing layer rendered while it leaves
+ *   useMorph         card to detail, and zooming into a chart
  * ───────────────────────────────────────────────────────── */
 
 /** Steps through 0..steps.length-1, waiting steps[i] ms at each stage.
@@ -243,6 +246,103 @@ export function useReducedMotion(): boolean {
     return () => mq.removeEventListener("change", sync);
   }, []);
   return reduced;
+}
+
+/* ── usePresence ─────────────────────────────────────────── */
+/** --duration-fast, as a number: every exit takes this long */
+const EXIT_MS = 150;
+/** true inside a layer that is leaving, so a layer nested in it leaves too */
+export const LayerClosing = createContext(false);
+/** Keeps a closing layer on the page while it leaves. `mounted` says whether
+ *  to render, `closing` whether to play the exit, and `shown` is the content as
+ *  it was while open, so a title that empties on close does not flash blank.
+ *  Give `active`, not `open`, to useModalLayer, and wrap what you render in
+ *  <LayerClosing.Provider value={closing}>. */
+export function usePresence<T>(wanted: boolean, content: T, exitMs = EXIT_MS): { active: boolean; mounted: boolean; closing: boolean; shown: T } {
+  const open = !useContext(LayerClosing) && wanted;
+  const reduced = useReducedMotion();
+  const [kept, setKept] = useState(open);
+  const last = useRef(content);
+  useEffect(() => {
+    if (open) last.current = content;
+  });
+  useEffect(() => {
+    if (open) {
+      setKept(true);
+      return;
+    }
+    const t = setTimeout(() => setKept(false), reduced ? 0 : exitMs);
+    return () => clearTimeout(t);
+  }, [open, exitMs, reduced]);
+  const closing = !open && kept;
+  return { active: open, mounted: open || kept, closing, shown: closing ? last.current : content };
+}
+
+/* ── useMorph ────────────────────────────────────────────── */
+/* One element becomes another (a card opens into its detail), or a chart zooms
+ * into the mark that was pressed. The movement is a browser view transition,
+ * styled by the motion block in tokens.css; where the browser has none, or
+ * under reduced motion, the change simply happens. */
+export type MorphKind = "open" | "zoom-in" | "zoom-out";
+export type Morph = {
+  /** the element on screen now */
+  from: HTMLElement | null;
+  /** finds the element it becomes, read after `update` has rendered */
+  to: () => HTMLElement | null;
+  /** the state change that swaps one for the other */
+  update: () => void;
+  kind?: MorphKind;
+  /** the content below, which makes room at the same pace */
+  follow?: HTMLElement | null;
+  /** where a zoom is aimed, 0 to 1 across the element */
+  originX?: number;
+};
+type Transition = { ready: Promise<void>; finished: Promise<void>; updateCallbackDone: Promise<void> };
+const nameFor = (el: HTMLElement | null | undefined, name: string) => {
+  if (name) el?.style.setProperty("view-transition-name", name);
+  else el?.style.removeProperty("view-transition-name");
+};
+/* takes the names off the last morph's elements, so a quick second press starts clean */
+let releaseMorph = () => {};
+/** Returns a function that swaps `from` for `to`. It resolves once the new
+ *  element is on the page, so focus can move there without waiting. */
+export function useMorph() {
+  const reduced = useReducedMotion();
+  return useCallback(
+    async ({ from, to, update, kind = "open", follow, originX = 0.5 }: Morph) => {
+      const start = (document as unknown as { startViewTransition?: (update: () => void) => Transition }).startViewTransition;
+      if (reduced || !from || !start) {
+        flushSync(update);
+        return;
+      }
+      const root = document.documentElement;
+      releaseMorph();
+      root.dataset.morph = kind;
+      root.style.setProperty("--zoom-x", `${originX * 100}%`);
+      nameFor(from, "motion-piece");
+      nameFor(follow, "motion-follow");
+      let target: HTMLElement | null = null;
+      const release = () => {
+        if (releaseMorph !== release) return; /* a newer morph took over */
+        releaseMorph = () => {};
+        for (const el of [from, target, follow]) nameFor(el, "");
+        delete root.dataset.morph;
+        root.style.removeProperty("--zoom-x");
+      };
+      releaseMorph = release;
+      const transition = start.call(document, () => {
+        if (releaseMorph !== release) return flushSync(update); /* overtaken before it began: change, but do not name */
+        nameFor(from, "");
+        flushSync(update);
+        target = to();
+        nameFor(target, "motion-piece");
+      });
+      transition.ready.catch(() => {}); /* skipped by a newer one: the change still happened */
+      transition.finished.then(release, release);
+      await transition.updateCallbackDone;
+    },
+    [reduced],
+  );
 }
 
 /* The measured width of an element, live through ResizeObserver, so a

@@ -4,6 +4,23 @@ Formic is vendored, so a version is the state of `main` you copied. `src/formic/
 
 ## Unreleased
 
+### Added
+
+- **Motion for each place.** `guides/motion.md` tells an AI what to move, when and for how long, in three groups that never mix: UI interaction, dashboard and landing page. No library is needed.
+- Classes in `tokens.css`: `motion-enter`, `motion-from-right` and `motion-swap` for apps; `motion-line`, `motion-uncover`, `motion-reveal`, `motion-parallax`, `motion-tilt` and `motion-zoom` for landing pages.
+- `useMorph` in `hooks.ts`: a card opens into its detail, and a chart zooms into the bar you press. `BarChart` has `onSelect` for it.
+- `usePresence` in `hooks.ts`: an exit for a layer you build.
+- Tokens: `--ease-move`, `--duration-quick`, `--duration-draw`, `--stagger` and `--shift`.
+- `formic_check.py` refuses landing page motion in a file that mounts `AppShell`.
+
+### Changed
+
+- `Modal` and `Drawer` fade or slide away when they close, instead of vanishing. A closed one stays in the page for 150ms, so a test that checks it is gone has to wait for that.
+
+### Fixed
+
+- With reduced motion on, staggered items appear together. They used to pop in one by one, because delays were kept.
+
 ## 0.6.1 · 2026-12-25
 
 ### Changed

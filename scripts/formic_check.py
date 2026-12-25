@@ -31,6 +31,7 @@ What it catches:
   formic     a file that renders JSX and imports nothing from src/formic
   shell      a page that mounts AppSidebar / ProjectSidebar / TopBar itself instead
              of AppShell, so the sidebar choice in the config cannot reach it
+  motion     landing page motion (parallax, masks, tilts, big zooms) on an app screen
   readable   body copy in text-ink-3, text faded with
              opacity: the two ways copy stops being readable
 
@@ -70,7 +71,7 @@ LINE_RULES = [
     ("type", re.compile(r"\btracking-(?:\[|tighter\b|wider\b|widest\b)"), "an off-scale tracking; only tracking-tight and tracking-wide exist"),
     ("shape", re.compile(r"\brounded(?:-[trbl]{1,2})?-(?:xs|lg|xl|2xl|3xl|4xl)\b|\brounded-\[(?![1-5]px\])|\brounded(?:-[trbl]{1,2})?(?=[\s\"'`])"), "an off-scale radius; the scale is rounded-sm 6 / chip 7 / control 8 / md 10 / card 14 / capsule 22, rounded-full for circles (tiny optical radii of 1 to 5px may stay arbitrary), and the app's radius choice rewrites all of them"),
     ("shape", re.compile(r"\bshadow-(?:sm|md|lg|xl|2xl|inner)\b|\bdrop-shadow|\bshadow-\["), "a drop shadow; containers are told apart by fill: bg-surface with shadow-card, shadow-btn or shadow-overlay"),
-    ("shape", re.compile(r"cubic-bezier\("), "a cubic-bezier literal; the one easing is var(--ease-out-quint)"),
+    ("shape", re.compile(r"cubic-bezier\("), "a cubic-bezier literal; the two curves are var(--ease-out-quint) and var(--ease-move)"),
     ("shape", re.compile(r"\b(?:w|max-w|min-w|h|min-h)-\[\d+px\]"), "a hardcoded pixel dimension on layout; roots are fluid (w-full plus a max-w-* cap) and heights come from content or the control scale"),
     ("shape", re.compile(r"\bh-screen\b"), "h-screen; app shells use h-dvh so mobile browser chrome does not clip the rail"),
     ("element", re.compile(r"<button\b"), "a raw <button>; use Button (10 variants, 4 sizes) or IconButton, which carry the control metrics, the focus ring and the optical text trim"),
@@ -81,6 +82,7 @@ LINE_RULES = [
     ("import", re.compile(r"from\s+[\"'](?:lucide-react|@heroicons/|react-icons|@tabler/icons|@radix-ui|@mui/|antd|@chakra-ui|@headlessui|recharts|chart\.js|react-chartjs|victory|nivo|@nivo|framer-motion|motion/react|@shadcn|cmdk|vaul|sonner)"), "a second UI kit, icon set, chart or motion library; Formic ships all of these and a mix reads as two products"),
     ("readable", re.compile(r"(?<![:\w-])text-ink-3\b[^\"'`]*(?<![:\w-])(?:text-body|text-lead)\b|(?<![:\w-])(?:text-body|text-lead)\b[^\"'`]*(?<![:\w-])text-ink-3\b"), "body copy in the mutest ink; text-ink-3 is for eyebrows, captions and hints, running text is text-ink or text-ink-2"),
 ]
+LANDING_MOTION = re.compile(r"\bmotion-(?:line|uncover|parallax|tilt|zoom|reveal)\b")
 SHELLS = ("<AppSidebar", "<ProjectSidebar", "<TopBar")
 JSX = re.compile(r"<[a-z][\w-]*[\s/>]")  # a lowercase tag: markup of its own. A file that only composes components (App.tsx) is fine
 FORMIC_IMPORT = re.compile(r"from\s+[\"'][^\"']*formic/(?:components|styles)")
@@ -116,6 +118,11 @@ def check(path):
         out.append((1, "formic", path.name, "this file renders UI and imports nothing from src/formic; every screen is composed from the system's components, or it is not Formic"))
     if any(s in src for s in SHELLS) and "<AppShell" not in src:
         out.append((1, "shell", "rail", "a page mounts AppSidebar / ProjectSidebar / TopBar itself, so the sidebar choice in formic.config.json cannot reach it; wrap the page in <AppShell> (it mounts the rail the config names, the header and .page-content)"))
+    if "<AppShell" in src and 'rail="none"' not in src:
+        for no, line in enumerate(lines, 1):
+            m = LANDING_MOTION.search(line)
+            if m and "formic-ok" not in line:
+                out.append((no, "motion", m.group(0), "landing page motion on a screen people work in; use motion-enter, motion-from-right or useMorph (src/formic/guides/motion.md)"))
     if "<SidebarNav" in src and "<main" in src and "page-content" not in src and "<AppShell" not in src:
         out.append((1, "shell", "<main>", "a chat page with a rail but no .page-content wrapper inside <main>; the layout choice in formic.config.json (compact / medium / full) applies through that class"))
     return out

@@ -101,7 +101,9 @@
   --text-title: 18px; --text-heading: 20px; --text-display: 24px; --text-display-lg: 32px; --text-display-xl: 48px;
   --radius-sm: 6px; --radius-chip: 7px; --radius-control: 8px; --radius-md: 10px; --radius-card: 14px; --radius-capsule: 22px; --radius-avatar: var(--radius-control);
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
-  --duration-fast: 150ms; --duration-base: 300ms; --duration-slow: 500ms;
+  --ease-move: cubic-bezier(0.4, 0, 0.1, 1);
+  --duration-fast: 150ms; --duration-quick: 220ms; --duration-base: 300ms; --duration-slow: 500ms; --duration-draw: 900ms;
+  --stagger: 40ms; --shift: 8px;
 }
 :root[data-theme="dark"] {
   --ink: #f0efec;
@@ -179,6 +181,7 @@
   --text-display-lg: var(--text-display-lg);
   --text-display-xl: var(--text-display-xl);
   --ease-out-quint: var(--ease-out-quint);
+  --ease-move: var(--ease-move);
 }
 @keyframes pixel-on { 0%,100% { opacity:.15 } 40% { opacity:1 } }
 @keyframes shimmer-text { 0% { background-position:200% 0 } 100% { background-position:-200% 0 } }
@@ -1067,8 +1070,71 @@ tfoot .records-sticky-cell { z-index: 5; }
 @keyframes card-flash { from { outline-color: var(--accent); } to { outline-color: transparent; } }
 .card-flash { outline: 2px solid transparent; outline-offset: 2px; animation: card-flash 1.2s var(--ease-out-quint) both; }
 
+/* Motion: the classes behind guides/motion.md. This block is mirrored whole in preview.html. */
+@keyframes motion-fade-out { to { opacity: 0; } }
+@keyframes motion-pop-out { to { opacity: 0; transform: scale(0.98); } }
+@keyframes motion-exit-right { to { transform: translateX(100%); } }
+@keyframes motion-exit-left { to { transform: translateX(-100%); } }
+@keyframes motion-swap { from { opacity: 0; transform: scale(0.8); } }
+@keyframes motion-enter { from { opacity: 0; transform: translateY(var(--shift)); } }
+@keyframes motion-from-right { from { opacity: 0; transform: translateX(calc(var(--shift) * 2)); } }
+/* UI: a small morph. Give the new icon or word a new `key` and this class. */
+.motion-swap { display: inline-flex; animation: motion-swap var(--duration-quick) var(--ease-out-quint) backwards; }
+/* Dashboard: arrival, once. style={{ "--i": index }}; the sixth neighbour is the last to wait. */
+.motion-enter, .motion-from-right { animation: motion-enter var(--duration-base) var(--ease-out-quint) calc(min(var(--i, 0), 5) * var(--stagger)) backwards; }
+.motion-from-right { animation-name: motion-from-right; }
+/* Dashboard: card to detail and chart zoom, driven by useMorph() in hooks.ts.
+   The page stays live; only the named piece travels, over the fill of a card. */
+html[data-morph] { view-transition-name: none; }
+::view-transition { pointer-events: none; }
+::view-transition-group(motion-piece) { overflow: clip; background: var(--fill-card); border-radius: var(--radius-card); animation-duration: var(--duration-slow); animation-timing-function: var(--ease-move); }
+::view-transition-image-pair(motion-piece) { overflow: clip; border-radius: inherit; }
+/* text is never stretched: both pictures keep their size and the box uncovers them */
+::view-transition-old(motion-piece), ::view-transition-new(motion-piece) { width: 100%; height: 100%; object-fit: none; object-position: left top; }
+::view-transition-old(motion-piece) { animation-duration: var(--duration-fast); }
+::view-transition-new(motion-piece) { animation-duration: var(--duration-base); }
+/* what sits below makes room at the same pace */
+::view-transition-group(motion-follow) { animation-duration: var(--duration-slow); animation-timing-function: var(--ease-move); }
+::view-transition-old(motion-follow) { display: none; }
+::view-transition-new(motion-follow) { animation: none; }
+@keyframes motion-zoom-past { to { opacity: 0; transform: scale(2.4); } }
+@keyframes motion-zoom-near { from { opacity: 0; transform: scale(0.4); } }
+@keyframes motion-zoom-back { to { opacity: 0; transform: scale(0.4); } }
+@keyframes motion-zoom-far { from { opacity: 0; transform: scale(2.4); } }
+html[data-morph^="zoom"]::view-transition-old(motion-piece), html[data-morph^="zoom"]::view-transition-new(motion-piece) { mix-blend-mode: normal; transform-origin: var(--zoom-x, 50%) 80%; animation: motion-zoom-past var(--duration-slow) var(--ease-move) both; }
+html[data-morph="zoom-in"]::view-transition-new(motion-piece) { animation-name: motion-zoom-near; }
+html[data-morph="zoom-out"]::view-transition-old(motion-piece) { animation-name: motion-zoom-back; }
+html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name: motion-zoom-far; }
+/* Landing: masking. <span className="motion-line" style={{ "--i": 0 }}><span>First line</span></span> */
+@keyframes motion-line-up { from { transform: translateY(120%); } }
+.motion-line { display: block; overflow: clip; padding-block: 0.12em; margin-block: -0.12em; }
+.motion-line > span { display: block; animation: motion-line-up var(--duration-draw) var(--ease-out-quint) calc(var(--i, 0) * var(--stagger) * 2) backwards; }
+/* Landing: tied to the scroll. Only for people who have not asked for less: a
+   scroll timeline ignores durations, so the reduced-motion rule below would not
+   stop these. Without scroll timelines everything shows in its final place. */
+@keyframes motion-reveal { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }
+@keyframes motion-uncover { from { clip-path: inset(0 0 100% 0 round var(--radius-card)); } to { clip-path: inset(0 round var(--radius-card)); } }
+@keyframes motion-parallax { from { transform: translateY(calc(var(--depth, 1) * 40px)); } to { transform: translateY(calc(var(--depth, 1) * -40px)); } }
+@keyframes motion-tilt { from { transform: perspective(1000px) rotateX(12deg) scale(0.94); } to { transform: perspective(1000px) rotateX(0deg) scale(1); } }
+@keyframes motion-zoom { from { transform: scale(0.72); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* the scroll sets the pace; some browsers skip a zero duration. Each ends once the
+       element is fully in view, which the last one on a page reaches too. */
+    .motion-reveal, .motion-uncover, .motion-parallax, .motion-tilt, .motion-zoom { animation-duration: 1ms; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); }
+    .motion-reveal { animation-name: motion-reveal; animation-range: entry 0% entry 80%; }
+    .motion-uncover { animation-name: motion-uncover; animation-range: entry 20% entry 100%; }
+    .motion-parallax { animation-name: motion-parallax; animation-range: cover; }
+    .motion-tilt { animation-name: motion-tilt; animation-range: entry 0% entry 100%; transform-origin: 50% 0; }
+    .motion-zoom { animation-name: motion-zoom; animation-range: entry 0% entry 100%; }
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+/* end motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
   .card-flash { animation: none; outline-color: var(--accent); }
 }
 </style>
@@ -2112,6 +2178,87 @@ function useReducedMotion() {
     return () => mq.removeEventListener("change", sync);
   }, []);
   return reduced;
+}
+/* ── usePresence ─────────────────────────────────────────── */
+/** --duration-fast, as a number: every exit takes this long */
+const EXIT_MS = 150;
+/** true inside a layer that is leaving, so a layer nested in it leaves too */
+const LayerClosing = createContext(false);
+/** Keeps a closing layer on the page while it leaves. `mounted` says whether
+ *  to render, `closing` whether to play the exit, and `shown` is the content as
+ *  it was while open, so a title that empties on close does not flash blank.
+ *  Give `active`, not `open`, to useModalLayer, and wrap what you render in
+ *  <LayerClosing.Provider value={closing}>. */
+function usePresence(wanted, content, exitMs = EXIT_MS) {
+  const open = !useContext(LayerClosing) && wanted;
+  const reduced = useReducedMotion();
+  const [kept, setKept] = useState(open);
+  const last = useRef(content);
+  useEffect(() => {
+    if (open) last.current = content;
+  });
+  useEffect(() => {
+    if (open) {
+      setKept(true);
+      return;
+    }
+    const t = setTimeout(() => setKept(false), reduced ? 0 : exitMs);
+    return () => clearTimeout(t);
+  }, [open, exitMs, reduced]);
+  const closing = !open && kept;
+  return { active: open, mounted: open || kept, closing, shown: closing ? last.current : content };
+}
+
+/* ── useMorph ────────────────────────────────────────────── */
+/* One element becomes another (a card opens into its detail), or a chart zooms
+ * into the mark that was pressed. The movement is a browser view transition,
+ * styled by the motion block in tokens.css; where the browser has none, or
+ * under reduced motion, the change simply happens. */
+const nameFor = (el, name) => {
+  if (name) el?.style.setProperty("view-transition-name", name);
+  else el?.style.removeProperty("view-transition-name");
+};
+/* takes the names off the last morph's elements, so a quick second press starts clean */
+let releaseMorph = () => {};
+/** Returns a function that swaps `from` for `to`. It resolves once the new
+ *  element is on the page, so focus can move there without waiting. */
+function useMorph() {
+  const reduced = useReducedMotion();
+  return useCallback(
+    async ({ from, to, update, kind = "open", follow, originX = 0.5 }) => {
+      const start = document.startViewTransition;
+      if (reduced || !from || !start) {
+        ReactDOM.flushSync(update);
+        return;
+      }
+      const root = document.documentElement;
+      releaseMorph();
+      root.dataset.morph = kind;
+      root.style.setProperty("--zoom-x", `${originX * 100}%`);
+      nameFor(from, "motion-piece");
+      nameFor(follow, "motion-follow");
+      let target = null;
+      const release = () => {
+        if (releaseMorph !== release) return; /* a newer morph took over */
+        releaseMorph = () => {};
+        for (const el of [from, target, follow]) nameFor(el, "");
+        delete root.dataset.morph;
+        root.style.removeProperty("--zoom-x");
+      };
+      releaseMorph = release;
+      const transition = start.call(document, () => {
+        if (releaseMorph !== release) return ReactDOM.flushSync(update); /* overtaken before it began: change, but do not name */
+        nameFor(from, "");
+        ReactDOM.flushSync(update);
+        target = to();
+        nameFor(target, "motion-piece");
+      });
+      transition.ready.catch(() => {}); /* skipped by a newer one: the change still happened */
+      transition.finished.then(release, release);
+      await transition.updateCallbackDone;
+    },
+    [reduced],
+  );
 }
 /* reveal N items one every intervalMs — the engine behind streamed text */
 function useStream(length, { intervalMs = 55, holdMs = 3400, loop = false, onDone } = {}) {
@@ -7776,12 +7923,16 @@ function Modal({
 }) {
   const titleId = useId();
   const dialogRef = useRef(null);
-  useModalLayer(dialogRef, open, { onClose, closeOnEscape: dismissible });
-  if (!open || typeof document === "undefined") return null;
+  /* stays for its exit; focus and scroll are already back with the page */
+  const { active, mounted, closing, shown } = usePresence(open, { title, footer, children });
+  useModalLayer(dialogRef, active, { onClose, closeOnEscape: dismissible });
+  if (!mounted || typeof document === "undefined") return null;
   return ReactDOM.createPortal(
+    <LayerClosing.Provider value={closing}>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "var(--scrim)", animation: "fade-in 150ms ease-out both" }}
+      {...inertWhen(closing)}
+      style={{ background: "var(--scrim)", animation: `${closing ? "motion-fade-out" : "fade-in"} var(--duration-fast) ease-out both` }}
       onMouseDown={(event) => {
         if (dismissible && event.target === event.currentTarget) onClose();
       }}
@@ -7793,11 +7944,11 @@ function Modal({
       aria-labelledby={titleId}
       tabIndex={-1}
       className={`flex max-h-full w-full flex-col overflow-hidden rounded-card bg-surface shadow-overlay outline-none ${MO_MODAL_WIDTHS[size]}`}
-      style={{ animation: "pop-in 220ms var(--ease-out-quint) both" }}
+      style={{ animation: closing ? "motion-pop-out var(--duration-fast) ease-out both" : "pop-in var(--duration-quick) var(--ease-out-quint) both" }}
     >
         <div className="flex items-center justify-between gap-3 border-b border-line py-3 pr-3 pl-4">
           <h2 id={titleId} className="min-w-0 truncate text-title font-semibold text-ink">
-            {title}
+            {shown.title}
           </h2>
           {dismissible && <IconButton
       label="Close dialog"
@@ -7808,13 +7959,14 @@ function Modal({
             </IconButton>}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3.5 text-body leading-relaxed text-ink-2">
-          {children}
+          {shown.children}
         </div>
-        {footer && <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-3">
-            {footer}
+        {shown.footer && <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-3">
+            {shown.footer}
           </div>}
       </div>
-    </div>,
+    </div>
+    </LayerClosing.Provider>,
     document.body
   );
 }
@@ -9225,12 +9377,16 @@ function Drawer({
 }) {
   const titleId = useId();
   const panelRef = useRef(null);
-  useModalLayer(panelRef, open, { onClose, closeOnEscape: dismissible });
-  if (!open || typeof document === "undefined") return null;
+  /* stays for its exit; focus and scroll are already back with the page */
+  const { active, mounted, closing, shown } = usePresence(open, { title, footer, children });
+  useModalLayer(panelRef, active, { onClose, closeOnEscape: dismissible });
+  if (!mounted || typeof document === "undefined") return null;
   return ReactDOM.createPortal(
+    <LayerClosing.Provider value={closing}>
     <div
       className="fixed inset-0 z-50"
-      style={{ background: "var(--scrim)", animation: "fade-in 150ms ease-out both" }}
+      {...inertWhen(closing)}
+      style={{ background: "var(--scrim)", animation: `${closing ? "motion-fade-out" : "fade-in"} var(--duration-fast) ease-out both` }}
       onMouseDown={(event) => {
         if (dismissible && event.target === event.currentTarget) onClose();
       }}
@@ -9243,12 +9399,14 @@ function Drawer({
       tabIndex={-1}
       className={`fixed inset-y-0 flex w-full max-w-95 flex-col overflow-hidden bg-surface shadow-overlay outline-none ${side === "right" ? "right-0" : "left-0"}`}
       style={{
-        animation: `${side === "right" ? "drawer-in-right" : "drawer-in-left"} 280ms var(--ease-out-quint) both`
+        animation: closing
+          ? `motion-exit-${side} var(--duration-fast) ease-out both`
+          : `drawer-in-${side} var(--duration-base) var(--ease-out-quint) both`
       }}
     >
         <div className="flex items-center justify-between gap-3 border-b border-line py-3 pr-3 pl-4">
           <h2 id={titleId} className="min-w-0 truncate text-title font-semibold text-ink">
-            {title}
+            {shown.title}
           </h2>
           {dismissible && <IconButton
       label="Close panel"
@@ -9259,13 +9417,14 @@ function Drawer({
             </IconButton>}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3.5 text-body leading-relaxed text-ink-2">
-          {children}
+          {shown.children}
         </div>
-        {footer && <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-3">
-            {footer}
+        {shown.footer && <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-3">
+            {shown.footer}
           </div>}
       </div>
-    </div>,
+    </div>
+    </LayerClosing.Provider>,
     document.body
   );
 }
@@ -10412,6 +10571,7 @@ function BarChart({
   horizontal = false,
   format = compact,
   animate = FORMIC_CONFIG.motion,
+  onSelect,
   className = "",
 }) {
   const { tip, show, hide } = useTip();
@@ -10443,6 +10603,7 @@ function BarChart({
   const columnMin = stacked ? HIT : series.length * HIT;
 
   const onEnter = (event, node) => {
+    if (event.type === "focus" && !event.currentTarget.matches(":focus-visible")) return; /* focus moved here by script after a press */
     const [x, y] = anchorOf(event);
     show(x, y, node);
   };
@@ -10466,6 +10627,7 @@ function BarChart({
                     <button
                       key={`${s.name}-${si}`}
                       type="button"
+                      onClick={onSelect && ((e) => onSelect(i, e))}
                       aria-label={`${s.name}, ${label}: ${value.toLocaleString()}`}
                       onMouseEnter={(e) => onEnter(e, text)}
                       onFocus={(e) => onEnter(e, text)}
@@ -10559,6 +10721,7 @@ function BarChart({
                       <button
                         key={`${s.name}-${si}`}
                         type="button"
+                        onClick={onSelect && ((e) => onSelect(i, e))}
                         aria-label={`${s.name}, ${label}: ${value.toLocaleString()}`}
                         onMouseEnter={(e) => onEnter(e, text)}
                         onFocus={(e) => onEnter(e, text)}
@@ -12925,8 +13088,135 @@ function Page_typography() {
   );
 }
 
+/* ── Motion demos (guides/motion.md): one per place, on real components ── */
+function MotionSwapButton({ idle, done, icon }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    const t = setTimeout(() => setOn(false), 1600);
+    return () => clearTimeout(t);
+  }, [on]);
+  return (
+    <Button variant="secondary" className="w-32" onClick={() => setOn(true)}>
+      <span aria-live="polite">
+        <span key={String(on)} className="motion-swap items-center gap-2">{(on || icon) && <Icon name={on ? "check" : icon} size={16} />}{on ? done : idle}</span>
+      </span>
+    </Button>
+  );
+}
+function MotionSwapDemo() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <MotionSwapButton idle="Save" done="Saved" />
+      <MotionSwapButton idle="Copy link" done="Copied" icon="copy" />
+    </div>
+  );
+}
+const MOTION_METRICS = [
+  { key: "invoiced", label: "Invoiced", display: "ETB 724K", delta: "12.4%", trend: [38, 42, 40, 51, 49, 58, 63, 72], rows: [["Northwind Bank", "ETB 310K"], ["Selam Coffee", "ETB 240K"], ["Abay Logistics", "ETB 174K"]] },
+  { key: "hours", label: "Hours booked", display: "312", delta: "4.1%", tone: "down", trend: [330, 341, 336, 328, 331, 322, 318, 312], rows: [["Brand", "126"], ["Web", "118"], ["Research", "68"]] },
+  { key: "visits", label: "Site visits", display: "48.2K", delta: "8.0%", trend: [31, 33, 36, 35, 39, 42, 45, 48], rows: [["selamcoffee.com", "21.6K"], ["northwindbank.et", "17.9K"], ["Studio site", "8.7K"]] },
+];
+function MotionCardsDemo() {
+  const [openKey, setOpenKey] = useState(null);
+  const [arrived, setArrived] = useState(false); /* cards arrive once, not each time a detail closes */
+  const detail = useRef(null), below = useRef(null), cards = useRef({});
+  const morph = useMorph();
+  const metric = MOTION_METRICS.find((m) => m.key === openKey);
+  const open = async (key) => {
+    await morph({ from: cards.current[key], to: () => detail.current, update: () => { setArrived(true); setOpenKey(key); }, follow: below.current });
+    detail.current?.querySelector("button")?.focus({ preventScroll: true });
+  };
+  const close = async () => {
+    await morph({ from: detail.current, to: () => cards.current[openKey], update: () => setOpenKey(null), follow: below.current });
+    cards.current[openKey]?.querySelector("button")?.focus({ preventScroll: true });
+  };
+  return (
+    <div className="flex w-full flex-col gap-4">
+      {metric ? (
+        <div ref={detail} onKeyDown={(event) => { if (event.key === "Escape") close(); }}>
+          <Panel title={metric.label} caption={`${metric.display} so far this year`} actions={<Button size="sm" variant="secondary" icon="close" onClick={close}>Close</Button>}>
+            <div className="grid gap-6 md:grid-cols-2">
+              <LineChart series={[{ name: metric.label, values: metric.trend }]} height={160} floor={false} animate={false} />
+              <div className="flex flex-col justify-center">{metric.rows.map(([label, value]) => <MetricRow key={label} label={label} value={value} />)}</div>
+            </div>
+          </Panel>
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-3">
+          {MOTION_METRICS.map((m, i) => (
+            <div key={m.key} ref={(el) => { cards.current[m.key] = el; }} className={`relative w-full max-w-95 min-w-0 ${arrived ? "" : "motion-enter"}`} style={{ "--i": i }}>
+              <StatCard label={m.label} display={m.display} delta={m.delta} deltaTone={m.tone} trend={m.trend} trendAnimate={false} className="h-full" />
+              <IconButton label={`Open ${m.label}`} size="sm" onClick={() => open(m.key)} className="absolute top-2.5 right-2.5 text-ink-2 hover:bg-hover hover:text-ink"><Icon name="maximize" size={16} /></IconButton>
+            </div>
+          ))}
+        </div>
+      )}
+      <p ref={below} className="text-body text-ink-2">Open a card, then press Escape. What sits below makes room.</p>
+    </div>
+  );
+}
+const MOTION_YEAR = [38, 42, 40, 51, 49, 58, 63, 72];
+const motionWeeks = (i) => [0.18, 0.31, 0.22, 0.29].map((share, w) => Math.round(MOTION_YEAR[i] * (share + ((i + w) % 3) * 0.01)));
+function MotionZoomDemo() {
+  const [month, setMonth] = useState(null);
+  const [drawn, setDrawn] = useState(false); /* the first draw plays once */
+  const root = useRef(null), plot = useRef(null), last = useRef({ index: 0, x: 0.5 });
+  const morph = useMorph();
+  const zoomIn = async (index, event) => {
+    const bar = event.currentTarget.getBoundingClientRect(), box = plot.current.getBoundingClientRect();
+    last.current = { index, x: (bar.left + bar.width / 2 - box.left) / box.width };
+    await morph({ from: plot.current, to: () => plot.current, update: () => { setDrawn(true); setMonth(index); }, kind: "zoom-in", originX: last.current.x });
+    root.current?.querySelector("button")?.focus({ preventScroll: true });
+  };
+  const zoomOut = async () => {
+    if (month === null) return;
+    await morph({ from: plot.current, to: () => plot.current, update: () => setMonth(null), kind: "zoom-out", originX: last.current.x });
+    plot.current?.querySelectorAll("button")[last.current.index]?.focus({ preventScroll: true });
+  };
+  return (
+    <div ref={root} onKeyDown={(event) => { if (event.key === "Escape") zoomOut(); }}>
+      <Panel title={month === null ? "Invoiced by month" : `${CHART_MONTHS[month]}, by week`} caption={month === null ? "ETB thousands. Press a month." : "ETB thousands"}
+        actions={month === null ? undefined : <Button size="sm" variant="secondary" icon="arrow-left" onClick={zoomOut}>All months</Button>}>
+        <div ref={plot}>
+          {month === null
+            ? <BarChart key="months" series={[{ name: "Invoiced", values: MOTION_YEAR }]} height={200} onSelect={zoomIn} {...(drawn ? { animate: false } : {})} />
+            : <BarChart key="weeks" labels={["Week 1", "Week 2", "Week 3", "Week 4"]} series={[{ name: "Invoiced", values: motionWeeks(month) }]} height={200} animate={false} />}
+        </div>
+      </Panel>
+    </div>
+  );
+}
+function MotionLandingDemo() {
+  return (
+    <div role="region" aria-label="Landing page motion" tabIndex={0} className="h-120 overflow-y-auto rounded-card bg-canvas px-4 shadow-card sm:px-8">
+      <div className="flex flex-col items-center gap-4 overflow-clip pt-12 text-center">
+        <h3 className="text-display-lg font-semibold tracking-tight text-ink">
+          <span className="motion-line [--i:0]"><span>Every client,</span></span>
+          <span className="motion-line [--i:1]"><span>every invoice,</span></span>
+          <span className="motion-line [--i:2]"><span>one calm screen.</span></span>
+        </h3>
+        <p className="max-w-96 text-body text-ink-2">Mask: the lines rise from behind their own edge.</p>
+        <div className="w-full max-w-160 pt-6 pb-12 text-left"><div className="motion-tilt"><Panel title="Invoiced this year" caption="Dimension: flat once it is in view"><LineChart series={[{ name: "Invoiced", values: MOTION_YEAR }]} height={170} animate={false} /></Panel></div></div>
+      </div>
+      <div className="flex flex-col items-center gap-8 overflow-clip py-16 text-center">
+        <h3 className="text-display font-semibold text-ink">Small signals, in their place</h3>
+        <div className="relative h-72 w-full max-w-140 text-left">
+          <div aria-hidden className="motion-parallax absolute inset-x-8 inset-y-8 rounded-card bg-accent-tint [--depth:0.5]" />
+          <div aria-hidden className="motion-parallax absolute top-4 left-0 w-40 rounded-card bg-canvas [--depth:1.4] sm:w-52"><StatCard label="Paid today" display="ETB 96K" /></div>
+          <div aria-hidden className="motion-parallax absolute right-0 bottom-4 w-40 rounded-card bg-canvas [--depth:2] sm:w-56"><StatCard label="Reply time" display="2h 10m" /></div>
+        </div>
+        <p className="text-body text-ink-2">Parallax: the layers drift, the words stay still.</p>
+      </div>
+      <div className="flex flex-col items-center gap-8 overflow-clip py-16 text-center">
+        <h3 className="motion-reveal text-display font-semibold text-ink">Then the whole picture</h3>
+        <div className="motion-zoom w-full max-w-160 text-left"><Panel title="By month" caption="Big zoom: one key picture"><BarChart series={[{ name: "Invoiced", values: MOTION_YEAR }]} height={180} animate={false} /></Panel></div>
+      </div>
+    </div>
+  );
+}
+
 function Page_shape_motion() {
-  const [motionKey, setMotionKey] = useState(0);
   return (
     <>
   <div className="w-full max-w-105 rounded-card frame p-5">
@@ -12937,21 +13227,6 @@ function Page_shape_motion() {
           <span className="font-mono text-caption text-ink-3">{px}</span>
         </div>
       ))}
-    </div>
-    <div className="mt-8 flex items-center gap-3">
-      <button
-        type="button"
-        onClick={() => setMotionKey((k) => k + 1)}
-        className="rounded-control bg-hover-2 px-3 py-1.5 text-body font-medium text-ink transition-opacity duration-150 hover:opacity-80"
-      >
-        ↻ Replay
-      </button>
-      <div key={motionKey} className="flex items-center gap-2">
-        {[0, 1, 2, 3].map((i) => (
-          <span key={i} className="size-3 rounded-full bg-accent" style={popIn(i, { duration: 350, stagger: 110 })} />
-        ))}
-        <span className="text-caption text-ink-3" style={fadeUp(4, { duration: 350, stagger: 110 })}>ease-out-quint</span>
-      </div>
     </div>
   </div>
   <div className="mt-4 w-full max-w-160 rounded-card frame corner-apart p-5 sm:p-7">
@@ -12968,6 +13243,10 @@ function Page_shape_motion() {
       ))}
     </div>
   </div>
+      <GalleryCard label="UI: a small morph" wide><MotionSwapDemo /></GalleryCard>
+      <GalleryCard label="Dashboard: cards arrive and open" full><MotionCardsDemo /></GalleryCard>
+      <GalleryCard label="Dashboard: zoom into a chart" full><MotionZoomDemo /></GalleryCard>
+      <GalleryCard label="Landing page: scroll inside" full><MotionLandingDemo /></GalleryCard>
     </>
   );
 }
@@ -15205,7 +15484,7 @@ function Page_colorpicker() {
 const PAGES = [
   { id: "colors", group: "Foundations", title: "Colors", note: "The main colours. Switch theme or palette to see them change.", keywords: "palette tokens css dark light", file: "styles/tokens.css", Component: Page_colors },
   { id: "typography", group: "Foundations", title: "Typography", note: "One typeface, Urbanist, in eight sizes. Nothing is smaller than 13px.", keywords: "font text weight ramp", file: "styles/tokens.css", Component: Page_typography },
-  { id: "shape-motion", group: "Foundations", title: "Shape & motion", note: "Corner sizes, how they nest, and the one easing everything moves with.", keywords: "radius squircle concentric animation transition", file: "styles/tokens.css", Component: Page_shape_motion },
+  { id: "shape-motion", group: "Foundations", title: "Shape & motion", note: "Corner sizes, and how things move in an app or on a landing page.", keywords: "radius squircle concentric animation transition easing stagger morph zoom parallax mask tilt reveal", file: "styles/tokens.css", Component: Page_shape_motion },
   { id: "brandicon", group: "Foundations", title: "Brand icons", note: "Company logos as plain icons, in brand colour, or as the real mark.", keywords: "brandlogo google sign-in integrations trademark", file: "components/brand.tsx components/brand-logos.tsx", Component: Page_brandicon },
   { id: "iconfor", group: "Foundations", title: "Icon for a label", note: "Finds the icon that means the same as a label.", keywords: "glyph refresh export", file: "components/primitives.tsx", Component: Page_iconfor },
   { id: "primitives", group: "Primitives", title: "Primitives", note: "Small shared pieces that have no page of their own.", keywords: "spinner shimmerlabel streamcaret tooltip separator diffstat sendbutton glidemenu rating shortcut keycap disclosure popover hooks usesequence useelapsed usestream", file: "components/primitives.tsx", Component: Page_primitives },
