@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>The pages behind the menus</title>
+<style>body{margin:8px;background:#888;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}div{aspect-ratio:1360/940;position:relative;overflow:hidden}iframe{position:absolute;inset:0 auto auto 0;width:1360px;height:940px;border:0;transform-origin:0 0}</style></head>
+<body><script>
+// Every page behind a menu of the test apps, opened by pressing its name. #dark for the dark theme.
+for (const [app, page] of [["tosca", "Orders"], ["tosca", "Bookings"], ["wattly", "Days"], ["wattly", "Devices"], ["kidane", "Pupils"], ["kidane", "Classes"], ["abugida", "Pupils"], ["abugida", "Classes"]]) {
+  const d = document.createElement("div"), f = document.createElement("iframe");
+  f.src = `${app}.html${location.hash}`; f.title = `${app}, ${page}`;
+  f.onload = () => setTimeout(() => [...f.contentDocument.querySelectorAll("nav button")].find((b) => b.textContent.trim().startsWith(page))?.click(), 400);
+  d.append(f); document.body.append(d);
+  f.style.transform = `scale(${d.clientWidth / 1360})`;
+}
+</script></body></html>
