@@ -113,7 +113,7 @@ export default function Demo({ look, wide, theme, onTheme }: { look: LookKey; wi
   const page = <div className={`flex flex-col ${GAP}`}><s.Page /></div>;
   if (!wide) return page;
   return (
-    <div className="h-full overflow-hidden rounded-card border border-line-soft bg-canvas">
+    <div className="corner-apart h-full overflow-hidden rounded-card border border-line-soft bg-canvas">
       <AppShell fill={false} className="h-full" rail={s.rail} sections={[{ items: [...s.nav] }]} active="home" workspace={{ name: s.name, monogram: s.name.slice(0, 1), logo: undefined }} user={null} theme={theme} onTheme={onTheme} title={s.title} actions={<Button variant="accent">{s.action}</Button>}>
         {page}
       </AppShell>

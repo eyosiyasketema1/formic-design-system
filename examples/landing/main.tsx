@@ -102,15 +102,15 @@ function Page() {
             <div className="max-w-full overflow-x-auto"><Tabs variant="pill" value={look} onChange={pick} tabs={LOOKS.map((l) => ({ key: l.key, label: l.name }))} /></div>
             <p className="text-lead text-ink-2" aria-live="polite">“{now.ask}”</p>
           </div>
-          <div className="lg:h-195"><Demo key={look} look={look} wide={wide} theme={theme} onTheme={flip} /></div>
+          <div className="lg:h-172"><Demo key={look} look={look} wide={wide} theme={theme} onTheme={flip} /></div>
         </section>
 
         <section className={`${WRAP} pt-28`}>
           <Heading note="Pick a color and a corner. This whole page follows, and so does your app.">Make it yours</Heading>
           <div className="grid gap-3.5 lg:grid-cols-3">
             <Panel title="Color" padding="lg"><ColorPicker value={accent ?? now.accent} onChange={setOwnAccent} className="max-w-none! shadow-none!" /></Panel>
-            <Panel title="Corners" padding="lg" bodyClassName="justify-between gap-6">
-              <div className="flex flex-1 items-center justify-center rounded-md bg-inset p-6">
+            <Panel title="Corners" padding="lg" className="corner-apart" bodyClassName="justify-between gap-6">
+              <div className="flex flex-1 items-center corner-apart justify-center rounded-md bg-inset p-6">
                 <div className="fill-bright flex aspect-square w-full max-w-44 items-end rounded-card p-5"><span className="text-display-xl leading-none font-medium text-ink tabular-nums">{corner ?? 24}</span></div>
               </div>
               <Slider label="Corner size" min={0} max={32} value={corner ?? 24} onChange={setCorner} />
@@ -131,13 +131,13 @@ function Page() {
         <section className={`${WRAP} pt-28`}>
           <Heading note="75+ components, ready for your AI to put together.">More than dashboards</Heading>
           <div className="grid gap-3.5 lg:grid-cols-12">
-            <Panel title="Chat" padding="lg" className="lg:col-span-5" onOpen={() => window.open(GALLERY, "_blank")} bodyClassName="justify-end gap-4">
+            <Panel title="Chat" padding="lg" className="lg:col-span-7" onOpen={() => window.open(GALLERY, "_blank")} bodyClassName="justify-end gap-4">
               <MessageBubble role="user">How did December go?</MessageBubble>
               <MessageBubble role="assistant">You collected 432K, your best month this year. Northwind still owes 289K, and a reminder is ready for you to send.</MessageBubble>
               <div className="primitive-field flex h-12 items-center gap-2 rounded-control border border-transparent bg-surface pr-1.5 pl-4 text-body text-ink-3"><span className="flex-1">Ask about your studio</span><span className="flex size-9 items-center justify-center rounded-full bg-ink text-canvas"><Icon name="arrow-up" size={16} /></span></div>
             </Panel>
-            <Panel title="Agents at work" padding="lg" className="lg:col-span-7" onOpen={() => window.open(GALLERY, "_blank")}><TaskRows variant="List" /></Panel>
-            <Panel title="Forms" padding="lg" className="lg:col-span-7" onOpen={() => window.open(GALLERY, "_blank")} bodyClassName="gap-4">
+            <Panel title="Agents at work" padding="lg" className="lg:col-span-5" onOpen={() => window.open(GALLERY, "_blank")}><TaskRows variant="List" /></Panel>
+            <Panel title="Forms" padding="lg" className="lg:col-span-5" onOpen={() => window.open(GALLERY, "_blank")} bodyClassName="gap-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="flex flex-col gap-1.5 text-body font-medium">Client<Input defaultValue="Northwind Bank" /></label>
                 <label className="flex flex-col gap-1.5 text-body font-medium">Amount<Input defaultValue="ETB 289,000" /></label>
@@ -147,7 +147,7 @@ function Page() {
                 <Button variant="primary">Save invoice</Button>
               </div>
             </Panel>
-            <Panel title="Charts" padding="lg" className="lg:col-span-5" onOpen={() => window.open(GALLERY, "_blank")}>
+            <Panel title="Charts" padding="lg" className="lg:col-span-7" onOpen={() => window.open(GALLERY, "_blank")}>
               <BarChart fill height={170} shape="capsule" rest="stripes" highlight={3} callout="Best day" labels={["M", "T", "W", "T", "F", "S", "S"]} series={[{ name: "Visits", values: [42, 58, 61, 88, 54, 30, 24] }]} />
             </Panel>
           </div>
