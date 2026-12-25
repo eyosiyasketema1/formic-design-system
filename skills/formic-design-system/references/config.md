@@ -36,12 +36,15 @@ For a colour chosen at runtime (a theme picker), call `setAccent(hex)` from `com
 | `palette` | paper, sage, twilight, clay, ocean, slate, sand, rose, plum, forest, or `custom` with `paletteColor`, the colour the neutrals are tinted toward |
 | `radius` | `sharp`, `default`, `rounded`, `full`, or 0 to 32 (pixels) for buttons, fields and chips; the other radii scale from it |
 | `cardRadius` | `auto`, or 0 to 32 (pixels) for cards and panels on their own |
+| `look` | `classic` or `bold`: larger corners and type, one bright card; `scripts/pick_look.py` sets it for a new app (`guides/variety.md`) |
+| `mood` | with `bold`, where the colour goes: `spark` (one card), `wash` (the page too), `frame` (a dark menu), `plain` (only the marks) |
+| `pattern` | with `bold`, how a chart draws the rest: `stripes`, `dots`, `lines`, `tint` |
 | `corners` | `smooth` (squircle) or `round` (plain arcs) |
 | `controls` | `scale`, or `pill`: buttons, inputs and chips become capsules, cards stay as they are |
 | `size` | `default`, `comfortable`, `spacious` |
 | `theme` | `light` or `dark`, the starting theme |
 | `avatar` | for people without a `src`: `initials`, `doodle` (an illustrated face from the name; needs `@dicebear/core` and `@dicebear/notionists` 9) or `photo` (a placeholder picture) |
-| `sidebar` | `full` (AppSidebar with sub-menus), `inset` (ProjectSidebar with the page as a card), `edge` (ProjectSidebar with a hairline and a flat page) or `topbar` (the full rail plus a TopBar). The pages in it are the same on every rail |
+| `sidebar` | `full` (AppSidebar with sub-menus), `inset` (ProjectSidebar with the page as a card), `edge` (ProjectSidebar with a hairline and a flat page), `topbar` (the full rail plus a TopBar) or `top` (no rail: the pages across the top). The pages in it are the same on every rail |
 | `sidebarState` | `expanded` or `rail`: full collapses to icons, inset and edge hide behind a trigger |
 | `sidebarLines` | `true`, or `false`: the rail and TopBar draw no lines |
 | `font` | Urbanist, Inter, Manrope, Plus Jakarta Sans, DM Sans, Outfit, Figtree, Sora, Geist, Onest, Public Sans, Nunito Sans, Work Sans, Rubik, Lexend, Albert Sans, Hanken Grotesk, Montserrat, Jost, Karla, Archivo, Mulish, Raleway, Bricolage Grotesque, Host Grotesk |

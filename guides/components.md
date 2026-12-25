@@ -10,12 +10,16 @@ Find the line for the component you need; there is no need to read the whole fil
 - **SidebarNav** (chat rail, mounted by `AppShell rail="chat"`): new chat, recents, search, account row; `theme` / `onTheme`.
 - **TopBar**: `title`, `leading`, `search` / `onSearch`, `theme` / `onTheme`, `notifications`, `user` / `userMenu` / `onUserAction`, `actions`.
 - **CommandPalette**: `open`, `onClose`, `groups` of {key, label, hint?, icon?, keys?, data?}, `onSelect(item, group)`, `search={(q) => groups}` for your own index. A `recent` group shows on an empty query. `useCommandPalette()` wires ⌘K and returns `open` / `show` / `close`.
-- **Tabs**: `variant` underline (page sections) | subtle (views of one thing, filters, a chart's range picker).
+- **TopNav** (mounted by `AppShell` for `sidebar: "top"`): the same `sections`; `trailing`.
+- **Tabs**: `variant` pill (a period, in the bold look) | underline (page sections) | subtle (views of one thing, filters, a chart's range picker).
 - **Pagination**, **Breadcrumbs**, **Menubar**.
 
 ## Containers and structure
 
-- **Panel**: `title`, `caption`, `actions`, `padding`.
+- **Panel**: `title`, `caption`, `actions`, `padding`, `tone` plain | bright | ink, `onOpen` (the round arrow).
+- **DayPlan**: `rows` {key, name, detail?, blocks: {id, title, start, end, detail?, tone?}[]}, `from`, `to`, `now` (hours as numbers, 9.5 is 9:30), `hour12`, `onPick`.
+- **Board**: `columns` or `defaultColumns` {key, title, count?, cards: {id, title, detail?, badge?, badgeTone?, progress?, people?, lead?, action?}[]}, `onMove` (return false to refuse), `onOpen`.
+- **PickList**: `items` {key, title, detail?, value?, extra?, leading?}, `active`, `onPick`, `tone`; the whole row is the button.
 - **CardGroup**: `columns` 1 to 4 for a choice, or `orientation="inline"` for one surface with divided rows. Holds `Card` + `CardHeader`, `CardMedia` (`icon` + `tone` neutral | accent, or `src` with `aspect` video | banner, banner being the short image above a form), `CardTitle`, `CardDescription`, `CardFooter`, `CardButton` (`variant="accent"` for the one lead). The same markup works in a grid and in a list.
 - **SplitPane**: `children` [first, second], `direction` horizontal | vertical, `defaultSize` (share or px), `size` / `onResize`, `min`, `max`, `minSecond`, `collapsible`, `storageKey`, `stackBelow` (default 640). The divider works from the keyboard.
 - **Accordion** (`variant="grouped"` for rows on the page, `highlight` item | trigger), **Steps**, **Timeline**.
@@ -26,6 +30,7 @@ Find the line for the component you need; there is no need to read the whole fil
 - **StatStrip**: three or four headline figures on one bar; `tone` up | down colours a result that is itself a gain or loss.
 - **MetricRow**: `leading` tile or a small `DonutChart`, `detail` (needs a `delta`), `meta` (a muted share after the value), `progress` 0 to 1 beside the value or `progressLayout="under"`, `big`, `trend` as bars or `trendKind="line"`.
 - **Delta**, **CountUp**, **Gauge** (`percent`), **Rating** (stars out of `max`, half stars).
+- **LevelTile** (a fill level as a tile): `label`, `value`, `max`, `caption`, `tone`, `size="lg"`, `action`, `onPress`; **LevelTiles** for a set. **Funnel**: `steps` {name, value}, `highlight`, `fill`. **HeatGrid** (in `charts.tsx`): `rows`, `columns`, `values[row][column]`, `label`, `fill`.
 - **Progress**: `segments` for a plan in steps, `vertical` for a ladder, `tone` accent | green | ink.
 - **PrivacyScope**, **PrivacyToggle**, **Masked** (`Privacy.tsx`): hide figures until the eye is opened. `StatCard`'s `display` and `MetricRow`'s `value` accept a node, so `<CountUp>` and `<Masked>` slot in.
 

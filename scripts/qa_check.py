@@ -584,6 +584,7 @@ except FileNotFoundError as e:
 # ── 3d. guides/looks.json: every direction names things that exist ──
 try:
     import apply_config as _ac
+    import pick_look as _pl
     _looks = _json.loads((ROOT / "guides" / "looks.json").read_text())["categories"]
     _openings = set(re.findall(r"^\| \*\*(\w+)\*\* \|", (ROOT / "guides" / "variety.md").read_text(), re.M))
     for _k, _c in _looks.items():
@@ -593,6 +594,9 @@ try:
             _bad = [f"opening {_d['opening']}"] if _d["opening"] not in _openings else []
             _bad += [f"{_n} {_v}" for _n, _opts in (("menus", _ac.CHOICES["sidebar"]), ("moods", _ac.CHOICES["mood"]), ("fonts", _ac.FONTS)) for _v in _d[_n] if _v not in _opts]
             _bad += [f"accent {_v}" for _v in _d["accents"] if not re.fullmatch(r"#[0-9a-f]{6}", _v)]
+            _hues = sorted(_pl.hue_of(_v) for _v in _d["accents"])
+            _near = [f"{_a:.0f} and {_b:.0f}" for _a, _b in zip(_hues, _hues[1:] + [_hues[0] + 360]) if _b - _a < 20]
+            _bad += [f"two accents of one colour family (hues {_n})" for _n in _near]
             _bad += [f"no {_n}" for _n in ("menus", "moods", "accents", "fonts") if not _d[_n]]
             if _bad:
                 fails.append(f"looks.json: {_k}, {_d['name']}: {', '.join(_bad)}")
