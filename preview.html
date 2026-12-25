@@ -19061,10 +19061,6 @@ function SetupPage() {
     <>
       <ShellTitle title="Quick Setup" note="Run it in a new project or an existing one. Needs Node 20 or newer." />
 
-      <SiteSection id="watch" title="Watch the tutorial" note={<>Every step in three minutes, from an empty folder to a checked screen. You can also <a href={`https://youtu.be/${TUTORIAL.id}`} target="_blank" rel="noopener" className={SITE_LINK}>watch it on YouTube</a>.</>}>
-        <TutorialVideo />
-      </SiteSection>
-
       <SiteSection id="install" title="Install and run" note="One command, typed in your project folder.">
         <CopyBar value="npx formicai init && npm run dev" />
         <dl className="mb-2 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
@@ -19089,6 +19085,10 @@ function SetupPage() {
             </div>
           ) },
         ]} />
+      </SiteSection>
+
+      <SiteSection id="watch" title="Watch the tutorial" note={<>Every step in three minutes, from an empty folder to a checked screen. You can also <a href={`https://youtu.be/${TUTORIAL.id}`} target="_blank" rel="noopener" className={SITE_LINK}>watch it on YouTube</a>.</>}>
+        <TutorialVideo />
       </SiteSection>
 
       <SiteSection id="build" title="Then build as usual" note="No special prompt. Open the project in your AI tool and ask for what you want in your own words.">
@@ -19214,9 +19214,18 @@ function SiteApp({ id, to }) {
     document.title = `${SITE_PAGES[id].title} · Formic AI Design System`;
     const legal = SITE_LEGAL.some((l) => l.key === to);
     const target = to && document.getElementById(`site-${legal ? "legal" : to}`);
-    if (target) target.scrollIntoView({ block: "start" }); else window.scrollTo({ top: 0 });
+    const land = () => target.scrollIntoView({ block: "start" });
+    /* coming from another page, the styles only this page uses arrive a moment
+       after it mounts and push the section down: land again while the page
+       settles, and stop the moment the reader does anything */
+    const settle = target ? new ResizeObserver(land) : null;
+    const stop = () => settle?.disconnect();
+    const events = ["wheel", "touchstart", "pointerdown", "keydown"];
+    if (target) { land(); settle.observe(document.body); } else window.scrollTo({ top: 0 });
+    events.forEach((e) => window.addEventListener(e, stop, { passive: true, once: true }));
+    const timer = setTimeout(stop, 1000);
     const raf = requestAnimationFrame(() => document.getElementById("page-title")?.focus({ preventScroll: true }));
-    return () => cancelAnimationFrame(raf);
+    return () => { stop(); clearTimeout(timer); cancelAnimationFrame(raf); events.forEach((e) => window.removeEventListener(e, stop)); };
   }, [id, to]);
   return (
     <>
@@ -19325,7 +19334,8 @@ function App({ intro = false }) {
       <DocsShell section="components" theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} onSearch={() => setSearchOpen(true)} searchLabel="Search components"
         meta={<GalleryMeta />} activeKey={current} rail={<GalleryRail current={current} />}
         controls={<RailPanels page={page} pg={pg} knobs={knobs} pgState={pgState} pgSet={pgSet} pgReset={pgReset} />}>
-          {intro && <ShellTitle title="Components" note={`${COMPONENT_COUNT} components for chat, agents, dashboards and forms.`} />}
+          {intro && <ShellTitle title="Components" note={`${COMPONENT_COUNT} components for chat, agents, dashboards and forms.`}
+            actions={<Button variant="secondary" href="#/setup?to=watch" icon={<Icon name="play" size={16} />}>Watch the tutorial</Button>} />}
           {shown.map((p, i) => {
             const ppg = PLAYGROUNDS[p.id];
             return (
