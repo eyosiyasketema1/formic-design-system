@@ -6,6 +6,7 @@ Formic is vendored, so a version is the state of `main` you copied. `src/formic/
 
 ### Site
 
+- The front page links to the video tutorial on YouTube, beside the Components title.
 - Ready UI: VoiceRoom, a pill of people that opens into a call card. React, HTML and an AI prompt, no packages.
 - Ready UI: CardDeck, a fan of cards that turns by itself, by swipe, click or keys, with a draft-to-deck entrance. React, HTML and an AI prompt, no packages.
 - Ready UI: SpotlightRow, a row of photos where the middle one grows into a card. React, HTML and an AI prompt, no packages.

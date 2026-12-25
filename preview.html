@@ -18997,6 +18997,7 @@ const SITE_CONTACT = [
   ["LinkedIn", "https://www.linkedin.com/in/eyosiyas-ketema/"],
   ["GitHub", "https://github.com/eyosiyasketema1/formic-design-system"],
 ];
+const TUTORIAL_URL = "https://youtu.be/CiwrYD_ahUw";
 const SITE_LINK = "font-medium text-ink underline decoration-line underline-offset-2 hover:decoration-ink";
 
 /* one line to copy: the text on a quiet fill, the button beside it */
@@ -19289,7 +19290,8 @@ function App({ intro = false }) {
       <DocsShell section="components" theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} onSearch={() => setSearchOpen(true)} searchLabel="Search components"
         meta={<GalleryMeta />} activeKey={current} rail={<GalleryRail current={current} />}
         controls={<RailPanels page={page} pg={pg} knobs={knobs} pgState={pgState} pgSet={pgSet} pgReset={pgReset} />}>
-          {intro && <ShellTitle title="Components" note={`${COMPONENT_COUNT} components for chat, agents, dashboards and forms.`} />}
+          {intro && <ShellTitle title="Components" note={`${COMPONENT_COUNT} components for chat, agents, dashboards and forms.`}
+            actions={<Button variant="secondary" href={TUTORIAL_URL} target="_blank" icon={<Icon name="play" size={16} />}>Watch the tutorial</Button>} />}
           {shown.map((p, i) => {
             const ppg = PLAYGROUNDS[p.id];
             return (
