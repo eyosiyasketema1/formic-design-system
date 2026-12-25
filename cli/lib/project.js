@@ -9,37 +9,26 @@ import path from "node:path";
 import { say, skip, warn, note, stringify, relFrom, cssImportOrder, grey, cyan } from "./util.js";
 import { PRO_BASE } from "./pro.js";
 
-const gatesLine = (dir, src) => `\`python3 ${dir}/scripts/formic_check.py ${src} --config=package.json\` and \`python3 ${dir}/scripts/compose_check.py ${src} --config=package.json\` (what \`npm run formic\` runs; the config names the folders in scope and the legacy ones)`;
+/* what every tool's own file says: where the rules are, and the few that
+   matter if it reads nothing else. The rules themselves live in AGENTS.md. */
+const pointer = (dir, rules) => `All UI in this project is built with the Formic AI Design System, vendored at \`${dir}/\`. Before writing or changing any UI, read ${rules} and follow it. In short:
 
-export function claudeSection(dir, src) {
-  return `
-
-## UI: Formic AI Design System
-
-All UI in this project is built with Formic, vendored at \`${dir}/\`. Before writing or changing any UI, read \`AGENTS.md\` at the project root and follow its procedure. Build only what was asked: one chart, table or form (or options for one) is that thing on a plain page, \`AppShell rail="none"\`, with no sidebar, tiles or extra panels; import components from \`${dir}/components\` (never a raw <button>, <input>, <table> or <svg>; when a component you need is not in \`${dir}/components\` run \`npx formicai add <name>\` (\`npx formicai add --list\` names them), never a stand-in; only when no Formic component exists at all, build one in \`${dir}/components\` from primitives and say so), use only the token utilities (\`text-ink\`, \`bg-surface\`, \`text-body\`, ...), never hardcode colours, font sizes, radii, shadows, or easings, and finish by running ${gatesLine(dir, src)} until both pass.
+- Build only what was asked. One chart, table or form is that thing on a plain page, \`<AppShell rail="none">\`, with no sidebar, tiles or extra panels.
+- Import components from \`${dir}/components\`; a raw <button>, <input>, <table> or <svg> in a page is a defect. When one is missing run \`npx formicai add <name>\` (\`npx formicai add --list\` names them), never a stand-in.
+- Use only the token utilities (\`text-ink\`, \`bg-surface\`, \`text-body\`), never hardcoded colours, font sizes, radii, shadows or easings.
+- Finish with \`npm run formic\` until both gates pass.
 `;
+
+export function claudeSection(dir) {
+  return `\n\n## UI: Formic AI Design System\n\n${pointer(dir, "`AGENTS.md` at the project root")}`;
 }
 
-export function cursorRule(dir, src) {
-  return `---
-description: Formic AI Design System, how UI is built in this project
-alwaysApply: true
----
-
-All UI in this project is built with the Formic AI Design System, vendored at \`${dir}/\`.
-
-Before writing or changing any UI, read @AGENTS.md and follow its procedure in order. Build only what was asked: one chart, table or form (or options for one) is that thing on a plain page, \`AppShell rail="none"\`, with no sidebar, tiles or extra panels; confirm \`${dir}/styles/tokens.css\` exists, read it, list \`${dir}/components/\`, import existing components instead of re-creating them, compose new patterns from \`${dir}/components/primitives.tsx\`, build only from its components (a raw <button>, <input>, <table> or <svg> in a page is a defect; when a component you need is not in \`${dir}/components\` run \`npx formicai add <name>\` (\`npx formicai add --list\` names them), never a stand-in; only when no Formic component exists at all, build one in \`${dir}/components\` from primitives and say so), and finish by running ${gatesLine(dir, src)} until both pass.
-`;
+export function cursorRule(dir) {
+  return `---\ndescription: Formic AI Design System, how UI is built in this project\nalwaysApply: true\n---\n\n${pointer(dir, "@AGENTS.md")}`;
 }
 
-export function copilotSection(dir, src) {
-  return `
-
-## UI: Formic AI Design System
-
-All UI in this project is built with the Formic AI Design System, vendored at \`${dir}/\`. Before writing or changing any UI, read \`AGENTS.md\` at the project root and follow its procedure. Build only what was asked: one chart, table or form (or options for one) is that thing on a plain page, \`AppShell rail="none"\`, with no sidebar, tiles or extra panels; import components from \`${dir}/components\` (never a raw <button>, <input>, <table> or <svg>; when a component you need is not in \`${dir}/components\` run \`npx formicai add <name>\` (\`npx formicai add --list\` names them), never a stand-in; only when no Formic component exists at all, build one in \`${dir}/components\` from primitives and say so), use only the token utilities (\`text-ink\`, \`bg-surface\`, \`text-body\`, ...), never hardcode colours, font sizes, radii, shadows, or easings, and finish by running ${gatesLine(dir, src)} until both pass.
-`;
-}
+/* Copilot's file takes the same section as Claude's */
+export const copilotSection = claudeSection;
 
 /* the hook checks the files in the commit, not the whole app: in an existing
    project the old pages fail the gates until they are migrated, and a hook
@@ -59,13 +48,13 @@ export function formicScript(dir, src) {
   return `python3 ${dir}/scripts/formic_check.py ${src} --config=package.json && python3 ${dir}/scripts/compose_check.py ${src} --config=package.json`;
 }
 
-export function writeAgentFiles(plan, dir, src) {
+export function writeAgentFiles(plan, dir) {
   const claude = plan.read("CLAUDE.md");
-  if (claude === null || !claude.includes("Formic")) plan.append("CLAUDE.md", claudeSection(dir, src), "CLAUDE.md (Formic section)");
+  if (claude === null || !claude.includes("Formic")) plan.append("CLAUDE.md", claudeSection(dir), "CLAUDE.md (Formic section)");
   else if (!plan.dryRun) skip("CLAUDE.md already mentions Formic");
-  plan.write(".cursor/rules/formic-design-system.mdc", cursorRule(dir, src), ".cursor/rules/formic-design-system.mdc");
+  plan.write(".cursor/rules/formic-design-system.mdc", cursorRule(dir), ".cursor/rules/formic-design-system.mdc");
   const copilot = plan.read(".github/copilot-instructions.md");
-  if (copilot === null || !copilot.includes("Formic")) plan.append(".github/copilot-instructions.md", copilotSection(dir, src), ".github/copilot-instructions.md (Formic section)");
+  if (copilot === null || !copilot.includes("Formic")) plan.append(".github/copilot-instructions.md", copilotSection(dir), ".github/copilot-instructions.md (Formic section)");
   else if (!plan.dryRun) skip(".github/copilot-instructions.md already mentions Formic");
 }
 
