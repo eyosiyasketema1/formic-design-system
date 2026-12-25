@@ -30,11 +30,11 @@ export type ChartColor = 1 | 2 | 3 | 4 | 5;
 export type MarkColor = ChartColor | "bright" | "ink" | "rest";
 const SERIES_BG: Record<MarkColor, string> = {
   1: "bg-chart-1", 2: "bg-chart-2", 3: "bg-chart-3", 4: "bg-chart-4", 5: "bg-chart-5",
-  bright: "bg-bright edge-bright", ink: "bg-ink", rest: "fill-stripes",
+  bright: "bg-mark edge-bright", ink: "bg-ink", rest: "fill-stripes",
 };
 const SERIES_STROKE: Record<MarkColor, string> = {
   1: "stroke-chart-1", 2: "stroke-chart-2", 3: "stroke-chart-3", 4: "stroke-chart-4", 5: "stroke-chart-5",
-  bright: "stroke-bright", ink: "stroke-ink", rest: "",
+  bright: "stroke-mark", ink: "stroke-ink", rest: "",
 };
 const SERIES_TEXT: Record<MarkColor, string> = {
   1: "text-chart-1", 2: "text-chart-2", 3: "text-chart-3", 4: "text-chart-4", 5: "text-chart-5",

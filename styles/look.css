@@ -26,6 +26,7 @@
 :root {
   --bright: #a5e12a;
   --on-bright: #131312;
+  --mark: var(--bright); /* a bright mark in a chart; ink on a tile that is itself bright */
   /* what the main button and the current page in a rail are painted with */
   --cta: var(--accent);
   --on-cta: var(--canvas);
@@ -49,7 +50,7 @@
   --ink: var(--on-bright); --ink-title: var(--on-bright);
   --ink-2: color-mix(in srgb, var(--on-bright) 88%, var(--bright));
   --ink-3: color-mix(in srgb, var(--on-bright) 84%, var(--bright));
-  --accent: var(--on-bright); --chart-1: var(--on-bright);
+  --accent: var(--on-bright); --chart-1: var(--on-bright); --mark: var(--on-bright);
   --chart-track: color-mix(in srgb, var(--on-bright) 24%, var(--bright));
   --line: color-mix(in srgb, var(--on-bright) 22%, var(--bright));
   --inset: color-mix(in srgb, var(--on-bright) 12%, var(--bright));
@@ -131,6 +132,10 @@
   --fill-btn-in: color-mix(in srgb, var(--inset) 60%, var(--surface));
   --fill-btn-in-hover: var(--inset);
 }
+/* capsules and circles are plain arcs: a squircle at full radius reads as a square */
+:root[data-look="bold"] :is(.corner-smooth, .primitive-field) { corner-shape: round; }
+/* the bar that stays while the page scrolls is see-through */
+:root[data-look="bold"] .sticky-strip { border-bottom: 0; }
 /* type: the page title and the panel titles go up one step */
 :root[data-look="bold"] .page-title { font-size: var(--text-display-lg); line-height: 1.15; font-weight: 500; }
 :root[data-look="bold"] .panel-title { font-size: var(--text-lead); }

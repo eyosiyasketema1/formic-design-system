@@ -42,9 +42,9 @@ export default function Modern({ theme, onTheme, open }: { theme: "light" | "dar
     >
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4" key={period}>
         <StatCard layout="figure" tone="bright" label="Collected" display={<><span className="text-title">ETB </span>{p.total}</>} delta={p.delta} caption={p.vs} trend={p.collected} trendKind="bars" highlight={peak} onOpen={() => open("Invoices")} />
-        <StatCard layout="figure" label="Still owed" display={<><span className="text-title">ETB </span>{p.due}</>} delta={p.dueDelta} deltaTone={p.dueDelta.startsWith("-") ? "up" : "down"} caption="5 clients" onOpen={() => open("Invoices")} />
+        <StatCard layout="figure" label="Still owed" display={<><span className="text-title">ETB </span>{p.due}</>} delta={p.dueDelta} deltaTone={p.dueDelta.startsWith("-") ? "up" : "down"} deltaArrow={p.dueDelta.startsWith("-") ? "down" : "up"} caption="5 clients" onOpen={() => open("Invoices")} />
         <StatCard layout="figure" label="Proposals won" display={p.win} delta={p.winDelta} caption="points" trend={p.spark} trendSmooth onOpen={() => open("Proposals")} />
-        <StatCard layout="figure" label="Hours worked" display={p.hours} delta={p.hoursDelta} deltaTone="flat" caption="6 people" onOpen={() => open("Hours")} />
+        <StatCard layout="figure" label="Hours worked" display={p.hours} caption={p.hoursDelta} onOpen={() => open("Hours")} />
       </div>
 
       <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-5">
@@ -65,7 +65,7 @@ export default function Modern({ theme, onTheme, open }: { theme: "light" | "dar
         <Panel title="Who to chase" onOpen={() => open("Invoices")}>
           <ul className="flex flex-1 flex-col justify-between">
             {DUE.map((d) => (
-              <li key={d.id} className="flex items-center gap-3 border-t border-line-soft py-3 first:border-t-0">
+              <li key={d.id} className="flex items-center gap-3 border-t border-line-soft py-2.5 first:border-t-0">
                 <Avatar name={d.client} size="lg" />
                 <span className="min-w-0 flex-1"><span className="block truncate text-body font-medium text-ink">{d.client}</span><span className="block truncate text-body text-ink-2 tabular-nums">{d.amount}</span></span>
                 <Badge tone={d.tone}>{d.days}</Badge>

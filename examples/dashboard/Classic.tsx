@@ -22,7 +22,7 @@ export default function Classic({ theme, onTheme, open }: { theme: "light" | "da
         <StatCard icon="receipt" iconTone="accent" label="Collected" caption="This month, all clients" display="ETB 432K" delta="+31%" trend={p.collected} />
         <StatCard icon="clock" label="Still owed" caption="Invoices not paid yet" display="ETB 612K" delta="-8%" deltaTone="up" />
         <StatCard icon="file" label="Proposals won" caption="Share of proposals sent" display="64%" delta="+4" trend={p.spark} trendTone={2} />
-        <StatCard icon="users" label="Hours worked" caption="Everyone, this month" display="146h" delta="-9h" deltaTone="flat" />
+        <StatCard icon="users" label="Hours worked" caption="Everyone, this month" display="146h" delta="9h" deltaTone="flat" />
       </div>
       <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-5">
         <Panel title="Money collected" caption="By month, last six months" className="lg:col-span-3"><BarChart fill height={260} axis format={money} labels={p.months} series={[{ name: "Collected", values: p.collected }]} /></Panel>

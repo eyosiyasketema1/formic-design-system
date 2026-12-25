@@ -47,7 +47,8 @@ const DELTA_ICONS: Record<DeltaTone, IconName> = {
   flat: "minus",
 };
 
-export function Delta({ tone = "up", children }: { tone?: DeltaTone; children: ReactNode }) {
+export function Delta({ tone = "up", arrow, children }: { tone?: DeltaTone; /** which way the arrow points when that is not what the colour says: money owed going down is good, so tone="up" arrow="down" */ arrow?: "up" | "down"; children: ReactNode }) {
+  const points = arrow ?? (tone === "down" ? "down" : "up");
   return (
     <span
       className={`corner-smooth inline-flex h-6 shrink-0 items-center gap-0.5 rounded-chip px-2 text-caption font-medium tabular-nums ${DELTA_TONES[tone]}`}
@@ -56,7 +57,7 @@ export function Delta({ tone = "up", children }: { tone?: DeltaTone; children: R
         name={DELTA_ICONS[tone]}
         size={12}
         strokeWidth={2}
-        className={tone === "down" ? "rotate-180" : ""}
+        className={tone !== "flat" && points === "down" ? "rotate-180" : ""}
       />
       {children}
     </span>
@@ -74,6 +75,7 @@ export function StatCard({
   caption,
   delta,
   deltaTone = "up",
+  deltaArrow,
   icon,
   iconTone = "neutral",
   trend,
@@ -102,6 +104,8 @@ export function StatCard({
   caption?: string;
   delta?: string;
   deltaTone?: DeltaTone;
+  /** which way the arrow points when it differs from the colour: less money owed is good, and still points down */
+  deltaArrow?: "up" | "down";
   icon?: IconName;
   /** "neutral" (default) or "accent" for the single lead tile */
   iconTone?: StatIconTone;
@@ -183,17 +187,17 @@ export function StatCard({
             </IconButton>
           ) : icon ? <IconTile icon={icon} tone={iconTone} /> : null}
         </div>
-        <div className="flex items-end justify-between gap-4">
-          <div className="min-w-0">
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0 flex-1">
             <div className="text-display-lg leading-none font-medium whitespace-nowrap text-ink tabular-nums">{display ?? compact(value)}</div>
             {(delta || caption) && (
               <div className="mt-2.5 flex items-center gap-2 text-body whitespace-nowrap text-ink-2">
-                {delta && <Delta tone={deltaTone}>{delta}</Delta>}
-                {caption}
+                {delta && <Delta tone={deltaTone} arrow={deltaArrow}>{delta}</Delta>}
+                <span className="min-w-0 truncate">{caption}</span>
               </div>
             )}
           </div>
-          {chart && <div className="w-24 max-w-[40%] min-w-0 shrink">{chart}</div>}
+          {chart && <div className="w-20 shrink-0">{chart}</div>}
         </div>
       </Card>
     );
