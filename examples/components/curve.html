@@ -9,10 +9,11 @@
 // &only=accordion a few pages, &open=1 also opens every closed accordion, row and card first,
 // &menus=1 measures the menus, lists and dialogs behind the buttons instead, one at a time.
 const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) || d, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const at = (path) => location.origin + "/" + new URL(path, location.href).pathname.replace(/^\/+/, ""); // pages of this site only, whatever the address says
 const ROOM = Number(get("room", 0.5));
 (async () => {
   localStorage.setItem("ds-look", get("look", "bold")); localStorage.setItem("ds-theme", get("theme", "light"));
-  const f = document.createElement("iframe"); f.style.width = get("w", "1440") + "px"; f.src = new URL(get("page", "../..") + "/preview.html#/components", location.href);
+  const f = document.createElement("iframe"); f.style.width = get("w", "1440") + "px"; f.src = at(get("page", "../..") + "/preview.html") + "#/components";
   document.querySelector("main").append(f); await wait(500);
   for (let i = 0; i < 300 && !f.contentDocument?.documentElement.classList.contains("tw-ready"); i++) await wait(100);
   await wait(800);

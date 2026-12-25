@@ -9,10 +9,11 @@
 // &theme=dark, &w=390 the width, &only=data-table,filter-table a few pages.
 // &show=accordion lists nothing: it puts that page of both versions side by side, to look at (&zoom=1.2).
 const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) || d, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const at = (path) => location.origin + "/" + new URL(path, location.href).pathname.replace(/^\/+/, ""); // pages of this site only, whatever the address says
 const PROPS = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "marginTop", "marginRight", "marginBottom", "marginLeft", "rowGap", "columnGap", "borderTopWidth", "borderLeftWidth", "fontSize", "lineHeight"];
 async function open(folder, look) {
   localStorage.setItem("ds-look", look); localStorage.setItem("ds-theme", get("theme", "light"));
-  const f = document.createElement("iframe"); f.style.width = get("w", "1440") + "px"; f.src = new URL(folder + "/preview.html#/components", location.href);
+  const f = document.createElement("iframe"); f.style.width = get("w", "1440") + "px"; f.src = at(folder + "/preview.html") + "#/components";
   document.querySelector("main").append(f); await wait(500);
   for (let i = 0; i < 300 && !f.contentDocument?.documentElement.classList.contains("tw-ready"); i++) await wait(100);
   await wait(800); return f;
@@ -34,7 +35,7 @@ async function show(page) {
   document.body.innerHTML = "<span>Before</span><span>After</span>";
   for (const [side, look] of [["a", get("la", "bold")], ["b", get("lb", "bold")]]) {
     localStorage.setItem("ds-look", look); localStorage.setItem("ds-theme", get("theme", "light"));
-    const f = document.createElement("iframe"); f.title = side; f.style.cssText = `width:${100 / get("zoom", 1)}%;height:${100 / get("zoom", 1)}%;zoom:${get("zoom", 1)};border:0`; f.src = new URL(get(side, "../..") + "/preview.html#/" + page, location.href); document.body.append(f); await wait(2500);
+    const f = document.createElement("iframe"); f.title = side; f.style.cssText = `width:${100 / get("zoom", 1)}%;height:${100 / get("zoom", 1)}%;zoom:${get("zoom", 1)};border:0`; f.src = at(get(side, "../..") + "/preview.html") + "#/" + encodeURIComponent(page); document.body.append(f); await wait(2500);
   }
   document.title = "Ready to look at";
 }

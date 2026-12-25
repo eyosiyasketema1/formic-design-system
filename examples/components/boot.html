@@ -25,7 +25,7 @@ async function classes() {
 }
 (async () => {
   if (location.hash === "#classes") return classes();
-  const base = new URL(page, location.href), html = (await (await fetch(base)).text()).replace("<head>", `<head><base href="${base}">`);
+  const base = location.origin + "/" + new URL(page, location.href).pathname.replace(/^\/+/, ""), html = (await (await fetch(base)).text()).replace("<head>", `<head><base href="${base}">`);
   const f = document.createElement("iframe"); document.querySelector("main").append(f);
   const d = f.contentDocument; d.open(); d.write(html.slice(0, at)); await wait(3000); d.write(html.slice(at)); d.close();
   for (let i = 0; i < 200; i++) { await wait(100); const r = d.getElementById("root"); if (r && r.childElementCount && d.documentElement.classList.contains("tw-ready")) break; }
