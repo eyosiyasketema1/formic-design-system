@@ -20,7 +20,7 @@ For anyone, human or AI, changing this repo. (Building an app *on* Formic is `AG
 |---|---|
 | `components/`, `styles/`, `AGENTS.md`, `guides/`, `skill/SKILL.md`, a shipped script, `formic.config.json`, the version in `package.json` | `python3 scripts/build_registry.py` (also writes `skills/` and the `.skill` file) |
 | `README.md`, `AGENTS.md`, or the guide at the top of `llms-full.txt` | `python3 scripts/build_ai_guide.py` |
-| `preview.html` | `python3 scripts/build_preview.py` |
+| `preview.html`, `ready-ui.html` | `python3 scripts/build_preview.py` |
 | `landing.jsx`, `landing.tailwind.css` | `python3 scripts/build_landing.py` |
 | `formic.config.json` | `python3 scripts/apply_config.py` |
 | a CDN `<script>` tag | `python3 scripts/check_sri.py`; a wrong hash white-screens the live site |
