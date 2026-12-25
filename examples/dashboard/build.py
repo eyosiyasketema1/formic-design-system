@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the dashboard example into one self-contained page.
+"""Build the dashboard example into one self-contained page (index.html frames it for the comparison).
 
   python3 examples/dashboard/build.py [--font path/to/urbanist.woff2] [--out file]
 
@@ -17,7 +17,7 @@ from build_landing import TOOLS, node_bin  # noqa: E402
 
 args = sys.argv[1:]
 opt = lambda k: args[args.index(k) + 1] if k in args else None
-out = Path(opt("--out") or HERE / "index.html")
+out = Path(opt("--out") or HERE / "dashboard.html")
 font = opt("--font")
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -36,5 +36,5 @@ with tempfile.TemporaryDirectory() as tmp:
     else:
         head = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300..800&display=swap">'
     script = js.read_text().replace("</script", "<\\/script")
-    out.write_text(f'<!DOCTYPE html>\n<html lang="en" data-look="bold">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Formic dashboard, before and after</title>\n{head}\n<style>{css.read_text()}</style>\n</head>\n<body>\n<div id="root"></div>\n<script>{script}</script>\n</body>\n</html>\n')
+    out.write_text(f'<!DOCTYPE html>\n<html lang="en" data-look="bold">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Formic dashboard</title>\n{head}\n<style>{css.read_text()}</style>\n</head>\n<body>\n<div id="root"></div>\n<script>{script}</script>\n</body>\n</html>\n')
 print(f"wrote {out} ({out.stat().st_size // 1024} KB)")
