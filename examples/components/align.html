@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Alignment check</title>
+<style>body{margin:12px;font:13px/1.5 system-ui}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:2px 8px;text-align:left}iframe{border:0;position:absolute;left:-9999px;top:0}</style></head>
+<body><h1>Measuring</h1><table></table><script>
+// Does the menu line up with the page? Opens the real gallery and customizer in every menu
+// option, measures, and lists what is off by more than 1px. Serve the repo and open this page.
+// align.html#phone measures at 390px, #desktop (the default) at 1440px.
+const phone = location.hash === "#phone", W = phone ? 390 : 1440;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (f) => { for (let i = 0; i < 150; i++) { try { const v = f(); if (v) return v; } catch {} await wait(100); } return null; };
+const table = document.querySelector("table");
+const row = (cells, tag = "td") => { const tr = table.insertRow(); for (const c of cells) { const el = document.createElement(tag); el.textContent = c; tr.append(el); } };
+let bad = 0;
+row(["screen", "menu name", "title", "bar or buttons", "hide button", "page left", "cards left", "bar right", "cards right", "after scroll", "result"], "th");
+const mid = (el, top) => { if (!el) return null; const r = el.getBoundingClientRect(); return r.width ? Math.round((r.top + r.height / 2 - top) * 10) / 10 : null; };
+function measure(root, where) {
+  const top = root.getBoundingClientRect().top + root.clientTop, q = (s) => [...root.querySelectorAll(s)].find((e) => e.getBoundingClientRect().width > 0);
+  const content = q(".page-content"), bar = q(".top-bar"), nav = q(".top-nav"), rail = q("aside");
+  const text = (scope, t) => scope && [...scope.querySelectorAll("span")].find((e) => e.textContent === t && !e.children.length && e.getBoundingClientRect().width > 1);
+  const name = text(nav || rail, "Formic Studio");
+  const flipped = rail && rail.dataset.variant === "rail" ? rail.querySelector("div:first-child > *") : null;
+  const title = bar ? bar.querySelector("h1") : content.querySelector(".page-title");
+  const range = title.ownerDocument.createRange(); range.selectNodeContents(title);
+  const buttons = bar ? bar.querySelector("button") : content.querySelector(".page-head > :last-child button");
+  const hide = q(".rail-trigger button");
+  const card = [...content.querySelectorAll(".shadow-card")].filter((e) => !e.closest(".page-head") && e.getBoundingClientRect().height > 40).map((e) => e.getBoundingClientRect());
+  const cl = Math.min(...card.map((r) => r.left)), cr = Math.max(...card.map((r) => r.right));
+  const m = { name: mid(name || flipped, top), title: mid(title, top), buttons: mid(buttons, top), hide: mid(hide, top), left: Math.round(range.getBoundingClientRect().left - (hide ? 32 : 0)), cl: Math.round(cl), cr: Math.round(cr) };
+  const scroller = content.closest(".overflow-y-auto"), gutter = scroller ? scroller.offsetWidth - scroller.clientWidth : 0;
+  const last = bar ? bar.lastElementChild : content.querySelector(".page-head > :last-child");
+  m.right = Math.round(last.getBoundingClientRect().right - (bar ? gutter : 0));
+  const strip = q(".sticky-strip");
+  m.scrolled = strip ? mid(strip.firstElementChild, top) - (strip.classList.contains("-translate-y-2") ? -8 : 0) : null;
+  const line = [m.name, m.title, m.hide].filter((v) => v !== null);
+  const wrapped = Math.abs(m.buttons - m.title) > 24; // on a phone the buttons may go below the title
+  if (!wrapped) line.push(m.buttons);
+  const off = [];
+  if (Math.max(...line) - Math.min(...line) > 1) off.push("line");
+  if (Math.abs(m.left - m.cl) > 2) off.push("left edge");
+  if (!wrapped && Math.abs(m.right - m.cr) > 1) off.push("right edge");
+  if (m.scrolled !== null && Math.abs(m.scrolled - m.title) > 1) off.push("scrolled bar");
+  if (off.length) bad++;
+  row([where, m.name, m.title, wrapped ? "below" : m.buttons, m.hide, m.left, m.cl, m.right, m.cr, m.scrolled, off.join(", ") || "ok"].map((v) => (v === null ? "" : v)));
+}
+async function open(src, ready) {
+  const f = document.createElement("iframe"); f.width = W; f.height = 900; f.src = src; document.body.append(f);
+  const el = await until(() => ready(f.contentDocument)); await wait(900);
+  return [f, el];
+}
+(async () => {
+  localStorage.removeItem("ds-look"); localStorage.setItem("ds-theme", "light");
+  const jobs = [];
+  for (const side of ["full", "inset", "edge", "topbar", "top"]) for (const state of side === "top" ? ["expanded"] : ["expanded", "rail"]) for (const radius of ["default", "sharp", "full"]) for (const mood of radius === "default" ? ["spark", "wash", "frame", "plain"] : ["spark"]) jobs.push({ side, state, radius, mood });
+  const one = async ({ side, state, radius, mood }) => {
+    const [f, el] = await open(`../../preview.html?look=bold&mood=${mood}&sidebar=${side}&sidebarState=${state}&radius=${radius}&edit=navigation#/customize`, (d) => { const s = d.querySelector('section[aria-label="Preview of your app"]'); return s && s.querySelector(".page-content .shadow-card") && s; });
+    try { measure(el, `customizer ${side} ${state} ${radius} ${mood}`); } catch (e) { bad++; row([`customizer ${side} ${state} ${radius} ${mood}`, String(e)]); }
+    f.remove();
+  };
+  if (!phone) await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await one(jobs.shift()); }));
+  for (const theme of ["light", "dark"]) {
+    localStorage.setItem("ds-theme", theme);
+    const [f, d] = await open("../../preview.html#/appshell", (d) => d.querySelector(".page-content .shadow-card") && d);
+    for (const t of ["Full view", "Inset", "Edge", "Top bar", "Top menu"]) {
+      [...d.querySelectorAll('[role="tab"]')].find((e) => e.textContent.trim() === t).click(); await wait(700);
+      try { measure(d.querySelector(".page-content").closest(".contain-paint"), `gallery ${t} ${theme}`); } catch (e) { bad++; row([`gallery ${t} ${theme}`, String(e)]); }
+    }
+    f.remove();
+  }
+  localStorage.removeItem("ds-theme");
+  document.querySelector("h1").textContent = `Done: ${bad} of ${table.rows.length - 1} are off`;
+})();
+</script></body></html>

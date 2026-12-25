@@ -1371,13 +1371,39 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
    dissolves as it slides under instead of being cut. */
 /* The bar and the page's own header sit on one line with the name at the top
    of the menu: the menu starts 12px down and its first row is 56px, so that
-   line is 40px from the top. The page keeps the same 20px on its left, its
+   line is 40px from the top. A page title, the buttons beside it, a top bar
+   and the button that hides the menu are centred on it too; examples/
+   components/align.html measures all of them. The page keeps the same 20px on its left, its
    right and above, and the title does not jump when the bar takes over. */
 :root[data-look="bold"] .page-content.p-6 { padding: 20px; }
 :root[data-look="bold"] .page-content.p-6 > .sticky:first-child { margin: -20px -20px -4px; }
 :root[data-look="bold"] .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-inline: 20px; }
-:root[data-look="bold"] aside[data-variant="rail"] > div:first-child { padding-top: 14px; }
+:root[data-look="bold"] aside[data-variant="rail"] > div:first-child:not(.h-14) { padding-top: 14px; }
+:root[data-look="bold"] aside[data-variant] > div:first-child { border-bottom: 0; }
+/* a title of one line and the buttons beside it share that line; a caption hangs below */
+:root[data-look="bold"] .page-head:has(.page-title) { align-items: flex-start; }
+/* the bar across the top: on the same line, as wide as the cards, and no edge.
+   It lies over the first 16px of the page, where it fades out. */
+:root[data-look="bold"] .top-bar { position: relative; z-index: 20; isolation: isolate; height: 80px; padding-inline: 20px; border-bottom: 0; background-color: transparent; }
+:root[data-look="bold"] .top-bar:has(~ * .page-content) { margin-bottom: -16px; pointer-events: none; }
+:root[data-look="bold"] .top-bar > * { pointer-events: auto; }
+:root[data-look="bold"] .top-bar::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background-color: var(--canvas);
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, rgb(0 0 0 / 0.5) 90%, transparent);
+  mask-image: linear-gradient(to bottom, #000 78%, rgb(0 0 0 / 0.5) 90%, transparent);
+}
+:root[data-look="bold"] .top-bar ~ * .page-content.p-6 { padding-top: 16px; }
+:root[data-look="bold"] .top-bar ~ * .page-content.p-6 > p:first-child { margin-top: 0; }
+/* the button that hides a project rail joins the title's line and stays there */
+:root[data-look="bold"] .rail-trigger:has(+ .page-content > .page-head) { position: sticky; top: 0; z-index: 21; height: 0; margin: 0; padding: 0; }
+:root[data-look="bold"] .rail-trigger:has(+ .page-content > .page-head) > * { position: absolute; top: 26px; left: 14px; }
+:root[data-look="bold"] .rail-trigger + .page-content > :is(.page-head, .sticky) { --title-indent: 32px; }
+:root[data-look="bold"] .rail-trigger + .page-content > .page-head { padding-left: var(--title-indent); }
+:root[data-look="bold"] .rail-trigger + .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-left: calc(20px + var(--title-indent)); }
 :root[data-look="bold"] aside[data-rail="edge"] { padding-top: 12px; }
+/* an inset page starts 8px down, so its line is at 48px */
+:root[data-look="bold"] aside[data-rail="inset"] { padding-top: 32px; }
+:root[data-look="bold"] aside[data-rail="chat"]:has(+ * > .page-strip) > div:first-child { padding-top: 8px; }
 :root[data-look="bold"] .page-strip { height: 80px; padding-inline: 20px; border-bottom: 0; background-color: transparent; }
 :root[data-look="bold"] .page-strip + main > .page-content.p-6 { padding-top: 0; }
 :root[data-look="bold"] .sticky-strip { isolation: isolate; height: 80px; border-bottom: 0; background-color: transparent; }
@@ -1404,7 +1430,7 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
 :root[data-look="bold"] :is(.text-display, .text-display-lg, .text-display-xl, .page-title) { font-weight: var(--figure-weight); }
 :root[data-look="bold"] :is(.text-display-lg, .text-display-xl) { font-variant-numeric: normal; } /* fixed-width digits leave holes in an 11 this large */
 /* the page title and the panel titles go up one step */
-:root[data-look="bold"] .page-title { font-size: var(--text-display-lg); line-height: 1.15; }
+:root[data-look="bold"] .page-title { font-size: var(--text-display-lg); line-height: 40px; }
 :root[data-look="bold"] .panel-title { font-size: var(--text-lead); }
 /* a title sits on the same line whether or not its card has a button */
 :root[data-look="bold"] .panel-head { min-height: calc(var(--spacing) * 8); }
@@ -1440,14 +1466,19 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
    room for it at the foot. */
 @media (max-width: 639px) {
   :root[data-look="bold"] .page-title { font-size: var(--text-display); }
+  :root[data-look="bold"] .top-bar { height: 72px; padding-inline: 16px; }
+  :root[data-look="bold"] .top-bar ~ * .page-content.p-6 { padding-top: 16px; }
+  :root[data-look="bold"] aside[data-rail="inset"] { padding-top: 12px; }
+  :root[data-look="bold"] .rail-trigger:has(+ .page-content > .page-head) > * { top: 22px; left: 10px; }
+  :root[data-look="bold"] .rail-trigger + .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-left: calc(16px + var(--title-indent)); }
   /* a project rail slides over the page instead of squeezing it */
   :root[data-look="bold"] aside[data-rail]:not([data-rail="chat"]) { position: fixed; z-index: 40; inset: 0 auto 0 0; background-color: var(--sidebar); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); }
   :root[data-look="bold"] .rail-scrim { display: block; position: fixed; inset: 0; z-index: 35; background: var(--scrim); }
   :root[data-look="bold"] .page-content.p-6 { padding: 16px 16px 96px; }
   :root[data-look="bold"] .page-content.p-6 > .sticky:first-child { margin: -16px -16px -8px; }
   :root[data-look="bold"] .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-inline: 16px; }
-  :root[data-look="bold"] .page-strip { height: 64px; padding-inline: 16px; }
-  :root[data-look="bold"] .sticky-strip { height: 64px; }
+  :root[data-look="bold"] .page-strip { height: 72px; padding-inline: 16px; }
+  :root[data-look="bold"] .sticky-strip { height: 72px; }
   :root[data-look="bold"] aside[data-variant] {
     position: fixed; z-index: 30; inset: auto 12px 12px; margin: 0;
     width: auto; height: 56px; flex-direction: row; align-items: center; border-radius: 999px;
@@ -14729,7 +14760,7 @@ function TopBar({
 }) {
   const ctl = "bg-surface text-ink-2 shadow-btn transition-colors duration-150 hover:bg-hover hover:text-ink";
   return (
-    <header className={`flex h-14 w-full shrink-0 items-center gap-3 border-b border-sidebar-line bg-canvas px-4 sm:px-6 ${className}`}>
+    <header className={`top-bar flex h-14 w-full shrink-0 items-center gap-3 border-b border-sidebar-line bg-canvas px-4 sm:px-6 ${className}`}>
       {leading}
       <h1 className="min-w-0 shrink-0 truncate text-heading font-semibold tracking-tight text-ink-title">{title}</h1>
       <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
@@ -18809,7 +18840,7 @@ function AppShell({
     return () => io.disconnect();
   }, [hasHeader]);
   const header = hasHeader && (
-    <header ref={headerRef} className="flex flex-wrap items-center justify-between gap-3">
+    <header ref={headerRef} className="page-head flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2">
         <div className="min-w-0">
           {title && <h1 className="page-title truncate text-display font-semibold tracking-tight text-ink-title">{title}</h1>}
@@ -18845,7 +18876,7 @@ function AppShell({
   /* the project rails' trigger: a slim strip in the page's top-left corner,
      where every app keeps it, never beside a title the layout may centre */
   const trigger = isProject && (
-    <div className="-mb-3 flex h-9 shrink-0 items-center px-2 pt-1">
+    <div className="rail-trigger -mb-3 flex h-9 shrink-0 items-center px-2 pt-1">
       <ProjectSidebarTrigger open={project.open} toggle={project.toggle} />
     </div>
   );
@@ -19639,9 +19670,9 @@ function CzScreen({ cfg, mode, onMode, menu }) {
   const actions = <Button variant="accent" icon={<Icon name="send" />}>Send</Button>;
   const content = (
     <div className="page-content @container flex min-w-0 flex-col gap-6 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="page-head flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          {!topbar && <p className="text-display font-semibold tracking-tight text-ink-title">Northwind proposal</p>}
+          {!topbar && <p className="page-title truncate text-display font-semibold tracking-tight text-ink-title">Northwind proposal</p>}
           <p className="text-body text-ink-2">Brand and website, <span className="font-medium text-accent">draft 2</span></p>
         </div>
         <div className="flex gap-2"><Button variant="secondary">Preview</Button>{actions}</div>
@@ -19684,7 +19715,7 @@ function CzScreen({ cfg, mode, onMode, menu }) {
     </div>
   );
   if (project) {
-    const strip = <div className="-mb-3 flex h-9 shrink-0 items-center px-2 pt-1"><ProjectSidebarTrigger open={open} toggle={() => setOpen((o) => !o)} /></div>;
+    const strip = <div className="rail-trigger -mb-3 flex h-9 shrink-0 items-center px-2 pt-1"><ProjectSidebarTrigger open={open} toggle={() => setOpen((o) => !o)} /></div>;
     return (
       <div className={`flex h-full min-w-0 ${sidebar === "inset" ? "bg-sidebar" : ""}`}>
         <ProjectSidebar open={open} user={me} layout={sidebar} groups={toGroups(APPSB_SECTIONS)} active={active} onSelect={setActive} theme={mode} onTheme={flip} />

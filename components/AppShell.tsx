@@ -147,7 +147,7 @@ export default function AppShell({
     return () => io.disconnect();
   }, [hasHeader]);
   const header = hasHeader && (
-    <header ref={headerRef} className="flex flex-wrap items-center justify-between gap-3">
+    <header ref={headerRef} className="page-head flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2">
         <div className="min-w-0">
           {title && <h1 className="page-title truncate text-display font-semibold tracking-tight text-ink-title">{title}</h1>}
@@ -183,7 +183,7 @@ export default function AppShell({
   /* the project rails' trigger: a slim strip in the page's top-left corner,
      where every app keeps it, never beside a title the layout may centre */
   const trigger = isProject && (
-    <div className="-mb-3 flex h-9 shrink-0 items-center px-2 pt-1">
+    <div className="rail-trigger -mb-3 flex h-9 shrink-0 items-center px-2 pt-1">
       <ProjectSidebarTrigger open={project.open} toggle={project.toggle} />
     </div>
   );
