@@ -1387,6 +1387,10 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
 :root[data-look="bold"] .top-bar { position: relative; z-index: 20; isolation: isolate; height: 80px; padding-inline: 20px; border-bottom: 0; background-color: transparent; }
 :root[data-look="bold"] .top-bar:has(~ * .page-content) { margin-bottom: -16px; pointer-events: none; }
 :root[data-look="bold"] .top-bar > * { pointer-events: auto; }
+/* where scrollbars take up room, the bar leaves the same room as the page below it */
+:root[data-look="bold"] :is(.top-bar, .top-nav):has(~ * .page-content) { overflow: hidden; scrollbar-gutter: stable; }
+:root[data-look="bold"] :is(.top-bar, .top-nav) ~ *:has(> .page-content) { scrollbar-gutter: stable; }
+:root[data-look="bold"][data-mood="frame"] .top-nav:has(~ * .page-content) { scrollbar-gutter: auto; }
 :root[data-look="bold"] .top-bar::before {
   content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background-color: var(--canvas);
   -webkit-mask-image: linear-gradient(to bottom, #000 78%, rgb(0 0 0 / 0.5) 90%, transparent);
@@ -19495,7 +19499,7 @@ function CzNavView({ cfg, menu = true }) {
       {sidebar === "inset" && menu ? <div className="m-1.5 flex min-w-0 flex-1 rounded-sm border border-line bg-canvas">{page}</div>
         : sidebar === "topbar" && menu ? (
           <div className="flex min-w-0 flex-1 flex-col">
-            <div className="flex h-7 shrink-0 items-center gap-1.5 border-b border-sidebar-line px-3"><CzBar w="28%" /><span className="ml-auto h-3 w-10 rounded-sm bg-hover-2" /><span className="size-3 rounded-sm bg-accent" /></div>
+            <div className={`flex shrink-0 items-center gap-1.5 px-3 ${cfg.look === "bold" ? "h-8.5" : "h-7 border-b border-sidebar-line"}`}><CzBar w="28%" /><span className="ml-auto h-3 w-10 rounded-sm bg-hover-2" /><span className="size-3 rounded-sm bg-accent" /></div>
             {page}
           </div>
         ) : sidebar === "top" && menu ? (
