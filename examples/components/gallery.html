@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Gallery pages side by side</title>
+<style>body{margin:8px;background:#888;display:flex;gap:8px;align-items:start}div{flex:1;position:relative;overflow:hidden}iframe{border:0;transform-origin:0 0;position:absolute}</style></head>
+<body aria-hidden="true"><script>
+// gallery.html#light,900,3200,charts,statcard: those pages of preview.html, each 900 wide and 3200 tall, shrunk to fit
+const [theme, w, h, ...pages] = location.hash.slice(1).split(",");
+localStorage.setItem("ds-theme", theme.replace("-classic", "")); theme.endsWith("-classic") ? localStorage.setItem("ds-look", "classic") : localStorage.removeItem("ds-look");
+for (const p of pages) {
+  const d = document.createElement("div"), f = document.createElement("iframe");
+  f.src = `../../preview.html${p.startsWith("?") ? p + "#/customize" : "#/" + p}`; f.style.width = w + "px"; f.style.height = h + "px"; f.title = p;
+  d.append(f); document.body.append(d);
+  const s = d.clientWidth / w; f.style.transform = `scale(${s})`; d.style.height = h * s + "px";
+}
+</script></body></html>
