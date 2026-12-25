@@ -25,7 +25,7 @@ function SwapButton({ mode, idle, done, icon }) {
         const t = setTimeout(() => setOn(false), 1600);
         return () => clearTimeout(t);
     }, [on]);
-    return (_jsx(Button, { variant: "secondary", className: "w-32", onClick: () => setOn(true), children: _jsxs("span", { "aria-live": "polite", className: `inline-flex items-center gap-2 ${mode === "draft" ? "motion-swap" : ""}`, children: [_jsx(Icon, { name: on ? "check" : icon, size: 16 }), on ? done : idle] }, String(on)) }));
+    return (_jsx(Button, { variant: "secondary", className: "w-32", onClick: () => setOn(true), children: _jsx("span", { "aria-live": "polite", children: _jsxs("span", { className: `inline-flex items-center gap-2 ${mode === "draft" ? "motion-swap" : ""}`, children: [_jsx(Icon, { name: on ? "check" : icon, size: 16 }), on ? done : idle] }, String(on)) }) }));
 }
 function Ui({ mode }) {
     const [open, setOpen] = useState(false);
@@ -42,7 +42,8 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"];
 const BY_MONTH = [38, 42, 40, 51, 49, 58, 63, 72];
 const WEEKS = ["Week 1", "Week 2", "Week 3", "Week 4"];
 const weeksOf = (i) => [0.18, 0.31, 0.22, 0.29].map((share, w) => Math.round(BY_MONTH[i] * (share + ((i + w) % 3) * 0.01)));
-function Metrics({ mode }) {
+function Metrics({ mode, below }) {
+    const arrived = useRef(false);
     const [openKey, setOpenKey] = useState(null);
     const detail = useRef(null);
     const cards = useRef(new Map());
@@ -50,26 +51,27 @@ function Metrics({ mode }) {
     const metric = METRICS.find((m) => m.key === openKey);
     const go = async (from, to, key) => {
         if (mode === "draft")
-            await morph({ from, to, update: () => setOpenKey(key) });
+            await morph({ from, to, update: () => setOpenKey(key), follow: below.current });
         else
             setOpenKey(key);
     };
     const open = async (key) => {
+        arrived.current = true;
         await go(cards.current.get(key) ?? null, () => detail.current, key);
-        requestAnimationFrame(() => detail.current?.querySelector("button")?.focus());
+        requestAnimationFrame(() => detail.current?.querySelector("button")?.focus({ preventScroll: true }));
     };
     const close = async () => {
         const key = openKey;
         if (!key)
             return;
         await go(detail.current, () => cards.current.get(key) ?? null, null);
-        requestAnimationFrame(() => cards.current.get(key)?.focus());
+        requestAnimationFrame(() => cards.current.get(key)?.focus({ preventScroll: true }));
     };
-    return (_jsx("div", { className: "grid min-h-80 content-start", children: metric ? (_jsx("div", { ref: detail, onKeyDown: (e) => { if (e.key === "Escape")
+    return (_jsx("div", { className: "grid", children: metric ? (_jsx("div", { ref: detail, onKeyDown: (e) => { if (e.key === "Escape")
                 void close(); }, children: _jsx(Panel, { padding: "lg", title: metric.label, caption: `${metric.display} so far this year`, actions: _jsx(Button, { size: "sm", variant: "secondary", icon: "minimize", onClick: () => void close(), children: "Close" }), children: _jsxs("div", { className: "grid gap-6 md:grid-cols-2", children: [_jsx(LineChart, { labels: MONTHS, series: [{ name: metric.label, values: metric.trend }], height: 170, animate: false, floor: false }), _jsx("div", { className: "flex flex-col justify-center", children: metric.rows.map(([label, display]) => _jsx(MetricRow, { label: label, value: display }, label)) })] }) }) })) : (_jsx("div", { className: "grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4", children: METRICS.map((m, i) => (_jsx("button", { type: "button", ref: (el) => { if (el)
                     cards.current.set(m.key, el);
                 else
-                    cards.current.delete(m.key); }, "aria-label": `Open ${m.label}`, onClick: () => void open(m.key), style: step(i), className: `block h-full min-w-0 rounded-card text-left transition-transform duration-150 active:scale-[0.98] ${mode === "draft" ? "motion-enter" : ""}`, children: _jsx(StatCard, { className: "h-full", label: m.label, display: m.display, delta: m.delta, deltaTone: m.down ? "down" : "up", trend: m.trend, trendAnimate: false }) }, m.key))) })) }));
+                    cards.current.delete(m.key); }, "aria-label": `Open ${m.label}`, onClick: () => void open(m.key), style: step(i), className: `block h-full min-w-0 rounded-card text-left transition-transform duration-150 active:scale-[0.98] ${mode === "draft" && !arrived.current ? "motion-enter" : ""}`, children: _jsx(StatCard, { className: "h-full", label: m.label, display: m.display, delta: m.delta, deltaTone: m.down ? "down" : "up", trend: m.trend, trendAnimate: false }) }, m.key))) })) }));
 }
 function ZoomChart({ mode, className, style }) {
     const [month, setMonth] = useState(null);
@@ -96,13 +98,13 @@ function ZoomChart({ mode, className, style }) {
         const r = bar.getBoundingClientRect();
         last.current = { index, x: (r.left + r.width / 2 - box.left) / box.width };
         await go(index, last.current.x);
-        requestAnimationFrame(() => document.getElementById("zoom-back")?.focus());
+        requestAnimationFrame(() => document.getElementById("zoom-back")?.focus({ preventScroll: true }));
     };
     const zoomOut = async () => {
         if (month === null)
             return;
         await go(null, last.current.x);
-        requestAnimationFrame(() => plot.current?.querySelectorAll("button")[last.current.index]?.focus());
+        requestAnimationFrame(() => plot.current?.querySelectorAll("button")[last.current.index]?.focus({ preventScroll: true }));
     };
     return (_jsx("div", { className: className, style: style, onKeyDown: (e) => { if (e.key === "Escape")
             void zoomOut(); }, children: _jsx(Panel, { title: month === null ? "Invoiced by month" : `${MONTHS[month]}, by week`, caption: month === null ? "ETB thousands. Press a month to zoom in." : "ETB thousands", actions: month === null ? undefined : _jsx(Button, { id: "zoom-back", size: "sm", variant: "secondary", icon: "arrow-left", onClick: () => void zoomOut(), children: "All months" }), children: _jsx("div", { ref: plot, onClick: (e) => void zoomIn(e.target), className: "rounded-card", children: month === null
@@ -112,9 +114,10 @@ function ZoomChart({ mode, className, style }) {
 function Dashboard({ mode }) {
     const [visit, setVisit] = useState(0);
     const [drawer, setDrawer] = useState(false);
+    const below = useRef(null);
     const Drawer = mode === "draft" ? DraftDrawer : TodayDrawer;
     const enter = mode === "draft" ? "motion-enter" : "";
-    return (_jsxs("div", { className: "flex flex-col gap-6", children: [_jsxs("div", { className: "flex flex-wrap items-center justify-between gap-3", children: [_jsx("p", { className: "text-body text-ink-2", children: "Press a card to open it, or a month to zoom in." }), _jsx(Button, { size: "sm", variant: "secondary", icon: "retry", onClick: () => setVisit((v) => v + 1), children: "Replay arrival" })] }), _jsxs("div", { className: "flex flex-col gap-6", children: [_jsx(Metrics, { mode: mode }), _jsxs("div", { className: "grid gap-6 md:grid-cols-3", children: [_jsx(ZoomChart, { mode: mode, className: `md:col-span-2 ${enter}`, style: step(4) }), _jsx("div", { className: enter, style: step(5), children: _jsx(Panel, { title: "Needs you", caption: "Two invoices are past due", children: _jsxs("div", { className: "flex flex-1 flex-col justify-between gap-4", children: [_jsxs("div", { children: [_jsx(MetricRow, { label: "Abay Logistics", value: "ETB 58K" }), _jsx(MetricRow, { label: "Selam Coffee", value: "ETB 36K" })] }), _jsx(Button, { variant: "secondary", fullWidth: true, onClick: () => setDrawer(true), children: "Review invoice" })] }) }) })] })] }, `${mode}-${visit}`), _jsx(Drawer, { open: drawer, onClose: () => setDrawer(false), title: "Abay Logistics", footer: _jsxs(_Fragment, { children: [_jsx(Button, { variant: "secondary", onClick: () => setDrawer(false), children: "Later" }), _jsx(Button, { variant: "accent", onClick: () => setDrawer(false), children: "Send reminder" })] }), children: _jsxs("div", { className: "flex flex-col gap-3", children: [_jsx("div", { children: _jsx(Badge, { tone: "red", children: "12 days late" }) }), _jsx("p", { children: "Phase two of the fleet dashboard, ETB 58,000. The first reminder went out on Monday." })] }) })] }));
+    return (_jsxs("div", { className: "flex flex-col gap-6", children: [_jsxs("div", { className: "flex flex-wrap items-center justify-between gap-3", children: [_jsx("p", { className: "text-body text-ink-2", children: "Press a card to open it, or a month to zoom in." }), _jsx(Button, { size: "sm", variant: "secondary", icon: "retry", onClick: () => setVisit((v) => v + 1), children: "Replay arrival" })] }), _jsxs("div", { className: "flex flex-col gap-6", children: [_jsx(Metrics, { mode: mode, below: below }), _jsxs("div", { ref: below, className: "grid gap-6 md:grid-cols-3", children: [_jsx(ZoomChart, { mode: mode, className: `md:col-span-2 ${enter}`, style: step(4) }), _jsx("div", { className: enter, style: step(5), children: _jsx(Panel, { title: "Needs you", caption: "Two invoices are past due", children: _jsxs("div", { className: "flex flex-1 flex-col justify-between gap-4", children: [_jsxs("div", { children: [_jsx(MetricRow, { label: "Abay Logistics", value: "ETB 58K" }), _jsx(MetricRow, { label: "Selam Coffee", value: "ETB 36K" })] }), _jsx(Button, { variant: "secondary", fullWidth: true, onClick: () => setDrawer(true), children: "Review invoice" })] }) }) })] })] }, `${mode}-${visit}`), _jsx(Drawer, { open: drawer, onClose: () => setDrawer(false), title: "Abay Logistics", footer: _jsxs(_Fragment, { children: [_jsx(Button, { variant: "secondary", onClick: () => setDrawer(false), children: "Later" }), _jsx(Button, { variant: "accent", onClick: () => setDrawer(false), children: "Send reminder" })] }), children: _jsxs("div", { className: "flex flex-col gap-3", children: [_jsx("div", { children: _jsx(Badge, { tone: "red", children: "12 days late" }) }), _jsx("p", { children: "Phase two of the fleet dashboard, ETB 58,000. The first reminder went out on Monday." })] }) })] }));
 }
 function AppShot() {
     return (_jsxs("div", { className: "flex flex-col gap-4 rounded-card bg-canvas p-4 shadow-card md:p-6", children: [_jsx("div", { className: "grid grid-cols-2 gap-3 md:grid-cols-4", children: METRICS.map((m, i) => _jsx(StatCard, { className: i > 1 ? "hidden md:flex" : "", label: m.label, display: m.display, delta: m.delta, deltaTone: m.down ? "down" : "up" }, m.key)) }), _jsx(Panel, { title: "Invoiced this year", children: _jsx(LineChart, { labels: MONTHS, series: [{ name: "Invoiced", values: BY_MONTH }], height: 190, animate: false }) })] }));

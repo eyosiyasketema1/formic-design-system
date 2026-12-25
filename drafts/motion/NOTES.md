@@ -11,20 +11,23 @@ A draft. Nothing here is imported by Formic, the installer, the registry or the 
 - Reduced motion shortens every duration but leaves the delays, so staggered items still pop in one by one.
 - That rule would not stop scroll-linked motion either, since a scroll timeline ignores durations. The new classes handle it.
 
-## Existing lines the rules replace
+## Where it goes in the lighter AI rules
 
-`AGENTS.md`, `CLAUDE.md`, the skill files and the llms files belong to the task that trims the AI rules, so they are not edited here. Line numbers are main at 55e184d.
+The task that trims the AI rules owns `AGENTS.md`, `CLAUDE.md`, the skill files and the llms files, so they are not edited here. Its branch, `claude/lighter-ai-rules-icjnkj`, already has the right places: a short **Motion** section in `AGENTS.md`, and a `guides/` folder that an AI opens only when it needs to.
 
-| File | Today | Becomes |
+`MOTION.md` becomes `guides/motion.md`, read only by an AI that is about to animate something. The three motion bullets in `AGENTS.md` (lines 145, 146 and 148 there) become:
+
+> - Before you animate anything, read `src/formic/guides/motion.md` and decide the place first: UI interaction, dashboard or landing page. Their motion never mixes.
+> - Timings and curves are tokens: no typed milliseconds, no `cubic-bezier()` of your own, no motion library. Hover colours are `duration-150`.
+> - Charts animate in once, by themselves. Pass `animate={false}` only for live data.
+> - Reduced motion is read only through `useReducedMotion()`, and everything then shows in its final place.
+
+| Also | Lines on that branch | On main at 55e184d |
 | --- | --- | --- |
-| `AGENTS.md` 239 (rule 5) | one easing, 150ms hover, no literals | the short rule below |
-| `AGENTS.md` 170 (rule 12) | charts move in once | keep the first sentence; the rest is in MOTION.md |
-| `skill/SKILL.md` 85, 112 and the copy in `skills/formic-design-system/` | the same two rules | the same short rule |
-| `CLAUDE.md` rules 4 and 18 | the same two rules, for contributors | a pointer to MOTION.md |
-
-The short rule, for the file an AI always reads:
-
-> **Motion.** Read `MOTION.md` before you animate anything. Decide the place first: UI interaction (press, fade, small morph), dashboard (stagger, slide-in, card to detail, chart zoom) or landing page (mask, parallax, dimension, big zoom), and never mix them. Tokens only, exits faster than entrances, no motion library, and everything still under reduced motion.
+| `CLAUDE.md` rule 4, one easing | 36: point to the guide | 13 |
+| `CLAUDE.md` rule 18, charts | 50: stays | 30 |
+| `AGENTS.md` motion rule | 145 to 148: above | 170 and 239 |
+| `skill/SKILL.md` | nothing left to change | 85 and 112 |
 
 ## If it is approved
 
@@ -33,7 +36,8 @@ The short rule, for the file an AI always reads:
 3. Give `BarChart` an `onSelect(index)` prop, so a zoom does not have to read the pressed bar from its label (the example does).
 4. Bring the hand-typed timings onto the tokens. Charts that draw in 1100 to 1700ms come down to 900ms. `fadeUp` gets the cap.
 5. Teach `qa_check.py` and `formic_check.py` to refuse typed milliseconds and landing classes inside an app page.
-6. Rebuild the registry, add the changelog entry, run the gate.
+6. Add the guide and the new `AGENTS.md` lines, after the lighter rules are in.
+7. Rebuild the registry, add the changelog entry, run the gate.
 
 ## Browser support
 

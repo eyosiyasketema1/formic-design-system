@@ -14,124 +14,74 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js" integrity="sha512-6a1107rTlA4gYpgHAqbwLAtxmWipBdJFcq8y5S/aTge3Bp+VAklABm2LO+Kg51vOWR9JMZq1Ovjl5tpluNpTeQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3" integrity="sha384-aJ9rL4k6lF+91guGvUFVSkpIcge7Zd9EiI4TQDLoK9kFaFJgKHgjEXVvG/qA5COj" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style type="text/tailwindcss">
-/* ─────────────────────────────────────────────────────────
- * DESIGN TOKENS — single source of truth for the system
- * Light + dark palettes, type scale, radii, shadows, motion.
- * All values WCAG-AA verified by scripts/qa_check.py.
- * ───────────────────────────────────────────────────────── */
-
-/* Default typeface: Urbanist is loaded by styles/fonts.css, which must be
- * the FIRST import in the consumer's global stylesheet. CSS only honours
- * @import before other rules, so it cannot live here — after Tailwind's
- * rules it would be silently dropped by the build and the font never load. */
+@import "tailwindcss";
 
 :root {
-  /* Typography */
   --font-sans: "Urbanist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
-
-  /* Type scale: 13 · 14 · 16 · 18 · 20 · 24 · 32 · 48. Nothing is smaller
-     than 13px. 14 is what people read and press; 13 is for hints, tags,
-     counts, axis labels and keycaps. */
-  --text-caption: 13px;    /* the smallest size: hints, tags, counts, keycaps */
-  --text-body: 14px;       /* base: labels, controls, rows, descriptions */
-  --text-lead: 16px;       /* hero inputs, lead copy */
-  --text-title: 18px;      /* section headings */
-  --text-heading: 20px;    /* page-section headings */
-  --text-display: 24px;    /* page headings */
-  --text-display-lg: 32px; /* feature / marketing headings */
-  --text-display-xl: 48px; /* hero headlines */
-  /* Older names, kept so installed apps still build; all are the floor now. */
+  --text-caption: 13px;    
+  --text-body: 14px;       
+  --text-lead: 16px;       
+  --text-title: 18px;      
+  --text-heading: 20px;    
+  --text-display: 24px;    
+  --text-display-lg: 32px; 
+  --text-display-xl: 48px; 
   --text-small: var(--text-caption);
   --text-tiny: var(--text-caption);
   --text-micro: var(--text-caption);
   --text-nano: var(--text-caption);
-
-  /* Ink scale (text/foreground) */
-  --ink: #1a1a1a;        /* primary text */
-  --ink-2: #525252;      /* secondary text */
-  --ink-3: #666666;      /* tertiary / muted text (≥4.5:1 on canvas) */
-  --ink-title: color-mix(in srgb, var(--ink) 45%, var(--ink-2)); /* page titles: a step softer than full ink */
-
-  /* Lines & surfaces */
-  --line: #dcdcdc;         /* hairline borders/dividers */
-  --line-strong: #cfcfcf;  /* stronger borders */
-  --line-control: color-mix(in srgb, var(--ink-3) 80%, var(--surface)); /* the edge of a field, checkbox or switch: 3:1 on every surface */
-  --hover: #f2f2f2;        /* row hover */
-  --hover-2: #ececec;      /* control hover */
-  --inset: #e9e9e9;        /* selected/inset surface */
-
-  /* Accents (light values pass WCAG AA for their usage) */
-  --accent: #557611;      /* lime, fitted to AA on white AND on its own 10% tint (accent-soft, lead tiles) */
+  --ink: #1a1a1a;        
+  --ink-2: #525252;      
+  --ink-3: #666666;      
+  --ink-title: color-mix(in srgb, var(--ink) 45%, var(--ink-2)); 
+  --line: #dcdcdc;         
+  --line-strong: #cfcfcf;  
+  --line-control: color-mix(in srgb, var(--ink-3) 80%, var(--surface)); 
+  --hover: #f2f2f2;        
+  --hover-2: #ececec;      
+  --inset: #e9e9e9;        
+  --accent: #557611;      
   --orange: #a34a08;
   --green: #126c33;
   --red: #b91c1c;
-
-  /* Backgrounds */
-  --canvas: #ffffff;       /* page background — clean white */
-  --surface: #ffffff;      /* card surface */
-  --field: #f5f5f5;        /* input/disabled control background */
-  --sidebar: #fafafa;      /* app rail background — whisper grey, one step off canvas */
-  --scrim: rgba(20, 19, 18, 0.35); /* modal backdrop */
-
-  /* Accent tints */
+  --canvas: #ffffff;       
+  --surface: #ffffff;      
+  --field: #f5f5f5;        
+  --sidebar: #fafafa;      
+  --scrim: rgba(20, 19, 18, 0.35); 
   --green-tint: #eef9f2;
   --red-tint: #fdecec;
-  --accent-tint: color-mix(in srgb, var(--accent) 10%, var(--surface)); /* palette-aware */
+  --accent-tint: color-mix(in srgb, var(--accent) 10%, var(--surface)); 
   --orange-tint: color-mix(in srgb, var(--orange) 12%, var(--surface));
-
-  /* Categorical chart ramp — for telling series apart, NOT for meaning.
-     Never use --green/--red here: those signal success and danger, and a
-     chart that colours its second series green implies something it doesn't.
-     chart-1 is the accent, so the primary series follows the brand and the
-     accent picker. 2-5 are fixed hues that hold up in every palette.
-     All verified >= 3:1 (non-text UI) against the lightest surface of any
-     palette. Hue is the only thing separating them, so never rely on colour
-     alone — charts must also label their series. */
   --chart-1: var(--accent);
-  --chart-2: #0f857b;   /* teal   */
-  --chart-3: #7c5ce8;   /* violet */
-  --chart-4: #b06f0a;   /* amber  */
-  --chart-5: #cf3f7b;   /* pink   */
-  /* Track/rest colour behind bars, rings and gridlines */
+  --chart-2: #0f857b;   
+  --chart-3: #7c5ce8;   
+  --chart-4: #b06f0a;   
+  --chart-5: #cf3f7b;   
   --chart-track: color-mix(in srgb, var(--ink) 14%, var(--surface));
-
-  /* Status base hues — pills/dots derive bg+text via color-mix,
-     same verified formula as .records-tag (50% into ink ≥ 4.5:1) */
   --status-todo: oklch(0.75 0.14 60);
   --status-progress: oklch(0.68 0.11 215);
   --status-done: oklch(0.66 0.14 160);
-
-  /* Tooltip / overlay surfaces */
   --tooltip-bg: #1f1f1f;
   --tooltip-fg: #f2f1ef;
   --tooltip-muted: #9a9a9a;
-
-  /* Radii */
-  --radius-sm: 6px;       /* rows, small buttons */
-  --radius-chip: 7px;     /* inline chips and pills */
-  --radius-control: 8px;  /* controls, inputs */
-  --radius-md: 10px;      /* inset panels, media cards */
-  --radius-card: 14px;    /* cards */
-  --radius-capsule: 22px; /* collapsed capsule rows */
-  --radius-avatar: var(--radius-control); /* people follow the control radius: square on sharp, a capsule on pill */
-
-  /* Shadows */
+  --radius-sm: 6px;       
+  --radius-chip: 7px;     
+  --radius-control: 8px;  
+  --radius-md: 10px;      
+  --radius-card: 14px;    
+  --radius-capsule: 22px; 
+  --radius-avatar: var(--radius-control); 
   --shadow-btn: 0 0 0 0 transparent;
   --shadow-card: 0 0 0 1px var(--line-soft);
   --shadow-overlay: 0 0 0 1px var(--line-strong);
   --shadow-field: none;
-
-  /* Motion */
-  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1); /* the house easing */
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1); 
   --duration-fast: 150ms;
   --duration-base: 300ms;
   --duration-slow: 500ms;
 }
-
-/* ── Dark theme ────────────────────────────────────────── */
-/* Light is the default everywhere.
-   Dark is opt-in only: the app sets <html data-theme="dark">. */
 :root[data-theme="dark"] {
   --ink: #f0efec;
   --scrim: rgba(0, 0, 0, 0.55);
@@ -142,7 +92,7 @@
   --hover: #232322;
   --hover-2: #292928;
   --inset: #232322;
-  --accent: #a5e12a;      /* lime — the dark-mode brand accent */
+  --accent: #a5e12a;      
   --orange: #e08514;
   --green: #22c55e;
   --red: #f87171;
@@ -152,16 +102,10 @@
   --sidebar: #181817;
   --green-tint: #16281c;
   --red-tint: #2e1a19;
-
-  /* Chart ramp, dark. Built from the accent's own properties — saturation 75%,
-     lightness 52% — with hues spread around the wheel and kept >= 40° from
-     --green and --red, so the dashboard reads as one family and no series
-     looks like success or danger. Verified >= 3:1 on the darkest surface of
-     any palette. chart-1 keeps following the accent. */
-  --chart-2: #29a3e0;   /* azure   — hue 200 */
-  --chart-3: #9d3be3;   /* violet  — hue 275, lifted to clear 3:1 */
-  --chart-4: #e0a329;   /* amber   — hue 40  */
-  --chart-5: #e02985;   /* magenta — hue 330 */
+  --chart-2: #29a3e0;   
+  --chart-3: #9d3be3;   
+  --chart-4: #e0a329;   
+  --chart-5: #e02985;   
   --tooltip-bg: #2c2c2b;
   --tooltip-muted: #9c9a95;
   --shadow-btn: 0 0 0 0 transparent;
@@ -169,11 +113,6 @@
   --shadow-overlay: 0 0 0 1px var(--line-strong);
   --shadow-field: none;
 }
-
-/* ── Global radius scale ───────────────────────────────── */
-/* One knob for the whole system's corner language. Explicit token
-   overrides per level rather than a calc() multiplier, so every value
-   stays a real number you can read — the same mechanism palettes use. */
 :root[data-radius="sharp"] {
   --radius-sm: 0px; --radius-chip: 0px; --radius-control: 0px;
   --radius-md: 0px; --radius-card: 0px; --radius-capsule: 0px;
@@ -186,48 +125,15 @@
   --radius-sm: 10px; --radius-chip: 999px; --radius-control: 999px;
   --radius-md: 14px; --radius-card: 20px; --radius-capsule: 999px; --radius-avatar: 999px;
 }
-
-/* Controls alone: buttons, inputs, chips become capsules while cards,
-   panels and menus keep the scale; formic.config.json's `controls`. A pixel
-   scale folds this into its own [data-radius="custom"] block instead. */
 :root[data-controls="pill"]:not([data-radius="custom"]) { --radius-control: 999px; --radius-chip: 999px; --radius-avatar: 999px; }
-
-/* ── Global size (density) scale ───────────────────────── */
-/* Tailwind v4 derives every spacing and sizing utility from --spacing
-   (0.25rem at root), so overriding that one value rescales all control
-   heights, padding and gaps together — which is why rule 11 still holds
-   at any density: a md button and a md input scale by the same factor.
-
-   Type is deliberately NOT scaled: the ramp is fixed px by rule 2, so
-   density changes without text becoming unreadable.
-
-   The scale only goes UP on purpose. The xs control is exactly 24px,
-   which is rule 15's touch-target floor, so any "compact" level would
-   put the whole system in violation of its own rule. */
-/* --density is the same step as a plain factor, for the few sizes given in
-   pixels (a chart's height). The rails keep their width: a wider rail would
-   take the room the page is meant to gain. */
 :root { --density: 1; --rail-width: 15rem; --rail-width-project: 16rem; }
 :root[data-size="comfortable"] { --spacing: 0.28rem; --density: 1.12; }
 :root[data-size="spacious"] { --spacing: 0.3125rem; --density: 1.25; }
-
-/* Sidebar lines: every line a rail draws (its edge, header, user row, dividers,
- * sub-menu guides) and the TopBar's line that continues it. Off, the fill alone
- * tells the rail from the page. formic.config.json's `sidebarLines` sets the attribute. */
 :root { --sidebar-line: var(--line); }
 :root[data-sidebar-lines="off"] { --sidebar-line: transparent; }
-
-/* Content layout: full (the default) runs edge to edge; compact keeps a
- * page's content to a readable column, medium a wider one. Wrap page content in .page-content;
- * rails and headers stay outside it. formic.config.json's `layout`
- * sets the attribute. */
 :root { --content-max: none; }
 :root[data-layout="compact"] { --content-max: 64rem; }
 :root[data-layout="medium"] { --content-max: 80rem; }
-
-/* Type size: the whole ramp one or two steps up, still integer pixels.
- * base is 14px; lg reads at 15, xl at 16. Controls do not move (rule 11);
- * only the letters grow. formic.config.json's `type` sets the attribute. */
 :root[data-type="lg"] {
   --text-caption: 14px; --text-body: 15px;
   --text-lead: 17px; --text-title: 19px; --text-heading: 22px; --text-display: 26px; --text-display-lg: 34px; --text-display-xl: 52px;
@@ -237,28 +143,13 @@
   --text-lead: 18px; --text-title: 20px; --text-heading: 23px; --text-display: 28px; --text-display-lg: 36px; --text-display-xl: 56px;
 }
 .page-content { width: 100%; max-width: var(--content-max); margin-inline: auto; }
-
-/* ── Base ──────────────────────────────────────────────── */
 body { font-family: var(--font-sans); background: var(--canvas); color: var(--ink); }
-
-/* Keyboard focus: one block, copied whole or not at all (qa_check.py
-   compares every copy). The ring is for controls: buttons, links, tabs. It
-   follows the element's own corners and sets no radius of its own.
-   The nested line is part of the rule, not an extra:
-   - text entry (input, textarea, contenteditable) sits in a field box that
-     shows focus itself (.primitive-field, or a focus-within change on the
-     wrapper), so a ring around the inner text would be a second one;
-   - tabindex="-1" is focused by script for screen-reader position (page
-     headings, the active step); Tab never reaches it, so a ring is noise. */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   &:is(input, textarea, [contenteditable="true"], [tabindex="-1"]) { outline: none; }
 }
-a:focus-visible { border-radius: var(--radius-sm); } /* text links have no corners of their own */
-
-/* Browser autofill paints its own pale yellow or blue over a field; that
-   breaks dark mode and every palette. Repaint it with the field's tokens. */
+a:focus-visible { border-radius: var(--radius-sm); } 
 input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, textarea:-webkit-autofill, select:-webkit-autofill {
   -webkit-box-shadow: 0 0 0 1000px var(--surface) inset;
   -webkit-text-fill-color: var(--ink);
@@ -266,13 +157,10 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
   transition: background-color 9999s ease-out;
 }
 input:autofill, textarea:autofill, select:autofill { box-shadow: 0 0 0 1000px var(--surface) inset; }
-
-/* ── Primitive utility classes used by components ──────── */
 .primitive-card-pad { padding: 14px; }
 .primitive-card-footer { padding: 10px 14px; border-top: 1px solid var(--line); }
 .primitive-card-bar { padding: 8px 12px; }
 .primitive-table-cell { padding: 8px 12px; }
-/* Status pills — theme-adaptive like .records-tag */
 .status-pill-todo { --status-base: var(--status-todo); }
 .status-pill-progress { --status-base: var(--status-progress); }
 .status-pill-done { --status-base: var(--status-done); }
@@ -284,32 +172,13 @@ input:autofill, textarea:autofill, select:autofill { box-shadow: 0 0 0 1000px va
   display: flex; align-items: center; justify-content: center;
   width: 24px; height: 24px; border-radius: 6px;
 }
-/* Optical control finish — progressive enhancements with safe
-   fallbacks. text-box trims the line box to cap height / baseline so
-   flex centering centers the visible letters, not the font's em box.
-   corner-shape smooths radii
-   into squircles — Figma-style corner smoothing. Browsers without
-   support simply render the plain box. */
 .optical-text { text-box: trim-both cap alphabetic; }
-/* Urbanist's measured metrics are symmetric (500/2000em above caps,
-   500 below baseline) — box-centered text is already optically centered,
-   so no fallback nudge is needed where text-box is unsupported. */
 .corner-smooth { corner-shape: squircle; }
-/* Concentric corners: a corner inside another shares its centre, so the gap
-   stays even all the way round.
-     inner = outer radius - border - padding (a shadow ring sits outside the
-     box, so only a real border counts)
-   never below half the outer radius; from 1.25x to 2x the outer radius apart
-   it eases back to the element's own radius, and is fully back at 2x. Set on the inner element:
-     --nest-r    the container's radius token   (default --radius-md)
-     --nest-p    border + padding between them  (default 1 spacing step, 4px)
-     --nest-own  the element's own radius       (default --radius-control)
-   Calculated from tokens, so every radius and size setting keeps it true. */
 @property --nest-r { syntax: "*"; inherits: false; }
 @property --nest-p { syntax: "*"; inherits: false; }
 @property --nest-own { syntax: "*"; inherits: false; }
 .nested-corner {
-  corner-shape: round; /* the shape of the cards and panels around it */
+  corner-shape: round; 
   --nest-out: var(--nest-r, var(--radius-md));
   --nest-gap: var(--nest-p, var(--spacing));
   --nest-ease: max(0px, (var(--nest-gap) - 1.25 * var(--nest-out)) * 2 / 3, (var(--nest-gap) - 2 * var(--nest-out)) * 100);
@@ -317,19 +186,7 @@ input:autofill, textarea:autofill, select:autofill { box-shadow: 0 0 0 1000px va
     max(var(--nest-out) - var(--nest-gap), var(--nest-out) / 2)
     + clamp(-1 * var(--nest-ease), var(--nest-own, var(--radius-control)) - var(--nest-out) / 2, var(--nest-ease)));
 }
-/* inside a smooth field or button it takes that shape instead */
 :root:not([data-corners="round"]) :is(.primitive-field, .corner-smooth) .nested-corner { corner-shape: squircle; }
-/* The same rule for everything else, with nothing to remember: whatever sits
-   in a rounded-card (16px of padding), a rounded-md panel (12px) or a
-   rounded-capsule (14px) reads radius tokens already fitted to it, so buttons,
-   fields, avatars, insets and inner cards follow at every radius and size
-   setting. Capsules stay capsules. :where() keeps every rule here weightless:
-   the last one that matches wins, and a utility class still beats it.
-   corner-tight   the container has less padding: 6px in a card (a composer),
-                  4px in a panel (a list of rows)
-   corner-apart   the content sits 2x the radius away or more, or the
-                  container is the whole page: contents keep their own corners
-   shadow-overlay a floating layer starts fresh */
 :root {
   --own-radius-control: var(--radius-control);
   --own-radius-avatar: var(--radius-avatar);
@@ -355,10 +212,7 @@ input:autofill, textarea:autofill, select:autofill { box-shadow: 0 0 0 1000px va
 :where(.rounded-capsule) > :where(*) {
   --radius-control: calc(max(max(var(--own-radius-capsule) - var(--spacing) * 3.5, var(--own-radius-capsule) / 2) + clamp(-1 * max(0px, (var(--spacing) * 3.5 - 1.25 * var(--own-radius-capsule)) * 2 / 3, (var(--spacing) * 3.5 - 2 * var(--own-radius-capsule)) * 100), var(--own-radius-control) - var(--own-radius-capsule) / 2, max(0px, (var(--spacing) * 3.5 - 1.25 * var(--own-radius-capsule)) * 2 / 3, (var(--spacing) * 3.5 - 2 * var(--own-radius-capsule)) * 100)), (var(--own-radius-control) - 100px) * 100));
 }
-/* this close, the two corners read as a pair, so a control takes the plain arc
-   of the container too: a squircle in an arc leaves the gap uneven */
 .corner-tight .corner-smooth, .corner-tight .primitive-field { corner-shape: round; }
-/* a card in a card: the token, not the property, so per-corner classes hold */
 :where(.rounded-card:not(.corner-apart) .rounded-card) {
   --radius-card: calc(max(var(--own-radius-card) - var(--spacing) * 4, var(--own-radius-card) / 2) + clamp(-1 * max(0px, (var(--spacing) * 4 - 1.25 * var(--own-radius-card)) * 2 / 3, (var(--spacing) * 4 - 2 * var(--own-radius-card)) * 100), var(--own-radius-card) - var(--own-radius-card) / 2, max(0px, (var(--spacing) * 4 - 1.25 * var(--own-radius-card)) * 2 / 3, (var(--spacing) * 4 - 2 * var(--own-radius-card)) * 100)));
 }
@@ -368,16 +222,8 @@ input:autofill, textarea:autofill, select:autofill { box-shadow: 0 0 0 1000px va
   --radius-md: var(--own-radius-md);
   --radius-card: var(--own-radius-card);
 }
-/* end concentric corners */
-/* Corner shape: smooth (squircle, the default) or round (a plain arc),
- * chosen once for the whole app by formic.config.json's `corners`. */
 :root[data-corners="round"] .corner-smooth, :root[data-corners="round"] .primitive-field { corner-shape: round; }
-/* the tooltip surface is dark in both themes, so anything inside that reads
-   the ink ramp (text-ink, text-ink-2, text-ink-3, border-ink-3) is re-pointed
-   at the tooltip's own foreground and muted tokens */
 .primitive-tooltip { --ink: var(--tooltip-fg); --ink-2: var(--tooltip-fg); --ink-3: var(--tooltip-muted); }
-/* Field wrapper focus: the wrapper (not the inner input) carries the
-   ring. Plain CSS so no utility-ordering can swallow it. */
 .primitive-field {
   box-shadow: var(--shadow-field);
   transition: border-color 150ms;
@@ -390,9 +236,6 @@ input:autofill, textarea:autofill, select:autofill { box-shadow: 0 0 0 1000px va
 .primitive-field[data-invalid="true"]:focus-within {
   border-color: var(--red);
 }
-/* Slider — a native range input drawn with tokens. The input is
-   24px tall (touch target); the 6px track renders via the vendor
-   track pseudo-elements. Fill percent arrives as --slider-fill. */
 .primitive-slider {
   appearance: none;
   height: 24px;
@@ -427,22 +270,15 @@ input:autofill, textarea:autofill, select:autofill { box-shadow: 0 0 0 1000px va
   background: var(--surface);
   box-shadow: 0 0 0 1.5px var(--line-control), var(--shadow-btn);
 }
-/* ranges are not text inputs — they keep the shared focus ring */
 input[type="range"].primitive-slider:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-/* RangeSlider: two native ranges on one drawn track. The inputs lose
-   their own track and take no pointer events; only the thumbs do, so
-   either thumb is grabbable wherever it sits. */
 .primitive-slider.is-layered { pointer-events: none; }
 .primitive-slider.is-layered::-webkit-slider-runnable-track { background: transparent; box-shadow: none; }
 .primitive-slider.is-layered::-moz-range-track { background: transparent; box-shadow: none; }
 .primitive-slider.is-layered::-webkit-slider-thumb { pointer-events: auto; }
 .primitive-slider.is-layered::-moz-range-thumb { pointer-events: auto; }
-/* Colour-picker hue strip — the same thumb as .primitive-slider, on a
-   taller track whose background is the spectrum (set inline: it is the
-   control's data, not styling). Native range, so keyboard is free. */
 .color-picker-hue { appearance: none; width: 100%; height: 12px; border-radius: 999px; box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
 .color-picker-hue::-webkit-slider-runnable-track { height: 12px; border-radius: 999px; background: transparent; }
 .color-picker-hue::-webkit-slider-thumb {
@@ -455,16 +291,6 @@ input[type="range"].primitive-slider:focus-visible {
   background: var(--surface); box-shadow: 0 0 0 1.5px var(--line-control), var(--shadow-btn);
 }
 input[type="range"].color-picker-hue:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* Soft surfaces: a container, a field and a quiet button are told apart by
-   fill, not by a line. A container with no fill of its own draws a very light
-   one (--line-soft) instead. Nothing to remember: bg-surface with shadow-card
-   or shadow-hairline is a filled container, bg-surface with shadow-btn a quiet
-   button, .primitive-field or .field-fill a field; bg-canvas, or no
-   background at all, is an unfilled container. Inside a filled card, fields
-   and buttons step the other way so they stay visible; a card in a card and a
-   floating layer start again from the plain surface. A field shows its line
-   only when focused or invalid. :where() keeps every rule weightless: the last
-   one that matches wins. */
 :root {
   --own-surface: var(--surface);
   --own-field: var(--field);
@@ -500,10 +326,7 @@ input[type="range"].color-picker-hue:focus-visible { outline: 2px solid var(--ac
 }
 .shadow-hairline { box-shadow: 0 0 0 1px var(--line-soft); }
 :is(.shadow-card, .shadow-hairline):is([class^="bg-"], [class*=" bg-"]):not(.bg-canvas) { box-shadow: none; }
-.shadow-card.shadow-none { background: transparent; } /* a card asked to blend into the one around it */
-/* what a container sets for itself and for the buttons (--btn) and fields
-   (--box) in it: a card, a card in a card, one more; then the same inside a
-   floating layer or an unfilled container, which start again */
+.shadow-card.shadow-none { background: transparent; } 
 :where(:is(.shadow-card:not(.shadow-none), .shadow-hairline).bg-surface) { --surface: var(--fill-card); --field: var(--fill-hover); --inset: var(--fill-inset); --hover: var(--fill-hover); --hover-2: var(--fill-hover-2); --btn: var(--fill-btn-in); --btn-hover: var(--fill-btn-in-hover); --box: var(--canvas); --box-hover: var(--own-hover); }
 :where(:is(.shadow-card:not(.shadow-none), .shadow-hairline).bg-surface :is(.shadow-card:not(.shadow-none), .shadow-hairline).bg-surface) { --surface: var(--own-surface); --field: var(--own-field); --inset: var(--own-inset); --hover: var(--own-hover); --hover-2: var(--own-hover-2); --btn: var(--fill-btn); --btn-hover: var(--fill-btn-hover); --box: var(--fill-field); --box-hover: var(--fill-hover-2); }
 :where(:is(.shadow-card:not(.shadow-none), .shadow-hairline).bg-surface :is(.shadow-card:not(.shadow-none), .shadow-hairline).bg-surface :is(.shadow-card:not(.shadow-none), .shadow-hairline).bg-surface, :is(.shadow-overlay, .bg-canvas:is(.shadow-card, .shadow-hairline)) :is(.shadow-card:not(.shadow-none), .shadow-hairline).bg-surface) { --surface: var(--fill-card); --field: var(--fill-hover); --inset: var(--fill-inset); --hover: var(--fill-hover); --hover-2: var(--fill-hover-2); --btn: var(--fill-btn-in); --btn-hover: var(--fill-btn-in-hover); --box: var(--canvas); --box-hover: var(--own-hover); }
@@ -511,7 +334,6 @@ input[type="range"].color-picker-hue:focus-visible { outline: 2px solid var(--ac
 :where(:is(.shadow-overlay, .bg-canvas:is(.shadow-card, .shadow-hairline)) :is(.shadow-card:not(.shadow-none), .shadow-hairline).bg-surface :is(.shadow-overlay, .bg-canvas:is(.shadow-card, .shadow-hairline)) :is(.shadow-card:not(.shadow-none), .shadow-hairline).bg-surface) { --surface: var(--fill-card); --field: var(--fill-hover); --inset: var(--fill-inset); --hover: var(--fill-hover); --hover-2: var(--fill-hover-2); --btn: var(--fill-btn-in); --btn-hover: var(--fill-btn-in-hover); --box: var(--canvas); --box-hover: var(--own-hover); }
 :where(.shadow-btn) { --surface: var(--btn); --hover: var(--btn-hover); }
 :where(.primitive-field, .field-fill) { --surface: var(--box); --hover: var(--box-hover); --btn: var(--fill-btn-hover); --btn-hover: var(--line-strong); }
-/* end soft surfaces */
 @keyframes progress-slide {
   from { transform: translateX(-110%); }
   to { transform: translateX(440%); }
@@ -524,8 +346,6 @@ input[type="range"].color-picker-hue:focus-visible { outline: 2px solid var(--ac
   from { transform: translateX(-100%); }
   to { transform: translateX(0); }
 }
-/* with reduced motion the sweep freezes — a full quiet bar reads
-   better than one parked at 30% (which looks stalled) */
 @media (prefers-reduced-motion: reduce) {
   .progress-indeterminate-bar { width: 100% !important; }
 }
@@ -539,61 +359,38 @@ input[type="range"].color-picker-hue:focus-visible { outline: 2px solid var(--ac
 }
 a:hover .animated-underline,
 .animated-underline:hover { background-size: 100% 1px; }
-
-/* ── Keyframes used by components ──────────────────────── */
-
-/* LoadingState: pixel-grid cell pulse */
 @keyframes pixel-on {
   0%, 100% { opacity: 0.15; }
   40%      { opacity: 1; }
 }
-
-/* LoadingState: shimmering label sweep */
 @keyframes shimmer-text {
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
-
-/* Shared: card/overlay entrance */
-/* One-shot left→right reveal for sparklines: clips the whole svg, so it
-   works with non-scaling strokes where a dash draw-in does not. */
 @keyframes reveal-x { from { clip-path: inset(-4px 100% -4px -4px); } to { clip-path: inset(-4px); } }
 @keyframes pop-in {
   0%   { opacity: 0; transform: scale(0.95); }
   100% { opacity: 1; transform: scale(1); }
 }
-
-/* Shared: simple fade */
 @keyframes fade-in {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-
-/* Shared: fade + rise entrance for list rows */
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(4px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-
-/* Shared: spinner rotation */
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-
-/* StreamingText: words resolve out of blur */
 @keyframes stream-in {
   from { opacity: 0; filter: blur(4px); }
   to   { opacity: 1; filter: blur(0); }
 }
-
-/* Dictation bars */
 @keyframes eq-bounce {
   0%, 100% { transform: scaleY(0.4); }
   50%      { transform: scaleY(1); }
 }
-
-/* One-shot celebratory rainbow sweep (decorative — colors are
-   deliberately outside the theme palette, like demo brand marks) */
 @keyframes rainbow-sweep {
   0%   { transform: translateX(-70%); opacity: 0; }
   12%  { opacity: 0.9; }
@@ -607,8 +404,6 @@ a:hover .animated-underline,
   filter: blur(10px) saturate(1.2);
   animation: rainbow-sweep 650ms var(--ease-out-quint) both;
 }
-
-/* ── Reduced motion ────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;
@@ -617,25 +412,8 @@ a:hover .animated-underline,
   }
 }
 
-/* ─────────────────────────────────────────────────────────
- * TAILWIND v4 THEME BRIDGE
- *
- * Generates the utility classes the components use
- * (text-ink, bg-hover, rounded-control, shadow-card,
- * text-body, ease-out-quint, …) from the runtime tokens.
- *
- * In a Tailwind v4 project, import in this order:
- *   @import "./fonts.css";        (first — a later @import is dropped)
- *   @import "tailwindcss";
- *   @import "./tokens.css";
- *   @import "./themes.css";      (optional, for the 5 palettes)
- *   @import "./tailwind-theme.css";
- *
- * `inline` makes utilities reference var(--token) directly,
- * so light/dark and all palettes keep working at runtime.
- * ───────────────────────────────────────────────────────── */
+
 @theme inline {
-  /* Colors */
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-title: var(--ink-title);
@@ -666,8 +444,6 @@ a:hover .animated-underline,
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --color-chart-track: var(--chart-track);
-
-  /* Typography */
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --text-lead: var(--text-lead);
@@ -682,8 +458,6 @@ a:hover .animated-underline,
   --text-display: var(--text-display);
   --text-display-lg: var(--text-display-lg);
   --text-display-xl: var(--text-display-xl);
-
-  /* Radii */
   --radius-sm: var(--radius-sm);
   --radius-chip: var(--radius-chip);
   --radius-control: var(--radius-control);
@@ -691,14 +465,10 @@ a:hover .animated-underline,
   --radius-card: var(--radius-card);
   --radius-capsule: var(--radius-capsule);
   --radius-avatar: var(--radius-avatar);
-
-  /* Shadows */
   --shadow-btn: var(--shadow-btn);
   --shadow-card: var(--shadow-card);
   --shadow-overlay: var(--shadow-overlay);
   --shadow-field: var(--shadow-field);
-
-  /* Motion */
   --ease-out-quint: var(--ease-out-quint);
 }
 

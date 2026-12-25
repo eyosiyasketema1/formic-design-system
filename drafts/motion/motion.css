@@ -39,11 +39,16 @@ html[data-morph] { view-transition-name: none; }  /* the page stays live; only t
 ::view-transition { pointer-events: none; }
 ::view-transition-group(motion-piece) {
   overflow: clip;
+  background: var(--fill-card);
   border-radius: var(--radius-card);
   animation-duration: var(--duration-slow);
   animation-timing-function: var(--ease-move);
 }
 ::view-transition-image-pair(motion-piece) { overflow: clip; border-radius: inherit; }
+/* what sits below makes room at the same pace */
+::view-transition-group(motion-follow) { animation-duration: var(--duration-slow); animation-timing-function: var(--ease-move); }
+::view-transition-old(motion-follow) { display: none; }
+::view-transition-new(motion-follow) { animation: none; }
 /* text is never stretched: both pictures keep their size and the box uncovers them */
 ::view-transition-old(motion-piece),
 ::view-transition-new(motion-piece) {
@@ -68,7 +73,7 @@ html[data-morph="zoom-out"]::view-transition-old(motion-piece) { animation-name:
 html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name: motion-zoom-far; }
 
 /* ── Landing page ──────────────────────────────────────── */
-@keyframes motion-line-up { from { transform: translateY(110%); } }
+@keyframes motion-line-up { from { transform: translateY(120%); } }
 @keyframes motion-uncover { from { clip-path: inset(0 0 100% 0 round var(--radius-card)); } to { clip-path: inset(0 round var(--radius-card)); } }
 @keyframes motion-parallax { from { transform: translateY(calc(var(--depth, 1) * 40px)); } to { transform: translateY(calc(var(--depth, 1) * -40px)); } }
 @keyframes motion-tilt { from { transform: perspective(1000px) rotateX(12deg) scale(0.94); } to { transform: perspective(1000px) rotateX(0deg) scale(1); } }
@@ -88,7 +93,7 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
    no scroll timelines shows everything in its final place. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .motion-reveal, .motion-uncover, .motion-parallax, .motion-tilt, .motion-zoom { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); }
+    .motion-reveal, .motion-uncover, .motion-parallax, .motion-tilt, .motion-zoom { animation-duration: 1ms; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); } /* the scroll sets the pace; some browsers skip a zero duration */
     .motion-reveal { --shift: 32px; animation-name: motion-enter; animation-range: entry 0% entry 80%; }
     .motion-uncover { animation-name: motion-uncover; animation-range: entry 20% cover 45%; }
     .motion-parallax { animation-name: motion-parallax; animation-range: cover; }

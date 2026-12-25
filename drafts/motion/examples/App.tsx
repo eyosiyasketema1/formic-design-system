@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { createRoot } from "react-dom/client";
 import Button from "../../../components/Button";
 import { BarChart, LineChart } from "../../../components/charts";
@@ -33,9 +33,11 @@ function SwapButton({ mode, idle, done, icon }: { mode: Mode; idle: string; done
   }, [on]);
   return (
     <Button variant="secondary" className="w-32" onClick={() => setOn(true)}>
-      <span key={String(on)} aria-live="polite" className={`inline-flex items-center gap-2 ${mode === "draft" ? "motion-swap" : ""}`}>
-        <Icon name={on ? "check" : icon} size={16} />
-        {on ? done : idle}
+      <span aria-live="polite">
+        <span key={String(on)} className={`inline-flex items-center gap-2 ${mode === "draft" ? "motion-swap" : ""}`}>
+          <Icon name={on ? "check" : icon} size={16} />
+          {on ? done : idle}
+        </span>
       </span>
     </Button>
   );
@@ -80,28 +82,30 @@ const BY_MONTH = [38, 42, 40, 51, 49, 58, 63, 72];
 const WEEKS = ["Week 1", "Week 2", "Week 3", "Week 4"];
 const weeksOf = (i: number) => [0.18, 0.31, 0.22, 0.29].map((share, w) => Math.round(BY_MONTH[i] * (share + ((i + w) % 3) * 0.01)));
 
-function Metrics({ mode }: { mode: Mode }) {
+function Metrics({ mode, below }: { mode: Mode; below: RefObject<HTMLDivElement | null> }) {
+  const arrived = useRef(false);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const detail = useRef<HTMLDivElement>(null);
   const cards = useRef(new Map<string, HTMLButtonElement>());
   const morph = useMorph();
   const metric = METRICS.find((m) => m.key === openKey);
   const go = async (from: HTMLElement | null, to: () => HTMLElement | null, key: string | null) => {
-    if (mode === "draft") await morph({ from, to, update: () => setOpenKey(key) });
+    if (mode === "draft") await morph({ from, to, update: () => setOpenKey(key), follow: below.current });
     else setOpenKey(key);
   };
   const open = async (key: string) => {
+    arrived.current = true; /* cards arrive once, not each time the detail closes */
     await go(cards.current.get(key) ?? null, () => detail.current, key);
-    requestAnimationFrame(() => detail.current?.querySelector("button")?.focus());
+    requestAnimationFrame(() => detail.current?.querySelector("button")?.focus({ preventScroll: true }));
   };
   const close = async () => {
     const key = openKey;
     if (!key) return;
     await go(detail.current, () => cards.current.get(key) ?? null, null);
-    requestAnimationFrame(() => cards.current.get(key)?.focus());
+    requestAnimationFrame(() => cards.current.get(key)?.focus({ preventScroll: true }));
   };
   return (
-    <div className="grid min-h-80 content-start">
+    <div className="grid">
       {metric ? (
         <div ref={detail} onKeyDown={(e) => { if (e.key === "Escape") void close(); }}>
           <Panel
@@ -128,7 +132,7 @@ function Metrics({ mode }: { mode: Mode }) {
               aria-label={`Open ${m.label}`}
               onClick={() => void open(m.key)}
               style={step(i)}
-              className={`block h-full min-w-0 rounded-card text-left transition-transform duration-150 active:scale-[0.98] ${mode === "draft" ? "motion-enter" : ""}`}
+              className={`block h-full min-w-0 rounded-card text-left transition-transform duration-150 active:scale-[0.98] ${mode === "draft" && !arrived.current ? "motion-enter" : ""}`}
             >
               <StatCard className="h-full" label={m.label} display={m.display} delta={m.delta} deltaTone={m.down ? "down" : "up"} trend={m.trend} trendAnimate={false} />
             </button>
@@ -160,12 +164,12 @@ function ZoomChart({ mode, className, style }: { mode: Mode; className?: string;
     const r = bar.getBoundingClientRect();
     last.current = { index, x: (r.left + r.width / 2 - box.left) / box.width };
     await go(index, last.current.x);
-    requestAnimationFrame(() => document.getElementById("zoom-back")?.focus());
+    requestAnimationFrame(() => document.getElementById("zoom-back")?.focus({ preventScroll: true }));
   };
   const zoomOut = async () => {
     if (month === null) return;
     await go(null, last.current.x);
-    requestAnimationFrame(() => plot.current?.querySelectorAll("button")[last.current.index]?.focus());
+    requestAnimationFrame(() => plot.current?.querySelectorAll("button")[last.current.index]?.focus({ preventScroll: true }));
   };
   return (
     <div className={className} style={style} onKeyDown={(e) => { if (e.key === "Escape") void zoomOut(); }}>
@@ -187,6 +191,7 @@ function ZoomChart({ mode, className, style }: { mode: Mode; className?: string;
 function Dashboard({ mode }: { mode: Mode }) {
   const [visit, setVisit] = useState(0);
   const [drawer, setDrawer] = useState(false);
+  const below = useRef<HTMLDivElement>(null);
   const Drawer = mode === "draft" ? DraftDrawer : TodayDrawer;
   const enter = mode === "draft" ? "motion-enter" : "";
   return (
@@ -196,8 +201,8 @@ function Dashboard({ mode }: { mode: Mode }) {
         <Button size="sm" variant="secondary" icon="retry" onClick={() => setVisit((v) => v + 1)}>Replay arrival</Button>
       </div>
       <div key={`${mode}-${visit}`} className="flex flex-col gap-6">
-        <Metrics mode={mode} />
-        <div className="grid gap-6 md:grid-cols-3">
+        <Metrics mode={mode} below={below} />
+        <div ref={below} className="grid gap-6 md:grid-cols-3">
           <ZoomChart mode={mode} className={`md:col-span-2 ${enter}`} style={step(4)} />
           <div className={enter} style={step(5)}>
             <Panel title="Needs you" caption="Two invoices are past due">

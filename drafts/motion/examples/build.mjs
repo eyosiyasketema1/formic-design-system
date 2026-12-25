@@ -68,7 +68,8 @@ const imported = [...used.icons];
 shim("icons", `const h = window.React.createElement;\nconst P = ${JSON.stringify(glyphs)};\nconst icon = (name) => ({ size = 16, weight = "regular", ...rest }) => {\n  const set = P[name] ?? ["", ""];\n  const d = weight === "fill" ? (set[2] ?? set[1]) : weight === "bold" ? set[1] : set[0];\n  return h("svg", { width: size, height: size, viewBox: "0 0 256 256", fill: "currentColor", ...rest }, h("path", { d }));\n};\n${imported.map((n) => `export const ${n} = icon("${n}");`).join("\n")}\n`);
 
 /* ── the page ── */
-const css = (f) => readFileSync(join(root, f), "utf8");
+/* comments go: the browser build looks for the word @import, and the theme file names it in one */
+const css = (f) => readFileSync(join(root, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*\n+/g, "\n");
 writeFileSync(join(out, "motion.css"), readFileSync(join(here, "../motion.css"), "utf8"));
 const scripts = [...preview.matchAll(/<script src="https:\/\/(?:cdnjs[^"]*react[^"]*|cdn\.jsdelivr[^"]*tailwind[^"]*)"[^>]*><\/script>/g)].map((m) => m[0]);
 if (scripts.length !== 3) throw new Error("expected React, ReactDOM and Tailwind in preview.html");
@@ -86,6 +87,7 @@ writeFileSync(join(out, "index.html"), `<!DOCTYPE html>
 <link rel="stylesheet" href="./motion.css" />
 ${scripts.join("\n")}
 <style type="text/tailwindcss">
+@import "tailwindcss";
 ${css("styles/tokens.css")}
 ${css("styles/tailwind-theme.css")}
 body { background: var(--canvas); color: var(--ink); font-family: var(--font-sans); }
