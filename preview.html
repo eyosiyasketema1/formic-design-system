@@ -15685,8 +15685,8 @@ function Funnel({
 function Page_dayplan() {
   return (
     <>
-      <GalleryCard label="A studio day" full><DayPlan now={13.5} onPick={() => {}} /></GalleryCard>
-      <GalleryCard label="24-hour clock" full><DayPlan hour12={false} from={9} to={15} /></GalleryCard>
+      <GalleryCard label="A studio day" full><Panel title="Wednesday"><DayPlan now={13.5} onPick={() => {}} /></Panel></GalleryCard>
+      <GalleryCard label="24-hour clock" full><Panel title="Wednesday"><DayPlan hour12={false} from={9} to={15} /></Panel></GalleryCard>
     </>
   );
 }
@@ -19212,7 +19212,7 @@ const CZ_TOPICS = [
 ];
 const CZ_NAMES = {
   look: { classic: "Classic", bold: "Bold" },
-  mood: { spark: "One bright card", wash: "Tinted page", frame: "Dark menu", plain: "Only the charts" },
+  mood: { spark: "Bright card", wash: "Tinted page", frame: "Dark menu", plain: "Only the charts" },
   pattern: { stripes: "Stripes", dots: "Dots", lines: "Lines", tint: "Plain tint" },
   size: { default: "Default", comfortable: "Comfortable", spacious: "Spacious" },
   type: { base: "Default", lg: "Large", xl: "Extra large" },
@@ -19621,6 +19621,12 @@ function CzScreen({ cfg, mode, onMode, menu }) {
         </div>
         <div className="flex gap-2"><Button variant="secondary">Preview</Button>{actions}</div>
       </div>
+      {cfg.look === "bold" && (
+        <div className="grid grid-cols-1 gap-4 @min-[540px]:grid-cols-3">
+          <StatCard layout="figure" tone={cfg.mood === "plain" ? "plain" : "bright"} label="Hours" display="146" delta="+12%" caption="vs Nov" />
+          <Panel title="Hours by month" className="@min-[540px]:col-span-2"><BarChart key={String(cfg.motion)} height={150} shape="capsule" rest="stripes" highlight={5} callout="146h" labels={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]} series={[{ name: "Hours", values: [96, 118, 90, 124, 130, 146] }]} animate={cfg.motion} /></Panel>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-4 @min-[540px]:grid-cols-2">
         <Panel title="Details">
           <div className="flex flex-col gap-3">
@@ -19641,14 +19647,7 @@ function CzScreen({ cfg, mode, onMode, menu }) {
           </ul>
         </Panel>
       </div>
-      {cfg.look === "bold"
-        ? (
-          <div className="grid grid-cols-1 gap-4 @min-[540px]:grid-cols-3">
-            <StatCard layout="figure" tone={cfg.mood === "plain" ? "plain" : "bright"} label="Hours" display="146" delta="+12%" caption="vs Nov" />
-            <Panel title="Hours by month" className="@min-[540px]:col-span-2"><BarChart key={String(cfg.motion)} height={150} shape="capsule" rest="stripes" highlight={5} callout="146h" labels={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]} series={[{ name: "Hours", values: [96, 118, 90, 124, 130, 146] }]} animate={cfg.motion} /></Panel>
-          </div>
-        )
-        : <Panel title="Hours by month"><BarChart key={String(cfg.motion)} height={150} showValues={false} animate={cfg.motion} /></Panel>}
+      {cfg.look !== "bold" && <Panel title="Hours by month"><BarChart key={String(cfg.motion)} height={150} showValues={false} animate={cfg.motion} /></Panel>}
     </div>
   );
   const page = "min-w-0 flex-1 overflow-y-auto";

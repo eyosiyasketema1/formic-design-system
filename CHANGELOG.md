@@ -8,6 +8,7 @@ Formic is vendored, so a version is the state of `main` you copied. `src/formic/
 
 - **A new look, `look: "bold"`:** white cards on a soft grey page, one card painted in your colour, patterns for the quiet parts of a chart, large light figures and softer corners. `mood` says where the colour goes and `pattern` how the rest is drawn. An app that does not set it looks exactly as before.
 - **Dashboards that do not look alike.** `guides/variety.md` has an AI run `scripts/pick_look.py`, which picks the colour, font, menu, background, pattern and layout from the app's subject and name (20 subjects in `guides/looks.json`). An app keeps its look on every page.
+- The customizer has a Look topic: the look, where the colour goes and the pattern in charts, plus a top menu in Navigation. The gallery opens in the bold look, with a switch back to the classic one, and has five new pages.
 - `compose_check.py` counts the level of a first screen: four kinds of card or more, one painted card, no table.
 - Components: `TopNav` (`sidebar: "top"`), `DayPlan`, `Board`, `PickList`, `LevelTile`, `Funnel`, and `HeatGrid` in `charts`.
 - `Panel` has `tone` and `onOpen`; `Tabs` has `variant="pill"`.
