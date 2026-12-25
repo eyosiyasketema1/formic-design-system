@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Alignment check</title>
-<style>body{margin:12px;font:13px/1.5 system-ui}iframe{border:0;position:absolute;left:-9999px;top:0}</style></head>
+<style>body{margin:12px;font:13px/1.5 system-ui}</style></head>
 <body><h1>Measuring</h1><main></main><script>
 // Does the menu line up with the page? Opens the real gallery and customizer in every menu
 // option, measures, and lists what is off by more than 1px. Serve the repo and open this page.
-// align.html#phone measures at 390px, #desktop (the default) at 1440px.
+// 1440px wide; #phone measures the gallery at 390px, #topbar (or full, inset, edge, top) one option only.
 const phone = location.hash === "#phone", W = phone ? 390 : 1440;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (f) => { for (let i = 0; i < 150; i++) { try { const v = f(); if (v) return v; } catch {} await wait(100); } return null; };
 const shadow = document.querySelector("main").attachShadow({ mode: "closed" });
-shadow.innerHTML = "<style>table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:2px 8px;text-align:left}</style><table></table>";
+shadow.innerHTML = "<style>table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:2px 8px;text-align:left}iframe{border:0;position:absolute;left:-9999px;top:0}</style><table></table>";
 const table = shadow.querySelector("table");
 const row = (cells, tag = "td") => { const tr = table.insertRow(); for (const c of cells) { const el = document.createElement(tag); el.textContent = c; tr.append(el); } };
 let bad = 0;
@@ -62,7 +62,7 @@ async function open(src, ready) {
   const jobs = [];
   for (const side of ["full", "inset", "edge", "topbar", "top"]) for (const state of side === "top" ? ["expanded"] : ["expanded", "rail"]) for (const radius of ["default", "sharp", "full"]) for (const mood of radius === "default" ? ["spark", "wash", "frame", "plain"] : ["spark"]) jobs.push({ side, state, radius, mood });
   const one = async ({ side, state, radius, mood }) => {
-    const [f, el] = await open(`../../preview.html?look=bold&mood=${mood}&sidebar=${side}&sidebarState=${state}&radius=${radius}&edit=navigation#/customize`, (d) => { const s = d.querySelector('section[aria-label="Preview of your app"]'); const c = s && s.querySelector(".page-content .shadow-card"); return c && getComputedStyle(c).borderTopLeftRadius !== "0px" && d.fonts.status === "loaded" && s; });
+    const [f, el] = await open(`../../preview.html?look=bold&mood=${mood}&sidebar=${side}&sidebarState=${state}&radius=${radius}&edit=navigation#/customize`, (d) => { const s = d.querySelector('section[aria-label="Preview of your app"]'); return s && s.querySelector(".page-content .shadow-card") && getComputedStyle(s.querySelector(".page-content")).display === "flex" && d.fonts.status === "loaded" && s; });
     try { measure(el, `customizer ${side} ${state} ${radius} ${mood}`); } catch (e) { bad++; row([`customizer ${side} ${state} ${radius} ${mood}`, String(e)]); }
     f.remove();
   };
