@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Loading check</title>
+<style>body{margin:12px;font:14px/1.5 system-ui}iframe{width:1200px;height:640px;border:1px solid #ccc}</style></head>
+<body><h1>Loading</h1><main></main><script>
+// Does the gallery keep its styling however it arrives? Feeds preview.html to a frame in two
+// pieces with a pause between them, the way a browser reads a cached page, and says whether
+// the page came out styled. Serve the repo and open this page.
+// ?at=65536 is where it is cut, ?page= another preview.html to try, #/setup the page to open.
+const q = new URLSearchParams(location.search), at = Number(q.get("at") || 65536), page = q.get("page") || "../../preview.html";
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// #classes opens every page instead and lists the class names preview.css has no rule for: the
+// styles are made from the source, so a name put together while the page runs would be missing.
+async function classes() {
+  const css = await (await fetch("../../preview.css")).text(), known = new Set([...css.matchAll(/\.((?:\\.|[\w-])+)/g)].map((m) => m[1].replace(/\\(.)/g, "$1")));
+  const f = document.createElement("iframe"); f.src = "../../preview.html#/components"; document.querySelector("main").append(f);
+  const seen = new Set(), take = () => { for (const e of f.contentDocument.querySelectorAll("#root [class], body > [class]")) for (const c of e.classList) seen.add(c); };
+  const opened = async () => { for (let i = 0; i < 200 && !f.contentDocument.documentElement.classList.contains("tw-ready"); i++) await wait(100); await wait(700); take(); };
+  await wait(500); await opened();
+  const pages = [...new Set([...f.contentDocument.querySelectorAll('nav a[href^="#/"]')].map((e) => e.getAttribute("href")))].concat("#/setup", "#/about", "#/customize");
+  for (const h of pages) { f.contentWindow.location.hash = h; await wait(350); take(); }
+  for (const t of ["look", "accent", "background", "font", "corners", "spacing", "navigation", "width", "people", "theme"]) for (const look of ["bold", "classic"]) { f.src = `../../preview.html?look=${look}&edit=${t}#/customize`; await wait(300); await opened(); }
+  document.querySelector("h1").textContent = `Done: ${pages.length} pages, ${seen.size} class names`;
+  const p = document.createElement("p"); p.textContent = [...seen].filter((c) => !known.has(c)).sort().join(" "); document.body.append(p); f.remove();
+}
+(async () => {
+  if (location.hash === "#classes") return classes();
+  const base = new URL(page, location.href), html = (await (await fetch(base)).text()).replace("<head>", `<head><base href="${base}">`);
+  const f = document.createElement("iframe"); document.querySelector("main").append(f);
+  const d = f.contentDocument; d.open(); d.write(html.slice(0, at)); await wait(3000); d.write(html.slice(at)); d.close();
+  for (let i = 0; i < 200; i++) { await wait(100); const r = d.getElementById("root"); if (r && r.childElementCount && d.documentElement.classList.contains("tw-ready")) break; }
+  await wait(500);
+  const ink = f.contentWindow.getComputedStyle(d.documentElement).getPropertyValue("--ink").trim(), mounted = d.getElementById("root").childElementCount > 0;
+  document.querySelector("h1").textContent = `Done: ${mounted ? "opened" : "did not open"}, ${ink ? "styled" : "NOT styled"} (cut at ${at})`;
+})();
+</script></body></html>

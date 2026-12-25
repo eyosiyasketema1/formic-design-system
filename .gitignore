@@ -18,6 +18,7 @@ __pycache__/
 !/ready-ui.html
 /landing page/
 !/landing.js
+!/preview.js
 !/robots.txt
 !/llms.txt
 !/llms-full.txt

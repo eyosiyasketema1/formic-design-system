@@ -151,6 +151,7 @@ export default function Button({
           onClick?.(event);
         }}
         /* :enabled never matches anchors — drop the guards (links can't be disabled) */
+        /* Tailwind reads names from the source, so the ones this makes are spelled out here: active:scale-[0.97] hover:bg-hover hover:bg-hover-2 hover:opacity-85 hover:opacity-90 hover:text-ink */
         className={classes.replaceAll("enabled:", "")}
         style={style}
       >
