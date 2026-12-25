@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Spacing check</title>
+<style>body{margin:12px;font:14px/1.5 system-ui}iframe{height:1400px;border:1px solid #ccc}pre{white-space:pre-wrap}</style></head>
+<body><h1>Comparing</h1><pre></pre><main></main><script>
+// Which paddings, margins, gaps and sizes differ between two versions of the gallery? Opens every
+// page in both, walks the same elements side by side and lists what changed, by class name.
+// ?a= and ?b= are folders that hold a preview.html (../.. by default), &la=classic&lb=bold their looks,
+// &theme=dark, &w=390 the width, &only=data-table,filter-table a few pages.
+const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) || d, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const PROPS = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "marginTop", "marginRight", "marginBottom", "marginLeft", "rowGap", "columnGap", "borderTopWidth", "borderLeftWidth", "fontSize", "lineHeight"];
+async function open(folder, look) {
+  localStorage.setItem("ds-look", look); localStorage.setItem("ds-theme", get("theme", "light"));
+  const f = document.createElement("iframe"); f.style.width = get("w", "1440") + "px"; f.src = new URL(folder + "/preview.html#/components", location.href);
+  document.querySelector("main").append(f); await wait(500);
+  for (let i = 0; i < 300 && !f.contentDocument?.documentElement.classList.contains("tw-ready"); i++) await wait(100);
+  await wait(800); return f;
+}
+const cls = (e) => (typeof e.className === "string" ? e.className : e.getAttribute("class") || "").trim().replace(/\s+/g, " ");
+const name = (e) => e.tagName.toLowerCase() + "." + (cls(e) || "-").slice(0, 170);
+function walk(a, b, wa, wb, out, page) {
+  const x = wa.getComputedStyle(a), y = wb.getComputedStyle(b);
+  if (x.display === "none" && y.display === "none") return;
+  const diff = PROPS.filter((p) => x[p] !== y[p] && Math.abs(parseFloat(x[p]) - parseFloat(y[p])) > 0.4 || (x[p] !== y[p] && isNaN(parseFloat(x[p])) !== isNaN(parseFloat(y[p])))).map((p) => `${p} ${x[p]}→${y[p]}`);
+  if (!q.has("nosize")) for (const k of ["offsetHeight"]) if (Math.abs((a[k] || 0) - (b[k] || 0)) > 1) diff.push(`${k} ${a[k]}→${b[k]}`);
+  if (diff.length) { const key = name(b) + " | " + diff.join(", "); const o = out.get(key) || { n: 0, pages: new Set() }; o.n++; o.pages.add(page); out.set(key, o); }
+  const ka = [...a.children], kb = [...b.children];
+  if (ka.length !== kb.length) { const key = `STRUCTURE ${name(b)} ${ka.length}→${kb.length} children`; const o = out.get(key) || { n: 0, pages: new Set() }; o.n++; o.pages.add(page); out.set(key, o); }
+  for (let i = 0; i < Math.min(ka.length, kb.length); i++) if (ka[i].tagName === kb[i].tagName) walk(ka[i], kb[i], wa, wb, out, page);
+}
+(async () => {
+  const A = await open(get("a", "../.."), get("la", "classic")), B = await open(get("b", "../.."), get("lb", "bold")), out = new Map();
+  const links = (f) => [...new Set([...f.contentDocument.querySelectorAll('nav a[href^="#/"]')].map((e) => e.getAttribute("href").slice(2)))];
+  const both = links(A).filter((h) => links(B).includes(h)), pages = q.has("only") ? get("only").split(",") : both.concat("setup", "about");
+  for (const p of pages) {
+    document.querySelector("h1").textContent = "Comparing " + p;
+    for (const f of [A, B]) f.contentWindow.location.hash = "#/" + p;
+    await wait(Number(get("ms", 900)));
+    const root = (f) => f.contentDocument.querySelector("main");
+    if (root(A) && root(B)) walk(root(A), root(B), A.contentWindow, B.contentWindow, out, p); else out.set("NO MAIN on " + p, { n: 1, pages: new Set([p]) });
+  }
+  const rows = [...out].sort((x, y) => y[1].n - x[1].n);
+  document.querySelector("h1").textContent = `Done: ${pages.length} pages, ${rows.length} kinds of difference`;
+  document.querySelector("pre").textContent = rows.slice(0, Number(get("max", 120))).map(([k, v]) => `${v.n}x [${[...v.pages].slice(0, 6).join(" ")}] ${k}`).join("\n");
+  A.remove(); B.remove();
+})();
+</script></body></html>
