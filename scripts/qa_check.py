@@ -255,7 +255,7 @@ _LOOK_PAIRS = [("--on-cta", "--cta", 4.5), ("--on-nav", "--nav-on", 4.5), ("--on
 _LOOK_PAIRS += [(t, b, 4.5) for t in ("--ink", "--ink-2", "--ink-3") for b in ("--canvas", "--fill-card", "--own-surface", "--fill-hover", "--fill-hover-2", "--fill-inset", "--sidebar")] + [("--ink", "--fill-btn-in", 4.5)]
 _LOOK_PAIRS += [(t, b, 4.5) for t in ("--accent", "--green", "--red", "--orange") for b in ("--fill-card",)]
 _LOOK_PAIRS += [(m, b, 3.0) for m in ("--accent", "--stripe", "--line-control", "--chart-2", "--chart-3", "--chart-4", "--chart-5") for b in ("--fill-card", "--canvas")]
-_FILL_PAIRS = [(t, b, 4.5) for t in ("--ink", "--ink-2", "--ink-3") for b in ("--surface", "--inset")] + [("--on-nav", "--nav-on", 4.5), ("--on-cta", "--cta", 4.5), ("--mark", "--surface", 3.0), ("--stripe", "--surface", 3.0)]
+_FILL_PAIRS = [(t, b, 4.5) for t in ("--ink", "--ink-2", "--ink-3") for b in ("--surface", "--inset", "--fill-card", "--hover-2")] + [("--green", "--green-tint", 4.5), ("--red", "--red-tint", 4.5), ("--orange", "--orange-tint", 4.5), ("--accent", "--accent-tint", 4.5), ("--control-on", "--surface", 3.0)] + [("--on-nav", "--nav-on", 4.5), ("--on-cta", "--cta", 4.5), ("--mark", "--surface", 3.0), ("--stripe", "--surface", 3.0)]
 _palettes = ["paper"] + sorted({m.group(1) for sel in themes for m in [re.search(r'data-palette="(\w+)"', sel)] if m})
 _checked = 0
 for _p in _palettes:
@@ -272,6 +272,8 @@ for _p in _palettes:
             _jobs.append((_fill, _own, _FILL_PAIRS))
         for _what, _vars, _pairs in _jobs:
             for _fg, _bg, _min in _pairs:
+                if _what.endswith("frame mood") and _bg == "--sidebar":
+                    continue  # the menu there is a dark piece, checked as fill-ink
                 if _fg == "--accent" and "--edge-accent" in _vars:
                     _fg = "--edge-accent"  # what <body> repoints --accent to in the wash mood
                 _f, _b = _value(f"var({_fg})", _vars), _value(f"var({_bg})", _vars)

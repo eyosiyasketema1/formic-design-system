@@ -224,7 +224,7 @@ export function seedConfig(cwd, content) {
   if (!tag) return content;
   let cfg;
   try { cfg = JSON.parse(content); } catch { return content; }
-  for (const [, k, v] of tag[1].matchAll(/data-(theme|palette|radius|corners|size|type|layout)="([^"]+)"/g)) cfg[k] = v;
+  for (const [, k, v] of tag[1].matchAll(/data-(theme|look|mood|palette|radius|corners|size|type|layout)="([^"]+)"/g)) cfg[k] = v;
   return stringify(cfg);
 }
 

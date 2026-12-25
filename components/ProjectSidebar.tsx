@@ -198,6 +198,7 @@ export default function ProjectSidebar({
   return (
     <aside
       aria-label="Workspace"
+      data-rail={layout}
       className={`flex h-full w-(--rail-width-project,16rem) shrink-0 flex-col gap-3 overflow-hidden bg-sidebar py-2 pl-2 ${inset ? "pr-0" : "border-r border-sidebar-line pr-2"} ${className}`}
     >
       {/* header: workspace switcher, then search + New as one block */}
@@ -395,5 +396,7 @@ export default function ProjectSidebar({
    <ProjectSidebar open={bar.open} /> and <ProjectSidebarTrigger {...bar} /> */
 export function useProjectSidebar(defaultOpen = true) {
   const [open, setOpen] = useState(defaultOpen);
+  /* on a phone the rail would take most of the page: it starts closed there */
+  useEffect(() => { if (window.innerWidth < 640) setOpen(false); }, []);
   return { open, setOpen, toggle: () => setOpen((o) => !o) };
 }

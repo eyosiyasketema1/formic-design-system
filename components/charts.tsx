@@ -1717,7 +1717,7 @@ export function BarList({
               ))}
               {/* scaleX composites on the GPU; animating width relays out every frame */}
               <div
-                className={`absolute inset-y-0 left-0 origin-left rounded-sm ${leader ? "bg-accent" : "bg-ink-3"}`}
+                className={`absolute inset-y-0 left-0 origin-left rounded-sm ${leader ? "mark-lead" : "bg-ink-3"}`}
                 style={{
                   width: `${pct}%`,
                   transform: on ? "scaleX(1)" : "scaleX(0)",

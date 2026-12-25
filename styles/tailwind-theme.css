@@ -49,6 +49,7 @@
   --color-bright: var(--bright);
   --color-mark: var(--mark);
   --color-on-bright: var(--on-bright);
+  --color-control-on: var(--control-on);
   --color-cta: var(--cta);
   --color-on-cta: var(--on-cta);
   --color-nav-on: var(--nav-on);

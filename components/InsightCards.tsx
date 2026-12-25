@@ -40,7 +40,7 @@ const DOT: Record<ChartColor, string> = { 1: "bg-chart-1", 2: "bg-chart-2", 3: "
 /* the framed plot inside a card: a caption row, then the chart */
 function Stage({ caption, action, children }: { caption: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
-    <div className="mt-2 overflow-hidden rounded-control bg-inset shadow-hairline">
+    <div className="mt-2 overflow-hidden rounded-control radius-box bg-inset shadow-hairline">
       <div className="flex h-8 items-center justify-between gap-2 border-b border-line px-2.5">
         <span className="min-w-0 truncate text-caption text-ink-2 tabular-nums">{caption}</span>
         {action ?? <Badge>Snapshot</Badge>}
@@ -179,7 +179,7 @@ export function AllocationCard({ segments = ALLOCATION, title = "Client concentr
           );
         })}
       </div>
-      <div className="mt-3 rounded-control bg-inset px-2.5 py-2 shadow-hairline">
+      <div className="mt-3 rounded-control radius-box bg-inset px-2.5 py-2 shadow-hairline">
         <span className="block text-caption font-medium text-ink">{active.label}</span>
         <span className="mt-0.5 block text-caption leading-relaxed text-ink-3">{note}</span>
       </div>

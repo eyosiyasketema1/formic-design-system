@@ -22,7 +22,7 @@ export type PlanRow = { key: string; name: string; detail?: string; /** a person
 
 const TONES: Record<PlanTone, string> = {
   plain: "bg-inset text-ink hover:bg-hover-2",
-  bright: "fill-bright edge-bright",
+  bright: "fill-bright",
   ink: "fill-ink",
   rest: "fill-stripes text-ink",
 };
@@ -90,7 +90,7 @@ export default function DayPlan({
               </span>
               <span className="relative block h-16">
                 {hours.map((h, i) => i > 0 && <span key={h} aria-hidden className="absolute inset-y-0 border-l border-dashed border-line-soft" style={{ left: at(h) }} />)}
-                {now !== undefined && now >= from && now <= to && <span aria-hidden className="absolute inset-y-0 z-[1] w-0.5 -translate-x-1/2 bg-ink" style={{ left: at(now) }} />}
+                {now !== undefined && now >= from && now <= to && <span aria-hidden className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-ink" style={{ left: at(now) }} />}
                 {row.blocks.length === 0 && <span className="absolute inset-0 flex items-center text-body text-ink-2">{empty}</span>}
                 {row.blocks.map((b) => (
                   <button

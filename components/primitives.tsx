@@ -720,7 +720,7 @@ export function Switch({
       disabled={disabled}
       onClick={onToggle}
       className={`relative shrink-0 rounded-full transition-colors duration-150 disabled:opacity-60 ${spec.track} ${className}`}
-      style={{ background: on ? "var(--accent)" : "var(--line-control)" }}
+      style={{ background: on ? "var(--control-on)" : "var(--line-control)" }}
     >
       <span
         className={`absolute top-0.5 left-0.5 rounded-full bg-canvas shadow-btn transition-transform duration-150 ${spec.thumb}`}
@@ -786,7 +786,7 @@ export function Progress({
   const percent = Math.min(100, Math.max(0, (value / max) * 100));
   if (segments && !indeterminate) {
     const lit = Math.round((percent / 100) * segments);
-    const on = tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : tone === "bright" ? "bg-bright edge-bright" : "bg-accent";
+    const on = tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : tone === "bright" ? "bg-bright edge-bright" : "bg-control-on";
     if (vertical) {
       /* column-reverse: the first segment is the bottom rung */
       return (
@@ -815,7 +815,7 @@ export function Progress({
       className={`${size === "lg" ? "h-5" : "h-1.5"} w-full overflow-hidden rounded-full ${rest === "stripes" ? "fill-stripes" : "bg-chart-track"} ${className}`}
     >
       <div
-        className={`h-full rounded-full ${tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : tone === "bright" ? "bg-bright edge-bright" : "bg-accent"} ${
+        className={`h-full rounded-full ${tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : tone === "bright" ? "bg-bright edge-bright" : "bg-control-on"} ${
           indeterminate ? "progress-indeterminate-bar" : ""
         }`}
         style={

@@ -166,7 +166,7 @@ export function StatCard({
   const body = layout === "value-first" ? <>{number}{copy}</> : layout === "chart-middle" ? <>{copy}{chart}{number}</> : <>{copy}{number}</>;
   if (size === "sm") {
     return (
-      <div className={`flex w-full items-center gap-3 rounded-control bg-inset p-3 shadow-hairline ${className}`}>
+      <div className={`flex w-full items-center gap-3 rounded-control radius-box bg-inset p-3 shadow-hairline ${className}`}>
         {icon && <IconTile icon={icon} tone={iconTone} />}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-caption text-ink-3">{label}</span>
