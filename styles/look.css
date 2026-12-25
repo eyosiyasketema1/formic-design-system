@@ -16,6 +16,13 @@
  *    white cards on a grey page, a bright main button and an ink pill
  *    for the current page. An app that does not set the attribute looks
  *    exactly as it did before this file existed.
+ *    data-mood says how the colour is spread, with the same parts:
+ *      spark   (default) a neutral page and one bright card
+ *      wash    the page itself takes a tint of the brand
+ *      frame   the menu is a dark frame around the page
+ *      plain   a white page, grey cards, colour only in the marks
+ *    scripts/apply_config.py writes both from formic.config.json ("look",
+ *    "mood"), and scripts/set_accent.py keeps --bright in step.
  *
  * --bright is the accent's dark-mode shade used as a FILL in both modes.
  * It is fitted to 4.5:1 on the dark canvas, so --on-bright (that same
@@ -65,6 +72,8 @@
   background-color: var(--bright);
   color: var(--on-bright);
 }
+/* a dark piece: a painted card, or the menu when the mood is "frame" */
+:root[data-look="bold"][data-mood="frame"] :is(aside[aria-label], .top-nav),
 .fill-ink {
   --fill-ink-bg: #1a1a1a; --fill-ink-fg: #f5f4f1;
   --surface: var(--fill-ink-bg); --canvas: var(--fill-ink-bg);
@@ -72,12 +81,14 @@
   --ink-2: #cfcdc8; --ink-3: #b3b1ab;
   --accent: var(--bright); --chart-1: var(--bright);
   --cta: var(--bright); --on-cta: var(--on-bright);
+  --nav-on: var(--bright); --on-nav: var(--on-bright); --sidebar: var(--fill-ink-bg); --sidebar-line: #3a3935;
   --chart-track: #45443f; --line: #3a3935;
   --inset: #2d2c2a; --hover: #2d2c2a; --hover-2: #383734;
   --btn: #2d2c2a; --btn-hover: #3a3935; --stripe: #8d8b85;
   background-color: var(--fill-ink-bg);
   color: var(--fill-ink-fg);
 }
+:root[data-look="bold"][data-mood="frame"][data-theme="dark"] :is(aside[aria-label], .top-nav),
 :root[data-theme="dark"] .fill-ink { --fill-ink-bg: #2f2e2c; --inset: #42413d; --hover: #42413d; --hover-2: #4c4a46; --btn: #42413d; --btn-hover: #4c4a46; --chart-track: #55534e; --line: #4c4a46; }
 
 /* The rest of a chart: stripes with an edge, both at 3:1, so a bar reads as a
@@ -130,6 +141,36 @@
   --fill-btn: var(--surface);
   --fill-btn-hover: color-mix(in srgb, var(--inset) 40%, var(--surface));
   --fill-btn-in: color-mix(in srgb, var(--inset) 60%, var(--surface));
+  --fill-btn-in-hover: var(--inset);
+}
+/* wash: light, the page is tinted and the cards stay white; dark, the page
+   stays black and the cards take the tint */
+:root[data-look="bold"][data-mood="wash"]:not([data-theme="dark"]) {
+  --canvas: color-mix(in srgb, var(--bright) 20%, var(--surface));
+  --sidebar: var(--canvas);
+  /* quiet text, edges and small marks go a step darker, so they hold on the tint */
+  --ink-3: var(--ink-2);
+  --line-control: color-mix(in srgb, var(--ink-2) 80%, var(--surface));
+  --edge-accent: color-mix(in srgb, var(--accent) 80%, var(--ink));
+}
+:root[data-look="bold"][data-mood="wash"][data-theme="dark"] {
+  --fill-card: color-mix(in srgb, var(--bright) 7%, var(--surface));
+  --chart-3: #a852ea; /* the violet, a step lighter for the tinted card */
+  --sidebar: var(--canvas);
+}
+:root[data-look="bold"][data-mood="wash"]:not([data-theme="dark"]) body { --accent: var(--edge-accent); }
+/* plain: the page is the paper, cards are a step of grey on it */
+:root[data-look="bold"][data-mood="plain"]:not([data-theme="dark"]) {
+  --canvas: var(--surface); --sidebar: var(--surface);
+  --fill-card: color-mix(in srgb, var(--inset) 58%, var(--surface));
+  --own-surface: var(--surface);
+  --fill-hover: color-mix(in srgb, var(--inset) 92%, var(--surface));
+  --fill-hover-2: var(--inset);
+  --fill-inset: var(--surface);
+  --fill-field: color-mix(in srgb, var(--inset) 58%, var(--surface));
+  --fill-btn: color-mix(in srgb, var(--inset) 72%, var(--surface));
+  --fill-btn-hover: var(--inset);
+  --fill-btn-in: var(--surface);
   --fill-btn-in-hover: var(--inset);
 }
 /* capsules and circles are plain arcs: a squircle at full radius reads as a square */

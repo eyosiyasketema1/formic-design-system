@@ -4,6 +4,7 @@ import AppSidebar, { DEFAULT_SECTIONS, type AppSidebarSection, type AppSidebarUs
 import ProjectSidebar, { ProjectInset, ProjectSidebarTrigger, useProjectSidebar, type ProjectGroup } from "./ProjectSidebar";
 import SidebarNav, { type SidebarNavItem, type SidebarRecent } from "./SidebarNav";
 import TopBar from "./TopBar";
+import TopNav from "./TopNav";
 import { FORMIC_CONFIG, type FormicConfig } from "./config";
 import { useTheme } from "./hooks";
 import { Icon, IconButton, Tooltip } from "./primitives";
@@ -20,6 +21,8 @@ import { Icon, IconButton, Tooltip } from "./primitives";
  *   inset   ProjectSidebar with the page as a surface card beside it
  *   edge    ProjectSidebar with a hairline edge, the page flat beside it
  *   topbar  AppSidebar without its user row, plus a TopBar above the page
+ *   top     no rail: TopNav, the pages as pills across the top, for an
+ *           app with a few pages that wants the whole width
  *   chat    SidebarNav, the chat rail (new chat, recent conversations,
  *           search) with the conversation's title strip beside it, for a
  *           chat or agent page. A prop like `none`: the page's kind
@@ -230,6 +233,14 @@ export default function AppShell({
           {strip(false)}
           <main className="min-w-0 flex-1 overflow-y-auto">{content}</main>
         </div>
+      </div>
+    );
+  }
+  if (rail === "top") {
+    return (
+      <div className={`flex ${height} min-w-0 flex-col ${className}`}>
+        <TopNav sections={sections} active={active} onSelect={onSelect} workspace={workspace} user={user} theme={themeNow} onTheme={onThemeNow} />
+        <main className="min-w-0 flex-1 overflow-y-auto">{content}</main>
       </div>
     );
   }

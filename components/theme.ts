@@ -144,7 +144,7 @@ export function setAccent(color: string | null): { light: string; dark: string }
    * working. The stacked :root repetitions lift specificity above every
    * palette rule — themes.css peaks at (0,3,0) for palette+dark combos,
    * so light rides at (0,4,0) and dark at (0,5,0). */
-  element.textContent = `:root:root:root:root { --accent: ${variants.light}; }
+  element.textContent = `:root:root:root:root { --accent: ${variants.light}; --bright: ${variants.dark}; }
 :root:root:root:root[data-theme="dark"] { --accent: ${variants.dark}; }`;
   if (!existing) document.head.appendChild(element);
   return variants;
@@ -212,7 +212,7 @@ export function derivePalette(color: string): { light: PaletteTokens; dark: Pale
 }
 export function paletteCss(pal: { light: PaletteTokens; dark: PaletteTokens }, selector = ':root[data-palette="custom"]'): string {
   const decl = (t: PaletteTokens) => Object.entries(t).map(([k, v]) => `--${k}: ${v};`).join(" ");
-  return `${selector} { ${decl(pal.light)} }\n${selector}[data-theme="dark"] { ${decl(pal.dark)} }\n`;
+  return `${selector} { ${decl(pal.light)} --bright: ${pal.dark.accent}; }\n${selector}[data-theme="dark"] { ${decl(pal.dark)} }\n`;
 }
 /** Apply (or clear, with null) a runtime custom palette; pair with <html data-palette="custom">. */
 export function setPalette(color: string | null): ReturnType<typeof derivePalette> {

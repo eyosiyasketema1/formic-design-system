@@ -8,6 +8,8 @@
   "size": "default",
   "type": "base",
   "theme": "light",
+  "look": "classic",
+  "mood": "spark",
   "avatar": "initials",
   "sidebar": "full",
   "sidebarState": "expanded",

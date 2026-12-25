@@ -172,6 +172,22 @@ def rewrite(path, light, dark, palettes=False):
     return n
 
 
+BRIGHT_LINE = re.compile(r"(--bright:\s*)#[0-9a-fA-F]{6}")
+
+
+def rewrite_bright(path, bright, palettes=False):
+    """--bright in look.css is the dark-mode accent used as a fill in both modes
+    (the lead card, the main button, the marked bar). It follows the accent in
+    the :root block; with palettes=True in every palette too, as rewrite() does."""
+    if not path.exists():
+        return 0
+    src = path.read_text()
+    new, n = BRIGHT_LINE.subn(lambda m: m.group(1) + bright, src, count=0 if palettes else 1)
+    if new != src:
+        path.write_text(new)
+    return n
+
+
 def main():
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
@@ -188,6 +204,8 @@ def main():
             touched.append(p.name)
     if not in_repo(root) and rewrite(root / "styles" / "themes.css", v["light"], v["dark"], palettes=True):
         touched.append("themes.css (all palettes)")
+    if rewrite_bright(root / "styles" / "look.css", v["dark"], palettes=not in_repo(root)):
+        touched.append("look.css (--bright)")
     white, dark = hex_to_rgb(LIGHT_ANCHOR), hex_to_rgb(DARK_ANCHOR)
     lr, dr = hex_to_rgb(v["light"]), hex_to_rgb(v["dark"])
     tint = mix(lr, hex_to_rgb(TINT_SURFACE_ANCHOR), 0.1)

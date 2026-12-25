@@ -57,7 +57,8 @@
         "https://formicai.dev/r/primitives.json",
         "https://formicai.dev/r/project-sidebar.json",
         "https://formicai.dev/r/sidebar-nav.json",
-        "https://formicai.dev/r/top-bar.json"
+        "https://formicai.dev/r/top-bar.json",
+        "https://formicai.dev/r/top-nav.json"
       ],
       "title": "App Shell",
       "type": "registry:item"
@@ -138,6 +139,25 @@
         "https://formicai.dev/r/primitives.json"
       ],
       "title": "Ask User Questions",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
+      "description": "Each column is a stage, each card one thing that moves through them.",
+      "files": [
+        {
+          "path": "components/Board.tsx",
+          "target": "~/src/formic/components/Board.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "board",
+      "registryDependencies": [
+        "https://formicai.dev/r/dropdown-menu.json",
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/primitives.json"
+      ],
+      "title": "Board",
       "type": "registry:item"
     },
     {
@@ -501,6 +521,24 @@
     },
     {
       "dependencies": [],
+      "description": "One row per person, room or course; each booking is a rounded block from its start to its end.",
+      "files": [
+        {
+          "path": "components/DayPlan.tsx",
+          "target": "~/src/formic/components/DayPlan.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "day-plan",
+      "registryDependencies": [
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/primitives.json"
+      ],
+      "title": "Day Plan",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
       "description": "The proposed edit plays once and rests on the completed diff.",
       "files": [
         {
@@ -831,6 +869,7 @@
         "https://formicai.dev/r/approval-card.json",
         "https://formicai.dev/r/approval-flow.json",
         "https://formicai.dev/r/ask-user-questions.json",
+        "https://formicai.dev/r/board.json",
         "https://formicai.dev/r/brand.json",
         "https://formicai.dev/r/brand-logos.json",
         "https://formicai.dev/r/breadcrumbs.json",
@@ -850,6 +889,7 @@
         "https://formicai.dev/r/data-table.json",
         "https://formicai.dev/r/date-picker.json",
         "https://formicai.dev/r/date-range-picker.json",
+        "https://formicai.dev/r/day-plan.json",
         "https://formicai.dev/r/diff-table.json",
         "https://formicai.dev/r/doodle.json",
         "https://formicai.dev/r/drawer.json",
@@ -859,12 +899,14 @@
         "https://formicai.dev/r/file-tree.json",
         "https://formicai.dev/r/filter-bar.json",
         "https://formicai.dev/r/filter-table.json",
+        "https://formicai.dev/r/funnel.json",
         "https://formicai.dev/r/hooks.json",
         "https://formicai.dev/r/image-result.json",
         "https://formicai.dev/r/input.json",
         "https://formicai.dev/r/input-copy.json",
         "https://formicai.dev/r/input-group.json",
         "https://formicai.dev/r/insight-cards.json",
+        "https://formicai.dev/r/level-tile.json",
         "https://formicai.dev/r/loading-state.json",
         "https://formicai.dev/r/markdown.json",
         "https://formicai.dev/r/menubar.json",
@@ -899,9 +941,30 @@
         "https://formicai.dev/r/timeline.json",
         "https://formicai.dev/r/toast.json",
         "https://formicai.dev/r/tool-call.json",
-        "https://formicai.dev/r/top-bar.json"
+        "https://formicai.dev/r/top-bar.json",
+        "https://formicai.dev/r/top-nav.json"
       ],
       "title": "Formic, every component",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
+      "description": "One column per step, as tall as its share of the first step: the solid part is who is left, the stripes above it are who dropped out since the step before.",
+      "files": [
+        {
+          "path": "components/Funnel.tsx",
+          "target": "~/src/formic/components/Funnel.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "funnel",
+      "registryDependencies": [
+        "https://formicai.dev/r/charts.json",
+        "https://formicai.dev/r/config.json",
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/hooks.json"
+      ],
+      "title": "Funnel",
       "type": "registry:item"
     },
     {
@@ -1015,6 +1078,24 @@
         "https://formicai.dev/r/tabs.json"
       ],
       "title": "Insight Cards",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
+      "description": "One live amount inside a known range: a battery, a tank, a room's light, a course done, seats taken.",
+      "files": [
+        {
+          "path": "components/LevelTile.tsx",
+          "target": "~/src/formic/components/LevelTile.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "level-tile",
+      "registryDependencies": [
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/primitives.json"
+      ],
+      "title": "Level Tile",
       "type": "registry:item"
     },
     {
@@ -1677,6 +1758,28 @@
         "https://formicai.dev/r/primitives.json"
       ],
       "title": "Top Bar",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
+      "description": "For an app with a few pages (up to about seven), where the page itself should have the whole width: the workspace on the left, the pages in one capsule in the middle, the theme and the account on the right.",
+      "files": [
+        {
+          "path": "components/TopNav.tsx",
+          "target": "~/src/formic/components/TopNav.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "top-nav",
+      "registryDependencies": [
+        "https://formicai.dev/r/app-sidebar.json",
+        "https://formicai.dev/r/brand.json",
+        "https://formicai.dev/r/config.json",
+        "https://formicai.dev/r/dropdown-menu.json",
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/primitives.json"
+      ],
+      "title": "Top Nav",
       "type": "registry:item"
     }
   ],
