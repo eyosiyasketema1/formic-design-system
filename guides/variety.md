@@ -29,8 +29,8 @@ The opening is how the first screen is arranged. Use the one you were given, not
 | **tiles** | Tiles of different sizes; one leads with two columns and two rows (`LevelTile size="lg"`). No two rows are cut the same: after the tiles, one wide piece and one narrow one. A set of four is the lead and three beside it, never three and one left over. | `lg:grid-cols-4`, lead `lg:col-span-2 lg:row-span-2` |
 | **day** | `DayPlan` across the page, then what needs doing today beside a short list. | lead full width, then `lg:grid-cols-[7fr_5fr]` |
 | **board** | `Board` as the page. One line of figures above it at most (`StatStrip`). | full width, no panel around the board |
-| **list** | The things themselves (rows or pictures), the chosen one open beside them. | `lg:grid-cols-[7fr_5fr]`, the open one `tone="ink"` or plain, sticky |
-| **queue** | Three columns: what waits, the one being handled, what helps decide. | `lg:grid-cols-[3fr_6fr_3fr]` |
+| **list** | The things themselves (rows or pictures), the chosen one open beside them (`PickList`). | `lg:grid-cols-[7fr_5fr]`, both the same height, the open one `tone="ink"` or plain |
+| **queue** | Three columns: what waits (`PickList`), the one being handled, what helps decide. | `lg:grid-cols-[3fr_6fr_3fr]` |
 | **figures** | Three or four figures of unequal width, one bright, then the chart. | `lg:grid-cols-[5fr_3fr_3fr]` |
 
 ## 3. Rules that hold in every look
@@ -59,6 +59,7 @@ All in `src/formic/components/`.
 - **DayPlan** `rows` [{key, name, detail?, person?, blocks: [{id, title, start, end, detail?, tone?, people?}]}], `from`, `to`, `now`, `hour12`, `onPick`. Hours are numbers (9.5 is 9:30). Block `tone`: plain, bright, ink, rest (tentative).
 - **Board** `defaultColumns` [{key, title, count?, cards: [{id, title, detail?, badge?, badgeTone?, progress?, people?, lead?}]}], `onMove`, `onOpen`.
 - **LevelTiles** `items` [{key, label, value, max?, display?, caption?, icon?, tone?}], `onPick`; **LevelTile** for one, with `size="lg"`, `action`, and `className` to size it.
+- **PickList** `items` [{key, title, detail?, value?, extra?, leading?}], `active`, `onPick`, `tone`: rows where the whole row is the button.
 - **Funnel** `steps` [{name, value}], `highlight`, `format`, `height`, `fill`.
 - **HeatGrid** (`charts.tsx`) `rows`, `columns`, `values[row][column]`, `label`, `height`, `fill`, `legend`.
 - **TopNav** is mounted by `AppShell` when the config's `sidebar` is `top`.

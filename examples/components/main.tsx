@@ -71,6 +71,7 @@ const VIEWS: Record<(typeof GROUPS)[number], () => ReactNode> = {
   cards: () => <>
     <Item name="StatCard" wide><div className="grid gap-3.5 sm:grid-cols-3"><F.StatCard layout="figure" tone="bright" label="Collected" display="432K" delta="+31%" caption="vs Nov" trend={[2, 3, 2, 4, 4, 6]} trendKind="bars" highlight={5} onOpen={() => {}} /><F.StatCard layout="figure" tone="ink" label="Owed" display="612K" delta="-8%" caption="5 clients" onOpen={() => {}} /><F.StatCard label="Hours worked" value={146} icon="clock" delta="+9h" caption="This month" trend={[2, 3, 2, 4, 4, 6]} /></div></Item>
     <Item name="StatStrip" wide><F.StatStrip /></Item>
+    <Item name="PickList"><F.Panel title="Who to chase"><F.PickList /></F.Panel></Item>
     <Item name="LevelTiles" wide><F.LevelTiles onPick={() => {}} /></Item>
     <Item name="Board" wide><F.Board onOpen={() => {}} /></Item>
     <Item name="DayPlan" wide><F.Panel title="Today at the studio"><F.DayPlan now={13.4} /></F.Panel></Item>

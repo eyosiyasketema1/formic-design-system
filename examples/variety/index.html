@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Formic test dashboards</title>
+<meta name="claude:search" content="Four dashboards built with the Formic design system from four short requests: a solar home, a restaurant and two language schools. Two switches choose light or dark and desktop or phone size.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500&display=swap">
+<style>
+:root { --bg: #efefef; --box: #fff; --ink: #1a1a1a; --quiet: #525252; }
+:root[data-theme="dark"] { --bg: #131312; --box: #232221; --ink: #f0efec; --quiet: #bdbbb7; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--ink); font: 500 14px/1 Urbanist, system-ui, sans-serif; }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 12px; }
+fieldset { display: flex; margin: 0; padding: 4px; border: 0; border-radius: 99px; background: var(--box); max-width: 100%; overflow-x: auto; }
+button { height: 32px; padding: 0 14px; border: 0; border-radius: 99px; background: none; color: var(--quiet); font: inherit; white-space: nowrap; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+main { flex: 1; position: relative; overflow: hidden; }
+.one iframe { position: absolute; top: 0; left: 50%; border: 0; transform-origin: 0 0; background: var(--bg); }
+.all { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; padding: 0 12px 12px; overflow-y: auto; align-content: start; }
+figure { margin: 0; }
+.shot { display: block; position: relative; width: 100%; height: auto; aspect-ratio: 1360 / 900; padding: 0; overflow: hidden; border-radius: 16px; background: var(--box); }
+.shot iframe { position: absolute; top: 0; left: 0; width: 1360px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
+figcaption { padding: 10px 4px 4px; line-height: 1.4; color: var(--quiet); }
+figcaption b { font-weight: 500; color: var(--ink); }
+</style>
+</head>
+<body>
+<nav aria-label="What to show">
+  <fieldset id="app" aria-label="Dashboard"><button value="all">All four</button><button value="tosca">Restaurant</button><button value="wattly">Solar home</button><button value="kidane">School one</button><button value="abugida">School two</button></fieldset>
+  <fieldset id="theme" aria-label="Theme"><button value="light">Light</button><button value="dark">Dark</button></fieldset>
+  <fieldset id="size" aria-label="Size"><button value="desktop">Desktop</button><button value="phone">Phone</button></fieldset>
+</nav>
+<main></main>
+<script>
+{
+  const APPS = {
+    tosca: ["Restaurant", "Show me which orders are open and which are late."],
+    wattly: ["Solar home", "Show me if we make more power than we use."],
+    kidane: ["School one", "Show me how pupils are doing and who is falling behind."],
+    abugida: ["School two", "The same request as school one, for another school."],
+  };
+  const view = { app: "all", theme: "light", size: "desktop" };
+  const stage = document.querySelector("main");
+  const frameFor = (app) => {
+    const f = document.createElement("iframe");
+    f.title = APPS[app][0];
+    f.src = `${app}.html#${view.theme === "dark" ? "dark" : "light"}`;
+    return f;
+  };
+  const fit = () => {
+    if (view.app === "all") {
+      for (const f of stage.querySelectorAll("iframe")) f.style.transform = `scale(${f.parentElement.clientWidth / 1360})`;
+      return;
+    }
+    const f = stage.querySelector("iframe");
+    if (!f) return;
+    const w = stage.clientWidth, h = stage.clientHeight, phone = view.size === "phone";
+    const width = phone ? Math.min(390, w) : Math.max(1360, w), scale = phone ? 1 : w / width;
+    f.style.width = width + "px";
+    f.style.height = h / scale + "px";
+    f.style.transform = `translateX(${-width * scale / 2}px) scale(${scale})`;
+  };
+  const show = () => {
+    document.documentElement.dataset.theme = view.theme === "dark" ? "dark" : "light";
+    for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-pressed", view[b.parentElement.id] === b.value);
+    document.getElementById("size").hidden = view.app === "all";
+    document.getElementById("size").style.display = view.app === "all" ? "none" : "";
+    stage.className = view.app === "all" ? "all" : "one";
+    if (view.app !== "all") { stage.replaceChildren(frameFor(Object.keys(APPS).find((k) => k === view.app))); fit(); return; }
+    stage.replaceChildren(...Object.keys(APPS).map((app) => {
+      const fig = document.createElement("figure"), shot = document.createElement("button"), cap = document.createElement("figcaption"), name = document.createElement("b");
+      shot.type = "button"; shot.className = "shot"; shot.setAttribute("aria-label", `Open ${APPS[app][0]}`);
+      const f = frameFor(app); f.tabIndex = -1; shot.append(f);
+      shot.addEventListener("click", () => { view.app = app; show(); });
+      name.textContent = APPS[app][0]; cap.append(name, document.createElement("br"), APPS[app][1]);
+      fig.append(shot, cap);
+      return fig;
+    }));
+    fit();
+  };
+  document.querySelector("nav").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b) { view[b.parentElement.id] = b.value; show(); }
+  });
+  new ResizeObserver(fit).observe(stage);
+  show();
+}
+</script>
+</body>
+</html>

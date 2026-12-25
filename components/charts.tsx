@@ -1296,7 +1296,10 @@ export function HeatGrid({
   const [active, setActive] = useState<[number, number] | null>(null);
   const flat = values.flat();
   const peak = Math.max(1, ...flat);
-  const stepOf = (v: number) => (v <= 0 ? 0 : Math.min(3, Math.floor((v / peak) * 4)));
+  /* whole numbers get whole bounds, rounded up, so a cell always matches the step the legend names */
+  const whole = flat.every(Number.isInteger);
+  const bounds = [0, 0.25, 0.5, 0.75].map((k) => (whole ? Math.ceil(peak * k) : peak * k));
+  const stepOf = (v: number) => (v <= 0 ? 0 : v >= bounds[3] ? 3 : v >= bounds[2] ? 2 : v >= bounds[1] ? 1 : 0);
   const at = (r: number, c: number) => values[r]?.[c] ?? 0;
   const [peakRow, peakCol] = (() => { let best: [number, number] = [0, 0]; values.forEach((row, r) => row.forEach((v, c) => { if (v > at(...best)) best = [r, c]; })); return best; })();
   const tipFor = (r: number, c: number, el: Element) => {
@@ -1314,13 +1317,12 @@ export function HeatGrid({
     const el = e.currentTarget.querySelector(`[data-cell="${next[0]}-${next[1]}"]`);
     if (el) tipFor(next[0], next[1], el);
   };
-  const bounds = [0, 0.25, 0.5, 0.75].map((k) => Math.round(peak * k));
   return (
     <div className={`flex w-full flex-col gap-3 ${fill ? "h-full min-h-0" : ""} ${className}`}>
       <div
         role="img"
         tabIndex={0}
-        aria-label={`${label}. Busiest: ${columns[peakCol]}, ${rows[peakRow]}, ${format(peak)}. ${rows.map((r, ri) => `${r}: ${columns.map((c, ci) => `${c} ${format(at(ri, ci))}`).join(", ")}`).join(". ")}`}
+        aria-label={`${label}. Highest: ${columns[peakCol]}, ${rows[peakRow]}, ${format(peak)}. ${rows.map((r, ri) => `${r}: ${columns.map((c, ci) => `${c} ${format(at(ri, ci))}`).join(", ")}`).join(". ")}`}
         onKeyDown={onKey}
         onFocus={(e) => { if (!e.currentTarget.matches(":focus-visible")) return; const el = e.currentTarget.querySelector(`[data-cell="${peakRow}-${peakCol}"]`); if (el) { setActive([peakRow, peakCol]); tipFor(peakRow, peakCol, el); } }}
         onBlur={() => { hide(); setActive(null); }}

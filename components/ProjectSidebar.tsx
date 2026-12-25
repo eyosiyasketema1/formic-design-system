@@ -115,7 +115,7 @@ export function ProjectSidebarTrigger({ open, toggle, className = "" }: { open: 
    drops its own right padding to keep the gap 8px when shown. */
 export function ProjectInset({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <main className={`m-2 flex min-w-0 flex-1 flex-col overflow-y-auto rounded-card corner-apart bg-canvas shadow-card ${className}`}>
+    <main className={`relative m-2 flex min-w-0 flex-1 flex-col overflow-y-auto rounded-card corner-apart bg-canvas shadow-card ${className}`}>
       {children}
     </main>
   );
@@ -392,15 +392,15 @@ export default function ProjectSidebar({
       </nav>
 
       {/* footer: account menu + two quiet actions */}
-      {user && (
+      {(user || onTheme) && (
         <div className="flex items-center gap-1 border-t border-sidebar-line pt-2">
-          <DropdownMenu align="start" menuWidth={240} items={userMenu} onSelect={(key) => { if (key === "settings") onSettings?.(); onUserAction?.(key); }}>
+          {user ? <DropdownMenu align="start" menuWidth={240} items={userMenu} onSelect={(key) => { if (key === "settings") onSettings?.(); onUserAction?.(key); }}>
             <button type="button" aria-label="Open account menu" className={`${ROW} ${ROW_REST} corner-smooth min-w-0 flex-1`}>
               <Avatar name={user.name} src={user.src} kind={user.kind ?? FORMIC_CONFIG.avatar} size="sm" className="-ml-0.5" />
               <span className="min-w-0 flex-1 truncate text-left font-medium text-ink">{user.name}</span>
               <Icon name="sort" size={14} strokeWidth={2} className="shrink-0 text-ink-3" />
             </button>
-          </DropdownMenu>
+          </DropdownMenu> : <span className="flex-1" />}
           {onTheme && (
             <Tooltip label={theme === "dark" ? "Light mode" : "Dark mode"}>
               <IconButton label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={onTheme} className="text-ink-3 hover:bg-hover hover:text-ink">

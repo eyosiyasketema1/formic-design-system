@@ -23,6 +23,7 @@ export { DataTable, PersonCell, IconCell, ProgressCell, CountCell, StatusCell, R
 export { default as DatePicker } from "../../components/DatePicker";
 export { PickerField } from "../../components/DatePicker";
 export { default as DateRangePicker } from "../../components/DateRangePicker";
+export { default as PickList } from "../../components/PickList";
 export { default as DayPlan } from "../../components/DayPlan";
 export { default as DiffTable } from "../../components/DiffTable";
 export { default as Drawer } from "../../components/Drawer";

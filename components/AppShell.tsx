@@ -209,7 +209,7 @@ export default function AppShell({
     return (
       <div className={`flex ${height} min-w-0 flex-col ${className}`}>
         {strip(true)}
-        <main className="min-w-0 flex-1 overflow-y-auto">{content}</main>
+        <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
       </div>
     );
   }
@@ -231,7 +231,7 @@ export default function AppShell({
         />
         <div className="flex min-w-0 flex-1 flex-col">
           {strip(false)}
-          <main className="min-w-0 flex-1 overflow-y-auto">{content}</main>
+          <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
         </div>
       </div>
     );
@@ -240,7 +240,7 @@ export default function AppShell({
     return (
       <div className={`flex ${height} min-w-0 flex-col ${className}`}>
         <TopNav sections={sections} active={active} onSelect={onSelect} workspace={workspace} user={user} theme={themeNow} onTheme={onThemeNow} />
-        <main className="min-w-0 flex-1 overflow-y-auto">{content}</main>
+        <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
       </div>
     );
   }
@@ -257,7 +257,7 @@ export default function AppShell({
           searchable={!sections || Boolean(onSearch) || sections.reduce((n, s) => n + s.items.length, 0) > 7}
           active={active}
           onSelect={onSelect}
-          user={user}
+          user={user === undefined && sections ? null : user}
           theme={themeNow}
           onTheme={onThemeNow}
           onSearch={onSearch}
@@ -266,7 +266,7 @@ export default function AppShell({
             app keeps it, not beside a title that may be centred by the layout */}
         {rail === "inset"
           ? <ProjectInset>{trigger}{content}</ProjectInset>
-          : <main className="min-w-0 flex-1 overflow-y-auto">{trigger}{content}</main>}
+          : <main className="relative min-w-0 flex-1 overflow-y-auto">{trigger}{content}</main>}
       </div>
     );
   }
@@ -294,7 +294,7 @@ export default function AppShell({
             actions={actions}
           />
         )}
-        <main className="min-w-0 flex-1 overflow-y-auto">{content}</main>
+        <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
       </div>
     </div>
   );

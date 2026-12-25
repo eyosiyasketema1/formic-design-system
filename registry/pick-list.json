@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "dependencies": [],
+  "description": "The left half of a list-and-detail screen: pupils and one pupil's record, questions and the open question.",
+  "files": [
+    {
+      "content": "\"use client\";\nimport type { ReactNode } from \"react\";\nimport { Avatar } from \"./primitives\";\n/* ─────────────────────────────────────────────────────────\n * PICK LIST: things to choose from, the chosen one open beside it\n * The left half of a list-and-detail screen: pupils and one pupil's\n * record, questions and the open question. The whole row is the\n * button; the chosen row takes the bright fill (or ink, when the\n * page's bright mark is somewhere else) and says so to a screen\n * reader. The page owns which one is open and shows it beside the\n * list, or under it on a phone.\n *\n * Rows to read or sort are a DataTable; a choice in a form is a\n * Select or a radio group.\n * ───────────────────────────────────────────────────────── */\nexport type PickItem = {\n  key: string;\n  title: string;\n  detail?: string;\n  /** a picture for `title`: a photo's address, or omit for initials */\n  src?: string;\n  /** replaces the avatar: an IconTile, a cover; null for none */\n  leading?: ReactNode | null;\n  /** the one figure or tag the list is ranked by */\n  value?: ReactNode;\n  /** something small before the value, from sm: a sparkline, a tag. Nothing that can be pressed */\n  extra?: ReactNode;\n};\nconst DEFAULT_ITEMS: PickItem[] = [\n  { key: \"northwind\", title: \"Northwind Bank\", detail: \"Checkout redesign, 12 days late\", value: \"ETB 289K\" },\n  { key: \"lalibela\", title: \"Air Lalibela\", detail: \"Booking flow, 5 days late\", value: \"ETB 118K\" },\n  { key: \"sunrise\", title: \"Sunrise Coffee\", detail: \"Menu boards, due today\", value: \"ETB 74K\" },\n  { key: \"abay\", title: \"Abay Creamery\", detail: \"Label system, due Thursday\", value: \"ETB 52K\" },\n];\n\nexport default function PickList({ items = DEFAULT_ITEMS, active, onPick, tone = \"bright\", label = \"Choose one\", className = \"\" }: {\n  items?: PickItem[];\n  /** key of the open item (omit = first) */\n  active?: string | null;\n  onPick?: (key: string) => void;\n  tone?: \"bright\" | \"ink\";\n  /** what the list holds, for a screen reader */\n  label?: string;\n  className?: string;\n}) {\n  const current = active === null ? undefined : (active ?? items[0]?.key);\n  return (\n    <ul aria-label={label} className={`flex w-full min-w-0 flex-col gap-1 ${className}`}>\n      {items.map((item) => {\n        const on = item.key === current;\n        return (\n          <li key={item.key} className=\"flex flex-1\">\n            <button\n              type=\"button\"\n              aria-pressed={on}\n              onClick={() => onPick?.(item.key)}\n              className={`corner-smooth flex min-h-15 w-full min-w-0 items-center gap-3 rounded-md px-3 py-2 text-left transition-colors duration-150 ${on ? (tone === \"ink\" ? \"fill-ink\" : \"fill-bright\") : \"hover:bg-hover\"}`}\n            >\n              {item.leading === undefined ? <Avatar name={item.title} src={item.src} size=\"lg\" /> : item.leading}\n              <span className=\"min-w-0 flex-1\">\n                <span className=\"block truncate text-body font-medium text-ink\">{item.title}</span>\n                {item.detail && <span className=\"block truncate text-body text-ink-2\">{item.detail}</span>}\n              </span>\n              {item.extra && <span className=\"hidden shrink-0 sm:block\">{item.extra}</span>}\n              {item.value != null && <span className=\"shrink-0 text-right text-lead font-medium text-ink tabular-nums\">{item.value}</span>}\n            </button>\n          </li>\n        );\n      })}\n    </ul>\n  );\n}\n",
+      "path": "components/PickList.tsx",
+      "target": "~/src/formic/components/PickList.tsx",
+      "type": "registry:file"
+    }
+  ],
+  "meta": {
+    "formic": {
+      "file": "components/PickList.tsx",
+      "version": "0.6.1"
+    }
+  },
+  "name": "pick-list",
+  "registryDependencies": [
+    "https://formicai.dev/r/formic.json",
+    "https://formicai.dev/r/primitives.json"
+  ],
+  "title": "Pick List",
+  "type": "registry:item"
+}

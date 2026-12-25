@@ -931,6 +931,7 @@
         "https://formicai.dev/r/otp-input.json",
         "https://formicai.dev/r/pagination.json",
         "https://formicai.dev/r/panel.json",
+        "https://formicai.dev/r/pick-list.json",
         "https://formicai.dev/r/primitives.json",
         "https://formicai.dev/r/privacy.json",
         "https://formicai.dev/r/project-sidebar.json",
@@ -1280,6 +1281,24 @@
         "https://formicai.dev/r/primitives.json"
       ],
       "title": "Panel",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
+      "description": "The left half of a list-and-detail screen: pupils and one pupil's record, questions and the open question.",
+      "files": [
+        {
+          "path": "components/PickList.tsx",
+          "target": "~/src/formic/components/PickList.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "pick-list",
+      "registryDependencies": [
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/primitives.json"
+      ],
+      "title": "Pick List",
       "type": "registry:item"
     },
     {
