@@ -1,7 +1,7 @@
 "use client";
 import { useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useModalLayer, usePresence } from "./hooks";
+import { LayerClosing, useModalLayer, usePresence } from "./hooks";
 import { Icon, IconButton, inertWhen } from "./primitives";
 /* ─────────────────────────────────────────────────────────
  * MODAL
@@ -38,12 +38,13 @@ export default function Modal({
 }) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
-  /* focus trap + restore, layered Escape, scroll lock — shared with Drawer */
-  useModalLayer(dialogRef, open, { onClose, closeOnEscape: dismissible });
   /* stays for its exit; focus and scroll are already back with the page */
-  const { mounted, closing, shown } = usePresence(open, { title, footer, children });
+  const { active, mounted, closing, shown } = usePresence(open, { title, footer, children });
+  /* focus trap + restore, layered Escape, scroll lock — shared with Drawer */
+  useModalLayer(dialogRef, active, { onClose, closeOnEscape: dismissible });
   if (!mounted || typeof document === "undefined") return null;
   return createPortal(
+    <LayerClosing.Provider value={closing}>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       {...inertWhen(closing)}
@@ -84,7 +85,8 @@ export default function Modal({
           </div>
         )}
       </div>
-    </div>,
+    </div>
+    </LayerClosing.Provider>,
     document.body,
   );
 }

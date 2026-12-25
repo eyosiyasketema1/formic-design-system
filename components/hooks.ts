@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
 /* ─────────────────────────────────────────────────────────
  * HOOKS — shared timing utilities
@@ -251,10 +251,15 @@ export function useReducedMotion(): boolean {
 /* ── usePresence ─────────────────────────────────────────── */
 /** --duration-fast, as a number: every exit takes this long */
 const EXIT_MS = 150;
+/** true inside a layer that is leaving, so a layer nested in it leaves too */
+export const LayerClosing = createContext(false);
 /** Keeps a closing layer on the page while it leaves. `mounted` says whether
  *  to render, `closing` whether to play the exit, and `shown` is the content as
- *  it was while open, so a title that empties on close does not flash blank. */
-export function usePresence<T>(open: boolean, content: T, exitMs = EXIT_MS): { mounted: boolean; closing: boolean; shown: T } {
+ *  it was while open, so a title that empties on close does not flash blank.
+ *  Give `active`, not `open`, to useModalLayer, and wrap what you render in
+ *  <LayerClosing.Provider value={closing}>. */
+export function usePresence<T>(wanted: boolean, content: T, exitMs = EXIT_MS): { active: boolean; mounted: boolean; closing: boolean; shown: T } {
+  const open = !useContext(LayerClosing) && wanted;
   const reduced = useReducedMotion();
   const [kept, setKept] = useState(open);
   const last = useRef(content);
@@ -270,7 +275,7 @@ export function usePresence<T>(open: boolean, content: T, exitMs = EXIT_MS): { m
     return () => clearTimeout(t);
   }, [open, exitMs, reduced]);
   const closing = !open && kept;
-  return { mounted: open || kept, closing, shown: closing ? last.current : content };
+  return { active: open, mounted: open || kept, closing, shown: closing ? last.current : content };
 }
 
 /* ── useMorph ────────────────────────────────────────────── */
@@ -317,12 +322,6 @@ export function useMorph() {
       nameFor(from, "motion-piece");
       nameFor(follow, "motion-follow");
       let target: HTMLElement | null = null;
-      const transition = start.call(document, () => {
-        nameFor(from, "");
-        flushSync(update);
-        target = to();
-        nameFor(target, "motion-piece");
-      });
       const release = () => {
         if (releaseMorph !== release) return; /* a newer morph took over */
         releaseMorph = () => {};
@@ -331,6 +330,13 @@ export function useMorph() {
         root.style.removeProperty("--zoom-x");
       };
       releaseMorph = release;
+      const transition = start.call(document, () => {
+        if (releaseMorph !== release) return flushSync(update); /* overtaken before it began: change, but do not name */
+        nameFor(from, "");
+        flushSync(update);
+        target = to();
+        nameFor(target, "motion-piece");
+      });
       transition.ready.catch(() => {}); /* skipped by a newer one: the change still happened */
       transition.finished.then(release, release);
       await transition.updateCallbackDone;

@@ -230,6 +230,7 @@ export function BarChart({
   const columnMin = stacked ? HIT : series.length * HIT;
 
   const onEnter = (event: React.MouseEvent | React.FocusEvent, node: ReactNode) => {
+    if (event.type === "focus" && !event.currentTarget.matches(":focus-visible")) return; /* focus moved here by script after a press */
     const [x, y] = anchorOf(event);
     show(x, y, node);
   };

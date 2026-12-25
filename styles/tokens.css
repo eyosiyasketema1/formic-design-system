@@ -646,13 +646,14 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
 @keyframes motion-zoom { from { transform: scale(0.72); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    /* the scroll sets the pace; some browsers skip a zero duration */
+    /* the scroll sets the pace; some browsers skip a zero duration. Each ends once the
+       element is fully in view, which the last one on a page reaches too. */
     .motion-reveal, .motion-uncover, .motion-parallax, .motion-tilt, .motion-zoom { animation-duration: 1ms; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); }
     .motion-reveal { animation-name: motion-reveal; animation-range: entry 0% entry 80%; }
-    .motion-uncover { animation-name: motion-uncover; animation-range: entry 20% cover 45%; }
+    .motion-uncover { animation-name: motion-uncover; animation-range: entry 20% entry 100%; }
     .motion-parallax { animation-name: motion-parallax; animation-range: cover; }
-    .motion-tilt { animation-name: motion-tilt; animation-range: entry 0% cover 45%; transform-origin: 50% 0; }
-    .motion-zoom { animation-name: motion-zoom; animation-range: entry 0% cover 50%; }
+    .motion-tilt { animation-name: motion-tilt; animation-range: entry 0% entry 100%; transform-origin: 50% 0; }
+    .motion-zoom { animation-name: motion-zoom; animation-range: entry 0% entry 100%; }
   }
 }
 @media (prefers-reduced-motion: reduce) {

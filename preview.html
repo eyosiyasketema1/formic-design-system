@@ -1119,13 +1119,14 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
 @keyframes motion-zoom { from { transform: scale(0.72); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    /* the scroll sets the pace; some browsers skip a zero duration */
+    /* the scroll sets the pace; some browsers skip a zero duration. Each ends once the
+       element is fully in view, which the last one on a page reaches too. */
     .motion-reveal, .motion-uncover, .motion-parallax, .motion-tilt, .motion-zoom { animation-duration: 1ms; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); }
     .motion-reveal { animation-name: motion-reveal; animation-range: entry 0% entry 80%; }
-    .motion-uncover { animation-name: motion-uncover; animation-range: entry 20% cover 45%; }
+    .motion-uncover { animation-name: motion-uncover; animation-range: entry 20% entry 100%; }
     .motion-parallax { animation-name: motion-parallax; animation-range: cover; }
-    .motion-tilt { animation-name: motion-tilt; animation-range: entry 0% cover 45%; transform-origin: 50% 0; }
-    .motion-zoom { animation-name: motion-zoom; animation-range: entry 0% cover 50%; }
+    .motion-tilt { animation-name: motion-tilt; animation-range: entry 0% entry 100%; transform-origin: 50% 0; }
+    .motion-zoom { animation-name: motion-zoom; animation-range: entry 0% entry 100%; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2181,10 +2182,15 @@ function useReducedMotion() {
 /* ── usePresence ─────────────────────────────────────────── */
 /** --duration-fast, as a number: every exit takes this long */
 const EXIT_MS = 150;
+/** true inside a layer that is leaving, so a layer nested in it leaves too */
+const LayerClosing = createContext(false);
 /** Keeps a closing layer on the page while it leaves. `mounted` says whether
  *  to render, `closing` whether to play the exit, and `shown` is the content as
- *  it was while open, so a title that empties on close does not flash blank. */
-function usePresence(open, content, exitMs = EXIT_MS) {
+ *  it was while open, so a title that empties on close does not flash blank.
+ *  Give `active`, not `open`, to useModalLayer, and wrap what you render in
+ *  <LayerClosing.Provider value={closing}>. */
+function usePresence(wanted, content, exitMs = EXIT_MS) {
+  const open = !useContext(LayerClosing) && wanted;
   const reduced = useReducedMotion();
   const [kept, setKept] = useState(open);
   const last = useRef(content);
@@ -2200,7 +2206,7 @@ function usePresence(open, content, exitMs = EXIT_MS) {
     return () => clearTimeout(t);
   }, [open, exitMs, reduced]);
   const closing = !open && kept;
-  return { mounted: open || kept, closing, shown: closing ? last.current : content };
+  return { active: open, mounted: open || kept, closing, shown: closing ? last.current : content };
 }
 
 /* ── useMorph ────────────────────────────────────────────── */
@@ -2232,12 +2238,6 @@ function useMorph() {
       nameFor(from, "motion-piece");
       nameFor(follow, "motion-follow");
       let target = null;
-      const transition = start.call(document, () => {
-        nameFor(from, "");
-        ReactDOM.flushSync(update);
-        target = to();
-        nameFor(target, "motion-piece");
-      });
       const release = () => {
         if (releaseMorph !== release) return; /* a newer morph took over */
         releaseMorph = () => {};
@@ -2246,6 +2246,13 @@ function useMorph() {
         root.style.removeProperty("--zoom-x");
       };
       releaseMorph = release;
+      const transition = start.call(document, () => {
+        if (releaseMorph !== release) return ReactDOM.flushSync(update); /* overtaken before it began: change, but do not name */
+        nameFor(from, "");
+        ReactDOM.flushSync(update);
+        target = to();
+        nameFor(target, "motion-piece");
+      });
       transition.ready.catch(() => {}); /* skipped by a newer one: the change still happened */
       transition.finished.then(release, release);
       await transition.updateCallbackDone;
@@ -7916,11 +7923,12 @@ function Modal({
 }) {
   const titleId = useId();
   const dialogRef = useRef(null);
-  useModalLayer(dialogRef, open, { onClose, closeOnEscape: dismissible });
   /* stays for its exit; focus and scroll are already back with the page */
-  const { mounted, closing, shown } = usePresence(open, { title, footer, children });
+  const { active, mounted, closing, shown } = usePresence(open, { title, footer, children });
+  useModalLayer(dialogRef, active, { onClose, closeOnEscape: dismissible });
   if (!mounted || typeof document === "undefined") return null;
   return ReactDOM.createPortal(
+    <LayerClosing.Provider value={closing}>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       {...inertWhen(closing)}
@@ -7957,7 +7965,8 @@ function Modal({
             {shown.footer}
           </div>}
       </div>
-    </div>,
+    </div>
+    </LayerClosing.Provider>,
     document.body
   );
 }
@@ -9368,11 +9377,12 @@ function Drawer({
 }) {
   const titleId = useId();
   const panelRef = useRef(null);
-  useModalLayer(panelRef, open, { onClose, closeOnEscape: dismissible });
   /* stays for its exit; focus and scroll are already back with the page */
-  const { mounted, closing, shown } = usePresence(open, { title, footer, children });
+  const { active, mounted, closing, shown } = usePresence(open, { title, footer, children });
+  useModalLayer(panelRef, active, { onClose, closeOnEscape: dismissible });
   if (!mounted || typeof document === "undefined") return null;
   return ReactDOM.createPortal(
+    <LayerClosing.Provider value={closing}>
     <div
       className="fixed inset-0 z-50"
       {...inertWhen(closing)}
@@ -9413,7 +9423,8 @@ function Drawer({
             {shown.footer}
           </div>}
       </div>
-    </div>,
+    </div>
+    </LayerClosing.Provider>,
     document.body
   );
 }
@@ -10592,6 +10603,7 @@ function BarChart({
   const columnMin = stacked ? HIT : series.length * HIT;
 
   const onEnter = (event, node) => {
+    if (event.type === "focus" && !event.currentTarget.matches(":focus-visible")) return; /* focus moved here by script after a press */
     const [x, y] = anchorOf(event);
     show(x, y, node);
   };
@@ -13087,7 +13099,7 @@ function MotionSwapButton({ idle, done, icon }) {
   return (
     <Button variant="secondary" className="w-32" onClick={() => setOn(true)}>
       <span aria-live="polite">
-        <span key={String(on)} className="motion-swap items-center gap-2"><Icon name={on ? "check" : icon} size={16} />{on ? done : idle}</span>
+        <span key={String(on)} className="motion-swap items-center gap-2">{(on || icon) && <Icon name={on ? "check" : icon} size={16} />}{on ? done : idle}</span>
       </span>
     </Button>
   );
@@ -13095,8 +13107,8 @@ function MotionSwapButton({ idle, done, icon }) {
 function MotionSwapDemo() {
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <MotionSwapButton idle="Save" done="Saved" icon="download" />
-      <MotionSwapButton idle="Copy link" done="Copied" icon="link" />
+      <MotionSwapButton idle="Save" done="Saved" />
+      <MotionSwapButton idle="Copy link" done="Copied" icon="copy" />
     </div>
   );
 }
@@ -13123,7 +13135,7 @@ function MotionCardsDemo() {
     <div className="flex w-full flex-col gap-4">
       {metric ? (
         <div ref={detail} onKeyDown={(event) => { if (event.key === "Escape") close(); }}>
-          <Panel title={metric.label} caption={`${metric.display} so far this year`} actions={<Button size="sm" variant="secondary" icon="minimize" onClick={close}>Close</Button>}>
+          <Panel title={metric.label} caption={`${metric.display} so far this year`} actions={<Button size="sm" variant="secondary" icon="close" onClick={close}>Close</Button>}>
             <div className="grid gap-6 md:grid-cols-2">
               <LineChart series={[{ name: metric.label, values: metric.trend }]} height={160} floor={false} animate={false} />
               <div className="flex flex-col justify-center">{metric.rows.map(([label, value]) => <MetricRow key={label} label={label} value={value} />)}</div>
@@ -13133,7 +13145,7 @@ function MotionCardsDemo() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-3">
           {MOTION_METRICS.map((m, i) => (
-            <div key={m.key} ref={(el) => { cards.current[m.key] = el; }} className={`relative min-w-0 ${arrived ? "" : "motion-enter"}`} style={{ "--i": i }}>
+            <div key={m.key} ref={(el) => { cards.current[m.key] = el; }} className={`relative w-full max-w-95 min-w-0 ${arrived ? "" : "motion-enter"}`} style={{ "--i": i }}>
               <StatCard label={m.label} display={m.display} delta={m.delta} deltaTone={m.tone} trend={m.trend} trendAnimate={false} className="h-full" />
               <IconButton label={`Open ${m.label}`} size="sm" onClick={() => open(m.key)} className="absolute top-2.5 right-2.5 text-ink-2 hover:bg-hover hover:text-ink"><Icon name="maximize" size={16} /></IconButton>
             </div>
@@ -13185,14 +13197,14 @@ function MotionLandingDemo() {
           <span className="motion-line [--i:2]"><span>one calm screen.</span></span>
         </h3>
         <p className="max-w-96 text-body text-ink-2">Mask: the lines rise from behind their own edge.</p>
-        <div className="w-full max-w-160 pt-6 pb-12 text-left"><div className="motion-tilt"><Panel title="Invoiced this year" caption="Dimension: flat by mid-screen"><LineChart series={[{ name: "Invoiced", values: MOTION_YEAR }]} height={170} animate={false} /></Panel></div></div>
+        <div className="w-full max-w-160 pt-6 pb-12 text-left"><div className="motion-tilt"><Panel title="Invoiced this year" caption="Dimension: flat once it is in view"><LineChart series={[{ name: "Invoiced", values: MOTION_YEAR }]} height={170} animate={false} /></Panel></div></div>
       </div>
       <div className="flex flex-col items-center gap-8 overflow-clip py-16 text-center">
         <h3 className="text-display font-semibold text-ink">Small signals, in their place</h3>
         <div className="relative h-72 w-full max-w-140 text-left">
-          <div aria-hidden className="motion-parallax absolute inset-x-8 inset-y-8 rounded-card bg-accent-tint [--depth:0.4]" />
-          <div className="motion-parallax absolute top-4 left-0 w-40 rounded-card bg-canvas [--depth:1.4] sm:w-52"><StatCard label="Paid today" display="ETB 96K" /></div>
-          <div className="motion-parallax absolute right-0 bottom-4 w-40 rounded-card bg-canvas [--depth:2] sm:w-56"><StatCard label="Reply time" display="2h 10m" /></div>
+          <div aria-hidden className="motion-parallax absolute inset-x-8 inset-y-8 rounded-card bg-accent-tint [--depth:0.5]" />
+          <div aria-hidden className="motion-parallax absolute top-4 left-0 w-40 rounded-card bg-canvas [--depth:1.4] sm:w-52"><StatCard label="Paid today" display="ETB 96K" /></div>
+          <div aria-hidden className="motion-parallax absolute right-0 bottom-4 w-40 rounded-card bg-canvas [--depth:2] sm:w-56"><StatCard label="Reply time" display="2h 10m" /></div>
         </div>
         <p className="text-body text-ink-2">Parallax: the layers drift, the words stay still.</p>
       </div>

@@ -11,7 +11,7 @@ Formic is vendored, so a version is the state of `main` you copied. `src/formic/
 - `useMorph` in `hooks.ts`: a card opens into its detail, and a chart zooms into the bar you press. `BarChart` has `onSelect` for it.
 - `usePresence` in `hooks.ts`: an exit for a layer you build.
 - Tokens: `--ease-move`, `--duration-quick`, `--duration-draw`, `--stagger` and `--shift`.
-- `formic_check.py` refuses landing page motion on an app screen.
+- `formic_check.py` refuses landing page motion in a file that mounts `AppShell`.
 
 ### Changed
 

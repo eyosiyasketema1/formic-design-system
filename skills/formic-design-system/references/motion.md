@@ -53,16 +53,16 @@ Move focus after the `await`: into the detail when it opens, back to the card or
 
 - One effect to a section, and at most three of the four on a page. The rest uses `motion-reveal` or stays still.
 - **Mask:** headline lines rise, `<span className="motion-line [--i:0]"><span>First line</span></span>`, then `[--i:1]`. A picture uncovers with `motion-uncover`.
-- **Parallax:** two or three decorative layers with `motion-parallax [--depth:1.5]`, 0.5 to 2. Never on text someone is reading.
-- **Dimension:** a product shot tilts and is flat by mid-screen, `motion-tilt`.
-- **Big zoom:** one key picture grows to full size by mid-screen, `motion-zoom`.
+- **Parallax:** two or three small decorative layers with `motion-parallax [--depth:1.5]`, 0.5 to 2. Never on text someone is reading.
+- **Dimension:** a product shot tilts, and is flat once it is fully in view, `motion-tilt`.
+- **Big zoom:** one key picture grows to full size as it comes into view, `motion-zoom`.
 - Never slow, lock or redirect the scroll. Clip a section with `overflow-clip`; `overflow-hidden` freezes these effects.
 
 ## Always
 
 - **Reduced motion:** everything shows in its final place at once. The classes and hooks do this; in your own code read it only through `useReducedMotion()`.
 - **Keyboard:** focus moves when the change starts, never after it. A detail or a zoom opens with Enter and closes with Escape or its button, and focus returns to where it came from.
-- **Never block:** a press, Escape or a new choice works while something moves.
+- **Never block:** keys, Escape and a new choice work while something moves. A card or chart may ignore the pointer while it travels, so keep `follow` small and never make a morph longer.
 - **Speed:** animate `transform` and `opacity`, and `clip-path` on landing pages. Never `transition-all`, width, height, top or left.
 - **Loops:** anything that moves by itself for over five seconds gets a pause button. Nothing flashes.
 - If a screen needs dragging with momentum, ask the person before adding a library.
