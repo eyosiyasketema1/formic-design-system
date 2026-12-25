@@ -189,9 +189,9 @@ export default function AppShell({
      conversation's title bar beside the chat rail (the theme switch is in
      that rail, so the strip carries it only when there is no rail) */
   const strip = (withTheme: boolean) => (title || actions || withTheme) && (
-    <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4">
+    <header className="page-strip flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4">
       <div className="flex min-w-0 items-baseline gap-2">
-        {title && <h1 className="truncate text-lead font-semibold tracking-tight text-ink-title">{title}</h1>}
+        {title && <h1 className="page-title truncate text-lead font-semibold tracking-tight text-ink-title">{title}</h1>}
         {caption && <p className="hidden truncate text-body text-ink-2 sm:block">{caption}</p>}
       </div>
       <div className="flex shrink-0 items-center gap-2">

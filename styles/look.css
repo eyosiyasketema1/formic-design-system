@@ -228,6 +228,8 @@
 :root[data-look="bold"] .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-inline: 20px; }
 :root[data-look="bold"] aside[data-variant="rail"] > div:first-child { padding-top: 14px; }
 :root[data-look="bold"] aside[data-rail="edge"] { padding-top: 12px; }
+:root[data-look="bold"] .page-strip { height: 80px; padding-inline: 20px; border-bottom: 0; background-color: transparent; }
+:root[data-look="bold"] .page-strip + main > .page-content.p-6 { padding-top: 0; }
 :root[data-look="bold"] .sticky-strip { isolation: isolate; height: 80px; border-bottom: 0; background-color: transparent; }
 :root[data-look="bold"] .sticky-strip::before {
   content: ""; position: absolute; z-index: -1; inset: 0 0 -24px; pointer-events: none; background-color: var(--canvas);
@@ -270,6 +272,7 @@
   :root[data-look="bold"] .page-content.p-6 { padding: 16px 16px 96px; }
   :root[data-look="bold"] .page-content.p-6 > .sticky:first-child { margin: -16px -16px -8px; }
   :root[data-look="bold"] .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-inline: 16px; }
+  :root[data-look="bold"] .page-strip { height: 64px; padding-inline: 16px; }
   :root[data-look="bold"] .sticky-strip { height: 64px; }
   :root[data-look="bold"] aside[data-variant] {
     position: fixed; z-index: 30; inset: auto 12px 12px; margin: 0;
