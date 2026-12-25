@@ -311,6 +311,8 @@
   :root[data-look="bold"] aside[data-variant] nav > div { margin: 0; flex: 1; }
   :root[data-look="bold"] aside[data-variant] nav p { display: none; }
   :root[data-look="bold"] aside[data-variant] nav > div > div { flex-direction: row; justify-content: space-around; gap: 4px; }
+  /* the highlight that follows the pointer is made for a column */
+  :root[data-look="bold"] aside[data-variant] nav > div > div > span[aria-hidden] { display: none; }
   :root[data-look="bold"] aside[data-variant] nav button[data-menu-row] { width: 40px; height: 40px; padding: 0; justify-content: center; gap: 0; }
   :root[data-look="bold"] aside[data-variant] nav button[data-menu-row] > span {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
