@@ -6,7 +6,8 @@
 // Does any text or icon sit too close to a rounded corner? Opens every page of the gallery and measures,
 // for each line of text, the room left between its ink and the curve of the box around it, open or hovered.
 // ?page= folder with a preview.html, &look=classic, &theme=dark, &w=390, &room=0.5 the least room as a share of the corner,
-// &only=accordion a few pages, &open=1 also opens every closed accordion, row and card first.
+// &only=accordion a few pages, &open=1 also opens every closed accordion, row and card first,
+// &menus=1 measures the menus, lists and dialogs behind the buttons instead, one at a time.
 const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) || d, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const ROOM = Number(get("room", 0.5));
 (async () => {
@@ -15,7 +16,7 @@ const ROOM = Number(get("room", 0.5));
   document.querySelector("main").append(f); await wait(500);
   for (let i = 0; i < 300 && !f.contentDocument?.documentElement.classList.contains("tw-ready"); i++) await wait(100);
   await wait(800);
-  const w = f.contentWindow, d = f.contentDocument, out = new Map();
+  const w = f.contentWindow, d = f.contentDocument, out = new Map(); let shown = 0;
   const cls = (e) => (typeof e.className === "string" ? e.className : e.getAttribute("class") || "").trim().replace(/\s+/g, " ");
   const boxed = (e, s) => (s.backgroundColor !== "rgba(0, 0, 0, 0)" && s.backgroundColor !== "transparent") || s.overflow !== "visible" || /inset|0px 0px 0px 1px/.test(s.boxShadow) || s.borderTopWidth !== "0px" || /(^|\s)(enabled:|group-hover[^:]*:)?hover:bg-/.test(cls(e));
   const room = (r, b, s) => {
@@ -30,13 +31,21 @@ const ROOM = Number(get("room", 0.5));
   for (const p of pages) {
     document.querySelector("h1").textContent = "Measuring " + p; w.location.hash = "#/" + p; await wait(Number(get("ms", 300)));
     if (q.has("open")) { for (const b of d.querySelectorAll('main [aria-expanded="false"]:not([role="combobox"]):not([aria-haspopup])')) b.click(); await wait(350); }
-    const seen = [], range = d.createRange(), tree = d.createTreeWalker(d.querySelector("main"), 4);
+    if (!q.has("menus")) { scan(p, d.querySelector("main")); continue; }
+    for (const b of [...d.querySelectorAll('main [aria-haspopup], main [role="combobox"]')].slice(0, 12)) {
+      b.focus?.(); b.click(); await wait(250); for (const m of d.querySelectorAll('[role="menu"], [role="listbox"], [role="dialog"]')) if (m.checkVisibility()) { shown++; scan(p, m); }
+      d.activeElement.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await wait(200);
+    }
+  }
+  function scan(p, root) {
+    const seen = [], range = d.createRange(), tree = d.createTreeWalker(root, 4);
     while (tree.nextNode()) { const n = tree.currentNode, e = n.parentElement; if (!n.data.trim() || e.closest(".sr-only") || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       range.selectNodeContents(n); const cut = []; for (let c = e, i = 0; c && i < 3; c = c.parentElement, i++) if (w.getComputedStyle(c).textOverflow === "ellipsis") cut.push(c.getBoundingClientRect());
       const size = parseFloat(w.getComputedStyle(e).fontSize);
       for (const r of range.getClientRects()) if (r.width > 1) { const mid = (r.top + r.bottom) / 2, h = size * 0.36; seen.push([e, { left: Math.max(r.left, ...cut.map((c) => c.left)), right: Math.min(r.right, ...cut.map((c) => c.right)), top: mid - h, bottom: mid + h }, n.data.trim().slice(0, 30)]); } }
-    for (const e of d.querySelectorAll("main svg")) if (e.checkVisibility({ opacityProperty: true }) && !e.closest(".nested-corner")) { // an icon button that is fitted into the corner is right as it is
-      const r = e.getBoundingClientRect(); if (r.width > 8 && r.width < 40) seen.push([e, { left: r.left + 2, right: r.right - 2, top: r.top + 2, bottom: r.bottom - 2 }, "icon"]); }
+    for (const e of root.querySelectorAll("svg")) if (e.checkVisibility({ opacityProperty: true }) && !e.closest(".nested-corner")) { // an icon button that is fitted into the corner is right as it is
+      const r = e.getBoundingClientRect(); const round = e.querySelector("circle") && !e.querySelector("path"), cut = round ? r.width * 0.146 : 2;
+      if (r.width > 8 && r.width < 40) seen.push([e, { left: r.left + cut, right: r.right - cut, top: r.top + cut, bottom: r.bottom - cut }, "icon"]); }
     for (const [e, r, text] of seen) for (let b = e, i = 0; b && i < 12 && b.tagName !== "MAIN"; b = b.parentElement, i++) {
       if (b.tagName === "svg" || !b.offsetHeight) continue; const s = w.getComputedStyle(b); if (!boxed(b, s)) continue;
       const box = b.getBoundingClientRect(); if (box.height < 45) continue; // one-line controls are capsules on purpose
@@ -47,7 +56,7 @@ const ROOM = Number(get("room", 0.5));
     }
   }
   const rows = [...out].sort((x, y) => x[1].least - y[1].least);
-  document.querySelector("h1").textContent = `Done: ${pages.length} pages, ${rows.length} boxes with text in the curve (room under ${ROOM} of the corner, icons ${(ROOM - 0.12).toFixed(2)})`;
+  document.querySelector("h1").textContent = `Done: ${pages.length} pages, ${rows.length} boxes with text in the curve (room under ${ROOM} of the corner, icons ${(ROOM - 0.12).toFixed(2)})${q.has("menus") ? `, ${shown} menus` : ""}`;
   document.querySelector("pre").textContent = rows.map(([k, v]) => `${v.least.toFixed(2)} ${v.size} "${v.text}" ${v.n}x [${[...v.pages].join(" ")}] ${k}`).join("\n"); f.remove();
 })();
 </script></body></html>
