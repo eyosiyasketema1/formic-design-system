@@ -1445,6 +1445,10 @@ body {
   background-color: var(--nav-on);
   color: var(--on-nav);
 }
+:root[data-look="bold"] .frame-demo {
+  --canvas: var(--surface);
+  box-shadow: none;
+}
 [data-theme="dark"] .shell-logo {
   filter: brightness(0) invert(1);
 }
