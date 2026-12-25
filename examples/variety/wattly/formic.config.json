@@ -1,0 +1,20 @@
+{
+  "accent": "#a5e12a",
+  "palette": "paper",
+  "radius": "default",
+  "cardRadius": "auto",
+  "corners": "smooth",
+  "controls": "scale",
+  "size": "default",
+  "type": "base",
+  "theme": "light",
+  "look": "bold",
+  "mood": "frame",
+  "avatar": "initials",
+  "sidebar": "top",
+  "sidebarState": "expanded",
+  "sidebarLines": true,
+  "font": "Sora",
+  "layout": "full",
+  "motion": true
+}
