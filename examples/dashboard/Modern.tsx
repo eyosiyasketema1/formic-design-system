@@ -80,9 +80,9 @@ export default function Modern({ theme, onTheme, open }: { theme: "light" | "dar
               <Progress size="lg" tone="bright" rest="stripes" value={72} label="December target" />
             </div>
           </Panel>
-          <Panel title="Reminder for Northwind is ready" tone="ink">
+          <Panel title="Northwind reminder, ready to send" tone="ink">
             <div className="flex flex-1 items-end justify-between gap-3">
-              <span className="text-body text-ink-2">ETB 289K, 12 days late</span>
+              <p className="text-body text-ink-2"><span className="mb-1.5 block text-display-lg leading-none font-medium whitespace-nowrap text-ink tabular-nums"><span className="text-title">ETB </span>289K</span>12 days late</p>
               <Button variant="secondary" onClick={() => open("Reminder")}>Review</Button>
             </div>
           </Panel>

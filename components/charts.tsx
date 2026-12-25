@@ -755,6 +755,8 @@ export function DonutChart({
     const lead = arcs[active ?? 0];
     const sweep = settled ? 1 : 0;
     const list = legend === "list";
+    /* stripes need room to be seen, so one striped or bright part makes every swatch a pill */
+    const swatches = arcs.some((a) => typeof a.tone === "string");
     const rowFor = ({ seg, i, tone }: typeof arcs[number]) => (
       <li key={`${seg.name}-${i}`} className={list ? "w-full" : undefined}>
         {/* a row is a button so the keyboard can bring each part to the centre */}
@@ -766,7 +768,7 @@ export function DonutChart({
           onBlur={() => setActive(null)}
           className={`flex items-center gap-1.5 rounded-sm px-1 transition-colors duration-150 ${list ? "h-8 w-full gap-2.5 text-body" : "h-6 text-caption"} ${active === i ? "text-ink" : "text-ink-2"}`}
         >
-          <span className={`${tone === "rest" || tone === "bright" ? "h-3 w-4.5" : "size-2"} shrink-0 rounded-full ${SERIES_BG[tone]}`} />
+          <span className={`${swatches ? "h-3 w-4.5" : "size-2"} shrink-0 rounded-full ${SERIES_BG[tone]}`} />
           <span className={list ? "min-w-0 flex-1 truncate text-left" : undefined}>{seg.name}</span>
           {list && <span className="min-w-10 shrink-0 text-right font-medium whitespace-nowrap text-ink tabular-nums">{format(seg.value)}</span>}
           <span className={`text-ink-3 tabular-nums ${list ? "w-9 shrink-0 text-right text-caption" : ""}`}>{Math.round((seg.value / total) * 100)}%</span>
