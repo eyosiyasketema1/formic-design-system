@@ -42,7 +42,7 @@ function useWide() {
 const Heading = ({ children, note }: { children: ReactNode; note?: string }) => (
   <div className="mb-8 flex flex-col gap-2">
     <h2 className="text-display-xl leading-tight font-medium tracking-tight text-balance text-ink">{children}</h2>
-    {note && <p className="max-w-150 text-title text-ink-2">{note}</p>}
+    {note && <p className="max-w-200 text-title text-ink-2">{note}</p>}
   </div>
 );
 
@@ -102,7 +102,7 @@ function Page() {
             <div className="max-w-full overflow-x-auto"><Tabs variant="pill" value={look} onChange={pick} tabs={LOOKS.map((l) => ({ key: l.key, label: l.name }))} /></div>
             <p className="text-lead text-ink-2" aria-live="polite">“{now.ask}”</p>
           </div>
-          <div className="lg:h-172"><Demo key={look} look={look} wide={wide} theme={theme} onTheme={flip} /></div>
+          <div className="lg:h-180"><Demo key={look} look={look} wide={wide} theme={theme} onTheme={flip} /></div>
         </section>
 
         <section className={`${WRAP} pt-28`}>
