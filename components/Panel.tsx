@@ -51,7 +51,7 @@ export default function Panel({
   return (
     <Card className={`flex h-full min-w-0 flex-col ${TONES[tone]} ${padding === "lg" ? "p-5" : "p-4"} ${className}`}>
       {hasHeader && (
-        <div className={`flex shrink-0 justify-between gap-3 ${caption ? "items-start" : "items-center"}`}>
+        <div className={`panel-head flex shrink-0 justify-between gap-3 ${caption ? "items-start" : "items-center"}`}>
           <div className="min-w-0">
             {title && <h3 className="panel-title truncate text-body font-medium text-ink">{title}</h3>}
             {caption && <p className="mt-0.5 text-body text-ink-2">{caption}</p>}

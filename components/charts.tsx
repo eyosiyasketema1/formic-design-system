@@ -626,7 +626,7 @@ export function LineChart({
           const top = (yOf(series[0].values[callout.index]) / H) * 100;
           /* near the right edge the pill lies to the left of its point; when the
              line comes down from there, it goes under the line, not over it */
-          const below = share > 0.7 && top < 72 && (series[0].values[callout.index - 1] ?? 0) > series[0].values[callout.index];
+          const below = share > 0.7 && top < 72 && (series[0].values[callout.index - 1] ?? 0) - series[0].values[callout.index] > span * 0.04;
           const seen = { opacity: settled ? 1 : 0, transition: drawing ? "opacity 400ms var(--ease-out-quint) 900ms" : undefined };
           return (
             <>

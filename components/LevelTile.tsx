@@ -28,7 +28,7 @@ export function LevelTile({ label = "Battery", value = 78, max = 100, display, c
   const { drawing } = useEntrance(FORMIC_CONFIG.motion);
   const body: ReactNode = (
     <>
-      <span className="flex min-w-0 items-center justify-between gap-2">
+      <span className="panel-head flex min-w-0 items-center justify-between gap-2">
         <span className="min-w-0 truncate panel-title text-body font-medium text-ink">{label}</span>
         {action && !onPress ? <span className="shrink-0">{action}</span> : icon && <Icon name={icon} size={16} strokeWidth={2} className="shrink-0 text-ink-2" />}
       </span>
