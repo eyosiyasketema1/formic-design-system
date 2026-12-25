@@ -29,11 +29,11 @@ export function LevelTile({ label = "Battery", value = 78, max = 100, display, c
   const body: ReactNode = (
     <>
       <span className="flex min-w-0 items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-body font-medium text-ink">{label}</span>
+        <span className="min-w-0 truncate panel-title text-body font-medium text-ink">{label}</span>
         {action && !onPress ? <span className="shrink-0">{action}</span> : icon && <Icon name={icon} size={16} strokeWidth={2} className="shrink-0 text-ink-2" />}
       </span>
-      <span className={`block font-medium text-ink tabular-nums ${size === "lg" ? "mt-1 text-display-xl leading-none" : "text-display leading-tight"}`}>{display ?? `${Math.round(share * 100)}%`}</span>
-      <span className={`block min-h-5 truncate text-body text-ink-2 ${size === "lg" ? "mt-2" : ""}`}>{caption}</span>
+      <span className={`block font-medium text-ink tabular-nums ${size === "lg" ? "mt-2 text-display-xl leading-none" : "mt-2 text-display-lg leading-none"}`}>{display ?? `${Math.round(share * 100)}%`}</span>
+      <span className={`block min-h-5 truncate text-body text-ink-2 mt-2`}>{caption}</span>
       <span aria-hidden className="mt-3 flex min-h-16 flex-1 items-stretch gap-1.5">
         {Array.from({ length: bars }, (_, i) => (
           <span

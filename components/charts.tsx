@@ -389,7 +389,7 @@ export function BarChart({
                        instead, so the plot's edge never cuts it */
                     <span
                       className="pointer-events-none absolute inset-x-0 z-10 flex"
-                      style={{ direction: i === labels.length - 1 ? "rtl" : "ltr", justifyContent: "safe center", bottom: `calc(${(columnPeak[i] / span) * 100}% + 8px)`, opacity: settled ? 1 : 0, transition: drawing ? "opacity 400ms var(--ease-out-quint) 700ms" : undefined }}
+                      style={{ direction: i === labels.length - 1 ? "rtl" : "ltr", justifyContent: "safe center", bottom: `calc(${((columnPeak[i] - minV) / span) * 100}% + 8px)`, opacity: settled ? 1 : 0, transition: drawing ? "opacity 400ms var(--ease-out-quint) 700ms" : undefined }}
                     >
                       <CalloutPill style={{ position: "static", flexShrink: 0, direction: "ltr" }}>{callout}</CalloutPill>
                     </span>
@@ -516,7 +516,9 @@ export function LineChart({
   const step = slots > 1 ? W / (slots - 1) : W;
   const grid = [0, 0.5, 1];
   const [labelRow, rowWidth] = useWidth<HTMLDivElement>();
-  const every = rowWidth ? Math.max(1, Math.ceil((labels.length * 34) / rowWidth)) : 1;
+  /* about 7px a character and a gap between two labels, 34px at the least */
+  const slotPx = Math.max(34, Math.max(0, ...labels.map((l) => l.length)) * 7 + 12);
+  const every = rowWidth ? Math.max(1, Math.ceil((labels.length * slotPx) / rowWidth)) : 1;
 
   const onPoint = (event: React.MouseEvent | React.FocusEvent, node: ReactNode) => {
     const [x, y] = anchorOf(event);
@@ -622,13 +624,16 @@ export function LineChart({
         {callout && series[0]?.values[callout.index] !== undefined && (() => {
           const share = slots > 1 ? callout.index / (slots - 1) : 0;
           const top = (yOf(series[0].values[callout.index]) / H) * 100;
+          /* near the right edge the pill lies to the left of its point; when the
+             line comes down from there, it goes under the line, not over it */
+          const below = share > 0.7 && top < 72 && (series[0].values[callout.index - 1] ?? 0) > series[0].values[callout.index];
           const seen = { opacity: settled ? 1 : 0, transition: drawing ? "opacity 400ms var(--ease-out-quint) 900ms" : undefined };
           return (
             <>
               <span aria-hidden className="pointer-events-none absolute bottom-0 border-l border-dashed border-ink-3" style={{ left: `${share * 100}%`, top: `${top}%`, ...seen }} />
               <span aria-hidden className="pointer-events-none absolute z-10 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-ink bg-surface" style={{ left: `${share * 100}%`, top: `${top}%`, ...seen }} />
               {/* the pill slides inward at the edges, so it never leaves the plot */}
-              <CalloutPill style={{ left: `${share * 100}%`, top: `${top}%`, transform: `translate(-${share * 100}%, calc(-100% - 12px))`, ...seen }}>{callout.label}</CalloutPill>
+              <CalloutPill style={{ left: `${share * 100}%`, top: `${top}%`, transform: `translate(-${share * 100}%, ${below ? "14px" : "calc(-100% - 12px)"})`, ...seen }}>{callout.label}</CalloutPill>
             </>
           );
         })()}
@@ -810,7 +815,6 @@ export function DonutChart({
                   <rect width="4.5" height="4.5" className="fill-surface" />
                   <rect width="1.1" height="4.5" className="rest-line" style={{ fill: "var(--stripe)" }} />
                   <circle cx="2.25" cy="2.25" r="0.75" className="rest-dot" style={{ fill: "var(--stripe)" }} />
-                  <rect width="4.5" height="1.1" className="rest-cross" style={{ fill: "var(--stripe)" }} />
                   <rect width="4.5" height="4.5" className="rest-tint" style={{ fill: "var(--stripe)" }} />
                 </pattern>
               </defs>

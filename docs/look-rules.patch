@@ -75,7 +75,7 @@
  | `cardRadius` | `auto`, or 0 to 32 (pixels) for cards and panels on their own |
 +| `look` | `classic` or `bold`: larger corners and type, one bright card; `scripts/pick_look.py` sets it for a new app (`guides/variety.md`) |
 +| `mood` | with `bold`, where the colour goes: `spark` (one card), `wash` (the page too), `frame` (a dark menu), `plain` (only the marks) |
-+| `pattern` | with `bold`, how a chart draws the rest: `stripes`, `dots`, `cross`, `tint` |
++| `pattern` | with `bold`, how a chart draws the rest: `stripes`, `dots`, `lines`, `tint` |
  | `corners` | `smooth` (squircle) or `round` (plain arcs) |
  | `controls` | `scale`, or `pill`: buttons, inputs and chips become capsules, cards stay as they are |
  | `size` | `default`, `comfortable`, `spacious` |

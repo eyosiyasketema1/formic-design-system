@@ -13,7 +13,7 @@ edited by hand. Every key is optional; a missing key keeps the system default.
       "accent":  "#29E0C2",        any colour — both modes are derived from it
       "look": "classic",           classic (the look Formic had until 0.6) | bold (large corners, one bright lead, white cards on grey)
       "mood": "spark",             with look "bold": how the colour is spread. spark (one bright card) | wash (the page takes a tint) | frame (a dark menu) | plain (a white page, grey cards)
-      "pattern": "stripes",        how a chart draws "the rest" beside its bright mark: stripes | dots | cross | tint
+      "pattern": "stripes",        how a chart draws "the rest" beside its bright mark: stripes | dots | lines | tint
       "palette": "paper",          paper | sage | twilight | clay | ocean | slate | sand | rose | plum | forest | custom
       "paletteColor": "#7C3AED",   with palette "custom": the colour the neutrals are tinted toward (scripts/palette.py)
       "radius":  "default",        sharp | default | rounded | full, or a number: the radius of buttons, fields and chips in px (0-32); everything else derives from it
@@ -175,7 +175,7 @@ CHOICES = {
     "theme": ("light", "dark"),
     "look": ("classic", "bold"),
     "mood": ("spark", "wash", "frame", "plain"),
-    "pattern": ("stripes", "dots", "cross", "tint"),
+    "pattern": ("stripes", "dots", "lines", "tint"),
     "avatar": ("initials", "doodle", "photo"),
     "sidebar": ("full", "inset", "edge", "topbar", "top"),
     "sidebarState": ("expanded", "rail"),

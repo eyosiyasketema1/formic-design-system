@@ -122,6 +122,9 @@ export default function AppShell({
   const user = account === undefined && sections ? null : account;
   const project = useProjectSidebar(FORMIC_CONFIG.sidebarState === "expanded");
   const own = useTheme();
+  /* a new page starts at its top, not where the last one was scrolled to */
+  const pageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { pageRef.current?.closest("main")?.scrollTo(0, 0); }, [active]);
   const themeNow = theme ?? own.theme;
   const onThemeNow = onTheme ?? own.toggle;
   const isProject = rail === "inset" || rail === "edge";
@@ -169,7 +172,7 @@ export default function AppShell({
     </div>
   );
   const content = (
-    <div className={`page-content flex min-w-0 flex-col gap-6 ${padding ? "p-6 sm:p-8" : ""}`}>
+    <div ref={pageRef} className={`page-content flex min-w-0 flex-col gap-6 ${padding ? "p-6 sm:p-8" : ""}`}>
       {stickyBar}
       {header}
       {isTopBar && caption && <p className="-mt-3 text-body text-ink-2">{caption}</p>}
@@ -248,6 +251,7 @@ export default function AppShell({
   if (isProject) {
     return (
       <div className={`flex ${height} min-w-0 ${rail === "inset" ? "bg-sidebar" : ""} ${className}`}>
+        {project.open && <button type="button" aria-label="Close menu" onClick={() => project.setOpen(false)} className="rail-scrim" />}
         <ProjectSidebar
           layout={rail}
           open={project.open}
@@ -257,7 +261,7 @@ export default function AppShell({
           itemActions={sections ? [] : undefined}
           searchable={!sections || Boolean(onSearch) || sections.reduce((n, s) => n + s.items.length, 0) > 7}
           active={active}
-          onSelect={onSelect}
+          onSelect={(key) => { onSelect?.(key); if (window.innerWidth < 640) project.setOpen(false); }}
           user={user}
           theme={themeNow}
           onTheme={onThemeNow}

@@ -10,7 +10,7 @@
   "theme": "light",
   "look": "bold",
   "mood": "plain",
-  "pattern": "cross",
+  "pattern": "lines",
   "avatar": "initials",
   "sidebar": "inset",
   "sidebarState": "expanded",

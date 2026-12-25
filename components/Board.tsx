@@ -47,7 +47,7 @@ export default function Board({ columns, defaultColumns = DEFAULT_COLUMNS, onMov
   };
   return (
     <div className={`w-full min-w-0 overflow-x-auto ${className}`}>
-      <div className="grid gap-3.5" style={{ gridTemplateColumns: `repeat(${cols.length}, minmax(calc(var(--spacing) * 58), 1fr))` }}>
+      <div className="grid gap-3.5 pt-1.5" style={{ gridTemplateColumns: `repeat(${cols.length}, minmax(calc(var(--spacing) * 58), 1fr))` }}>
         {cols.map((col) => (
           <section key={col.key} aria-label={`${col.title}, ${col.count ?? col.cards.length}`} className="flex min-w-0 flex-col gap-2.5">
             <h3 className="flex items-center gap-2 px-1 text-body font-medium text-ink">{col.title}<span className="text-caption text-ink-3 tabular-nums">{col.count ?? col.cards.length}</span></h3>

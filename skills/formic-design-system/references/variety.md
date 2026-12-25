@@ -23,12 +23,12 @@ The rows of the first screen, top to bottom. "Shape" is a card from section 3; u
 | Opening | Rows |
 |---|---|
 | **figures** | four figures, the first one painted; a wide chart (3 of 5) and a shape (2 of 5); three cards |
-| **stage** | one chart across the page, 320px or taller, its figure on it; then the painted card and two shapes, `lg:grid-cols-[4fr_3fr_5fr]` |
+| **stage** | one chart across the page, 320px or taller, its figure on it; then the painted card and two shapes, `lg:grid-cols-[4fr_4fr_5fr]` |
 | **split** | the painted card on the left, as tall as the four cards (2 by 2) beside it, `lg:grid-cols-[5fr_7fr]`; then one wide shape |
-| **tiles** | `lg:grid-cols-4`: the lead takes 2 by 2, small tiles fill in around it; then a row cut differently |
-| **day** | `DayPlan` across the page, what is on now in bright; then three shapes, `lg:grid-cols-[3fr_5fr_4fr]` |
-| **board** | a painted figure and two shapes, `lg:grid-cols-[4fr_5fr_3fr]`; then `Board`, three cards or fewer in a column |
-| **list** | `PickList` and the chosen one beside it with its own chart, `lg:grid-cols-[5fr_7fr]`; then three shapes |
+| **tiles** | `lg:grid-cols-4`: the painted card takes 2 by 2, small plain tiles fill in around it; then a row cut differently |
+| **day** | `DayPlan` across the page, what is on now in bright; then three shapes, `lg:grid-cols-[4fr_5fr_4fr]` |
+| **board** | a painted figure and two shapes, `lg:grid-cols-[4fr_5fr_4fr]`; then `Board`, three cards or fewer in a column |
+| **list** | `PickList` and the chosen one beside it with its own chart, `lg:grid-cols-[5fr_7fr]`; then the painted card and two shapes, `lg:grid-cols-[4fr_4fr_5fr]` |
 | **queue** | what waits, the one being handled, what helps decide, `xl:grid-cols-[4fr_5fr_3fr]`; then two shapes |
 
 ## 3. The level
@@ -37,16 +37,16 @@ The rows of the first screen, top to bottom. "Shape" is a card from section 3; u
 
 | It says | The shape |
 |---|---|
-| one figure and how it moved | `<StatCard layout="figure" display={<><span className="text-title">kWh </span>24</>} delta="+12%" caption="vs Thu" trend={…} trendKind="bars" highlight={5} onOpen={…} />` |
+| one figure and how it moved | `<StatCard layout="figure" display={<><span className="text-title">kWh </span>24</>} delta="+12%" caption="vs Thu" trend={…} trendKind="bars" highlight={5} onOpen={…} />`, seven bars or fewer |
 | amounts over time | `<BarChart fill axis shape="capsule" rest="stripes" highlight={5} callout="432K" … />`, eight bars or fewer |
 | a curve | `<LineChart fill curve="smooth" callout={{ index, label }} … />`, the lead series `color: "bright"` |
 | when it is busy | `<HeatGrid fill … />` |
-| parts of a whole | `<DonutChart thick legend="list" … />` with `color` `"bright"`, `"ink"`, `3`, `"rest"`, and the total in `center` |
+| parts of a whole | `<DonutChart thick legend="list" … />` with `color` `"bright"`, `"ink"`, `3`, `"rest"`, and the total in `center`; the card is 270px or wider |
 | how full | `LevelTile`, `<Progress size="lg" tone="bright" rest="stripes" />` or `Gauge` |
 | who or what next | `PickList`, or five rows: `Avatar`, name over one fact, a `Badge` |
 | hours of a day, stages, steps lost | `DayPlan`, `Board`, `Funnel` |
 
-- **One painted card:** `tone="bright"` holds the answer to the screen's question, its number and a small chart. Outside it, bright is only the one mark each chart points at and the main button. A second card may be `tone="ink"`.
+- **One painted card:** `tone="bright"` holds the answer to the screen's question, its number and a small chart. Outside it, bright is only the one mark each chart points at and the main button. A second card may be `tone="ink"`. So `PickList` takes `tone="ink"` there, and `Board` no `lead`.
 - **The rest is quiet:** other bars, cells and slices use the pattern or a grey, never a second bright colour.
 - **Large light numbers, small units.** 32px or 48px for the number, `text-title` for `ETB`, `kWh`, `min`.
 - **Few words.** A card title is one to three words with no caption, a fact is a `Badge`, and no card holds a sentence. A page title needs no caption either.
@@ -57,5 +57,5 @@ The rows of the first screen, top to bottom. "Shape" is a card from section 3; u
 
 - **Real words and numbers:** the subject's own things, adding up across the page.
 - **The menu** has the dashboard and a list page for each thing on it that has a list (orders, dishes, staff), usually two to four, and every one opens. Give `AppShell` its `workspace={{ name }}`. Nothing to list means no menu: `rail="none"`.
-- **On a phone** the painted card comes first. `Board` and `DayPlan` scroll sideways there, so put what is late or on now in a card above.
+- **On a phone** the painted card comes first (`max-lg:order-first`). `Board` and `DayPlan` scroll sideways there, so put what is late or on now in a card above.
 - `compose_check.py` counts the shapes, the painted card and the tables of a screen whose brief names an opening. Then look at it once in light and once in dark, beside this list.

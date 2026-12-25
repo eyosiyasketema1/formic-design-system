@@ -311,7 +311,7 @@ export default function AppSidebar({
       )}
 
       <div className={`mt-auto shrink-0 border-t border-sidebar-line empty:hidden ${rail ? "flex flex-col items-center py-2" : "p-2.5"}`}>
-        {footer !== undefined ? footer : user && (
+        {footer !== undefined ? footer : !user ? (themeButton && <div className={`flex ${rail ? "" : "justify-end"}`}>{themeButton}</div>) : (
           rail ? (
             <>
               {themeButton}
