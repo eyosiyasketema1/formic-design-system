@@ -1,8 +1,8 @@
 "use client";
 import { useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useModalLayer } from "./hooks";
-import { Icon, IconButton } from "./primitives";
+import { useModalLayer, usePresence } from "./hooks";
+import { Icon, IconButton, inertWhen } from "./primitives";
 /* ─────────────────────────────────────────────────────────
  * MODAL
  * Portal dialog on the system scrim: focus is trapped while
@@ -40,11 +40,14 @@ export default function Modal({
   const dialogRef = useRef<HTMLDivElement>(null);
   /* focus trap + restore, layered Escape, scroll lock — shared with Drawer */
   useModalLayer(dialogRef, open, { onClose, closeOnEscape: dismissible });
-  if (!open || typeof document === "undefined") return null;
+  /* stays for its exit; focus and scroll are already back with the page */
+  const { mounted, closing, shown } = usePresence(open, { title, footer, children });
+  if (!mounted || typeof document === "undefined") return null;
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "var(--scrim)", animation: "fade-in 150ms ease-out both" }}
+      {...inertWhen(closing)}
+      style={{ background: "var(--scrim)", animation: `${closing ? "motion-fade-out" : "fade-in"} var(--duration-fast) ease-out both` }}
       onMouseDown={(event) => {
         if (dismissible && event.target === event.currentTarget) onClose();
       }}
@@ -56,11 +59,11 @@ export default function Modal({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={`flex max-h-full w-full flex-col overflow-hidden rounded-card bg-surface shadow-overlay outline-none ${MODAL_WIDTHS[size]}`}
-        style={{ animation: "pop-in 220ms var(--ease-out-quint) both" }}
+        style={{ animation: closing ? "motion-pop-out var(--duration-fast) ease-out both" : "pop-in var(--duration-quick) var(--ease-out-quint) both" }}
       >
         <div className="flex items-center justify-between gap-3 border-b border-line py-3 pr-3 pl-4">
           <h2 id={titleId} className="min-w-0 truncate text-title font-semibold text-ink">
-            {title}
+            {shown.title}
           </h2>
           {dismissible && (
             <IconButton
@@ -73,11 +76,11 @@ export default function Modal({
           )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3.5 text-body leading-relaxed text-ink-2">
-          {children}
+          {shown.children}
         </div>
-        {footer && (
+        {shown.footer && (
           <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-3">
-            {footer}
+            {shown.footer}
           </div>
         )}
       </div>

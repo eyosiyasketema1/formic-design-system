@@ -16,6 +16,6 @@
 ## For agents
 
 - [AGENTS.md](https://formicai.dev/AGENTS.md): the rules an agent follows inside a project that uses Formic.
-- Read only when needed: [component props](https://formicai.dev/guides/components.md), [changing the look](https://formicai.dev/guides/config.md), [moving an existing app to Formic](https://formicai.dev/guides/migrating.md).
+- Read only when needed: [component props](https://formicai.dev/guides/components.md), [changing the look](https://formicai.dev/guides/config.md), [motion](https://formicai.dev/guides/motion.md), [moving an existing app to Formic](https://formicai.dev/guides/migrating.md).
 - [SKILL.md](https://formicai.dev/skill/SKILL.md): the command line, as an agent skill that points to AGENTS.md (`npx skills add eyosiyasketema1/formic-design-system`).
 - [Everything, in one file](https://formicai.dev/llms-full.txt): the README and AGENTS.md together.

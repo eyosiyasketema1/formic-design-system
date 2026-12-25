@@ -12,7 +12,7 @@ fails = []
 # ── 1. Forbidden patterns in components ─────────────────────
 FORBIDDEN = [
     (r"text-\[\d", "hardcoded font size — use the text-* ramp (rule 2)"),
-    (r"cubic-bezier\(", "hardcoded easing — use var(--ease-out-quint)"),
+    (r"cubic-bezier\(", "hardcoded easing — use var(--ease-out-quint) or var(--ease-move)"),
     (r"rounded-\[(6|7|8|10)px\]", "hardcoded radius — use rounded-sm/control/md/card"),
     (r"duration-100\b", "off-standard hover duration — use duration-150"),
     (r"variant\?: string", "untyped variant prop — use a union type"),
@@ -26,8 +26,8 @@ for f in sorted((ROOT / "components").rglob("*.tsx")) + [ROOT / "preview.html"]:
     for pat, msg in FORBIDDEN:
         for m in re.finditer(pat, text):
             line = text[: m.start()].count("\n") + 1
-            # the one allowed cubic-bezier: the --ease-out-quint token definition itself
-            if "--ease-out-quint:" in lines[line - 1]:
+            # the only allowed cubic-beziers: the two easing tokens' own definitions
+            if re.search(r"--ease-(?:out-quint|move):", lines[line - 1]):
                 continue
             fails.append(f"{f.name}:{line}: {msg}")
 
@@ -50,6 +50,15 @@ for _nest_file in ["preview.html"] + (["ready-ui.html"] if (ROOT / "ready-ui.htm
         fails.append(f"{_nest_file}: the concentric-corner block differs from styles/tokens.css (rule 3)")
 if ':root[data-corners="round"] .primitive-field { corner-shape: round; }' not in (ROOT / "styles/tokens.css").read_text():
     fails.append('styles/tokens.css: the data-corners="round" rule is broken')
+
+# ── 1d. Motion (rule 4): one block of classes, mirrored; landing motion stays out of components ──
+_motion = lambda p: re.search(r"/\* Motion: the classes.*?/\* end motion \*/", (ROOT / p).read_text(), re.S)
+_motion_src, _motion_copy = _motion("styles/tokens.css"), _motion("preview.html")
+if not _motion_src or not _motion_copy or _motion_src.group(0) != _motion_copy.group(0):
+    fails.append("preview.html: the motion block differs from styles/tokens.css; copy it whole (rule 4)")
+for f in sorted((ROOT / "components").rglob("*.tsx")):
+    for m in re.finditer(r"motion-(?:line|uncover|parallax|tilt|zoom|reveal)\b", f.read_text()):
+        fails.append(f"{f.name}: {m.group(0)} is landing page motion; a component people work in never uses it (rule 4)")
 
 # ── 2. WCAG contrast for every mode × palette ───────────────
 def lum(h):

@@ -117,7 +117,8 @@ Formic AI Design System is an independent open-source project by Eyosiyas Ketema
 - Composition intelligence: a brief before every screen, four registers (text, balanced, analytical, visual), an admission test for every element, and `scripts/compose_check.py` to catch the tells (AGENTS.md → Composition intelligence)
 - Tokens only: no hardcoded colors, sizes, radii, shadows, or easings
 - WCAG AA verified by script across every mode and palette
-- Flat elevation (soft fills instead of borders, no drop shadows), one easing curve
+- Flat elevation (soft fills instead of borders, no drop shadows)
+- Motion by place: quiet for controls, staggered cards and zooming charts for dashboards, masks and parallax for landing pages, all on tokens and with no motion library (guides/motion.md)
 - Two peer dependencies: React and Phosphor icons
 
 ---
@@ -273,7 +274,7 @@ It checks forbidden patterns, WCAG contrast for every mode and palette, token dr
 ```
 styles/          fonts.css, formic.css (imports the rest), tokens.css (source of truth), themes.css, tailwind-theme.css, brands.css, sidebar.css, records.css
 components/      React components + primitives.tsx, hooks.ts, theme.ts
-guides/          what AGENTS.md points to and an AI reads only when needed: components.md (props), config.md (the look), migrating.md (existing apps)
+guides/          what AGENTS.md points to and an AI reads only when needed: components.md (props), config.md (the look), motion.md (how things move), migrating.md (existing apps)
 skill/           SKILL.md (the source) and formic-design-system.skill, the installable AI skill (built)
 skills/          the same skill in the layout `npx skills add` reads (built by build_registry.py)
 scripts/         qa_check.py (the QA gate), check_sri.py, set_accent.py (brand colour → both modes), apply_config.py (formic.config.json → tokens, html attributes, component defaults)
@@ -309,6 +310,7 @@ Working on Formic itself (`scripts/qa_check.py` and `styles/tokens.css` at the r
 |---|---|
 | You need a component's props | its line in `src/formic/guides/components.md`, then `npx formicai docs <name>` for the types |
 | The person wants a colour, font, corners, rail, density or starting theme, or pastes a block from formicai.dev/customize | `src/formic/guides/config.md` |
+| You are about to animate something, or the person wants a screen to feel alive or smooth | `src/formic/guides/motion.md` |
 | The app has pages that are not on Formic | `src/formic/guides/migrating.md` |
 
 Everything else you need is in `src/formic`. The gallery at formicai.dev is for people; never fetch it.
@@ -441,8 +443,9 @@ In an app the installer scaffolded, the first real screen replaces the welcome p
 
 ## Motion
 
-- One easing, `var(--ease-out-quint)`, never a `cubic-bezier()` of your own. Hover colours are `duration-150`.
-- Charts animate in once, by themselves. Pass `animate={false}` only for live data. Add no keyframes and no motion library.
+- Before you animate anything, read `src/formic/guides/motion.md` and decide the place first: UI interaction, dashboard or landing page. Their motion never mixes.
+- Timings and curves are tokens: no typed milliseconds, no `cubic-bezier()`, no keyframes of your own, no motion library. Hover colours are `duration-150`.
+- Charts animate in once, by themselves. Pass `animate={false}` only for live data.
 - Nothing moves on its own. A component changes when the data or the person changes it: never pass `demo` in an app, and never write a timer that flips a status, opens a menu or types into a field.
 - Reduced motion is read only through `useReducedMotion()`.
 

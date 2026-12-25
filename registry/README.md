@@ -90,7 +90,7 @@ Every component item declares `formic` in its `registryDependencies`, so tokens,
 
 - `styles/` — all eight sheets (`tokens.css`, `themes.css`, `tailwind-theme.css`, `fonts.css`, `brands.css`, `sidebar.css`, `records.css`, `formic.css`)
 - `scripts/` — `set_accent.py`, `apply_config.py`, `palette.py`, `compose_check.py`, `formic_check.py` (the two gates and the config tools install.sh ships)
-- `guides/` — `components.md`, `config.md`, `migrating.md`: what `AGENTS.md` points to and an agent reads only when it needs it
+- `guides/` — `components.md`, `config.md`, `motion.md`, `migrating.md`: what `AGENTS.md` points to and an agent reads only when it needs it
 - `formic.config.json` (stock choices), `VERSION` (from `package.json`), `AGENTS.md` (project root), `.claude/skills/formic-design-system/SKILL.md` (the Claude Code skill install.sh writes, so one source for both paths)
 - the shared modules: `primitives.tsx`, `hooks.ts`, `config.ts`, `brand.tsx`, `theme.ts`, `doodle.ts` — these are also items of their own, and the CLI skips the duplicate because the content is identical
 - `dependencies`: `@phosphor-icons/react`, `@dicebear/core@^9.2.2`, `@dicebear/notionists@^9.2.2`

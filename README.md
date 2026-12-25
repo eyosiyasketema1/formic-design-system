@@ -13,7 +13,8 @@ Formic AI Design System is an independent open-source project by Eyosiyas Ketema
 - Composition intelligence: a brief before every screen, four registers (text, balanced, analytical, visual), an admission test for every element, and `scripts/compose_check.py` to catch the tells (AGENTS.md → Composition intelligence)
 - Tokens only: no hardcoded colors, sizes, radii, shadows, or easings
 - WCAG AA verified by script across every mode and palette
-- Flat elevation (soft fills instead of borders, no drop shadows), one easing curve
+- Flat elevation (soft fills instead of borders, no drop shadows)
+- Motion by place: quiet for controls, staggered cards and zooming charts for dashboards, masks and parallax for landing pages, all on tokens and with no motion library (guides/motion.md)
 - Two peer dependencies: React and Phosphor icons
 
 ---
@@ -169,7 +170,7 @@ It checks forbidden patterns, WCAG contrast for every mode and palette, token dr
 ```
 styles/          fonts.css, formic.css (imports the rest), tokens.css (source of truth), themes.css, tailwind-theme.css, brands.css, sidebar.css, records.css
 components/      React components + primitives.tsx, hooks.ts, theme.ts
-guides/          what AGENTS.md points to and an AI reads only when needed: components.md (props), config.md (the look), migrating.md (existing apps)
+guides/          what AGENTS.md points to and an AI reads only when needed: components.md (props), config.md (the look), motion.md (how things move), migrating.md (existing apps)
 skill/           SKILL.md (the source) and formic-design-system.skill, the installable AI skill (built)
 skills/          the same skill in the layout `npx skills add` reads (built by build_registry.py)
 scripts/         qa_check.py (the QA gate), check_sri.py, set_accent.py (brand colour → both modes), apply_config.py (formic.config.json → tokens, html attributes, component defaults)

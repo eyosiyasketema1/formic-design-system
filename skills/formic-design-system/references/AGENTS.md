@@ -10,6 +10,7 @@ Working on Formic itself (`scripts/qa_check.py` and `styles/tokens.css` at the r
 |---|---|
 | You need a component's props | its line in `src/formic/guides/components.md`, then `npx formicai docs <name>` for the types |
 | The person wants a colour, font, corners, rail, density or starting theme, or pastes a block from formicai.dev/customize | `src/formic/guides/config.md` |
+| You are about to animate something, or the person wants a screen to feel alive or smooth | `src/formic/guides/motion.md` |
 | The app has pages that are not on Formic | `src/formic/guides/migrating.md` |
 
 Everything else you need is in `src/formic`. The gallery at formicai.dev is for people; never fetch it.
@@ -142,8 +143,9 @@ In an app the installer scaffolded, the first real screen replaces the welcome p
 
 ## Motion
 
-- One easing, `var(--ease-out-quint)`, never a `cubic-bezier()` of your own. Hover colours are `duration-150`.
-- Charts animate in once, by themselves. Pass `animate={false}` only for live data. Add no keyframes and no motion library.
+- Before you animate anything, read `src/formic/guides/motion.md` and decide the place first: UI interaction, dashboard or landing page. Their motion never mixes.
+- Timings and curves are tokens: no typed milliseconds, no `cubic-bezier()`, no keyframes of your own, no motion library. Hover colours are `duration-150`.
+- Charts animate in once, by themselves. Pass `animate={false}` only for live data.
 - Nothing moves on its own. A component changes when the data or the person changes it: never pass `demo` in an app, and never write a timer that flips a status, opens a menu or types into a field.
 - Reduced motion is read only through `useReducedMotion()`.
 

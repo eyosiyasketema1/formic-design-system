@@ -32,7 +32,7 @@ Find the line for the component you need; there is no need to read the whole fil
 ## Charts (`charts.tsx`)
 
 - **LineChart**: `labels`, `series` (a series with `style: "dashed"` is the comparison line), `fill`, `curve` linear | step | smooth, `axis`, `floor={false}` to start at the lowest value, `points` true | "hover" for a long series, `tooltip` point | shared (every series under a crosshair), `endMarker`, `area={false}` for more than two series, `backdrop`, `guides`, `legend`.
-- **BarChart**: `highlight`, `showValues`, `valuePosition` top | bar, `axis` + `format`, `thin`, `horizontal`; negatives hang below the baseline.
+- **BarChart**: `highlight`, `onSelect(index, event)` when a bar is pressed, `showValues`, `valuePosition` top | bar, `axis` + `format`, `thin`, `horizontal`; negatives hang below the baseline.
 - **DonutChart**: `value` / `max` for a ring, or `segments` [{name, value, detail}]; `legend="list"` for rows beside the ring, `center` for a total.
 - **ShareBar**: one bar split into parts, each with its name and share; put `MetricRow`s with `meta` under it.
 - **BarList**: `items`, `format`, `rank`, `axis`, `fill`; always one hue.
@@ -91,4 +91,4 @@ Find the line for the component you need; there is no need to read the whole fil
 - **Badge** (an `orange` tone for pending), **Chip**, **IconTile**, **Separator**, **DiffStat**, **Disclosure**, **OptionRow**, **GlideMenu**, **SendButton**, **ShimmerLabel**, **StreamText**, **StreamCaret**.
 - **Shortcut**: `keys={["⇧", "⌘", "N"]}`, `quiet` to show on the row's hover. Never a run of symbols in a mono face.
 - **FormicMark**, **BrandIcon** (`name`: github, google, slack, notion, figma, stripe, openai and 70 more; takes text colours, `color="brand"` for its published colour) in `brand.tsx`. **BrandLogo** (`name`; 101 official logos, dark variants automatic; also `BRAND_LOGO_NAMES`, `brandTitle`) in `brand-logos.tsx`.
-- **useReducedMotion** (never call `matchMedia` in a component), **useStream**, **useSequence**, **useElapsed**, **useAnchoredLayer**, **useModalLayer** in `hooks.ts`.
+- **useReducedMotion** (never call `matchMedia` in a component), **useStream**, **useSequence**, **useElapsed**, **useAnchoredLayer**, **useModalLayer**, **usePresence** (an exit for a layer you build), **useMorph** (card to detail, chart zoom: `motion.md`) in `hooks.ts`.
