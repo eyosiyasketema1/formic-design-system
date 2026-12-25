@@ -206,6 +206,18 @@ def rewrite_bright(path, bright, palettes=False):
     return n
 
 
+def mirror_look(root):
+    """preview.html holds look.css whole, because the gallery runs with no build"""
+    page, look = root / "preview.html", root / "styles" / "look.css"
+    if not (in_repo(root) and look.exists()):
+        return False
+    src = page.read_text()
+    new = re.sub(r"(/\* look\.css, copied whole[^\n]*\n).*?(/\* end look \*/)", lambda m: m.group(1) + look.read_text() + m.group(2), src, count=1, flags=re.S)
+    if new != src:
+        page.write_text(new)
+    return new != src
+
+
 def main():
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
@@ -224,6 +236,7 @@ def main():
         touched.append("themes.css (all palettes)")
     if rewrite_bright(root / "styles" / "look.css", v["dark"], palettes=not in_repo(root)):
         touched.append("look.css (--bright)")
+    mirror_look(root)
     white, dark = hex_to_rgb(LIGHT_ANCHOR), hex_to_rgb(DARK_ANCHOR)
     lr, dr = hex_to_rgb(v["light"]), hex_to_rgb(v["dark"])
     tint = mix(lr, hex_to_rgb(TINT_SURFACE_ANCHOR), 0.1)

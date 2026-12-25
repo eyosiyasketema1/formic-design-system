@@ -37,6 +37,7 @@
     document.documentElement.dataset.theme = _t === "light" || _t === "dark" ? _t : _sys;
     /* radius and size are applied here too, so a stored choice doesn't
        render one frame at default before React takes over */
+    if (localStorage.getItem("ds-look") !== "classic" && !/\/customize\/?$/.test(location.pathname) && !/^#\/?customize$/.test(location.hash)) document.documentElement.dataset.look = "bold";
     for (const [k, key] of [["radius", "ds-radius"], ["size", "ds-size"]]) {
       const v = localStorage.getItem(key);
       if (v && v !== "default") document.documentElement.dataset[k] = v;
@@ -154,6 +155,14 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-bright: var(--bright);
+  --color-mark: var(--mark);
+  --color-on-bright: var(--on-bright);
+  --color-control-on: var(--control-on);
+  --color-cta: var(--cta);
+  --color-on-cta: var(--on-cta);
+  --color-nav-on: var(--nav-on);
+  --color-on-nav: var(--on-nav);
   --color-chart-track: var(--chart-track);
   --radius-sm: var(--radius-sm);
   --radius-chip: var(--radius-chip);
@@ -1134,6 +1143,333 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 /* end motion */
+/* look.css, copied whole by scripts/apply_config.py */
+/* ─────────────────────────────────────────────────────────
+ * LOOK — bright fills, stripes, glass, and the "bold" look
+ *
+ * Load LAST (formic.css does). Two layers:
+ *
+ * 1. Shared pieces any app can use, whatever its look:
+ *      .fill-bright    a container painted in the brand's bright colour
+ *      .fill-ink       a container painted in ink
+ *      .fill-stripes   diagonal stripes for "the rest" in a chart
+ *      .fill-glass     a see-through layer over a chart or a page
+ *    A fill re-points the ink ramp for everything inside it, so text,
+ *    icons and charts stay readable with no extra class (the way
+ *    .primitive-tooltip does).
+ *
+ * 2. <html data-look="bold">: softer, larger corners, capsule controls,
+ *    white cards on a grey page, a bright main button and an ink pill
+ *    for the current page. An app that does not set the attribute looks
+ *    exactly as it did before this file existed.
+ *    data-mood says how the colour is spread, with the same parts:
+ *      spark   (default) a neutral page and one bright card
+ *      wash    the page itself takes a tint of the brand
+ *      frame   the menu is a dark frame around the page
+ *      plain   a white page, grey cards, colour only in the marks
+ *    data-pattern says how "the rest" is drawn: stripes (default) | dots | lines | tint.
+ *    scripts/apply_config.py writes them from formic.config.json ("look",
+ *    "mood", "pattern"), and scripts/set_accent.py keeps --bright in step.
+ *
+ * --bright is the accent's dark-mode shade used as a FILL in both modes.
+ * It is fitted to 4.5:1 on the dark canvas, so --on-bright (that same
+ * canvas) always reads on it. It is never text and never a thin line on
+ * a light surface; where a bright mark must be seen against white it
+ * carries an --accent edge (.edge-bright).
+ * ───────────────────────────────────────────────────────── */
+:root {
+  --bright: #a5e12a; --nav-bright: #a5e12a; --on-nav-bright: #131312;
+  --on-bright: #131312;
+  --mark: var(--bright); /* a bright mark in a chart; ink on a tile that is itself bright */
+  /* what the main button and the current page in a rail are painted with */
+  --cta: var(--accent);
+  --on-cta: var(--canvas);
+  --nav-on: var(--hover-2);
+  --control-on: var(--accent); /* a switch that is on, a slider's range, progress */
+  --on-nav: var(--ink);
+  --ink-ground: var(--ink); /* what an ink piece is painted with: the palette's own ink, or a step up from its canvas in the dark */
+}
+:root[data-theme="dark"] { --ink-ground: color-mix(in srgb, var(--ink) 13%, var(--canvas)); }
+:root[data-palette="sage"] { --bright: #7fb08d; --nav-bright: #4f7f5d; --on-nav-bright: #ffffff; }
+:root[data-palette="twilight"] { --bright: #8b97ff; --nav-bright: #4e60ff; --on-nav-bright: #ffffff; }
+:root[data-palette="clay"] { --bright: #d98253; --nav-bright: #b75a28; --on-nav-bright: #ffffff; }
+:root[data-palette="ocean"] { --bright: #45a5c4; --nav-bright: #307e97; --on-nav-bright: #ffffff; }
+:root[data-palette="slate"] { --bright: #6985f7; --nav-bright: #4769f5; --on-nav-bright: #ffffff; }
+:root[data-palette="sand"] { --bright: #c48221; --nav-bright: #a16b1b; --on-nav-bright: #ffffff; }
+:root[data-palette="rose"] { --bright: #df628e; --nav-bright: #d63870; --on-nav-bright: #ffffff; }
+:root[data-palette="plum"] { --bright: #a477f3; --nav-bright: #8b52f0; --on-nav-bright: #ffffff; }
+:root[data-palette="forest"] { --bright: #30a246; --nav-bright: #28863a; --on-nav-bright: #ffffff; }
+:root[data-theme="dark"][data-theme="dark"] { --bright: var(--accent); }
+
+/* ── Fills ─────────────────────────────────────────────── */
+.fill-bright {
+  --control-on: var(--on-bright); --accent-tint: var(--inset); --orange: var(--on-bright); --orange-tint: var(--inset);
+  --field: var(--inset); --fill-card: var(--inset); --fill-field: var(--inset); --fill-hover: var(--hover-2); --fill-hover-2: var(--hover-2); --fill-inset: var(--hover-2); --fill-btn: var(--btn); --fill-btn-hover: var(--btn-hover); --fill-btn-in: var(--btn-hover); --fill-btn-in-hover: var(--hover-2); --box: var(--inset); --box-hover: var(--hover-2); --own-surface: var(--hover-2);
+  --surface: var(--bright); --canvas: var(--bright);
+  --ink: var(--on-bright); --ink-title: var(--on-bright);
+  --ink-2: color-mix(in srgb, var(--on-bright) 88%, var(--bright));
+  --ink-3: color-mix(in srgb, var(--on-bright) 84%, var(--bright));
+  --accent: var(--on-bright); --chart-1: var(--on-bright); --mark: var(--on-bright);
+  --chart-track: color-mix(in srgb, var(--on-bright) 24%, var(--bright));
+  --line: color-mix(in srgb, var(--on-bright) 22%, var(--bright));
+  --inset: color-mix(in srgb, #ffffff 30%, var(--bright));
+  --hover: color-mix(in srgb, #ffffff 30%, var(--bright));
+  --hover-2: color-mix(in srgb, #ffffff 42%, var(--bright));
+  --btn: color-mix(in srgb, #ffffff 30%, var(--bright));
+  --btn-hover: color-mix(in srgb, #ffffff 44%, var(--bright));
+  --green: var(--on-bright); --red: var(--on-bright);
+  --green-tint: color-mix(in srgb, #ffffff 30%, var(--bright));
+  --red-tint: color-mix(in srgb, #ffffff 30%, var(--bright));
+  --stripe: color-mix(in srgb, var(--on-bright) 62%, var(--bright));
+  background-color: var(--bright);
+  color: var(--on-bright);
+}
+/* a dark piece: a painted card, or the menu when the mood is "frame" */
+:root[data-look="bold"][data-mood="frame"] :is(aside[aria-label], .top-nav),
+.fill-ink {
+  --fill-ink-bg: var(--ink-ground); --fill-ink-fg: #f5f4f1;
+  --surface: var(--fill-ink-bg); --canvas: var(--fill-ink-bg);
+  --ink: var(--fill-ink-fg); --ink-title: var(--fill-ink-fg);
+  --ink-2: #cfcdc8; --ink-3: #b3b1ab;
+  --accent: var(--bright); --chart-1: var(--bright);
+  --cta: var(--bright); --on-cta: var(--on-bright); --control-on: var(--bright); --mark: var(--bright);
+  --green: #4ade80; --green-tint: #1d3626; --red: #fda4a4; --red-tint: #45211f; --orange: #f5b05c; --orange-tint: #402b12;
+  --accent-tint: color-mix(in srgb, var(--bright) 9%, #131312);
+  --line-control: #8d8b85; --line-soft: #3a3935;
+  --field: var(--inset); --fill-card: var(--inset); --fill-field: var(--inset); --fill-hover: var(--hover-2); --fill-hover-2: var(--hover-2); --fill-inset: var(--hover-2); --fill-btn: var(--btn); --fill-btn-hover: var(--btn-hover); --fill-btn-in: var(--btn-hover); --fill-btn-in-hover: var(--hover-2); --box: var(--inset); --box-hover: var(--hover-2); --own-surface: var(--hover-2);
+  --nav-on: var(--nav-bright); --on-nav: var(--on-nav-bright); --sidebar: var(--fill-ink-bg); --sidebar-line: #3a3935;
+  --chart-track: #45443f; --line: #3a3935;
+  --inset: color-mix(in srgb, #ffffff 8%, var(--ink-ground)); --hover: var(--inset); --hover-2: color-mix(in srgb, #ffffff 13%, var(--ink-ground));
+  --btn: var(--inset); --btn-hover: color-mix(in srgb, #ffffff 14%, var(--ink-ground)); --stripe: #8d8b85;
+  background-color: var(--fill-ink-bg);
+  color: var(--fill-ink-fg);
+}
+:root[data-look="bold"][data-mood="frame"][data-theme="dark"] :is(aside[aria-label], .top-nav),
+:root[data-theme="dark"] .fill-ink { --inset: color-mix(in srgb, #ffffff 9%, var(--ink-ground)); --hover: var(--inset); --hover-2: color-mix(in srgb, #ffffff 13%, var(--ink-ground)); --btn: var(--inset); --btn-hover: var(--hover-2); --ink-3: #c6c4be; --chart-track: #55534e; --line: #4c4a46; }
+
+/* The rest of a chart: stripes with an edge, both at 3:1, so a bar reads as a
+   shape without its colour. --stripe is --line-control, already checked on
+   every surface; a text-* class recolours the stripes for a second series. */
+:root { --stripe: var(--line-control); }
+.fill-stripes {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(135deg, var(--stripe-own, var(--stripe)) 0 1.25px, transparent 1.25px 6px);
+  box-shadow: inset 0 0 0 1.25px var(--stripe-own, var(--stripe));
+}
+/* data-pattern: the same "rest" drawn another way, so two apps do not share
+   their hatching. The edge stays in all three and is what holds 3:1. */
+:root[data-pattern="dots"] .fill-stripes { background-image: radial-gradient(circle, var(--stripe-own, var(--stripe)) 1px, transparent 1.4px); background-size: 6px 6px; background-position: 3px 3px; }
+:root[data-pattern="lines"] .fill-stripes { background-image: repeating-linear-gradient(90deg, transparent 0 4px, var(--stripe-own, var(--stripe)) 4px 5px); }
+:root[data-pattern="tint"] .fill-stripes { background-image: none; background-color: color-mix(in srgb, var(--stripe-own, var(--stripe)) 20%, transparent); }
+.rest-dot, .rest-tint { opacity: 0; }
+:root[data-pattern="dots"] .rest-dot { opacity: 1; }
+:root[data-pattern="tint"] .rest-tint { opacity: 0.2; }
+:root:is([data-pattern="dots"], [data-pattern="tint"]) .rest-line { opacity: 0; }
+.fill-stripes.is-series { --stripe-own: currentColor; }
+/* a quieter hatch with no edge, for a track that is only the empty part */
+.fill-stripes-quiet { background-image: repeating-linear-gradient(135deg, var(--chart-track) 0 2px, transparent 2px 7px); }
+/* a bright mark on a light surface: the accent's own dark shade as its edge */
+.edge-bright { box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+/* the hover label: rounded, never a capsule, since it can hold two lines. It
+   is the opposite of what it floats over, so it is never grey on grey: dark on
+   a light page or a bright card, light on a dark page or an ink card. */
+.tip-box { border-radius: min(var(--radius-control), 12px); padding: 8px 12px; }
+:root[data-look="bold"][data-theme="dark"] .primitive-tooltip:not([data-on="bright"]),
+.primitive-tooltip[data-on="ink"] {
+  --tooltip-bg: #f5f4f1; --tooltip-fg: #131312; --tooltip-muted: #55534e;
+  --accent: color-mix(in srgb, var(--bright) 55%, #131312); --chart-1: #131312;
+}
+.primitive-tooltip[data-on="bright"] { --tooltip-bg: #131312; --tooltip-fg: #f5f4f1; --tooltip-muted: #b3b1ab; }
+
+/* the first of a ranking */
+.mark-lead { background-color: var(--accent); }
+:root[data-look="bold"] .mark-lead { background-color: var(--mark); box-shadow: inset 0 0 0 1.5px var(--accent); }
+/* a control-shaped box with more than one line in it: it keeps the control's
+   corner until that would be a capsule, then stays a rounded box */
+.radius-box { border-radius: min(var(--radius-control), 18px); }
+
+.fill-glass {
+  background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .fill-glass { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ── The bold look ─────────────────────────────────────── */
+/* Corners: only when the app has not chosen its own radius or controls. */
+:root[data-look="bold"]:not([data-radius]) {
+  --radius-sm: 10px; --radius-chip: 999px; --radius-control: 999px;
+  --radius-md: 18px; --radius-card: 24px; --radius-capsule: 32px; --radius-avatar: 999px;
+}
+:root[data-look="bold"] {
+  --cta: var(--bright); --on-cta: var(--on-bright);
+  --nav-on: var(--ink); --on-nav: var(--canvas);
+}
+/* light: what is on, and the first series, are ink; the bright shade is kept
+   for the one thing a view points at */
+:root[data-look="bold"]:not([data-theme="dark"]) { --control-on: var(--ink); --chart-1: var(--ink); }
+/* Light: white cards on a soft grey page, grey pieces inside a card. Every
+   grey is mixed from the palette's own --inset and --surface, so all ten
+   palettes follow and the text checks on --inset cover them. */
+:root[data-look="bold"]:not([data-theme="dark"]) {
+  --canvas: color-mix(in srgb, var(--inset) 72%, var(--surface));
+  --sidebar: var(--surface);
+  --fill-card: var(--surface);
+  --own-surface: color-mix(in srgb, var(--inset) 52%, var(--surface));
+  --fill-hover: color-mix(in srgb, var(--inset) 44%, var(--surface));
+  --fill-hover-2: color-mix(in srgb, var(--inset) 70%, var(--surface));
+  --fill-inset: color-mix(in srgb, var(--inset) 66%, var(--surface));
+  --fill-field: var(--surface);
+  --fill-btn: var(--surface);
+  --fill-btn-hover: color-mix(in srgb, var(--inset) 40%, var(--surface));
+  --fill-btn-in: color-mix(in srgb, var(--inset) 60%, var(--surface));
+  --fill-btn-in-hover: var(--inset);
+}
+/* wash: light, the page is tinted and the cards stay white; dark, the page
+   stays black and the cards take the tint */
+:root[data-look="bold"][data-mood="wash"]:not([data-theme="dark"]) {
+  --canvas: color-mix(in srgb, var(--bright) 20%, var(--surface));
+  --sidebar: var(--canvas);
+  /* quiet text, edges and small marks go a step darker, so they hold on the tint */
+  --ink-3: var(--ink-2);
+  --line-control: color-mix(in srgb, var(--ink-2) 80%, var(--surface));
+  --edge-accent: color-mix(in srgb, var(--accent) 80%, var(--ink));
+}
+:root[data-look="bold"][data-mood="wash"][data-theme="dark"] {
+  --fill-card: color-mix(in srgb, var(--bright) 7%, var(--surface));
+  --chart-3: #a852ea; /* the violet, a step lighter for the tinted card */
+  --sidebar: var(--canvas);
+}
+:root[data-look="bold"][data-mood="wash"]:not([data-theme="dark"]) body { --accent: var(--edge-accent); }
+/* frame: whatever surrounds the page is ink, the menu on it reads as one piece */
+:root[data-look="bold"][data-mood="frame"] { --sidebar: var(--ink-ground); }
+/* plain: the page is the paper, cards are a step of grey on it */
+:root[data-look="bold"][data-mood="plain"]:not([data-theme="dark"]) {
+  --canvas: var(--surface); --sidebar: var(--surface);
+  --fill-card: color-mix(in srgb, var(--inset) 58%, var(--surface));
+  --own-surface: var(--surface);
+  --fill-hover: color-mix(in srgb, var(--inset) 92%, var(--surface));
+  --fill-hover-2: var(--inset);
+  --fill-inset: var(--surface);
+  --fill-field: color-mix(in srgb, var(--inset) 58%, var(--surface));
+  --fill-btn: color-mix(in srgb, var(--inset) 72%, var(--surface));
+  --fill-btn-hover: var(--inset);
+  --fill-btn-in: var(--surface);
+  --fill-btn-in-hover: var(--inset);
+}
+/* capsules and circles are plain arcs: a squircle at full radius reads as a square */
+:root[data-look="bold"] :is(.corner-smooth, .primitive-field) { corner-shape: round; }
+/* The bar that stays while the page scrolls is the page itself: its own
+   colour, no line and no edge. Below the title it fades out, so a card
+   dissolves as it slides under instead of being cut. */
+/* The bar and the page's own header sit on one line with the name at the top
+   of the menu: the menu starts 12px down and its first row is 56px, so that
+   line is 40px from the top. The page keeps the same 20px on its left, its
+   right and above, and the title does not jump when the bar takes over. */
+:root[data-look="bold"] .page-content.p-6 { padding: 20px; }
+:root[data-look="bold"] .page-content.p-6 > .sticky:first-child { margin: -20px -20px -4px; }
+:root[data-look="bold"] .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-inline: 20px; }
+:root[data-look="bold"] aside[data-variant="rail"] > div:first-child { padding-top: 14px; }
+:root[data-look="bold"] aside[data-rail="edge"] { padding-top: 12px; }
+:root[data-look="bold"] .page-strip { height: 80px; padding-inline: 20px; border-bottom: 0; background-color: transparent; }
+:root[data-look="bold"] .page-strip + main > .page-content.p-6 { padding-top: 0; }
+:root[data-look="bold"] .sticky-strip { isolation: isolate; height: 80px; border-bottom: 0; background-color: transparent; }
+:root[data-look="bold"] .sticky-strip::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 -24px; pointer-events: none; background-color: var(--canvas);
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, rgb(0 0 0 / 0.86) 68%, rgb(0 0 0 / 0.5) 80%, rgb(0 0 0 / 0.16) 91%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, rgb(0 0 0 / 0.86) 68%, rgb(0 0 0 / 0.5) 80%, rgb(0 0 0 / 0.16) 91%, transparent);
+}
+/* guides/motion.md, dashboard stagger, for a whole grid: its cards arrive one
+   after another. On the grid of the first load only, never after a filter. */
+.motion-cards > * { animation: motion-enter var(--duration-base) var(--ease-out-quint) calc(min(var(--at, 0), 5) * var(--stagger)) backwards; }
+.motion-cards > :nth-child(2) { --at: 1; } .motion-cards > :nth-child(3) { --at: 2; } .motion-cards > :nth-child(4) { --at: 3; } .motion-cards > :nth-child(n + 5) { --at: 4; }
+
+/* a share bar is a row of capsules, and a gauge is painted in the bright shade */
+:root[data-look="bold"] .share-bar { gap: 4px; overflow: visible; }
+:root[data-look="bold"] .share-bar > button { border-radius: 999px; }
+.gauge-edge { display: none; }
+:root[data-look="bold"] .gauge-edge { display: inline; stroke: var(--accent); stroke-width: 7.5; }
+:root[data-look="bold"] .gauge-on { stroke: var(--mark); }
+:root[data-look="bold"] .gauge-on, :root[data-look="bold"] .gauge-edge ~ line { stroke-width: 6; }
+/* type: large figures are light, whatever the face. Urbanist is thin by
+   nature and keeps 500; the other faces would look heavy at that weight. */
+:root { --figure-weight: 500; }
+:root[data-look="bold"] :is(.text-display, .text-display-lg, .text-display-xl, .page-title) { font-weight: var(--figure-weight); }
+:root[data-look="bold"] :is(.text-display-lg, .text-display-xl) { font-variant-numeric: normal; } /* fixed-width digits leave holes in an 11 this large */
+/* the page title and the panel titles go up one step */
+:root[data-look="bold"] .page-title { font-size: var(--text-display-lg); line-height: 1.15; }
+:root[data-look="bold"] .panel-title { font-size: var(--text-lead); }
+/* a title sits on the same line whether or not its card has a button */
+:root[data-look="bold"] .panel-head { min-height: calc(var(--spacing) * 8); }
+/* the rail floats as a card of its own */
+:root[data-look="bold"] :is(aside[data-variant], aside[data-rail="edge"], aside[data-rail="chat"]) {
+  margin: 12px 0 12px 12px; height: calc(100% - 24px);
+  border-right: 0; border-radius: var(--radius-card); overflow: hidden;
+}
+
+/* a project rail lies over the page on a phone: the page behind it is dimmed
+   and a tap there closes it */
+.rail-scrim { display: none; }
+
+/* the names in a menu: a step larger than body copy, in a taller row. A rail
+   collapsed to icons has no .nav-row and keeps its squares. */
+:root[data-look="bold"] .nav-row { height: calc(var(--spacing) * 10); font-size: var(--text-lead); }
+:root[data-look="bold"] .nav-row .text-body { font-size: inherit; }
+:root[data-look="bold"] .nav-row .text-caption { font-size: var(--text-body); }
+
+/* and so does a menu across the top */
+:root[data-look="bold"][data-mood="frame"] .top-nav { margin: 12px 12px 0; width: calc(100% - 24px); padding-inline: 16px; border-radius: var(--radius-card); }
+/* the page under a top menu lines up with it: with the menu's own edges when
+   it is a card, with its name and its last button when it is not */
+@media (min-width: 640px) {
+  :root[data-look="bold"]:not([data-mood="frame"]) .top-nav { padding-inline: 20px; }
+  :root[data-look="bold"][data-mood="frame"] .top-nav ~ * .page-content.p-6 { padding-inline: 12px; }
+  :root[data-look="bold"][data-mood="frame"] .top-nav ~ * .page-content.p-6 > .sticky:first-child { margin-inline: -12px; }
+  :root[data-look="bold"][data-mood="frame"] .top-nav ~ * .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-inline: 12px; }
+}
+
+/* On a phone the rail is a floating bar under the thumb: icons only, the
+   names kept for screen readers, the theme switch at its end. The page keeps
+   room for it at the foot. */
+@media (max-width: 639px) {
+  :root[data-look="bold"] .page-title { font-size: var(--text-display); }
+  /* a project or chat rail slides over the page instead of squeezing it */
+  :root[data-look="bold"] aside[data-rail] { position: fixed; z-index: 40; inset: 0 auto 0 0; background-color: var(--sidebar); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); }
+  :root[data-look="bold"] .rail-scrim { display: block; position: fixed; inset: 0; z-index: 35; background: var(--scrim); }
+  :root[data-look="bold"] .page-content.p-6 { padding: 16px 16px 96px; }
+  :root[data-look="bold"] .page-content.p-6 > .sticky:first-child { margin: -16px -16px -8px; }
+  :root[data-look="bold"] .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-inline: 16px; }
+  :root[data-look="bold"] .page-strip { height: 64px; padding-inline: 16px; }
+  :root[data-look="bold"] .sticky-strip { height: 64px; }
+  :root[data-look="bold"] aside[data-variant] {
+    position: fixed; z-index: 30; inset: auto 12px 12px; margin: 0;
+    width: auto; height: 56px; flex-direction: row; align-items: center; border-radius: 999px;
+    background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  :root[data-look="bold"] aside[data-variant] > div:first-child { display: none; }
+  :root[data-look="bold"] aside[data-variant] nav { display: flex; min-width: 0; padding: 0 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  :root[data-look="bold"] aside[data-variant] nav > div { margin: 0; flex: 1; }
+  :root[data-look="bold"] aside[data-variant] nav p { display: none; }
+  :root[data-look="bold"] aside[data-variant] nav > div > div { flex-direction: row; justify-content: space-around; gap: 4px; }
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row] { width: 40px; height: 40px; padding: 0; justify-content: center; gap: 0; }
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row] > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  /* the page you are on also shows its name */
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row][aria-current] { width: auto; padding: 0 14px; gap: 8px; }
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row][aria-current] > span:first-of-type { position: static; width: auto; height: auto; clip-path: none; }
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row] > svg:not(:first-child) { display: none; }
+  :root[data-look="bold"] aside[data-variant] nav [data-menu-row] ~ *, :root[data-look="bold"] aside[data-variant] nav [inert] { display: none; }
+  :root[data-look="bold"] aside[data-variant] > div:last-child { margin: 0; padding: 0 8px 0 0; border: 0; }
+  :root[data-look="bold"] aside[data-variant] > div:last-child button:has([role="img"]) { display: none; }
+}
+/* end look */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
   .card-flash { animation: none; outline-color: var(--accent); }
@@ -1577,7 +1913,7 @@ const ICON_FOR_VERB = ([
   ["add", "plus"], ["create", "plus"], ["new", "plus"], ["schedule", "calendar"],
   ["play", "play"], ["pause", "pause"], ["zoom in", "zoom-in"], ["zoom out", "zoom-out"], ["expand", "maximize"], ["collapse", "minimize"],
   ["launch", "rocket"], ["deploy", "rocket"], ["translate", "language"], ["scan", "qr"], ["show", "eye"], ["hide", "eye-off"], ["preview", "eye"],
-  ["back", "arrow-left"], ["previous", "arrow-left"], ["next", "arrow-right"], ["continue", "arrow-right"], ["open", "external"],
+  ["back", "arrow-left"], ["previous", "arrow-left"], ["next", "arrow-right"], ["continue", "arrow-right"], ["open", "external"], ["open orders", "receipt"], ["open tasks", "circle-check"], ["open tickets", "message"],
 ]).sort((a, b) => b[0].length - a[0].length);
 const ICON_FOR_NOUN = ([
   ["more", "ellipsis"], ["options", "ellipsis"], ["settings", "gear"], ["preferences", "gear"], ["config", "gear"], ["configuration", "gear"],
@@ -1810,7 +2146,7 @@ function Switch({ on, onToggle, label, size = "md", disabled = false, className 
   return (
     <button type="button" role="switch" id={id} aria-checked={on} aria-label={label} aria-describedby={describedBy} disabled={disabled} onClick={onToggle}
       className={`relative shrink-0 rounded-full transition-colors duration-150 disabled:opacity-60 ${spec.track} ${className}`}
-      style={{ background: on ? "var(--accent)" : "var(--line-control)" }}>
+      style={{ background: on ? "var(--control-on)" : "var(--line-control)" }}>
       <span className={`absolute top-0.5 left-0.5 rounded-full bg-canvas shadow-btn transition-transform duration-150 ${spec.thumb}`}
         style={{ transform: on ? `translateX(calc(var(--spacing) * ${spec.travel}))` : "translateX(0)", transitionTimingFunction: "var(--ease-out-quint)" }} />
     </button>
@@ -1827,12 +2163,14 @@ function Progress({
   indeterminate = false,
   segments,
   vertical = false,
+  size = "sm",
+  rest = "track",
   className = "",
 }) {
   const percent = Math.min(100, Math.max(0, (value / max) * 100));
   if (segments && !indeterminate) {
     const lit = Math.round((percent / 100) * segments);
-    const on = tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : "bg-accent";
+    const on = tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : tone === "bright" ? "bg-bright edge-bright" : "bg-control-on";
     if (vertical) {
       /* column-reverse: the first segment is the bottom rung */
       return (
@@ -1858,10 +2196,10 @@ function Progress({
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={indeterminate ? undefined : Math.round(Math.min(max, Math.max(0, value)))}
-      className={`h-1.5 w-full overflow-hidden rounded-full bg-chart-track ${className}`}
+      className={`${size === "lg" ? "h-5" : "h-1.5"} w-full overflow-hidden rounded-full ${rest === "stripes" ? "fill-stripes" : "bg-chart-track"} ${className}`}
     >
       <div
-        className={`h-full rounded-full ${tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : "bg-accent"} ${
+        className={`h-full rounded-full ${tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : tone === "bright" ? "bg-bright edge-bright" : "bg-control-on"} ${
           indeterminate ? "progress-indeterminate-bar" : ""
         }`}
         style={
@@ -2839,7 +3177,7 @@ const BTN_VARIANTS = {
   link: "animated-underline !px-1 text-accent enabled:hover:opacity-90 disabled:pointer-events-none",
   destructive: "bg-red text-canvas enabled:hover:opacity-90",
   "destructive-soft": "bg-red-tint text-red enabled:hover:opacity-85",
-  accent: "bg-accent text-canvas enabled:hover:opacity-90",
+  accent: "bg-cta text-on-cta enabled:hover:opacity-90",
   "accent-soft": "bg-accent-tint text-accent enabled:hover:opacity-85",
   success: "bg-green text-canvas enabled:hover:opacity-90"
 };
@@ -3211,7 +3549,7 @@ function ChatComposer({ tabs = CC_TABS, placeholder = "Prompt or tag a client wi
       </div>
       <div className="mt-auto shrink-0 p-1.5">
         <div role="presentation" onClick={() => inputRef.current?.focus()}
-          className="primitive-field flex cursor-text flex-col gap-2 rounded-control border border-transparent bg-surface p-2.5">
+          className="primitive-field flex cursor-text flex-col gap-2 rounded-control radius-box border border-transparent bg-surface p-2.5">
           <input ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing) send(); }}
             placeholder={placeholder} aria-label="Chat prompt"
@@ -6107,7 +6445,7 @@ function RtInputPicker({
       onClick={() => onToggle(option)}
       className="relative z-10 flex h-8 w-full items-center gap-1.5 nested-corner [--nest-p:calc(var(--spacing)*1.5)] px-1.5 text-left text-body font-medium text-ink"
     >
-              <span className={`flex size-4 shrink-0 items-center justify-center rounded-[5px] border ${checked ? "border-accent bg-accent text-canvas" : "border-line-control text-transparent"}`}>
+              <span className={`flex size-4 shrink-0 items-center justify-center rounded-[5px] border ${checked ? "border-control-on bg-control-on text-canvas" : "border-line-control text-transparent"}`}>
                 <RtGlyph size={11} strokeWidth={2.4}><path d="m5 12 4 4L19 6" /></RtGlyph>
               </span>
               <span className="min-w-0 flex-1 truncate">{option}</span>
@@ -6957,6 +7295,7 @@ function SidebarNav({
     setQuery("");
   };
   return <aside
+    data-rail="chat"
     data-sidebar-collapsed={collapsed}
     aria-label="Workspace navigation"
     className={`relative flex shrink-0 overflow-hidden border-r border-sidebar-line bg-sidebar transition-[width] ${fill ? "h-full" : "h-[600px]"} ${className}`}
@@ -7772,7 +8111,7 @@ function Textarea({
   return <span
     data-invalid={invalid || void 0}
     onClick={() => innerRef.current?.focus()}
-    className={`primitive-field flex w-full cursor-text rounded-control border border-transparent bg-surface px-3 py-2 ${className}`}
+    className={`primitive-field flex w-full cursor-text rounded-control radius-box border border-transparent bg-surface px-3 py-2 ${className}`}
   >
       <textarea
     ref={innerRef}
@@ -8304,12 +8643,14 @@ const TB_PILL = {
 const TB_LIST = {
   underline: "flex w-full items-center gap-1 border-b border-line",
   segmented: TB_PILL.list,
+  pill: "inline-flex max-w-full items-center rounded-full bg-surface p-1 shadow-hairline",
   subtle: TB_PILL.list,
 };
-const TB_TAB = { underline: "h-9 px-2.5", segmented: TB_PILL.tab, subtle: TB_PILL.tab };
+const TB_TAB = { underline: "h-9 px-2.5", segmented: TB_PILL.tab, pill: "h-8 rounded-full px-3.5", subtle: TB_PILL.tab };
 const TB_INDICATOR = {
   underline: "bottom-0 h-0.5 rounded-full bg-ink",
   segmented: TB_PILL.indicator,
+  pill: "top-1 bottom-1 rounded-full bg-ink",
   subtle: TB_PILL.indicator,
 };
 function Tabs({
@@ -8384,7 +8725,7 @@ function Tabs({
       aria-controls={tab.content !== void 0 ? panelId(tab.key) : void 0}
       tabIndex={isActive ? 0 : -1}
       onClick={() => select(tab.key)}
-      className={`relative flex shrink-0 items-center gap-1.5 text-body font-medium whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-2! ${TB_TAB[variant]} ${isActive ? "text-ink" : "text-ink-3 hover:text-ink-2"}`}
+      className={`relative flex shrink-0 items-center gap-1.5 text-body font-medium whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-2! ${TB_TAB[variant]} ${isActive ? (variant === "pill" ? "text-canvas" : "text-ink") : variant === "pill" ? "text-ink-2 hover:text-ink" : "text-ink-3 hover:text-ink-2"}`}
     >
               {tab.icon && <Icon name={tab.icon} size={14} strokeWidth={2} />}
               {tab.label}
@@ -9267,7 +9608,7 @@ function RangeSlider({
       <span className="relative flex h-6 min-w-0 flex-1 items-center">
         {/* the shared track: inset with the accent between the thumbs */}
         <span aria-hidden className="absolute inset-x-0 rounded-full bg-inset shadow-hairline" style={{ height: trackPx(thickness) }}>
-          <span className="absolute inset-y-0 rounded-full bg-accent" style={{ left: `${pct(lo)}%`, right: `${100 - pct(hi)}%` }} />
+          <span className="absolute inset-y-0 rounded-full bg-control-on" style={{ left: `${pct(lo)}%`, right: `${100 - pct(hi)}%` }} />
         </span>
         {thumb(0)}
         {thumb(1)}
@@ -10465,9 +10806,18 @@ function ApprovalFlow({
    HTML because a scaled SVG scales its text too, which would break the
    type ramp; the line chart pairs a stretched viewBox with
    vector-effect="non-scaling-stroke" so the stroke stays 2px at any width. */
-const SERIES_BG = { 1: "bg-chart-1", 2: "bg-chart-2", 3: "bg-chart-3", 4: "bg-chart-4", 5: "bg-chart-5" };
-const SERIES_STROKE = { 1: "stroke-chart-1", 2: "stroke-chart-2", 3: "stroke-chart-3", 4: "stroke-chart-4", 5: "stroke-chart-5" };
-const SERIES_TEXT = { 1: "text-chart-1", 2: "text-chart-2", 3: "text-chart-3", 4: "text-chart-4", 5: "text-chart-5" };
+const SERIES_BG = {
+  1: "bg-chart-1", 2: "bg-chart-2", 3: "bg-chart-3", 4: "bg-chart-4", 5: "bg-chart-5",
+  bright: "bg-mark edge-bright", ink: "bg-ink", rest: "fill-stripes",
+};
+const SERIES_STROKE = {
+  1: "stroke-chart-1", 2: "stroke-chart-2", 3: "stroke-chart-3", 4: "stroke-chart-4", 5: "stroke-chart-5",
+  bright: "stroke-accent", ink: "stroke-ink", rest: "",
+};
+const SERIES_TEXT = {
+  1: "text-chart-1", 2: "text-chart-2", 3: "text-chart-3", 4: "text-chart-4", 5: "text-chart-5",
+  bright: "text-accent", ink: "text-ink", rest: "text-ink-3",
+};
 const toneOf = (color, index) => color ?? (index % 5) + 1;
 /* Every interactive mark is at least this wide/tall (rule 15). */
 const HIT = 24;
@@ -10510,12 +10860,29 @@ function anchorOf(event) {
 }
 
 function ChartTip({ tip }) {
-  if (!tip || typeof document === "undefined") return null;
+  const here = useRef(null);
+  /* before paint: which fill the chart sits on, so the label is its opposite
+     (look.css), and a nudge back in when it would leave the card or the window */
+  const place = (el) => {
+    if (!el || !tip) return;
+    const fill = here.current?.closest(".fill-ink, .fill-bright");
+    if (fill) el.dataset.on = fill.classList.contains("fill-ink") ? "ink" : "bright";
+    else delete el.dataset.on;
+    const half = el.offsetWidth / 2 + 8;
+    const card = here.current?.closest(".rounded-card")?.getBoundingClientRect();
+    const fits = card && card.width >= half * 2;
+    const from = Math.max(0, fits ? card.left : 0), to = Math.min(window.innerWidth, fits ? card.right : window.innerWidth);
+    el.style.left = `${Math.max(from + half, Math.min(tip.x, to - half))}px`;
+    el.style.top = `${Math.max(tip.y - 8, el.offsetHeight + 8)}px`;
+  };
+  const anchor = <span ref={here} hidden />;
+  if (!tip || typeof document === "undefined") return anchor;
   /* Portalled and fixed: charts live inside cards with overflow-hidden and
      scroll containers with overflow-x-auto (which also clips vertically), so
      an in-flow tooltip above the tallest bar was cut off. */
-  return ReactDOM.createPortal(
+  return <>{anchor}{ReactDOM.createPortal(
     <div
+      ref={place}
       /* aria-hidden: the value is already on the mark's aria-label,
          so announcing the tip too would read it twice. */
       aria-hidden="true"
@@ -10525,7 +10892,7 @@ function ChartTip({ tip }) {
       {tip.node}
     </div>,
     document.body,
-  );
+  )}</>;
 }
 
 /* a size given in px follows the app's spacing scale (--density in tokens.css) */
@@ -10548,7 +10915,7 @@ function ChartLegend({ series }) {
         <span key={`${s.name}-${i}`} className="flex items-center gap-1.5 text-caption text-ink-2">
           {s.style === "dashed"
             ? <span aria-hidden className="w-3.5 shrink-0 border-t border-dashed border-ink-3" />
-            : <span className={`size-2 shrink-0 rounded-full ${SERIES_BG[toneOf(s.color, i)]}`} />}
+            : <span className={`${typeof toneOf(s.color, i) === "string" ? "h-3 w-4.5" : "size-2"} shrink-0 rounded-full ${SERIES_BG[toneOf(s.color, i)]}`} />}
           {s.name}
         </span>
       ))}
@@ -10563,6 +10930,9 @@ function BarChart({
   variant = "grouped",
   /** index of the column to emphasise; the rest drop to a tint */
   highlight,
+  rest = "dim",
+  shape = "block",
+  callout,
   height = 168,
   fill = false,
   showValues = true,
@@ -10592,12 +10962,14 @@ function BarChart({
   const minV = stacked ? 0 : Math.min(0, ...series.flatMap((s) => s.values));
   const span = max - minV || 1;
   const zeroPct = (max / span) * 100;
+  const striped = rest === "stripes" && highlight !== undefined && !stacked;
+  const barCorner = shape === "capsule" ? "rounded-full" : "rounded-sm";
 
   /* A headline number over the column only means something when it
    * represents the whole column. Grouped multi-series has no such
    * number — printing the tallest series would read as the total. An
    * axis already says how tall a column is, so it switches them off. */
-  const labelValues = showValues && !axis && (stacked || series.length === 1);
+  const labelValues = showValues && !axis && !callout && (stacked || series.length === 1);
   /* gridlines at round values between the floor and the ceiling, zero among them */
   const tickValues = niceTicks(minV, max);
   const grid = tickValues.map((v) => (max - v) / span);
@@ -10695,9 +11067,10 @@ function BarChart({
               >
                 {labelValues && valuePosition === "top" && (
                   <span className="text-center text-caption font-medium text-ink tabular-nums">
-                    {compact(columnPeak[i])}
+                    {format(columnPeak[i])}
                   </span>
                 )}
+                {callout && <span aria-hidden className="h-8 shrink-0" />}
                 {labelValues && valuePosition === "bar" && (
                   /* a spacer keeps the plot below the tallest possible label */
                   <span aria-hidden className="h-5" />
@@ -10710,13 +11083,24 @@ function BarChart({
                       className="pointer-events-none absolute inset-x-0 text-center text-caption leading-none font-medium text-ink tabular-nums"
                       style={{ bottom: `calc(${(columnPeak[i] / max) * 100}% + 4px)`, opacity: settled ? 1 : 0, transition: drawing ? `opacity 400ms var(--ease-out-quint) ${600 + i * 60}ms` : undefined }}
                     >
-                      {compact(columnPeak[i])}
+                      {format(columnPeak[i])}
+                    </span>
+                  )}
+                  {callout && highlight === i && (
+                    /* centred on its bar; over the last bar it grows to the left
+                       instead, so the plot's edge never cuts it */
+                    <span
+                      className="pointer-events-none absolute inset-x-0 z-10 flex"
+                      style={{ direction: i === labels.length - 1 ? "rtl" : "ltr", justifyContent: "safe center", bottom: `calc(${((columnPeak[i] - minV) / span) * 100}% + 8px)`, opacity: settled ? 1 : 0, transition: drawing ? "opacity 400ms var(--ease-out-quint) 700ms" : undefined }}
+                    >
+                      <CalloutPill style={{ position: "static", flexShrink: 0, direction: "ltr" }}>{callout}</CalloutPill>
                     </span>
                   )}
                   {series.map((s, si) => {
                     const value = s.values[i] ?? 0;
-                    const tone = toneOf(s.color, si);
-                    const dimmed = highlight !== undefined && highlight !== i;
+                    const lead = highlight === i;
+                    const tone = striped ? (lead ? "bright" : "rest") : toneOf(s.color, si);
+                    const dimmed = !striped && highlight !== undefined && !lead;
                     const text = `${s.name} · ${format(value)}`;
                     return (
                       <button
@@ -10727,12 +11111,12 @@ function BarChart({
                         onMouseEnter={(e) => onEnter(e, text)}
                         onFocus={(e) => onEnter(e, text)}
                         onBlur={hide}
-                        className={`w-full transition-opacity duration-150 hover:opacity-80 ${value < 0 ? "origin-top" : "origin-bottom"} ${thin ? "max-w-3 rounded-[2px]" : "rounded-sm"} ${value < 0 ? "bg-ink-3" : SERIES_BG[tone]} ${dimmed ? "opacity-25" : ""}`}
+                        className={`w-full transition-opacity duration-150 hover:opacity-80 ${value < 0 ? "origin-top" : "origin-bottom"} ${stacked && shape === "capsule" ? "max-w-10 rounded-sm" : thin ? "max-w-3 rounded-[2px]" : shape === "capsule" ? `max-w-14 ${barCorner}` : barCorner} ${value < 0 ? "bg-ink-3" : SERIES_BG[tone]} ${dimmed ? "opacity-25" : ""}`}
                         style={{
                           height: `${(Math.abs(value) / span) * 100}%`,
                           /* below zero the bar hangs from the baseline: pushed down by the
                              positive room above it, in muted ink so the sign reads at a glance */
-                          marginBottom: minV < 0 ? `${((Math.min(value, 0) - minV) / span) * 100}%` : undefined,
+                          position: "relative", bottom: minV < 0 ? `${((Math.min(value, 0) - minV) / span) * 100}%` : undefined,
                           /* scaleY composites on the GPU; animating height relays out every frame */
                           transform: settled ? "scaleY(1)" : "scaleY(0)",
                           transition: drawing ? `transform 900ms var(--ease-out-quint) ${i * 60}ms` : undefined,
@@ -10747,7 +11131,7 @@ function BarChart({
           <span />
           <div className="flex gap-1.5 pt-1">
             {labels.map((label, i) => (
-              <span key={`${label}-${i}`} className="min-w-0 flex-1 truncate text-center text-caption text-ink-3" style={{ minWidth: columnMin }}>{label}</span>
+              <span key={`${label}-${i}`} className={`min-w-0 flex-1 truncate text-center text-caption ${striped && highlight === i ? "font-medium text-ink" : "text-ink-3"}`} style={{ minWidth: columnMin }}>{label}</span>
             ))}
           </div>
         </div>
@@ -10775,6 +11159,7 @@ function LineChart({
   format = compact,
   endMarker = false,
   tooltip = "point",
+  callout,
   className = "",
 }) {
   const gradientId = useId();
@@ -10796,7 +11181,9 @@ function LineChart({
   const step = slots > 1 ? W / (slots - 1) : W;
   const grid = [0, 0.5, 1];
   const [labelRow, rowWidth] = useWidth();
-  const every = rowWidth ? Math.max(1, Math.ceil((labels.length * 34) / rowWidth)) : 1;
+  /* about 7px a character and a gap between two labels, 34px at the least */
+  const slotPx = Math.max(34, Math.max(0, ...labels.map((l) => l.length)) * 7 + 12);
+  const every = rowWidth ? Math.max(1, Math.ceil((labels.length * slotPx) / rowWidth)) : 1;
 
   const onPoint = (event, node) => {
     const [x, y] = anchorOf(event);
@@ -10899,6 +11286,22 @@ function LineChart({
             </span>
           );
         })}
+        {callout && series[0]?.values[callout.index] !== undefined && (() => {
+          const share = slots > 1 ? callout.index / (slots - 1) : 0;
+          const top = (yOf(series[0].values[callout.index]) / H) * 100;
+          /* near the right edge the pill lies to the left of its point; when the
+             line comes down from there, it goes under the line, not over it */
+          const below = share > 0.7 && top < 72 && (series[0].values[callout.index - 1] ?? 0) - series[0].values[callout.index] > span * 0.04;
+          const seen = { opacity: settled ? 1 : 0, transition: drawing ? "opacity 400ms var(--ease-out-quint) 900ms" : undefined };
+          return (
+            <>
+              <span aria-hidden className="pointer-events-none absolute bottom-0 border-l border-dashed border-ink-3" style={{ left: `${share * 100}%`, top: `${top}%`, ...seen }} />
+              <span aria-hidden className="pointer-events-none absolute z-10 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-ink bg-surface" style={{ left: `${share * 100}%`, top: `${top}%`, ...seen }} />
+              {/* the pill slides inward at the edges, so it never leaves the plot */}
+              <CalloutPill style={{ left: `${share * 100}%`, top: `${top}%`, transform: `translate(-${share * 100}%, ${below ? "14px" : "calc(-100% - 12px)"})`, ...seen }}>{callout.label}</CalloutPill>
+            </>
+          );
+        })()}
         {/* Dots live in HTML, not SVG: the stretched viewBox would turn
             circles into ellipses, and they need to be real focus targets.
             The button is a 24px hit area; the visible dot is the inner span.
@@ -10913,7 +11316,7 @@ function LineChart({
                 <span key={`${s.name}-${si}`} className="flex items-center gap-1.5">
                   {s.style === "dashed" ? <span className="w-2.5 border-t border-dashed border-ink-3" /> : <span className={`size-2 rounded-full ${SERIES_BG[toneOf(s.color, si)]}`} />}
                   <span className="text-ink-2">{s.name}</span>
-                  <span className="ml-auto pl-3 font-medium tabular-nums">{format(s.values[i] ?? 0)}</span>
+                  <span className="ml-auto pl-3 font-medium tabular-nums">{s.values[i] === undefined ? "none" : format(s.values[i])}</span>
                 </span>
               ))}
             </span>
@@ -10924,7 +11327,7 @@ function LineChart({
             <button
               key={`slot-${i}`}
               type="button"
-              aria-label={`${labels[i] ?? i + 1}: ${series.map((s) => `${s.name} ${format(s.values[i] ?? 0)}`).join(", ")}`}
+              aria-label={`${labels[i] ?? i + 1}: ${series.map((s) => `${s.name} ${s.values[i] === undefined ? "none" : format(s.values[i])}`).join(", ")}`}
               onMouseEnter={enter}
               onFocus={enter}
               onMouseLeave={leave}
@@ -10998,16 +11401,19 @@ function DonutChart({
   segments,
   legend = true,
   center,
+  thick = false,
   format = compact,
   animate = FORMIC_CONFIG.motion,
   className = "",
 }) {
   const { settled, drawing } = useEntrance(animate);
   const [active, setActive] = useState(null);
-  const r = 42, C = 2 * Math.PI * r;
+  const patternId = useId();
+  const r = thick ? 39 : 42, C = 2 * Math.PI * r;
+  const ring = thick ? 19 : 11;
   if (segments && segments.length) {
     const total = segments.reduce((n, s) => n + s.value, 0) || 1;
-    const gap = segments.length > 1 ? 1.2 : 0;
+    const gap = segments.length > 1 ? (thick ? 2.6 : 1.2) : 0;
     let start = 0;
     const arcs = segments.map((seg, i) => {
       const len = (seg.value / total) * C;
@@ -11018,6 +11424,8 @@ function DonutChart({
     const lead = arcs[active ?? 0];
     const sweep = settled ? 1 : 0;
     const list = legend === "list";
+    /* stripes need room to be seen, so one striped or bright part makes every swatch a pill */
+    const swatches = arcs.some((a) => typeof a.tone === "string");
     const rowFor = ({ seg, i, tone }) => (
       <li key={`${seg.name}-${i}`} className={list ? "w-full" : undefined}>
         {/* a row is a button so the keyboard can bring each part to the centre */}
@@ -11027,9 +11435,9 @@ function DonutChart({
           onMouseEnter={() => setActive(i)}
           onFocus={() => setActive(i)}
           onBlur={() => setActive(null)}
-          className={`flex items-center gap-1.5 rounded-sm px-1 transition-colors duration-150 ${list ? "h-7 w-full gap-2.5 text-body" : "h-6 text-caption"} ${active === i ? "text-ink" : "text-ink-2"}`}
+          className={`flex items-center gap-1.5 rounded-sm px-1 transition-colors duration-150 ${list ? "h-8 w-full gap-2.5 text-body" : "h-6 text-caption"} ${active === i ? "text-ink" : "text-ink-2"}`}
         >
-          <span className={`size-2 shrink-0 rounded-full ${SERIES_BG[tone]}`} />
+          <span className={`${swatches ? "h-3 w-4.5" : "size-2"} shrink-0 rounded-full ${SERIES_BG[tone]}`} />
           <span className={list ? "min-w-0 flex-1 truncate text-left" : undefined}>{seg.name}</span>
           {list && <span className="min-w-10 shrink-0 text-right font-medium whitespace-nowrap text-ink tabular-nums">{format(seg.value)}</span>}
           <span className={`text-ink-3 tabular-nums ${list ? "w-9 shrink-0 text-right text-caption" : ""}`}>{Math.round((seg.value / total) * 100)}%</span>
@@ -11046,17 +11454,33 @@ function DonutChart({
           onMouseLeave={() => setActive(null)}
         >
           <svg viewBox="0 0 100 100" className="size-full -rotate-90">
-            {arcs.map(({ seg, i, start: at, len, tone }) => (
-              <circle
-                key={`${seg.name}-${i}`}
-                cx="50" cy="50" r={r} fill="none" strokeWidth="11"
-                className={`transition-opacity duration-150 ${SERIES_STROKE[tone]} ${active !== null && active !== i ? "opacity-40" : ""}`}
-                strokeDasharray={`${len * sweep} ${C}`}
-                strokeDashoffset={-at * sweep}
-                style={{ transition: `stroke-dasharray ${drawing ? 1100 : 520}ms var(--ease-out-quint), stroke-dashoffset ${drawing ? 1100 : 520}ms var(--ease-out-quint), opacity 150ms` }}
-                onMouseEnter={() => setActive(i)}
-              />
-            ))}
+            {arcs.some((a) => a.tone === "rest") && (
+              <defs>
+                <pattern id={patternId} width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+                  <rect width="4.5" height="4.5" className="fill-surface" />
+                  <rect width="1.1" height="4.5" className="rest-line" style={{ fill: "var(--stripe)" }} />
+                  <circle cx="2.25" cy="2.25" r="0.75" className="rest-dot" style={{ fill: "var(--stripe)" }} />
+                  <rect width="4.5" height="4.5" className="rest-tint" style={{ fill: "var(--stripe)" }} />
+                </pattern>
+              </defs>
+            )}
+            {arcs.map(({ seg, i, start: at, len, tone }) => {
+              const sweepStyle = { transition: `stroke-dasharray ${drawing ? 1100 : 520}ms var(--ease-out-quint), stroke-dashoffset ${drawing ? 1100 : 520}ms var(--ease-out-quint), opacity 150ms` };
+              /* bright and striped arcs get an edge: the same arc a hair wider underneath */
+              const edge = tone === "bright" ? "stroke-accent" : tone === "rest" ? "" : null;
+              return (
+                <g key={`${seg.name}-${i}`} className={`transition-opacity duration-150 ${active !== null && active !== i ? "opacity-40" : ""}`} onMouseEnter={() => setActive(i)}>
+                  {edge !== null && <circle cx="50" cy="50" r={r} fill="none" strokeWidth={ring} className={edge} strokeDasharray={`${len * sweep} ${C}`} strokeDashoffset={-at * sweep} style={{ ...sweepStyle, ...(tone === "rest" ? { stroke: "var(--stripe)" } : {}) }} />}
+                  <circle
+                    cx="50" cy="50" r={r} fill="none" strokeWidth={edge !== null ? ring - 1.6 : ring}
+                    className={tone === "bright" ? "stroke-mark" : SERIES_STROKE[tone]}
+                    strokeDasharray={`${Math.max(0, len - (edge !== null ? 1.6 : 0)) * sweep} ${C}`}
+                    strokeDashoffset={-(at + (edge !== null ? 0.8 : 0)) * sweep}
+                    style={{ ...sweepStyle, ...(tone === "rest" ? { stroke: `url(#${patternId})` } : {}) }}
+                  />
+                </g>
+              );
+            })}
           </svg>
           {center !== undefined && active === null ? (
             <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center">{center}</span>
@@ -11069,7 +11493,7 @@ function DonutChart({
           )}
         </div>
         {legend && (
-          <ul className={list ? "flex min-w-44 flex-1 flex-col gap-0.5" : "flex w-full flex-wrap justify-center gap-x-3.5 gap-y-1.5"}>
+          <ul className={list ? "flex min-w-56 flex-1 flex-col gap-0.5" : "flex w-full flex-wrap justify-center gap-x-3.5 gap-y-1.5"}>
             {arcs.map(rowFor)}
           </ul>
         )}
@@ -11463,7 +11887,7 @@ function ShareBar({
           ))}
         </div>
       )}
-      <div role="group" aria-label={parts.map((p, i) => `${p.name} ${format(shares[i])}`).join(", ")} className="flex w-full gap-0.5 overflow-hidden rounded-control" style={{ height: dense(height) }}>
+      <div role="group" aria-label={parts.map((p, i) => `${p.name} ${format(shares[i])}`).join(", ")} className="share-bar flex w-full gap-0.5 overflow-hidden rounded-control" style={{ height: dense(height) }}>
         {parts.map((p, i) => {
           const tone = toneOf(p.color, i);
           const text = `${p.name} · ${format(shares[i])}`;
@@ -11560,6 +11984,7 @@ function MiniBars({
   color = 1,
   height = 64,
   legend = false,
+  highlight,
   format = (v) => v.toLocaleString(),
   animate = FORMIC_CONFIG.motion,
   className = "",
@@ -11594,7 +12019,7 @@ function MiniBars({
               onMouseEnter={(e) => show(...anchorOf(e), tipNode(i, v, top))}
               onFocus={(e) => show(...anchorOf(e), tipNode(i, v, top))}
               onBlur={hide}
-              className={`relative flex h-full w-full max-w-4 min-w-1.5 flex-col justify-end overflow-hidden rounded-full transition-opacity duration-150 hover:opacity-80 ${track ? "bg-chart-track" : ""}`}
+              className={`relative flex h-full w-full max-w-4 min-w-1.5 flex-col justify-end overflow-hidden rounded-full transition-opacity duration-150 hover:opacity-80 ${track && highlight === undefined ? "bg-chart-track" : ""}`}
             >
               {split ? (
                 <>
@@ -11602,7 +12027,7 @@ function MiniBars({
                   <span className={`w-full rounded-b-full ${SERIES_BG[color]}`} style={{ height: `${(v / max) * 100}%`, transform: settled ? "scaleY(1)" : "scaleY(0)", transformOrigin: "bottom", transition: drawing ? `transform 700ms var(--ease-out-quint) ${i * 40}ms` : undefined }} />
                 </>
               ) : (
-                <span className={`w-full rounded-full ${SERIES_BG[color]}`} style={{ height: `${(v / max) * 100}%`, transform: settled ? "scaleY(1)" : "scaleY(0)", transformOrigin: "bottom", transition: drawing ? `transform 700ms var(--ease-out-quint) ${i * 40}ms` : undefined }} />
+                <span className={`w-full rounded-full ${highlight === undefined ? SERIES_BG[color] : highlight === i ? SERIES_BG.bright : "bg-chart-track"}`} style={{ height: `${(v / max) * 100}%`, transform: settled ? "scaleY(1)" : "scaleY(0)", transformOrigin: "bottom", transition: drawing ? `transform 700ms var(--ease-out-quint) ${i * 40}ms` : undefined }} />
               )}
             </button>
           );
@@ -11662,14 +12087,15 @@ function Gauge({
           const a = ((START + (i / (n - 1)) * SWEEP) * Math.PI) / 180;
           const on = i < lit;
           return (
+            <g key={i} style={on && drawing ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}>
+            {on && <line className="gauge-edge" x1={CX + R1 * Math.cos(a)} y1={CY + R1 * Math.sin(a)} x2={CX + R2 * Math.cos(a)} y2={CY + R2 * Math.sin(a)} strokeLinecap="round" />}
             <line
-              key={i}
               x1={CX + R1 * Math.cos(a)} y1={CY + R1 * Math.sin(a)}
               x2={CX + R2 * Math.cos(a)} y2={CY + R2 * Math.sin(a)}
               strokeWidth="4" strokeLinecap="round"
-              className={on ? "stroke-accent" : "stroke-chart-track"}
-              style={on && drawing ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}
+              className={on ? "gauge-on stroke-accent" : "stroke-chart-track"}
             />
+            </g>
           );
         })}
       </svg>
@@ -11716,7 +12142,7 @@ function BarList({
               ))}
               {/* scaleX composites on the GPU; animating width relays out every frame */}
               <div
-                className={`absolute inset-y-0 left-0 origin-left rounded-sm ${leader ? "bg-accent" : "bg-ink-3"}`}
+                className={`absolute inset-y-0 left-0 origin-left rounded-sm ${leader ? "mark-lead" : "bg-ink-3"}`}
                 style={{
                   width: `${pct}%`,
                   transform: on ? "scaleX(1)" : "scaleX(0)",
@@ -11749,10 +12175,11 @@ function BarList({
    churn and cost, and only the caller knows which. */
 const DELTA_TONES = { up: "bg-green-tint text-green", down: "bg-red-tint text-red", flat: "bg-inset text-ink-2" };
 const DELTA_ICONS = { up: "arrow-up", down: "arrow-up", flat: "minus" };
-function Delta({ tone = "up", children }) {
+function Delta({ tone = "up", arrow, children }) {
+  const points = arrow ?? (tone === "down" ? "down" : "up");
   return (
     <span className={`corner-smooth inline-flex h-6 shrink-0 items-center gap-0.5 rounded-chip px-2 text-caption font-medium tabular-nums ${DELTA_TONES[tone]}`}>
-      <Icon name={DELTA_ICONS[tone]} size={12} strokeWidth={2} className={tone === "down" ? "rotate-180" : ""} />
+      <Icon name={DELTA_ICONS[tone]} size={12} strokeWidth={2} className={tone !== "flat" && points === "down" ? "rotate-180" : ""} />
       {children}
     </span>
   );
@@ -11766,6 +12193,7 @@ function StatCard({
   caption,
   delta,
   deltaTone = "up",
+  deltaArrow,
   icon,
   iconTone = "neutral",
   trend,
@@ -11782,9 +12210,13 @@ function StatCard({
   period,
   keyTone = 1,
   size = "md",
+  tone = "plain",
+  highlight,
+  onOpen,
   className = "",
 }) {
   const centred = align === "center";
+  const paint = tone === "bright" ? "fill-bright" : tone === "ink" ? "fill-ink" : "";
   const copy = (
     <div className={`min-w-0 ${centred ? "text-center" : ""}`}>
       <div className="truncate text-body font-medium text-ink">{label}</div>
@@ -11801,12 +12233,12 @@ function StatCard({
     (trend && trend.length > 1
       ? trendKind === "line"
         ? <Sparkline values={trend} color={trendTone} smooth={trendSmooth} animate={trendAnimate} />
-        : <MiniBars values={trend} split={trendKind === "stacked" ? trendSplit : undefined} names={trendNames} legend={trendKind === "stacked"} track={trendKind === "bars"} color={trendTone} animate={trendAnimate} />
+        : <MiniBars values={trend} split={trendKind === "stacked" ? trendSplit : undefined} names={trendNames} legend={trendKind === "stacked"} track={trendKind === "bars"} highlight={highlight} color={trendTone} animate={trendAnimate} />
       : null);
   const body = layout === "value-first" ? <>{number}{copy}</> : layout === "chart-middle" ? <>{copy}{chart}{number}</> : <>{copy}{number}</>;
   if (size === "sm") {
     return (
-      <div className={`flex w-full items-center gap-3 rounded-control bg-inset p-3 shadow-hairline ${className}`}>
+      <div className={`flex w-full items-center gap-3 rounded-control radius-box bg-inset p-3 shadow-hairline ${className}`}>
         {icon && <IconTile icon={icon} tone={iconTone} />}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-caption text-ink-3">{label}</span>
@@ -11814,6 +12246,32 @@ function StatCard({
         </span>
         {delta && <Delta tone={deltaTone}>{delta}</Delta>}
       </div>
+    );
+  }
+  if (layout === "figure") {
+    return (
+      <Card className={`flex w-full min-w-0 flex-col justify-between gap-5 p-4 ${paint} ${className}`}>
+        <div className="flex min-h-8 items-center justify-between gap-3">
+          <span className="min-w-0 truncate text-lead font-medium text-ink">{label}</span>
+          {onOpen ? (
+            <IconButton label={`Open ${label}`} onClick={onOpen} size="sm" className="bg-inset text-ink hover:bg-hover-2">
+              <Icon name="external" size={15} strokeWidth={2} />
+            </IconButton>
+          ) : icon ? <IconTile icon={icon} tone={iconTone} /> : null}
+        </div>
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="text-display-lg leading-none font-medium whitespace-nowrap text-ink tabular-nums">{display ?? compact(value)}</div>
+            {(delta || caption) && (
+              <div className="mt-2.5 flex items-center gap-2 text-body whitespace-nowrap text-ink-2">
+                {delta && <Delta tone={deltaTone} arrow={deltaArrow}>{delta}</Delta>}
+                <span className="min-w-0 truncate">{caption}</span>
+              </div>
+            )}
+          </div>
+          {chart && <div className="w-20 shrink-0">{chart}</div>}
+        </div>
+      </Card>
     );
   }
   if (layout === "key") {
@@ -11829,7 +12287,7 @@ function StatCard({
   }
   if (layout === "tile") {
     return (
-      <Card className={`flex w-full max-w-95 flex-col gap-4 p-4 ${className}`}>
+      <Card className={`flex w-full max-w-95 flex-col gap-4 p-4 ${paint} ${className}`}>
         <div className="flex items-center justify-between gap-3">
           {icon ? <IconTile icon={icon} tone={iconTone} /> : <span />}
           {delta && <Delta tone={deltaTone}>{delta}</Delta>}
@@ -11846,7 +12304,7 @@ function StatCard({
   }
   if (layout === "inline") {
     return (
-      <Card className={`flex w-full max-w-95 flex-col gap-3 p-4 ${className}`}>
+      <Card className={`flex w-full max-w-95 flex-col gap-3 p-4 ${paint} ${className}`}>
         <div className="flex items-center gap-3">
           {icon && <IconTile icon={icon} tone={iconTone} />}
           <span className="text-display font-semibold text-ink tabular-nums">{display ?? compact(value)}</span>
@@ -11866,7 +12324,7 @@ function StatCard({
     );
   }
   return (
-    <Card className={`flex w-full max-w-95 flex-col gap-3 p-4 ${centred ? "items-center" : ""} ${className}`}>
+    <Card className={`flex w-full max-w-95 flex-col gap-3 p-4 ${centred ? "items-center" : ""} ${paint} ${className}`}>
       {icon && <IconTile icon={icon} tone={iconTone} />}
       {ring ? (
         <div className="flex items-center justify-between gap-3">
@@ -11942,7 +12400,7 @@ function MetricRow({
           {meta && <span className="w-10 shrink-0 text-right text-caption text-ink-3 tabular-nums">{meta}</span>}
         </>
       )}
-      {delta ? <Delta tone={deltaTone}>{delta}</Delta> : detail && progress === undefined && !leading ? <span className="text-body text-ink-2">—</span> : null}
+      {delta ? <Delta tone={deltaTone}>{delta}</Delta> : detail && value == null && progress === undefined && !leading ? <span className="text-body text-ink-2">—</span> : null}
     </div>
   );
 }
@@ -11980,25 +12438,38 @@ function Masked({ children, placeholder = "•••••" }) {
 }
 
 /* ═══════════ Panel (mirrors components/Panel.tsx) ═══════════ */
+const PANEL_TONES = { plain: "", bright: "fill-bright", ink: "fill-ink" };
 function Panel({
   title,
   caption,
   actions,
+  onOpen,
+  openLabel,
+  tone = "plain",
   children,
   padding = "md",
   className = "",
   bodyClassName = "",
 }) {
-  const hasHeader = title || caption || actions;
+  const hasHeader = title || caption || actions || onOpen;
   return (
-    <Card className={`flex h-full min-w-0 flex-col ${padding === "lg" ? "p-5" : "p-4"} ${className}`}>
+    <Card className={`flex h-full min-w-0 flex-col ${PANEL_TONES[tone]} ${padding === "lg" ? "p-5" : "p-4"} ${className}`}>
       {hasHeader && (
-        <div className="flex shrink-0 items-start justify-between gap-3">
+        <div className={`panel-head flex shrink-0 justify-between gap-3 ${caption ? "items-start" : "items-center"}`}>
           <div className="min-w-0">
-            {title && <h3 className="truncate text-body font-medium text-ink">{title}</h3>}
+            {title && <h3 className="panel-title truncate text-body font-medium text-ink">{title}</h3>}
             {caption && <p className="mt-0.5 text-body text-ink-2">{caption}</p>}
           </div>
-          {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+          {(actions || onOpen) && (
+            <div className="flex shrink-0 items-center gap-2">
+              {actions}
+              {onOpen && (
+                <IconButton label={openLabel ?? (typeof title === "string" ? `Open ${title}` : "Open")} onClick={onOpen} size="sm" className="bg-inset text-ink hover:bg-hover-2">
+                  <Icon name="external" size={15} strokeWidth={2} />
+                </IconButton>
+              )}
+            </div>
+          )}
         </div>
       )}
       <div className={`flex min-h-0 flex-1 flex-col ${hasHeader ? "mt-3" : ""} ${bodyClassName}`}>{children}</div>
@@ -12112,7 +12583,7 @@ function AppSidebar({
      be w-full: the Tooltip's anchor is an inline span, so w-full would fill
      nothing and the icon would sit at the left edge with a shrunken pill. */
   const rowClass = (on) =>
-    `relative z-10 flex h-9 items-center rounded-control transition-colors duration-150 ${rail ? "w-9 justify-center" : "w-full gap-2.5 px-2.5"} ${on ? "bg-hover-2 text-ink" : "text-ink-2 hover:text-ink"}`;
+    `relative z-10 flex h-9 items-center rounded-control transition-colors duration-150 ${rail ? "w-9 justify-center" : "nav-row w-full gap-2.5 px-2.5"} ${on ? "bg-nav-on text-on-nav" : "text-ink-2 hover:text-ink"}`;
 
   /* One row, both variants: in the rail the label and count are not
      rendered at all (a tooltip carries the name), so the icon square is
@@ -12143,11 +12614,11 @@ function AppSidebar({
         onClick={onClick}
         className={rowClass(on)}
       >
-        <Icon name={item.icon} size={16} strokeWidth={2} className="shrink-0" />
+        <Icon name={item.icon} size={18} strokeWidth={2} className="shrink-0" />
         {!rail && <span className="min-w-0 flex-1 truncate text-left text-body font-medium">{item.label}</span>}
-        {!rail && item.count && <span className="shrink-0 text-caption font-medium text-ink-3 tabular-nums">{item.count}</span>}
+        {!rail && item.count && <span className={`shrink-0 text-caption font-medium tabular-nums ${on ? "" : "text-ink-3"}`}>{item.count}</span>}
         {!rail && group && (
-          <Icon name="chevron" size={14} strokeWidth={2} className={`shrink-0 text-ink-3 transition-transform duration-150 ${expanded ? "rotate-180" : ""}`} />
+          <Icon name="chevron" size={14} strokeWidth={2} className={`shrink-0 transition-transform duration-150 ${on ? "" : "text-ink-3"} ${expanded ? "rotate-180" : ""}`} />
         )}
       </button>
     );
@@ -12261,7 +12732,7 @@ function AppSidebar({
       )}
 
       <div className={`mt-auto shrink-0 border-t border-sidebar-line empty:hidden ${rail ? "flex flex-col items-center py-2" : "p-2.5"}`}>
-        {footer !== undefined ? footer : user && (
+        {footer !== undefined ? footer : !user ? (themeButton && <div className={`flex ${rail ? "" : "justify-end"}`}>{themeButton}</div>) : (
           rail ? (
             <>
               {themeButton}
@@ -12663,6 +13134,20 @@ function deriveAccentVariants(color) {
     dark: TH_toHex(TH_fitContrast(rgb, darkAnchor, 1))
   };
 }
+/* the current page in a dark menu: white text wherever the colour carries it (twin of navPair in theme.ts) */
+function navPair(bright) {
+  const rgb = TH_hexToRgb(bright), white = { r: 255, g: 255, b: 255 };
+  if (TH_contrast(rgb, white) < 2.4) return { fill: bright.toLowerCase(), text: "#131312" };
+  const hsl = TH_rgbToHsl(rgb);
+  let fill = rgb;
+  for (let step = 0; step <= 100; step += 1) {
+    const c = TH_hslToRgb({ ...hsl, l: Math.max(0, hsl.l - step * 0.01) });
+    fill = { r: Math.round(c.r), g: Math.round(c.g), b: Math.round(c.b) };
+    if (TH_contrast(fill, white) >= 4.5) break;
+  }
+  return { fill: TH_toHex(fill), text: "#ffffff" };
+}
+const brightCss = (bright) => { const nav = navPair(bright); return `--bright: ${bright}; --nav-bright: ${nav.fill}; --on-nav-bright: ${nav.text};`; };
 /* derivePalette / setPalette (mirror components/theme.ts) */
 const PAPER_NEUTRALS = {
   light: { ink: "#1a1a1a", "ink-2": "#525252", "ink-3": "#666666", line: "#dcdcdc", "line-strong": "#cfcfcf", hover: "#f2f2f2", "hover-2": "#ececec", inset: "#e9e9e9", canvas: "#f7f7f7", surface: "#fdfdfd", field: "#f5f5f5", sidebar: "#f3f3f3" },
@@ -12716,7 +13201,7 @@ function derivePalette(color) {
 }
 function paletteCss(pal, selector = ':root[data-palette="custom"]') {
   const decl = (t) => Object.entries(t).map(([k, v]) => `--${k}: ${v};`).join(" ");
-  return `${selector} { ${decl(pal.light)} }\n${selector}[data-theme="dark"] { ${decl(pal.dark)} }\n`;
+  return `${selector} { ${decl(pal.light)} ${brightCss(pal.dark.accent)} }\n${selector}[data-theme="dark"] { ${decl(pal.dark)} }\n`;
 }
 /** Apply (or clear, with null) a runtime custom palette; pair with <html data-palette="custom">. */
 function setPalette(color) {
@@ -12742,7 +13227,7 @@ function setAccent(color) {
   if (!variants) return null;
   const element = existing ?? document.createElement("style");
   element.id = TH_OVERRIDE_ID;
-  element.textContent = `:root:root:root:root { --accent: ${variants.light}; }
+  element.textContent = `:root:root:root:root { --accent: ${variants.light}; ${brightCss(variants.dark)} }
 :root:root:root:root[data-theme="dark"] { --accent: ${variants.dark}; }`;
   if (!existing) document.head.appendChild(element);
   return variants;
@@ -12901,7 +13386,7 @@ function ColorPicker({
     onPointerDown={onSquareDown}
     onPointerMove={onSquareMove}
     onKeyDown={onSquareKey}
-    className="corner-smooth relative aspect-[4/3] w-full cursor-crosshair touch-none overflow-hidden rounded-control"
+    className="corner-smooth relative aspect-[4/3] w-full cursor-crosshair touch-none overflow-hidden rounded-control radius-box"
     style={{
       background: `linear-gradient(to top, #000000, transparent), linear-gradient(to right, #ffffff, ${hueHex})`
     }}
@@ -14008,7 +14493,7 @@ const STRIP_TONES = {
   neutral: "text-ink", up: "text-green", down: "text-red", flat: "text-ink-2",
 };
 const STRIP_COLUMNS = {
-  1: "grid-cols-1", 2: "grid-cols-1 sm:grid-cols-2", 3: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3", 4: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4",
+  1: "grid-cols-1", 2: "grid-cols-1 sm:grid-cols-2", 3: "grid-cols-1 sm:grid-cols-3", 4: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4",
 };
 
 function StatStrip({ items = DEFAULT_STRIP, className = "" }) {
@@ -14021,10 +14506,10 @@ function StatStrip({ items = DEFAULT_STRIP, className = "" }) {
           /* dividers: a rule on the left of every column but the first, and
              above every row but the first — one column on phones, two from
              sm, one row from xl */
-          className={`flex items-center gap-3 border-line px-4 py-3 ${i > 0 ? "border-t" : ""} ${i % 2 === 1 ? "sm:border-l" : ""} ${i === 1 ? "sm:border-t-0" : ""} ${i > 0 ? "xl:border-t-0 xl:border-l" : ""}`}
+          className={`flex items-center gap-3 border-line px-4 py-3 ${i > 0 ? "border-t" : ""} ${items.length === 3 ? (i > 0 ? "sm:border-t-0 sm:border-l" : "") : `${i % 2 === 1 ? "sm:border-l" : ""} ${i === 1 ? "sm:border-t-0" : ""} ${i > 0 ? "xl:border-t-0 xl:border-l" : ""}`}`}
         >
-          <IconTile icon={item.icon} tone={item.iconTone ?? "neutral"} />
-          <span className="min-w-0 flex-1 text-right">
+          {item.icon && <IconTile icon={item.icon} tone={item.iconTone ?? "neutral"} className={items.length === 3 ? "sm:max-lg:hidden" : ""} />}
+          <span className={`min-w-0 flex-1 ${item.icon ? "text-right" : ""}`}>
             <span className={`block truncate text-heading font-semibold tabular-nums ${STRIP_TONES[item.tone ?? "neutral"]}`}>{item.display ?? compact(item.value ?? 0)}</span>
             <span className="block truncate text-caption text-ink-3">{item.label}</span>
           </span>
@@ -14273,6 +14758,12 @@ function TopBar({
 function Page_statcard() {
   return (
     <>
+      <GalleryCard label="Few words, one painted tile" full>
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <StatCard layout="figure" tone="bright" label="Collected" display={<><span className="text-title">ETB </span>432K</>} delta="+31%" caption="vs Nov" trend={[214, 268, 196, 301, 330, 432]} trendKind="bars" highlight={5} onOpen={() => {}} />
+          <StatCard layout="figure" label="Proposals won" display="64%" delta="+4" caption="points" trend={[52, 55, 51, 58, 60, 64]} trendSmooth onOpen={() => {}} />
+        </div>
+      </GalleryCard>
       <GalleryCard label="Label first" full>
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard label="Invoiced" caption="This month" display="ETB 1.44M" delta="+31%" icon="receipt" iconTone="accent" trend={[6, 9, 8, 12, 11, 15, 14, 19]} />
@@ -14410,9 +14901,127 @@ function Page_statcard() {
   );
 }
 
+/* ── HeatGrid and the chart callout (charts.tsx) ── */
+function CalloutPill({ children, className = "", style }) {
+  return (
+    <span aria-hidden className={`pointer-events-none absolute z-10 flex h-6 items-center rounded-full bg-ink px-2.5 text-caption leading-none font-medium whitespace-nowrap text-canvas tabular-nums ${className}`} style={style}>
+      {children}
+    </span>
+  );
+}
+const HEAT_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const HEAT_HOURS = ["8 am", "10 am", "12 pm", "2 pm", "4 pm", "6 pm"];
+const HEAT_VALUES = [
+  [42, 58, 61, 55, 38, 12, 9], [96, 121, 148, 132, 88, 24, 18], [88, 140, 176, 151, 102, 41, 30],
+  [120, 168, 214, 172, 126, 36, 22], [74, 110, 139, 118, 81, 28, 26], [31, 44, 52, 47, 35, 33, 38],
+];
+const HEAT_STEPS = ["bg-inset", "fill-stripes", "bg-[color-mix(in_srgb,var(--bright)_42%,var(--surface))]", "bg-bright edge-bright"];
+function HeatGrid({
+  rows = HEAT_HOURS,
+  columns = HEAT_DAYS,
+  values = HEAT_VALUES,
+  label = "Site visits by hour",
+  format = compact,
+  height = 220,
+  fill = false,
+  legend = true,
+  animate = FORMIC_CONFIG.motion,
+  className = "",
+}) {
+  const { tip, show, hide } = useTip();
+  const { settled, drawing } = useEntrance(animate);
+  const [active, setActive] = useState(null);
+  const flat = values.flat();
+  const peak = Math.max(1, ...flat);
+  /* whole numbers get whole bounds, rounded up, so a cell always matches the step the legend names */
+  const whole = flat.every(Number.isInteger);
+  const bounds = [0, 0.25, 0.5, 0.75].map((k) => (whole ? Math.ceil(peak * k) : peak * k));
+  const stepOf = (v) => (v <= 0 ? 0 : v >= bounds[3] ? 3 : v >= bounds[2] ? 2 : v >= bounds[1] ? 1 : 0);
+  const at = (r, c) => values[r]?.[c] ?? 0;
+  const [peakRow, peakCol] = (() => { let best = [0, 0]; values.forEach((row, r) => row.forEach((v, c) => { if (v > at(...best)) best = [r, c]; })); return best; })();
+  const tipFor = (r, c, el) => {
+    const box = el.getBoundingClientRect();
+    show(box.left + box.width / 2, box.top, <span className="flex flex-col gap-0.5"><span className="font-medium text-ink">{format(at(r, c))}</span><span className="text-ink-3">{columns[c]}, {rows[r]}</span></span>);
+  };
+  const onKey = (e) => {
+    const move = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] };
+    const by = move[e.key];
+    if (!by) return;
+    e.preventDefault();
+    const from = active ?? [peakRow, peakCol];
+    const next = [Math.max(0, Math.min(rows.length - 1, from[0] + by[0])), Math.max(0, Math.min(columns.length - 1, from[1] + by[1]))];
+    setActive(next);
+    const el = e.currentTarget.querySelector(`[data-cell="${next[0]}-${next[1]}"]`);
+    if (el) tipFor(next[0], next[1], el);
+  };
+  return (
+    <div className={`flex w-full flex-col gap-3 ${fill ? "h-full min-h-0" : ""} ${className}`}>
+      <div
+        role="img"
+        tabIndex={0}
+        aria-label={`${label}. Highest: ${columns[peakCol]}, ${rows[peakRow]}, ${format(peak)}. ${rows.map((r, ri) => `${r}: ${columns.map((c, ci) => `${c} ${format(at(ri, ci))}`).join(", ")}`).join(". ")}`}
+        onKeyDown={onKey}
+        onFocus={(e) => { if (!e.currentTarget.matches(":focus-visible")) return; const el = e.currentTarget.querySelector(`[data-cell="${peakRow}-${peakCol}"]`); if (el) { setActive([peakRow, peakCol]); tipFor(peakRow, peakCol, el); } }}
+        onBlur={() => { hide(); setActive(null); }}
+        onMouseLeave={() => { hide(); setActive(null); }}
+        className={`grid w-full gap-1 rounded-sm ${fill ? "min-h-0 flex-1" : ""}`}
+        style={{ gridTemplateColumns: `auto repeat(${columns.length}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows.length}, minmax(24px, 1fr)) auto`, [fill ? "minHeight" : "height"]: dense(height) }}
+      >
+        {rows.map((r, ri) => [
+          <span key={`r-${ri}`} aria-hidden className="self-center pr-2 text-right text-caption leading-none whitespace-nowrap text-ink-3 tabular-nums">{r}</span>,
+          ...columns.map((c, ci) => {
+            const v = at(ri, ci);
+            const top = ri === peakRow && ci === peakCol;
+            const here = active?.[0] === ri && active?.[1] === ci;
+            return (
+              <span
+                key={`${ri}-${ci}`}
+                data-cell={`${ri}-${ci}`}
+                aria-hidden
+                onMouseEnter={(e) => { setActive([ri, ci]); tipFor(ri, ci, e.currentTarget); }}
+                className={`flex min-w-0 items-center justify-center overflow-hidden rounded-sm ${HEAT_STEPS[stepOf(v)]} ${here ? "outline-2 outline-offset-1 outline-ink" : ""}`}
+                style={{ opacity: settled ? undefined : 0, transition: drawing ? `opacity 500ms var(--ease-out-quint) ${(ri + ci) * 30}ms` : undefined }}
+              >
+                {top && <span className="truncate text-caption leading-none font-semibold text-on-bright tabular-nums">{format(v)}</span>}
+              </span>
+            );
+          }),
+        ])}
+        <span />
+        {columns.map((c, ci) => <span key={`c-${ci}`} aria-hidden className={`truncate pt-1 text-center text-caption ${ci === peakCol ? "font-medium text-ink" : "text-ink-3"}`}>{c}</span>)}
+      </div>
+      {legend && (
+        <div className="flex shrink-0 flex-wrap gap-x-3.5 gap-y-1.5">
+          {HEAT_STEPS.map((cls, i) => (
+            <span key={i} className="flex items-center gap-1.5 text-caption text-ink-2 tabular-nums"><span aria-hidden className={`h-3 w-4.5 rounded-full ${cls}`} />{i === 0 ? `under ${format(bounds[1])}` : `${format(bounds[i])}+`}</span>
+          ))}
+        </div>
+      )}
+      <ChartTip tip={tip} />
+    </div>
+  );
+}
+
+const GL_WHERE = [{ name: "Websites", value: 198, color: "bright" }, { name: "Brand identity", value: 121, color: "ink" }, { name: "Retainers", value: 73, color: 3 }, { name: "Other", value: 40, color: "rest" }];
 function Page_charts() {
   return (
     <>
+      <GalleryCard label="One bar leads, the rest are striped" full>
+        <BarChart axis shape="capsule" rest="stripes" highlight={5} callout="ETB 432K" format={(n) => `${n}K`} labels={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]} series={[{ name: "Collected", values: [214, 268, 196, 301, 330, 432] }]} />
+      </GalleryCard>
+      <GalleryCard label="Busy hours" full>
+        <HeatGrid />
+      </GalleryCard>
+      <GalleryCard label="Thick ring with a striped part" wide>
+        <DonutChart thick size={190} label="Income by service" legend="list" format={(n) => `${n}K`} segments={GL_WHERE}
+          center={<><span className="text-heading font-medium text-ink tabular-nums">432K</span><span className="text-caption text-ink-2">December</span></>} />
+      </GalleryCard>
+      <GalleryCard label="Line with one point named" full>
+        <LineChart labels={["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8"]} callout={{ index: 5, label: "Launch week" }} series={[
+          { name: "Visits", values: [820, 910, 870, 1040, 1180, 1690, 1520, 1460] },
+          { name: "Last month", color: 2, style: "dashed", values: [780, 800, 860, 840, 900, 950, 940, 980] },
+        ]} />
+      </GalleryCard>
       <GalleryCard label="Bars" full>
         <BarChart highlight={1} />
       </GalleryCard>
@@ -14685,6 +15294,9 @@ function Page_tabs() {
   return (
     <>
       <GalleryCard label="Underline" wide><Tabs /></GalleryCard>
+      <GalleryCard label="Pill, for the switch a page leads with" wide>
+        <Tabs variant="pill" tabs={[{ key: "week", label: "Week" }, { key: "month", label: "Month" }, { key: "year", label: "Year" }]} />
+      </GalleryCard>
       <GalleryCard label="Subtle" wide>
         <Tabs variant="subtle" tabs={[
           { key: "library", label: "Library", content: "Everything you have saved, newest first." },
@@ -14797,9 +15409,321 @@ function Page_chatcomposer() {
     </>
   );
 }
+/* ── DayPlan (DayPlan.tsx) ── */
+const DP_TONES = {
+  plain: "bg-inset text-ink hover:bg-hover-2",
+  bright: "fill-bright",
+  ink: "fill-ink",
+  rest: "fill-stripes text-ink",
+};
+const DP_ROWS = [
+  { key: "hana", name: "Hana", detail: "Brand", person: true, blocks: [{ id: "a", title: "Northwind kickoff", start: 9, end: 10.5 }, { id: "b", title: "Logo review", start: 13, end: 14.5, tone: "bright", people: [{ name: "Sara Bekele" }, { name: "Yonas Alemu" }] }] },
+  { key: "yonas", name: "Yonas", detail: "Web", person: true, blocks: [{ id: "c", title: "Checkout build", start: 9.5, end: 12.5 }, { id: "d", title: "Client call", start: 15, end: 16 }] },
+  { key: "sara", name: "Sara", detail: "Print", person: true, blocks: [{ id: "e", title: "Packaging proofs", start: 10, end: 11.5 }, { id: "f", title: "Maybe: press check", start: 14, end: 16.5, tone: "rest" }] },
+];
+const dpClock = (h, hour12 = true) => {
+  const hour = Math.floor(h), min = Math.round((h - hour) * 60);
+  const mm = String(min).padStart(2, "0");
+  if (!hour12) return `${String(hour).padStart(2, "0")}:${mm}`;
+  return `${((hour + 11) % 12) + 1}${min ? `:${mm}` : ""} ${hour % 24 < 12 ? "am" : "pm"}`;
+};
+function DayPlan({
+  rows = DP_ROWS,
+  from = 9,
+  to = 17,
+  now,
+  hour12 = true,
+  onPick,
+  label = "Day plan",
+  empty = "Nothing planned",
+  className = "",
+}) {
+  const span = Math.max(1, to - from);
+  const at = (h) => `${((Math.max(from, Math.min(to, h)) - from) / span) * 100}%`;
+  const every = span > 10 ? 2 : 1;
+  const hours = Array.from({ length: Math.floor(span / every) }, (_, i) => from + i * every);
+  const cols = "grid grid-cols-[6.5rem_minmax(0,1fr)] sm:grid-cols-[8.5rem_minmax(0,1fr)]";
+  return (
+    <div role="group" aria-label={label} className={`w-full min-w-0 overflow-x-auto ${className}`}>
+      <div style={{ minWidth: `calc(var(--spacing) * ${26 + span * 16})` }}>
+        <div className={`${cols} pb-2`} aria-hidden>
+          <span className="sticky left-0 z-10 bg-surface" />
+          <span className="relative block h-5">
+            {hours.map((h) => <span key={h} className="absolute text-caption whitespace-nowrap text-ink-3 tabular-nums" style={{ left: at(h) }}>{dpClock(h, hour12)}</span>)}
+          </span>
+        </div>
+        <ul className="flex flex-col">
+          {rows.map((row) => (
+            <li key={row.key} className={`${cols} border-t border-line-soft`}>
+              <span className="sticky left-0 z-10 flex min-w-0 items-center gap-2 bg-surface py-2 pr-3">
+                {row.person && <Avatar name={row.name} size="sm" />}
+                <span className="min-w-0">
+                  <span className="block truncate text-body font-medium text-ink">{row.name}</span>
+                  {row.detail && <span className="block truncate text-caption text-ink-3">{row.detail}</span>}
+                </span>
+              </span>
+              <span className="relative block h-16">
+                {hours.map((h, i) => i > 0 && <span key={h} aria-hidden className="absolute inset-y-0 border-l border-dashed border-line-soft" style={{ left: at(h) }} />)}
+                {now !== undefined && now >= from && now <= to && <span aria-hidden className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-ink" style={{ left: at(now) }} />}
+                {row.blocks.length === 0 && <span className="absolute inset-0 flex items-center text-body text-ink-2">{empty}</span>}
+                {row.blocks.map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    aria-label={`${b.title}, ${row.name}, ${dpClock(b.start, hour12)} to ${dpClock(b.end, hour12)}${b.detail ? `, ${b.detail}` : ""}${b.tone === "rest" ? ", tentative" : ""}`}
+                    onClick={() => onPick?.(b, row)}
+                    className={`corner-smooth absolute inset-y-1.5 flex min-w-6 items-center gap-2 overflow-hidden rounded-md px-3 text-left transition-colors duration-150 ${DP_TONES[b.tone ?? "plain"]}`}
+                    style={{ left: at(b.start), width: `calc(${at(b.end)} - ${at(b.start)} - 4px)` }}
+                  >
+                    <span className={`min-w-0 flex-1 ${b.tone === "rest" ? "rounded-sm bg-surface px-1.5" : ""}`}>
+                      <span className="block truncate text-body leading-tight font-medium text-ink">{b.title}</span>
+                      <span className="block truncate text-caption text-ink-2 tabular-nums">{dpClock(b.start, hour12)}{b.detail ? `, ${b.detail}` : ""}</span>
+                    </span>
+                    {b.people && <AvatarGroup people={b.people} size="sm" max={2} ring="surface" />}
+                  </button>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/* ── Board (Board.tsx) ── */
+const BD_COLUMNS = [
+  { key: "next", title: "Next", cards: [
+    { id: "1", title: "Annual report cover", detail: "Blue Nile Trust", people: [{ name: "Hana Mulugeta" }] },
+    { id: "2", title: "Menu board screens", detail: "Sunrise Coffee", badge: "Due Friday", people: [{ name: "Yonas Alemu" }] },
+  ] },
+  { key: "doing", title: "Doing", cards: [
+    { id: "3", title: "Checkout redesign", detail: "Northwind Bank", badge: "2 days late", badgeTone: "red", progress: 72, lead: true, people: [{ name: "Sara Bekele" }, { name: "Yonas Alemu" }] },
+    { id: "4", title: "Label system", detail: "Abay Creamery", progress: 40, people: [{ name: "Hana Mulugeta" }] },
+  ] },
+  { key: "review", title: "With the client", cards: [{ id: "5", title: "Booking flow", detail: "Air Lalibela", badge: "Waiting", badgeTone: "orange", people: [{ name: "Sara Bekele" }] }] },
+  { key: "done", title: "Done", cards: [{ id: "6", title: "Brand guide", detail: "Abay Creamery", badge: "Sent", badgeTone: "green", people: [{ name: "Hana Mulugeta" }] }] },
+];
+function Board({ columns, defaultColumns = BD_COLUMNS, onMove, onOpen, className = "" }) {
+  const [own, setOwn] = useState(defaultColumns);
+  const [said, setSaid] = useState("");
+  const cols = columns ?? own;
+  const move = (card, to) => {
+    if (onMove?.(card.id, to) === false) return;
+    if (!columns) setOwn((all) => all.map((c) => ({ ...c, cards: c.key === to ? [card, ...c.cards.filter((x) => x.id !== card.id)] : c.cards.filter((x) => x.id !== card.id) })));
+    setSaid(`${card.title} moved to ${cols.find((c) => c.key === to)?.title}`);
+  };
+  return (
+    <div className={`w-full min-w-0 overflow-x-auto ${className}`}>
+      <div className="grid gap-3.5 pt-1.5" style={{ gridTemplateColumns: `repeat(${cols.length}, minmax(calc(var(--spacing) * 58), 1fr))` }}>
+        {cols.map((col) => (
+          <section key={col.key} aria-label={`${col.title}, ${col.count ?? col.cards.length}`} className="flex min-w-0 flex-col gap-2.5">
+            <h3 className="flex items-center gap-2 px-1 text-body font-medium text-ink">{col.title}<span className="text-caption text-ink-3 tabular-nums">{col.count ?? col.cards.length}</span></h3>
+            {col.cards.length === 0 && <p className="rounded-card border border-dashed border-line-strong px-4 py-6 text-center text-body text-ink-2">Nothing here</p>}
+            {col.cards.map((card) => (
+              <article key={card.id} className={`flex min-w-0 flex-col gap-3 rounded-card bg-surface p-4 shadow-card ${card.lead ? "fill-bright" : ""}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    {onOpen
+                      ? <button type="button" onClick={() => onOpen(card.id)} className="line-clamp-2 max-w-full rounded-sm text-left text-body font-medium text-ink hover:underline">{card.title}</button>
+                      : <p className="line-clamp-2 text-body font-medium text-ink">{card.title}</p>}
+                    {card.detail && <p className="line-clamp-2 text-body text-ink-2">{card.detail}</p>}
+                  </div>
+                  <DropdownMenu align="end" menuWidth={200} items={cols.filter((c) => c.key !== col.key).map((c) => ({ key: c.key, label: `Move to ${c.title}` }))} onSelect={(to) => move(card, to)}>
+                    <IconButton label={`Move ${card.title}`} size="xs" className="shrink-0 text-ink-2 hover:bg-hover hover:text-ink"><Icon name="ellipsis" size={16} strokeWidth={2} /></IconButton>
+                  </DropdownMenu>
+                </div>
+                {card.progress !== undefined && <Progress value={card.progress} label={`${card.title}, done`} />}
+                {(card.badge || card.people) && (
+                  <div className="flex items-center justify-between gap-2">
+                    {card.badge ? <Badge tone={card.badgeTone ?? "neutral"}>{card.badge}</Badge> : <span />}
+                    {card.people && <AvatarGroup people={card.people} size="sm" max={3} ring="surface" />}
+                  </div>
+                )}
+                {card.action}
+              </article>
+            ))}
+          </section>
+        ))}
+      </div>
+      <p aria-live="polite" className="sr-only">{said}</p>
+    </div>
+  );
+}
+
+/* ── PickList (PickList.tsx) ── */
+const PL_ITEMS = [
+  { key: "northwind", title: "Northwind Bank", detail: "Checkout redesign, 12 days late", value: "ETB 289K" },
+  { key: "lalibela", title: "Air Lalibela", detail: "Booking flow, 5 days late", value: "ETB 118K" },
+  { key: "sunrise", title: "Sunrise Coffee", detail: "Menu boards, due today", value: "ETB 74K" },
+  { key: "abay", title: "Abay Creamery", detail: "Label system, due Thursday", value: "ETB 52K" },
+];
+function PickList({ items = PL_ITEMS, active, onPick, tone = "bright", label = "Choose one", className = "" }) {
+  const current = active === null ? undefined : (active ?? items[0]?.key);
+  return (
+    <ul aria-label={label} className={`flex w-full min-w-0 flex-col gap-1 ${className}`}>
+      {items.map((item) => {
+        const on = item.key === current;
+        return (
+          <li key={item.key} className="flex flex-1">
+            <button
+              type="button"
+              aria-pressed={on}
+              onClick={() => onPick?.(item.key)}
+              className={`corner-smooth flex min-h-15 w-full min-w-0 items-center gap-3 rounded-md px-3 py-2 text-left transition-colors duration-150 ${on ? (tone === "ink" ? "fill-ink" : "fill-bright") : "hover:bg-hover"}`}
+            >
+              {item.leading === undefined ? <Avatar name={item.title} src={item.src} size="lg" /> : item.leading}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-body font-medium text-ink">{item.title}</span>
+                {item.detail && <span className="block truncate text-body text-ink-2">{item.detail}</span>}
+              </span>
+              {item.extra && <span className="hidden shrink-0 sm:block">{item.extra}</span>}
+              {item.value != null && <span className="shrink-0 text-right text-lead font-medium text-ink tabular-nums">{item.value}</span>}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/* ── LevelTile (LevelTile.tsx) ── */
+function LevelTile({ label = "Battery", value = 78, max = 100, display, caption, icon, tone = "plain", size = "md", action, onPress, className = "" }) {
+  const share = Math.max(0, Math.min(1, value / Math.max(1, max)));
+  /* a row of capsules, filled from the left: no large flat block of colour, and
+     the empty part is drawn too. Anything above zero lights at least one. */
+  const bars = size === "lg" ? 16 : 8;
+  const lit = share === 0 ? 0 : Math.max(1, Math.round(share * bars));
+  const { drawing } = useEntrance(FORMIC_CONFIG.motion);
+  const body = (
+    <>
+      <span className="panel-head flex min-w-0 items-center justify-between gap-2">
+        <span className="min-w-0 truncate panel-title text-body font-medium text-ink">{label}</span>
+        {action && !onPress ? <span className="shrink-0">{action}</span> : icon && <Icon name={icon} size={16} strokeWidth={2} className="shrink-0 text-ink-2" />}
+      </span>
+      <span className={`block font-medium text-ink tabular-nums ${size === "lg" ? "mt-2 text-display-xl leading-none" : "mt-2 text-display-lg leading-none"}`}>{display ?? `${Math.round(share * 100)}%`}</span>
+      <span className={`block min-h-5 truncate text-body text-ink-2 mt-2`}>{caption}</span>
+      <span aria-hidden className="mt-3 flex min-h-16 flex-1 items-stretch gap-1.5">
+        {Array.from({ length: bars }, (_, i) => (
+          <span
+            key={i}
+            className={`max-w-8 min-w-0 flex-1 rounded-full ${i < lit ? (tone === "bright" ? "bg-mark edge-bright" : "fill-stripes") : tone === "bright" ? "fill-stripes" : "bg-inset"}`}
+            style={drawing && i < lit ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}
+          />
+        ))}
+      </span>
+    </>
+  );
+  const box = `corner-smooth flex min-w-0 flex-col rounded-card bg-surface p-4 text-left shadow-card ${className}`;
+  const spoken = `${label}: ${display ?? `${Math.round(share * 100)}%`}${caption ? `, ${caption}` : ""}`;
+  return onPress
+    ? <button type="button" onClick={onPress} aria-label={spoken} className={`${box} transition-colors duration-150 hover:bg-hover`}>{body}</button>
+    : <div role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} aria-valuetext={spoken} className={box}>{body}</div>;
+}
+const LT_ITEMS = [
+  { key: "home", label: "Home battery", value: 78, caption: "Full by 2 pm", icon: "bolt", tone: "bright" },
+  { key: "car", label: "Car", value: 46, caption: "Charging" },
+  { key: "tank", label: "Water tank", value: 620, max: 1000, display: "620 L", caption: "3 days left" },
+  { key: "bike", label: "Bike", value: 12, caption: "Plug it in" },
+];
+function LevelTiles({ items = LT_ITEMS, onPick, className = "" }) {
+  return (
+    <div className={`grid w-full grid-cols-2 gap-3.5 lg:grid-cols-4 ${className}`}>
+      {items.map(({ key, ...item }) => <LevelTile key={key} {...item} onPress={onPick ? () => onPick(key) : undefined} className="min-h-56" />)}
+    </div>
+  );
+}
+
+/* ── Funnel (Funnel.tsx) ── */
+const FN_STEPS = [
+  { name: "Visited", value: 4820 }, { name: "Asked for a quote", value: 1930 }, { name: "Got a proposal", value: 860 }, { name: "Signed", value: 340 },
+];
+function Funnel({
+  steps = FN_STEPS,
+  highlight,
+  format = compact,
+  label = "From visit to signature",
+  height = 220,
+  fill = false,
+  animate = FORMIC_CONFIG.motion,
+  className = "",
+}) {
+  const reduced = useReducedMotion();
+  const top = Math.max(1, steps[0]?.value ?? 1);
+  const kept = steps.map((s, i) => (i === 0 ? 1 : s.value / Math.max(1, steps[i - 1].value)));
+  const worst = kept.reduce((best, k, i) => (i > 0 && (best === 0 || k < kept[best]) ? i : best), 0);
+  const mark = highlight ?? worst;
+  return (
+    <ol aria-label={label} className={`grid w-full gap-2 ${fill ? "h-full min-h-0 flex-1" : ""} ${className}`} style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))`, [fill ? "minHeight" : "height"]: `calc(${height}px * var(--density, 1))` }}>
+      {steps.map((s, i) => {
+        const before = i === 0 ? s.value : steps[i - 1].value;
+        const h = (s.value / top) * 100, lost = ((before - s.value) / top) * 100;
+        return (
+          <li key={s.name} className="flex min-w-0 flex-col gap-2">
+            <span className="flex min-h-0 flex-1 flex-col justify-end gap-0.5" aria-hidden>
+              {lost > 0 && <span className="fill-stripes w-full rounded-sm" style={{ height: `${lost}%` }} />}
+              <span
+                className={`w-full origin-bottom rounded-sm ${i === mark ? "bg-bright edge-bright" : "bg-ink"}`}
+                style={{ height: `${Math.max(h, 2)}%`, animation: animate && !reduced ? `fade-up 500ms var(--ease-out-quint) ${i * 70}ms both` : undefined }}
+              />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-heading leading-tight font-medium text-ink tabular-nums">{format(s.value)}</span>
+              <span className="block truncate text-body text-ink-2" title={s.name}>{s.name}</span>
+              <span className="block truncate text-caption text-ink-3 tabular-nums">{i === 0 ? "Start" : `${Math.round(kept[i] * 100)}% stay`}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Page_dayplan() {
+  return (
+    <>
+      <GalleryCard label="A studio day" full><DayPlan now={13.5} onPick={() => {}} /></GalleryCard>
+      <GalleryCard label="24-hour clock" full><DayPlan hour12={false} from={9} to={15} /></GalleryCard>
+    </>
+  );
+}
+function Page_board() {
+  return <GalleryCard label="Move a card with its menu" full><Board onOpen={() => {}} /></GalleryCard>;
+}
+function Page_picklist() {
+  const [bright, setBright] = useState();
+  const [ink, setInk] = useState();
+  return (
+    <>
+      <GalleryCard label="Open row in the bright colour" wide><PickList active={bright} onPick={setBright} label="Clients" /></GalleryCard>
+      <GalleryCard label="Open row in ink" wide><PickList tone="ink" active={ink} onPick={setInk} label="Clients, in ink" /></GalleryCard>
+    </>
+  );
+}
+function Page_leveltile() {
+  return <GalleryCard label="Four levels, one leads" full><LevelTiles onPick={() => {}} /></GalleryCard>;
+}
+function Page_funnel() {
+  return (
+    <>
+      <GalleryCard label="From visit to signature" full><Funnel /></GalleryCard>
+      <GalleryCard label="The step that loses people" full><Funnel highlight={2} /></GalleryCard>
+    </>
+  );
+}
 function Page_panel() {
   return (
     <>
+      <GalleryCard label="Painted, with an arrow to its page" full>
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <Panel tone="bright" title="December target" onOpen={() => {}}>
+            <div className="flex flex-1 flex-col justify-between gap-6"><p className="text-body text-ink-2"><span className="text-display-lg leading-none font-medium text-ink tabular-nums">72%</span> of ETB 600K</p><Progress size="lg" rest="stripes" value={72} label="December target" /></div>
+          </Panel>
+          <Panel tone="ink" title="Northwind reminder">
+            <div className="flex flex-1 items-end justify-between gap-3"><p className="text-body text-ink-2"><span className="mb-1.5 block text-display-lg leading-none font-medium whitespace-nowrap text-ink tabular-nums"><span className="text-title">ETB </span>289K</span>12 days late</p><Button variant="secondary">Review</Button></div>
+          </Panel>
+        </div>
+      </GalleryCard>
       <GalleryCard label="Two panels, equal height" full>
         <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-5">
           <Panel title="Revenue by month" caption="Invoiced, last six months" className="lg:col-span-3" actions={<Button variant="ghost" size="xs">USD</Button>}>
@@ -15544,8 +16468,13 @@ const PAGES = [
   { id: "promptbar", group: "Conversation", title: "PromptBar", note: "Where people type to the assistant.", keywords: "composer mention command dictation queue", file: "components/PromptBar.tsx", Component: Page_promptbar },
   { id: "chatcomposer", group: "Conversation", title: "ChatComposer", note: "A small chat panel you can type in.", keywords: "prompt send reply", file: "components/ChatComposer.tsx", Component: Page_chatcomposer },
   { id: "panel", group: "Dashboard", title: "Panel", note: "A titled dashboard card that fills its space.", keywords: "section header", file: "components/Panel.tsx", Component: Page_panel },
-  { id: "statcard", group: "Dashboard", title: "StatCard & MetricRow", note: "Key numbers and how they changed.", keywords: "kpi metric tile delta statstrip", file: "components/StatCard.tsx", Component: Page_statcard },
+  { id: "statcard", group: "Dashboard", title: "StatCard & MetricRow", note: "Key numbers and how they changed.", keywords: "kpi metric tile delta statstrip figure bright", file: "components/StatCard.tsx", Component: Page_statcard },
   { id: "charts", group: "Dashboard", title: "Charts", note: "Bars, lines, rings and more, in one style.", keywords: "barchart linechart donutchart gauge barlist countup ranked radarchart scatterchart sparkline sharebar activitycalendar minibars graph", file: "components/charts.tsx", Component: Page_charts },
+  { id: "dayplan", group: "Dashboard", title: "DayPlan", note: "What happens when, hour by hour, for each person or room.", keywords: "schedule timetable calendar shifts rooms", file: "components/DayPlan.tsx", Component: Page_dayplan },
+  { id: "board", group: "Dashboard", title: "Board", note: "Cards in columns that move from step to step.", keywords: "kanban pipeline stages columns", file: "components/Board.tsx", Component: Page_board },
+  { id: "picklist", group: "Dashboard", title: "PickList", note: "A list where one row is open and its details sit beside it.", keywords: "master detail select list", file: "components/PickList.tsx", Component: Page_picklist },
+  { id: "leveltile", group: "Dashboard", title: "LevelTile", note: "How full something is, as a tile.", keywords: "battery stock level capacity", file: "components/LevelTile.tsx", Component: Page_leveltile },
+  { id: "funnel", group: "Dashboard", title: "Funnel", note: "How many people are left after each step.", keywords: "conversion steps drop", file: "components/Funnel.tsx", Component: Page_funnel },
   { id: "privacy", group: "Dashboard", title: "Privacy", note: "Hides sensitive numbers until someone asks to see them.", keywords: "privacyscope privacytoggle masked eye money", file: "components/Privacy.tsx", Component: Page_privacy },
   { id: "recordstable", group: "Data", title: "RecordsTable", note: "A spreadsheet with columns that AI fills in.", keywords: "grid", file: "components/RecordsTable.tsx", Component: Page_recordstable },
   { id: "datatable", group: "Data", title: "DataTable", note: "A list of records to search, sort and act on.", keywords: "toolbar pagination rows admin", file: "components/DataTable.tsx", Component: Page_datatable },
@@ -15573,6 +16502,16 @@ function useRootAttr(key, storageKey, fallback) {
 }
 function useRadius() { return useRootAttr("radius", "ds-radius", "default"); }
 function useSize() { return useRootAttr("size", "ds-size", "default"); }
+/* the gallery opens in the bold look; the customizer's page wears none, because
+   a rule for the whole page would reach into its samples */
+function useLook() {
+  const [look, setLook] = useState(() => { try { return localStorage.getItem("ds-look") === "classic" ? "classic" : "bold"; } catch { return "bold"; } });
+  useEffect(() => {
+    if (look === "bold") document.documentElement.dataset.look = "bold"; else delete document.documentElement.dataset.look;
+    try { look === "bold" ? localStorage.removeItem("ds-look") : localStorage.setItem("ds-look", look); } catch {}
+  }, [look]);
+  return [look, setLook];
+}
 
 /* ═══════════ Routing: #/button — legacy #button anchors still resolve ═══════════ */
 /* #/button?card=<slug> is a deep link to one card: the page renders, then
@@ -16001,11 +16940,14 @@ function AccentControl({ accent, setAccent }) {
   );
 }
 
-function MakeThemYours({ theme, setTheme, palette, setPalette, accent, setAccent, radius, setRadius, size, setSize }) {
+function MakeThemYours({ look, setLook, theme, setTheme, palette, setPalette, accent, setAccent, radius, setRadius, size, setSize }) {
   return (
     <div className="flex flex-col gap-1">
       <ControlRow label="Theme">
         <RailSelect ariaLabel="Theme" value={cap(theme)} options={["Light", "Dark"]} onChange={(v) => setTheme(v.toLowerCase())} />
+      </ControlRow>
+      <ControlRow label="Look">
+        <RailSelect ariaLabel="Look" value={cap(look)} options={["Bold", "Classic"]} onChange={(v) => setLook(v.toLowerCase())} />
       </ControlRow>
       <ControlRow label="Palette">
         <RailSelect ariaLabel="Palette" value={cap(palette)} options={PALETTES.map((p) => p.label)} onChange={(v) => setPalette(PALETTES.find((p) => p.label === v).id)} />
@@ -16585,7 +17527,7 @@ const IC_DOT = { 1: "bg-chart-1", 2: "bg-chart-2", 3: "bg-chart-3", 4: "bg-chart
 /* the framed plot inside a card: a caption row, then the chart */
 function IC_Stage({ caption, action, children }) {
   return (
-    <div className="mt-2 overflow-hidden rounded-control bg-inset shadow-hairline">
+    <div className="mt-2 overflow-hidden rounded-control radius-box bg-inset shadow-hairline">
       <div className="flex h-8 items-center justify-between gap-2 border-b border-line px-2.5">
         <span className="min-w-0 truncate text-caption text-ink-2 tabular-nums">{caption}</span>
         {action ?? <Badge>Snapshot</Badge>}
@@ -16721,7 +17663,7 @@ function AllocationCard({ segments = IC_ALLOCATION, title = "Client concentratio
           );
         })}
       </div>
-      <div className="mt-3 rounded-control bg-inset px-2.5 py-2 shadow-hairline">
+      <div className="mt-3 rounded-control radius-box bg-inset px-2.5 py-2 shadow-hairline">
         <span className="block text-caption font-medium text-ink">{active.label}</span>
         <span className="mt-0.5 block text-caption leading-relaxed text-ink-3">{note}</span>
       </div>
@@ -17163,7 +18105,7 @@ function AskUserQuestions({
             placeholder={q.freeTextPlaceholder ?? "Type your answer…"}
             aria-labelledby={`${id}-title`}
             rows={4}
-            className="primitive-field w-full resize-y rounded-control border border-transparent bg-surface px-3 py-2 text-body text-ink outline-none placeholder:text-ink-3"
+            className="primitive-field w-full resize-y rounded-control radius-box border border-transparent bg-surface px-3 py-2 text-body text-ink outline-none placeholder:text-ink-3"
           />
           <p className="mt-1.5 text-caption text-ink-3">⌘ Enter to continue</p>
         </div>
@@ -17425,7 +18367,7 @@ const STATUS = {
 /* the shared row: 32px, icon on the leading axis, label, trailing slot */
 const ROW = "group/row relative flex h-8 w-full min-w-0 items-center gap-2 rounded-control pr-1.5 pl-2 text-body transition-colors duration-150";
 const ROW_REST = "text-ink-2 hover:bg-hover hover:text-ink";
-const ROW_ON = "bg-hover-2 font-medium text-ink";
+const ROW_ON = "bg-nav-on font-medium text-on-nav";
 /* a shortcut chip that appears on hover / focus of its row */
 
 function ProjectSidebarTrigger({ open, toggle, className = "" }) {
@@ -17443,7 +18385,7 @@ function ProjectSidebarTrigger({ open, toggle, className = "" }) {
    drops its own right padding to keep the gap 8px when shown. */
 function ProjectInset({ children, className = "" }) {
   return (
-    <main className={`m-2 flex min-w-0 flex-1 flex-col overflow-y-auto rounded-card corner-apart bg-canvas shadow-card ${className}`}>
+    <main className={`relative m-2 flex min-w-0 flex-1 flex-col overflow-y-auto rounded-card corner-apart bg-canvas shadow-card ${className}`}>
       {children}
     </main>
   );
@@ -17458,8 +18400,9 @@ function ProjectSidebar({
   onSelect,
   onNew,
   newLabel = "New project",
-  search = "",
+  search,
   onSearch,
+  searchable = true,
   itemActions = DEFAULT_ITEM_ACTIONS,
   onItemAction,
   user = { name: "Eyosiyas Ketema" },
@@ -17474,6 +18417,13 @@ function ProjectSidebar({
 }) {
   const currentWs = workspaces.find((w) => w.key === workspace) ?? workspaces[0];
   const current = active === null ? undefined : (active ?? groups[0]?.items[0]?.key);
+  const [typed, setTyped] = useState("");
+  const query = search ?? typed;
+  const wanted = search === undefined ? typed.trim().toLowerCase() : "";
+  const has = (label) => label.toLowerCase().includes(wanted);
+  const shown = wanted
+    ? groups.map((g) => ({ ...g, items: g.items.filter((i) => has(i.label) || i.children?.some((c) => has(c.label))) })).filter((g) => g.items.length)
+    : groups;
   const [closed, setClosed] = useState({});
   /* level-2 rows: the one holding the current page starts open */
   const parentOf = groups.flatMap((g) => g.items).find((i) => i.children?.some((c) => c.key === current))?.key;
@@ -17494,62 +18444,73 @@ function ProjectSidebar({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   if (!open) return null;
+  const mark = (
+    <>
+      {currentWs?.logo ? (
+        <span aria-hidden className="flex size-5 shrink-0 items-center justify-center">{currentWs.logo}</span>
+      ) : (
+        <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-ink text-caption font-semibold text-canvas">
+          {currentWs?.monogram ?? currentWs?.name.charAt(0)}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 truncate text-left font-medium text-ink">{currentWs?.name}</span>
+    </>
+  );
   const inset = layout === "inset";
   return (
     <aside
       aria-label="Workspace"
+      data-rail={layout}
       className={`flex h-full w-(--rail-width-project,16rem) shrink-0 flex-col gap-3 overflow-hidden bg-sidebar py-2 pl-2 ${inset ? "pr-0" : "border-r border-sidebar-line pr-2"} ${className}`}
     >
       {/* header: workspace switcher, then search + New as one block */}
       <div className="flex flex-col gap-2">
-        <DropdownMenu
-          align="start"
-          menuWidth={240}
-          items={[
-            ...workspaces.map((w) => ({ key: w.key, label: w.name, icon: (w.key === currentWs?.key ? "check" : undefined) })),
-            { type: "divider" },
-            { key: "new-workspace", label: "New workspace", icon: "plus" },
-          ]}
-          onSelect={(key) => onWorkspace?.(key)}
-        >
-          <button type="button" className={`${ROW} ${ROW_REST} corner-smooth`}>
-            {currentWs?.logo ? (
-              <span aria-hidden className="flex size-5 shrink-0 items-center justify-center">{currentWs.logo}</span>
-            ) : (
-              <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-ink text-caption font-semibold text-canvas">
-                {currentWs?.monogram ?? currentWs?.name.charAt(0)}
-              </span>
-            )}
-            <span className="min-w-0 flex-1 truncate text-left font-medium text-ink">{currentWs?.name}</span>
-            <Icon name="chevron" size={14} strokeWidth={2} className="shrink-0 text-ink-3" />
-          </button>
-        </DropdownMenu>
+        {workspaces.length === 1 && !onWorkspace ? (
+          <div className={`${ROW} corner-smooth`}>{mark}</div>
+        ) : (
+          <DropdownMenu
+            align="start"
+            menuWidth={240}
+            items={[
+              ...workspaces.map((w) => ({ key: w.key, label: w.name, icon: (w.key === currentWs?.key ? "check" : undefined) })),
+              { type: "divider" },
+              { key: "new-workspace", label: "New workspace", icon: "plus" },
+            ]}
+            onSelect={(key) => onWorkspace?.(key)}
+          >
+            <button type="button" className={`${ROW} ${ROW_REST} corner-smooth`}>
+              {mark}
+              <Icon name="chevron" size={14} strokeWidth={2} className="shrink-0 text-ink-3" />
+            </button>
+          </DropdownMenu>
+        )}
         <div className="flex flex-col gap-0.5">
-          <label className="group/row primitive-field corner-smooth relative flex h-10 items-center gap-2 rounded-control border border-transparent bg-surface pr-[calc(var(--spacing)*1.5-1px)] pl-[calc(var(--spacing)*2-1px)] text-body">
+          {searchable && <label className="group/row primitive-field corner-smooth relative flex h-10 items-center gap-2 rounded-control border border-transparent bg-surface pr-[calc(var(--spacing)*1.5-1px)] pl-[calc(var(--spacing)*2-1px)] text-body">
             <Icon name="search" size={16} strokeWidth={1.8} className="shrink-0 text-ink-3" />
             <input
               ref={searchRef}
               type="search"
-              value={search}
-              onChange={(event) => onSearch?.(event.target.value)}
+              value={query}
+              onChange={(event) => { setTyped(event.target.value); onSearch?.(event.target.value); }}
               placeholder="Search…"
               aria-label="Search"
               className="min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-3"
             />
             <Shortcut keys={["⌘", "K"]} quiet />
-          </label>
-          <button type="button" onClick={onNew} className={`${ROW} ${ROW_REST} corner-smooth`}>
+          </label>}
+          {onNew !== null && <button type="button" onClick={onNew} className={`${ROW} ${ROW_REST} corner-smooth`}>
             <Icon name="plus" size={16} strokeWidth={1.8} className="shrink-0" />
             <span className="min-w-0 flex-1 truncate text-left">{newLabel}</span>
             <Shortcut keys={["⇧", "⌘", "N"]} quiet />
-          </button>
+          </button>}
         </div>
       </div>
 
       {/* groups */}
       <nav aria-label="Projects" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
-        {groups.map((g) => {
-          const isOpen = !closed[g.key];
+        {wanted && shown.length === 0 && <p className="px-2 text-body text-ink-2">Nothing found</p>}
+        {shown.map((g) => {
+          const isOpen = Boolean(wanted) || !closed[g.key];
           return (
             <section key={g.key} aria-label={g.label}>
               <div className="group/row flex h-7 items-center gap-1 pr-1 pl-2">
@@ -17575,7 +18536,7 @@ function ProjectSidebar({
                   {g.items.map((item) => {
                     const status = item.status ? STATUS[item.status] : null;
                     if (item.children?.length) {
-                      const expanded = Boolean(openRows[item.key]);
+                      const expanded = Boolean(wanted) || Boolean(openRows[item.key]);
                       const holds = item.key === parentOf;
                       return (
                         <li key={item.key} className="flex flex-col">
@@ -17587,7 +18548,7 @@ function ProjectSidebar({
                             type="button"
                             aria-expanded={expanded}
                             onClick={() => setOpenRows((o) => ({ ...o, [item.key]: !expanded }))}
-                            className={`${ROW} ${holds && !expanded ? ROW_ON : ROW_REST} corner-smooth`}
+                            className={`nav-row ${ROW} ${holds && !expanded ? ROW_ON : ROW_REST} corner-smooth`}
                           >
                             <span aria-hidden className="flex size-4 shrink-0 items-center justify-center">
                               <Icon name={item.icon ?? "folder"} size={16} strokeWidth={1.8} />
@@ -17638,7 +18599,7 @@ function ProjectSidebar({
                     }
                     const on = item.key === current;
                     return (
-                      <li key={item.key} className={`${ROW} ${on ? ROW_ON : ROW_REST} corner-smooth`}>
+                      <li key={item.key} className={`nav-row ${ROW} ${on ? ROW_ON : ROW_REST} corner-smooth`}>
                         {/* the row itself is the page link; the menu is a sibling so
                             neither nests a button in a button */}
                         <button type="button" aria-current={on ? "page" : undefined} onClick={() => onSelect?.(item.key)} className="absolute inset-0 rounded-control" aria-label={item.label}>
@@ -17651,13 +18612,13 @@ function ProjectSidebar({
                           {item.label}
                           {status && <span className="sr-only">, {status.text}</span>}
                         </span>
-                        <span className="relative shrink-0">
+                        {itemActions.length > 0 && <span className="relative shrink-0">
                           <DropdownMenu align="end" menuWidth={200} items={itemActions} onSelect={(key) => onItemAction?.(item.key, key)}>
-                            <IconButton label={`More for ${item.label}`} className="size-6 nested-corner [--nest-r:var(--radius-control)] text-ink-3 opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 hover:bg-hover-2 hover:text-ink [@media(hover:none)]:opacity-100">
+                            <IconButton label={`More for ${item.label}`} className={`size-6 nested-corner [--nest-r:var(--radius-control)] opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 [@media(hover:none)]:opacity-100 ${on ? "" : "text-ink-3 hover:bg-hover-2 hover:text-ink"}`}>
                               <Icon name="dots-vertical" size={14} strokeWidth={2} />
                             </IconButton>
                           </DropdownMenu>
-                        </span>
+                        </span>}
                       </li>
                     );
                   })}
@@ -17669,15 +18630,15 @@ function ProjectSidebar({
       </nav>
 
       {/* footer: account menu + two quiet actions */}
-      {user && (
+      {(user || onTheme) && (
         <div className="flex items-center gap-1 border-t border-sidebar-line pt-2">
-          <DropdownMenu align="start" menuWidth={240} items={userMenu} onSelect={(key) => { if (key === "settings") onSettings?.(); onUserAction?.(key); }}>
+          {user ? <DropdownMenu align="start" menuWidth={240} items={userMenu} onSelect={(key) => { if (key === "settings") onSettings?.(); onUserAction?.(key); }}>
             <button type="button" aria-label="Open account menu" className={`${ROW} ${ROW_REST} corner-smooth min-w-0 flex-1`}>
               <Avatar name={user.name} src={user.src} kind={user.kind ?? FORMIC_CONFIG.avatar} size="sm" className="-ml-0.5" />
               <span className="min-w-0 flex-1 truncate text-left font-medium text-ink">{user.name}</span>
               <Icon name="sort" size={14} strokeWidth={2} className="shrink-0 text-ink-3" />
             </button>
-          </DropdownMenu>
+          </DropdownMenu> : <span className="flex-1" />}
           {onTheme && (
             <Tooltip label={theme === "dark" ? "Light mode" : "Dark mode"}>
               <IconButton label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={onTheme} className="text-ink-3 hover:bg-hover hover:text-ink">
@@ -17695,6 +18656,8 @@ function ProjectSidebar({
    <ProjectSidebar open={bar.open} /> and <ProjectSidebarTrigger {...bar} /> */
 function useProjectSidebar(defaultOpen = true) {
   const [open, setOpen] = useState(defaultOpen);
+  /* on a phone the rail would take most of the page: it starts closed there */
+  useEffect(() => { if (window.innerWidth < 640) setOpen(false); }, []);
   return { open, setOpen, toggle: () => setOpen((o) => !o) };
 }
 /* the project rails read AppSidebar's nav shape: the rail is a placement, not a different app */
@@ -17703,13 +18666,80 @@ const toGroups = (list) => list.map((section, index) => ({
   label: section.title ?? "Pages",
   items: section.items.map((item) => ({ key: item.key, label: item.label, icon: item.icon, children: item.children?.map((child) => ({ key: child.key, label: child.label })) })),
 }));
+/* ── TopNav (TopNav.tsx) ── */
+const TN_WORKSPACE = { name: "Formic Studio", logo: <FormicMark size={22} className="text-accent" /> };
+const TN_SECTIONS = [{ items: [
+  { key: "overview", label: "Overview", icon: "home" },
+  { key: "projects", label: "Projects", icon: "layers" },
+  { key: "clients", label: "Clients", icon: "users" },
+  { key: "reports", label: "Reports", icon: "chart", children: [{ key: "reports-sales", label: "Sales" }, { key: "reports-time", label: "Time" }] },
+  { key: "settings", label: "Settings", icon: "gear" },
+] }];
+function TopNav({
+  workspace = TN_WORKSPACE,
+  sections = TN_SECTIONS,
+  active,
+  onSelect,
+  user = { name: "Eyosiyas Ketema" },
+  theme,
+  onTheme,
+  trailing,
+  className = "",
+}) {
+  const items = sections.flatMap((s) => s.items);
+  const current = active === null ? undefined : (active ?? items[0]?.key);
+  const pill = (on) =>
+    `nav-row flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-body leading-none font-medium whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-2! ${on ? "bg-nav-on text-on-nav" : "text-ink-2 hover:bg-hover hover:text-ink"}`;
+  return (
+    <header className={`top-nav flex w-full shrink-0 flex-wrap items-center gap-x-4 gap-y-2 bg-canvas px-4 py-3 sm:px-8 ${className}`}>
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <span className="flex size-7 shrink-0 items-center justify-center">
+          {workspace.logo ?? <span className="flex size-7 items-center justify-center rounded-sm bg-ink text-caption font-semibold text-canvas">{workspace.monogram ?? workspace.name.slice(0, 1)}</span>}
+        </span>
+        <span className="min-w-0 truncate text-body font-semibold text-ink">{workspace.name}</span>
+      </div>
+      <nav aria-label="Primary" className="order-last w-full min-w-0 overflow-x-auto rounded-full bg-surface p-1 shadow-hairline [scrollbar-width:none] lg:order-none lg:w-auto">
+        <div className="flex items-center gap-0.5">
+          {items.map((item) => {
+            const on = item.key === current || Boolean(item.children?.some((c) => c.key === current));
+            if (item.children?.length) {
+              return (
+                <DropdownMenu key={item.key} menuWidth={200} items={item.children.map((c) => ({ key: c.key, label: c.label }))} onSelect={(key) => onSelect?.(key)}>
+                  <button type="button" className={pill(on)}>{item.label}<Icon name="chevron" size={12} strokeWidth={2} /></button>
+                </DropdownMenu>
+              );
+            }
+            return (
+              <button key={item.key} type="button" aria-current={on ? "page" : undefined} onClick={() => onSelect?.(item.key)} className={pill(on)}>
+                {item.label}
+                {item.count && <span className="text-caption tabular-nums">{item.count}</span>}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+      <div className="flex shrink-0 items-center justify-end gap-2 lg:flex-1">
+        {trailing}
+        {onTheme && (
+          <Tooltip label={theme === "dark" ? "Light mode" : "Dark mode"}>
+            <IconButton label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={onTheme} size="md" className="bg-surface text-ink-2 shadow-btn hover:bg-hover hover:text-ink">
+              <Icon name={theme === "dark" ? "sun" : "moon"} size={16} strokeWidth={1.8} />
+            </IconButton>
+          </Tooltip>
+        )}
+        {user && <Avatar name={user.name} src={user.src} kind={user.kind} size="lg" />}
+      </div>
+    </header>
+  );
+}
+
 function AppShell({
   rail = FORMIC_CONFIG.sidebar,
   sections,
   active,
   onSelect,
   workspace,
-  user,
+  user: account,
   title,
   caption,
   actions,
@@ -17723,8 +18753,12 @@ function AppShell({
   className = "",
   children,
 }) {
+  const user = account === undefined && sections ? null : account;
   const project = useProjectSidebar(FORMIC_CONFIG.sidebarState === "expanded");
   const own = useTheme();
+  /* a new page starts at its top, not where the last one was scrolled to */
+  const pageRef = useRef(null);
+  useEffect(() => { pageRef.current?.closest("main")?.scrollTo(0, 0); }, [active]);
   const themeNow = theme ?? own.theme;
   const onThemeNow = onTheme ?? own.toggle;
   const isProject = rail === "inset" || rail === "edge";
@@ -17750,7 +18784,7 @@ function AppShell({
     <header ref={headerRef} className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2">
         <div className="min-w-0">
-          {title && <h1 className="truncate text-display font-semibold tracking-tight text-ink-title">{title}</h1>}
+          {title && <h1 className="page-title truncate text-display font-semibold tracking-tight text-ink-title">{title}</h1>}
           {caption && <p className="mt-0.5 text-body text-ink-2">{caption}</p>}
         </div>
       </div>
@@ -17763,7 +18797,7 @@ function AppShell({
   const stickyBar = hasHeader && (
     <div className={`sticky top-0 z-20 h-0 ${padding ? "-mx-6 -mt-6 sm:-mx-8 sm:-mt-8 sm:mb-2" : "-mb-6"}`} aria-hidden={!stuck}>
       <div
-        className={`absolute inset-x-0 top-0 flex h-12 items-center justify-between gap-3 border-b border-line bg-surface px-6 transition-[opacity,transform] duration-150 sm:px-8 ${stuck ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+        className={`absolute inset-x-0 top-0 flex h-12 items-center justify-between gap-3 sticky-strip border-b border-line bg-surface px-6 transition-[opacity,transform] duration-150 sm:px-8 ${stuck ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
         style={{ transitionTimingFunction: "var(--ease-out-quint)" }}
       >
         <div className="min-w-0 truncate text-lead font-semibold tracking-tight text-ink">{title}</div>
@@ -17772,7 +18806,7 @@ function AppShell({
     </div>
   );
   const content = (
-    <div className={`page-content flex min-w-0 flex-col gap-6 ${padding ? "p-6 sm:p-8" : ""}`}>
+    <div ref={pageRef} className={`page-content flex min-w-0 flex-col gap-6 ${padding ? "p-6 sm:p-8" : ""}`}>
       {stickyBar}
       {header}
       {isTopBar && caption && <p className="-mt-3 text-body text-ink-2">{caption}</p>}
@@ -17791,9 +18825,9 @@ function AppShell({
      conversation's title bar beside the chat rail (the theme switch is in
      that rail, so the strip carries it only when there is no rail) */
   const strip = (withTheme) => (title || actions || withTheme) && (
-    <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4">
+    <header className="page-strip flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4">
       <div className="flex min-w-0 items-baseline gap-2">
-        {title && <h1 className="truncate text-lead font-semibold tracking-tight text-ink-title">{title}</h1>}
+        {title && <h1 className="page-title truncate text-lead font-semibold tracking-tight text-ink-title">{title}</h1>}
         {caption && <p className="hidden truncate text-body text-ink-2 sm:block">{caption}</p>}
       </div>
       <div className="flex shrink-0 items-center gap-2">
@@ -17812,7 +18846,7 @@ function AppShell({
     return (
       <div className={`flex ${height} min-w-0 flex-col ${className}`}>
         {strip(true)}
-        <main className="min-w-0 flex-1 overflow-y-auto">{content}</main>
+        <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
       </div>
     );
   }
@@ -17834,20 +18868,43 @@ function AppShell({
         />
         <div className="flex min-w-0 flex-1 flex-col">
           {strip(false)}
-          <main className="min-w-0 flex-1 overflow-y-auto">{content}</main>
+          <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
         </div>
+      </div>
+    );
+  }
+  if (rail === "top") {
+    return (
+      <div className={`flex ${height} min-w-0 flex-col ${className}`}>
+        <TopNav sections={sections} active={active} onSelect={onSelect} workspace={workspace} user={user} theme={themeNow} onTheme={onThemeNow} />
+        <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
       </div>
     );
   }
   if (isProject) {
     return (
       <div className={`flex ${height} min-w-0 ${rail === "inset" ? "bg-sidebar" : ""} ${className}`}>
-        <ProjectSidebar layout={rail} open={project.open} groups={toGroups(sections ?? APPSB_SECTIONS)} active={active} onSelect={onSelect} user={user} theme={themeNow} onTheme={onThemeNow} onSearch={onSearch} />
+        {project.open && <button type="button" aria-label="Close menu" onClick={() => project.setOpen(false)} className="rail-scrim" />}
+        <ProjectSidebar
+          layout={rail}
+          open={project.open}
+          workspaces={workspace && [{ key: "app", ...workspace, monogram: workspace.monogram ?? workspace.name.slice(0, 1) }]}
+          groups={toGroups(sections ?? APPSB_SECTIONS)}
+          onNew={sections ? null : undefined}
+          itemActions={sections ? [] : undefined}
+          searchable={!sections || Boolean(onSearch) || sections.reduce((n, s) => n + s.items.length, 0) > 7}
+          active={active}
+          onSelect={(key) => { onSelect?.(key); if (window.innerWidth < 640) project.setOpen(false); }}
+          user={user}
+          theme={themeNow}
+          onTheme={onThemeNow}
+          onSearch={onSearch}
+        />
         {/* the rail's trigger sits in the page's top-left corner, where every
             app keeps it, not beside a title that may be centred by the layout */}
         {rail === "inset"
           ? <ProjectInset>{trigger}{content}</ProjectInset>
-          : <main className="min-w-0 flex-1 overflow-y-auto">{trigger}{content}</main>}
+          : <main className="relative min-w-0 flex-1 overflow-y-auto">{trigger}{content}</main>}
       </div>
     );
   }
@@ -17856,7 +18913,7 @@ function AppShell({
       <AppSidebar sections={sections} active={active} onSelect={onSelect} workspace={workspace} user={isTopBar ? null : user} header={isTopBar ? "bar" : "plain"} theme={isTopBar ? undefined : themeNow} onTheme={isTopBar ? undefined : onThemeNow} />
       <div className="flex min-w-0 flex-1 flex-col">
         {isTopBar && <TopBar title={title} theme={themeNow} onTheme={onThemeNow} notifications={notifications} user={user === null ? null : user ? { name: user.name, src: user.src, kind: user.kind } : undefined} onSearch={onSearch} actions={actions} />}
-        <main className="min-w-0 flex-1 overflow-y-auto">{content}</main>
+        <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
       </div>
     </div>
   );
@@ -17868,9 +18925,9 @@ function AppShellDemo() {
   return (
     <div className="flex w-full min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <Tabs variant="subtle" value={rail} onChange={setRail} tabs={[{ key: "full", label: "Full view" }, { key: "inset", label: "Inset" }, { key: "edge", label: "Edge" }, { key: "topbar", label: "Top bar" }, { key: "none", label: "None" }]} />
+        <Tabs variant="subtle" value={rail} onChange={setRail} tabs={[{ key: "full", label: "Full view" }, { key: "inset", label: "Inset" }, { key: "edge", label: "Edge" }, { key: "topbar", label: "Top bar" }, { key: "top", label: "Top menu" }, { key: "none", label: "None" }]} />
       </div>
-      <div className="h-[560px] overflow-hidden rounded-card corner-apart border border-line-soft">
+      <div className="h-[560px] overflow-hidden rounded-card corner-apart border border-line-soft contain-paint">
         <AppShell key={rail} rail={rail} fill={false} active={page} onSelect={setPage} title="Overview" caption="Last 30 days" theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} notifications={3}
           actions={<><Button variant="outline" icon={<Icon name="download" />}>Export</Button><Button variant="accent" icon={<Icon name="plus" />}>New report</Button></>}>
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -17893,7 +18950,7 @@ function AppShellDemo() {
    samples are scoped copies of the real token blocks, built from
    the live stylesheet, so they cannot drift. State lives in the URL,
    so a designer can send the link to a developer. */
-const CZ_KEYS = ["accent", "palette", "paletteColor", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "avatar", "sidebar", "sidebarState", "sidebarLines", "font", "layout", "motion"];
+const CZ_KEYS = ["look", "mood", "pattern", "accent", "palette", "paletteColor", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "avatar", "sidebar", "sidebarState", "sidebarLines", "font", "layout", "motion"];
 const CZ_DEFAULTS = { accent: "#a5e12a", palette: "paper", paletteColor: "#a5e12a", radius: "default", cardRadius: "auto", corners: "smooth", controls: "scale", size: "default", type: "base", theme: "light", look: "classic", mood: "spark", pattern: "stripes", avatar: "initials", sidebar: "full", sidebarState: "expanded", sidebarLines: true, font: "Urbanist", layout: "full", motion: true };
 /* the approved faces (mirror of FONTS in scripts/apply_config.py): variable
    weight through 300–800 on Google Fonts, a full x-height range, tabular figures */
@@ -17933,7 +18990,10 @@ const CZ_CHOICES = {
   type: ["base", "lg", "xl"],
   theme: ["light", "dark"],
   avatar: ["initials", "doodle", "photo"],
-  sidebar: ["full", "inset", "edge", "topbar"],
+  look: ["classic", "bold"],
+  mood: ["spark", "wash", "frame", "plain"],
+  pattern: ["stripes", "dots", "lines", "tint"],
+  sidebar: ["full", "inset", "edge", "topbar", "top"],
   sidebarState: ["expanded", "rail"],
   font: CZ_FONTS.map((f) => f.id),
   layout: ["full", "medium", "compact"],
@@ -18136,6 +19196,7 @@ function useCzScope() {
    the middle is a real screen built from the real components, wearing every
    choice so far, so a change is seen where it will live. */
 const CZ_TOPICS = [
+  { id: "look", icon: "bolt", label: "Look", note: "Quiet, or bold with one bright card.", keys: ["look", "mood", "pattern"] },
   { id: "accent", icon: "sparkles", label: "Accent colour", note: "Your brand colour. Each theme gets a shade that stays readable.", keys: ["accent"] },
   { id: "palette", icon: "layers", label: "Background", note: "The greys behind everything.", keys: ["palette", "paletteColor"] },
   { id: "font", icon: "typography", label: "Font", note: "The typeface and how large it reads.", keys: ["font", "type"] },
@@ -18147,9 +19208,12 @@ const CZ_TOPICS = [
   { id: "theme", icon: "moon", label: "Theme and motion", note: "How the app starts. People can still switch.", keys: ["theme", "motion"] },
 ];
 const CZ_NAMES = {
+  look: { classic: "Classic", bold: "Bold" },
+  mood: { spark: "One bright card", wash: "Tinted page", frame: "Dark menu", plain: "Only the charts" },
+  pattern: { stripes: "Stripes", dots: "Dots", lines: "Lines", tint: "Plain tint" },
   size: { default: "Default", comfortable: "Comfortable", spacious: "Spacious" },
   type: { base: "Default", lg: "Large", xl: "Extra large" },
-  sidebar: { full: "Full", inset: "Inset", edge: "Edge", topbar: "Top bar" },
+  sidebar: { full: "Full", inset: "Inset", edge: "Edge", topbar: "Top bar", top: "Top menu" },
   layout: { full: "Full width", medium: "Medium", compact: "Narrow" },
   avatar: { initials: "Initials", doodle: "Drawn face", photo: "Photo" },
 };
@@ -18160,19 +19224,23 @@ const czPaletteName = (cfg) => (cfg.palette === "custom" ? "Custom" : PALETTES.f
    and 12), so the slider and the tiles can never disagree. */
 const CZ_GAP = 6; // the padding of a .corner-tight card
 const czInner = (outer) => Math.max(outer - CZ_GAP, Math.ceil(outer / 2));
-const czOuter = (cfg) => (cfg.radius === "full" && cfg.cardRadius === "auto" ? 20 : radiusScale(...radiusInputs(cfg)).card);
-function czCorner(outer) {
+/* the bold look brings its own corners (a 24px card, capsule controls) until one is chosen */
+const czLookCorners = (cfg) => cfg.look === "bold" && cfg.radius === "default" && cfg.cardRadius === "auto" && cfg.controls === "scale";
+const czOuter = (cfg) => (czLookCorners(cfg) ? 24 : cfg.radius === "full" && cfg.cardRadius === "auto" ? 20 : radiusScale(...radiusInputs(cfg)).card);
+function czCorner(outer, bold = false) {
+  if (bold && outer === 14) return { radius: 8, cardRadius: "auto" };
   const inner = czInner(outer), preset = { 0: "sharp", 14: "default", 18: "rounded" }[outer];
   if (preset) return { radius: preset, cardRadius: "auto" };
   return { radius: inner, cardRadius: outer === inner + 6 ? "auto" : outer };
 }
 const czCornerName = (cfg) => [
-  radiusIsCustom(cfg) ? `${czOuter(cfg)}px` : cap(cfg.radius),
+  radiusIsCustom(cfg) ? `${czOuter(cfg)}px` : czLookCorners(cfg) ? "From the look" : cap(cfg.radius),
   cfg.controls === "pill" && cfg.radius !== "full" && "pill buttons",
   cfg.corners === "round" && "plain curve",
 ].filter(Boolean).join(", ");
 /* what a topic is set to, in a word or two */
 function czValue(id, cfg) {
+  if (id === "look") return cfg.look === "classic" ? "Classic" : `Bold, ${CZ_NAMES.mood[cfg.mood].toLowerCase()}, ${CZ_NAMES.pattern[cfg.pattern].toLowerCase()}`;
   if (id === "accent") return cfg.accent.toUpperCase();
   if (id === "palette") return czPaletteName(cfg);
   if (id === "font") return cfg.type === "base" ? cfg.font : `${cfg.font}, ${CZ_NAMES.type[cfg.type].toLowerCase()}`;
@@ -18193,11 +19261,17 @@ const CzReady = createContext(false);
 /* a patch of the app-to-be: the real tokens for one set of choices, in one theme */
 function CzScope({ cfg, mode = cfg.theme, className = "", children }) {
   const ready = useContext(CzReady);
-  const accent = useMemo(() => (deriveAccentVariants(cfg.accent) || deriveAccentVariants(CZ_DEFAULTS.accent))[mode], [cfg.accent, mode]);
+  const own = useMemo(() => {
+    const both = deriveAccentVariants(cfg.accent) || deriveAccentVariants(CZ_DEFAULTS.accent), nav = navPair(both.dark);
+    return { "--accent": both[mode], "--bright": both.dark, "--nav-bright": nav.fill, "--on-nav-bright": nav.text };
+  }, [cfg.accent, mode]);
   return (
     <div
       className={`cz-scope min-w-0 bg-canvas text-ink transition-opacity duration-150 ${ready ? "" : "opacity-0"} ${className}`}
       data-theme={mode}
+      data-look={cfg.look === "bold" ? "bold" : undefined}
+      data-mood={cfg.look === "bold" && cfg.mood !== "spark" ? cfg.mood : undefined}
+      data-pattern={cfg.pattern !== "stripes" ? cfg.pattern : undefined}
       data-palette={cfg.palette !== "paper" ? cfg.palette : undefined}
       data-radius={radiusIsCustom(cfg) ? "custom" : cfg.radius !== "default" ? cfg.radius : undefined}
       data-corners={cfg.corners !== "smooth" ? cfg.corners : undefined}
@@ -18206,7 +19280,7 @@ function CzScope({ cfg, mode = cfg.theme, className = "", children }) {
       data-sidebar-lines={cfg.sidebarLines ? undefined : "off"}
       data-layout={cfg.layout !== "full" ? cfg.layout : undefined}
       data-type={cfg.type !== "base" ? cfg.type : undefined}
-      style={{ "--accent": accent, "--font-sans": czStack(cfg.font), fontFamily: "var(--font-sans)", colorScheme: mode }}
+      style={{ ...own, "--figure-weight": ["Urbanist", "Jost", "Raleway"].includes(cfg.font) ? 500 : 400, "--font-sans": czStack(cfg.font), fontFamily: "var(--font-sans)", colorScheme: mode }}
     >
       {children}
     </div>
@@ -18286,7 +19360,7 @@ function CzCornerView({ cfg }) {
 }
 /* the corner up close, with the sum that made it */
 function CzCornerFit({ cfg }) {
-  const outer = czOuter(cfg), pill = cfg.controls === "pill" || cfg.radius === "full";
+  const outer = czOuter(cfg), pill = cfg.controls === "pill" || cfg.radius === "full" || czLookCorners(cfg);
   const inner = pill ? 20 : czInner(outer);
   const k = 4, w = 300, h = 136, g = CZ_GAP * k, R = outer * k, r = Math.min(inner * k, h - g), x = 8, y = h - 8;
   const corner = (l, b, q) => `M${l} -8V${b - q}A${q} ${q} 0 0 0 ${l + q} ${b}H${w + 8}V-8Z`;
@@ -18313,13 +19387,35 @@ function CzCornerFit({ cfg }) {
     </figure>
   );
 }
+/* a page in small: where the colour goes, and how a chart draws the rest */
+function CzLookView({ cfg }) {
+  const bright = cfg.look === "bold" && cfg.mood !== "plain";
+  return (
+    <CzScope cfg={cfg} className="flex flex-1 gap-2 p-2">
+      <aside aria-label="Menu" className="flex w-7 shrink-0 flex-col items-center gap-1.5 rounded-md bg-sidebar py-2"><span className="h-2 w-4 rounded-full bg-nav-on" /><span className="h-2 w-4 rounded-full bg-hover-2" /></aside>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div className="grid h-7 grid-cols-2 gap-1.5"><span className={`rounded-md bg-surface shadow-card ${bright ? "fill-bright" : ""}`} /><span className="rounded-md bg-surface shadow-card" /></div>
+        <div className="flex min-h-0 flex-1 items-end gap-1 rounded-md bg-surface p-1.5 shadow-card">
+          {[45, 70, 55, 100].map((h, i) => <span key={i} style={{ height: `${h}%` }} className={`flex-1 ${cfg.look === "bold" ? "rounded-full" : "rounded-[2px]"} ${i === 3 ? "bg-mark" : cfg.look === "bold" ? "fill-stripes" : "bg-chart-track"}`} />)}
+        </div>
+      </div>
+    </CzScope>
+  );
+}
+function CzPatternView({ cfg }) {
+  return (
+    <CzScope cfg={cfg} className="flex flex-1 items-end justify-center gap-2 p-3">
+      {[50, 80, 100].map((h, i) => <span key={i} style={{ height: `${h}%` }} className={`w-6 rounded-full ${i === 2 ? "bg-mark edge-bright" : "fill-stripes"}`} />)}
+    </CzScope>
+  );
+}
 const CzBar = ({ w, className = "bg-line-strong" }) => <span className={`h-1.5 shrink-0 rounded-full ${className}`} style={{ width: w }} />;
 /* the shell in outline: where the menu is, never a page full of demo data */
 function CzNavView({ cfg, menu = true }) {
   const { sidebar, sidebarState, layout } = cfg;
   const project = sidebar === "inset" || sidebar === "edge";
   const closed = sidebarState === "rail";
-  const rail = menu && !(closed && project) && (
+  const rail = menu && sidebar !== "top" && !(closed && project) && (
     <div className={`flex shrink-0 flex-col gap-2.5 py-3 ${closed ? "w-7 items-center" : "w-1/4 px-2.5"} ${sidebar === "inset" ? "" : "border-r border-sidebar-line bg-sidebar"}`}>
       {sidebar === "edge" ? <span className="h-3.5 w-full shrink-0 rounded-sm bg-hover-2" /> : <span className="size-2.5 shrink-0 rounded-full bg-accent" />}
       {["80%", "60%", "70%"].map((w) => (closed ? <span key={w} className="size-2 shrink-0 rounded-sm bg-line-strong" /> : <CzBar key={w} w={w} />))}
@@ -18341,6 +19437,11 @@ function CzNavView({ cfg, menu = true }) {
         : sidebar === "topbar" && menu ? (
           <div className="flex min-w-0 flex-1 flex-col">
             <div className="flex h-7 shrink-0 items-center gap-1.5 border-b border-sidebar-line px-3"><CzBar w="28%" /><span className="ml-auto h-3 w-10 rounded-sm bg-hover-2" /><span className="size-3 rounded-sm bg-accent" /></div>
+            {page}
+          </div>
+        ) : sidebar === "top" && menu ? (
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex h-7 shrink-0 items-center justify-between px-3"><span className="size-2.5 rounded-full bg-accent" /><span className="flex items-center gap-1 rounded-full bg-surface p-1 shadow-hairline"><span className="h-1.5 w-5 rounded-full bg-ink" /><span className="h-1.5 w-5 rounded-full bg-line-strong" /><span className="h-1.5 w-5 rounded-full bg-line-strong" /></span><span className="size-2.5 rounded-full bg-line-strong" /></div>
             {page}
           </div>
         ) : page}
@@ -18367,6 +19468,18 @@ function CzFontView({ cfg }) {
 /* ── one screen per topic ── */
 function CzEditor({ id, cfg, set }) {
   useEffect(() => { if (id === "font") CZ_FONTS.forEach((f) => czLoadFont(f.id)); }, [id]);
+  if (id === "look") return (
+    <>
+      <CzTiles label="Look" hideLabel value={cfg.look} onChange={(v) => set("look", v)} view="h-28" cols="grid-cols-2"
+        options={Object.entries(CZ_NAMES.look).map(([v, label]) => ({ id: v, label, view: <CzLookView cfg={{ ...cfg, look: v }} /> }))} />
+      {cfg.look === "bold" && <>
+        <CzTiles label="Where the colour goes" value={cfg.mood} onChange={(v) => set("mood", v)} view="h-28" cols="grid-cols-2"
+          options={Object.entries(CZ_NAMES.mood).map(([v, label]) => ({ id: v, label, view: <CzLookView cfg={{ ...cfg, mood: v }} /> }))} />
+        <CzTiles label="Pattern in charts" value={cfg.pattern} onChange={(v) => set("pattern", v)} view="h-24" cols="grid-cols-2"
+          options={Object.entries(CZ_NAMES.pattern).map(([v, label]) => ({ id: v, label, view: <CzPatternView cfg={{ ...cfg, pattern: v }} /> }))} />
+      </>}
+    </>
+  );
   if (id === "accent") return <ColorPicker value={cfg.accent} onChange={(hex) => set("accent", hex.toLowerCase())} className="max-w-none sm:max-w-80 xl:max-w-none" />;
   if (id === "palette") return (
     <>
@@ -18389,8 +19502,8 @@ function CzEditor({ id, cfg, set }) {
     </>
   );
   if (id === "corners") {
-    const outer = czOuter(cfg), pill = cfg.controls === "pill" || cfg.radius === "full";
-    const pick = (v) => { const c = czCorner(v); set("radius", c.radius); set("cardRadius", c.cardRadius); if (pill) set("controls", "pill"); };
+    const outer = czOuter(cfg), pill = cfg.controls === "pill" || cfg.radius === "full" || czLookCorners(cfg);
+    const pick = (v) => { const c = czCorner(v, cfg.look === "bold"); set("radius", c.radius); set("cardRadius", c.cardRadius); if (pill) set("controls", "pill"); };
     const preset = radiusIsCustom(cfg) || (cfg.controls === "pill" && cfg.radius !== "full") ? null : cfg.radius;
     return (
       <>
@@ -18402,7 +19515,7 @@ function CzEditor({ id, cfg, set }) {
           <div className="flex flex-col gap-5">
             <Slider min={0} max={32} step={1} value={outer} onChange={pick} label="Outer corner" showValue formatValue={(v) => `${v}px`} />
             <CzCornerFit cfg={cfg} />
-              <div className="flex items-center justify-between gap-3 text-body text-ink"><span>Pill buttons</span><Switch on={pill} onToggle={() => { set("controls", pill ? "scale" : "pill"); if (cfg.radius === "full") set("radius", 14); }} label="Pill buttons" /></div>
+              <div className="flex items-center justify-between gap-3 text-body text-ink"><span>Pill buttons</span><Switch on={pill} onToggle={() => { set("controls", pill ? "scale" : "pill"); if (cfg.radius === "full" || czLookCorners(cfg)) set("radius", 14); }} label="Pill buttons" /></div>
               <div className="flex items-center justify-between gap-3 text-body text-ink"><span>Smooth curve, like Figma</span><Switch on={cfg.corners === "smooth"} onToggle={() => set("corners", cfg.corners === "smooth" ? "round" : "smooth")} label="Smooth curve, like Figma" /></div>
           </div>
         </section>
@@ -18419,12 +19532,12 @@ function CzEditor({ id, cfg, set }) {
       <>
         <CzTiles label="Menu" value={cfg.sidebar} onChange={(v) => set("sidebar", v)} view="h-24"
           options={Object.entries(CZ_NAMES.sidebar).map(([v, label]) => ({ id: v, label, view: <CzNavView cfg={{ ...cfg, sidebar: v, sidebarState: "expanded", layout: "full" }} /> }))} />
-          <div className="flex items-center justify-between gap-3">
+        {cfg.sidebar !== "top" && <div className="flex items-center justify-between gap-3">
           <span className="text-body font-semibold text-ink-title">Sidebar lines</span>
           <Switch on={cfg.sidebarLines} onToggle={() => set("sidebarLines", !cfg.sidebarLines)} label="Sidebar lines" />
-        </div>
-        <CzTiles label="When the app opens" value={cfg.sidebarState} onChange={(v) => set("sidebarState", v)} view="h-24" cols="grid-cols-2"
-            options={[["expanded", "Menu open"], ["rail", hides ? "Menu hidden" : "Icons only"]].map(([v, label]) => ({ id: v, label, view: <CzNavView cfg={{ ...cfg, sidebarState: v, layout: "full" }} /> }))} />
+        </div>}
+        {cfg.sidebar !== "top" && <CzTiles label="When the app opens" value={cfg.sidebarState} onChange={(v) => set("sidebarState", v)} view="h-24" cols="grid-cols-2"
+            options={[["expanded", "Menu open"], ["rail", hides ? "Menu hidden" : "Icons only"]].map(([v, label]) => ({ id: v, label, view: <CzNavView cfg={{ ...cfg, sidebarState: v, layout: "full" }} /> }))} />}
         </>
     );
   }
@@ -18525,11 +19638,24 @@ function CzScreen({ cfg, mode, onMode, menu }) {
           </ul>
         </Panel>
       </div>
-      <Panel title="Hours by month"><BarChart key={String(cfg.motion)} height={150} showValues={false} animate={cfg.motion} /></Panel>
+      {cfg.look === "bold"
+        ? (
+          <div className="grid grid-cols-1 gap-4 @min-[540px]:grid-cols-3">
+            <StatCard layout="figure" tone={cfg.mood === "plain" ? "plain" : "bright"} label="Hours" display="146" delta="+12%" caption="vs Nov" />
+            <Panel title="Hours by month" className="@min-[540px]:col-span-2"><BarChart key={String(cfg.motion)} height={150} shape="capsule" rest="stripes" highlight={5} callout="146h" labels={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]} series={[{ name: "Hours", values: [96, 118, 90, 124, 130, 146] }]} animate={cfg.motion} /></Panel>
+          </div>
+        )
+        : <Panel title="Hours by month"><BarChart key={String(cfg.motion)} height={150} showValues={false} animate={cfg.motion} /></Panel>}
     </div>
   );
   const page = "min-w-0 flex-1 overflow-y-auto";
   if (!menu) return <div className={`h-full ${page}`}>{content}</div>;
+  if (sidebar === "top") return (
+    <div className="flex h-full min-w-0 flex-col">
+      <TopNav active={active} onSelect={setActive} user={me} theme={mode} onTheme={flip} />
+      <div className={page}>{content}</div>
+    </div>
+  );
   if (project) {
     const strip = <div className="-mb-3 flex h-9 shrink-0 items-center px-2 pt-1"><ProjectSidebarTrigger open={open} toggle={() => setOpen((o) => !o)} /></div>;
     return (
@@ -19488,7 +20614,7 @@ function readSite() {
 function SiteApp({ id, to }) {
   const [theme, setTheme] = useGalleryTheme();
   /* the gallery's stored look applies here too */
-  usePalette(); useAccent(); useRadius(); useSize();
+  usePalette(); useAccent(); useRadius(); useSize(); useLook();
   const [searchOpen, setSearchOpen] = useSearchKey();
   useEffect(() => {
     document.title = `${SITE_PAGES[id].title} · Formic AI Design System`;
@@ -19538,6 +20664,7 @@ function App({ intro = false }) {
   const [accent, setAccentState] = useAccent();
   const [radius, setRadius] = useRadius();
   const [size, setSize] = useSize();
+  const [look, setLook] = useLook();
   const route = useRoute();
   const start = PAGE_INDEX[route] ?? 0;
   /* Pages read on: the route is where the reader landed; as they reach the
@@ -19608,7 +20735,7 @@ function App({ intro = false }) {
   const page = PAGES[index];
   const pg = PLAYGROUNDS[page.id];
   const [pgState, pgSet, pgReset] = usePlayground(pg ? pg.schema : [], page.id);
-  const knobs = { theme, setTheme, palette, setPalette, accent, setAccent: setAccentState, radius, setRadius, size, setSize };
+  const knobs = { theme, setTheme, palette, setPalette, accent, setAccent: setAccentState, radius, setRadius, size, setSize, look, setLook };
   return (
     <>
       <DocsShell section="components" theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} onSearch={() => setSearchOpen(true)} searchLabel="Search components"

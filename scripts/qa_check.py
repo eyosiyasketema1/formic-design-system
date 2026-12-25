@@ -56,6 +56,9 @@ _motion = lambda p: re.search(r"/\* Motion: the classes.*?/\* end motion \*/", (
 _motion_src, _motion_copy = _motion("styles/tokens.css"), _motion("preview.html")
 if not _motion_src or not _motion_copy or _motion_src.group(0) != _motion_copy.group(0):
     fails.append("preview.html: the motion block differs from styles/tokens.css; copy it whole (rule 4)")
+_look_copy = re.search(r"/\* look\.css, copied whole[^\n]*\n(.*?)/\* end look \*/", (ROOT / "preview.html").read_text(), re.S)
+if not _look_copy or _look_copy.group(1) != (ROOT / "styles/look.css").read_text():
+    fails.append("preview.html: the look block differs from styles/look.css; run python3 scripts/apply_config.py (rule 25)")
 for f in sorted((ROOT / "components").rglob("*.tsx")):
     for m in re.finditer(r"motion-(?:line|uncover|parallax|tilt|zoom|reveal)\b", f.read_text()):
         fails.append(f"{f.name}: {m.group(0)} is landing page motion; a component people work in never uses it (rule 4)")

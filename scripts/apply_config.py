@@ -460,6 +460,8 @@ def main():
                   "\n    (until then people show initials, and the console says why)")
     p = write_config_ts(cfg)
     print(f"  defaults avatar={cfg['avatar']} sidebar={cfg['sidebar']} sidebarState={cfg['sidebarState']} motion={str(cfg['motion']).lower()} -> {p.relative_to(ROOT)}")
+    if set_accent.mirror_look(ROOT):
+        print("  mirrors  look.css in preview.html")
     if write_preview_mirrors(cfg):
         print("  mirrors  preview.html FORMIC_CONFIG and CZ_DEFAULTS")
 
