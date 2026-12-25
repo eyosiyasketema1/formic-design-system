@@ -1,6 +1,6 @@
 {
   "name": "formic-design-system",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "description": "Formic AI Design System: token-driven React UI component library for AI product interfaces. Independent open-source project, not affiliated with Formic AI Ltd. or Formic Technologies",
   "peerDependencies": {
