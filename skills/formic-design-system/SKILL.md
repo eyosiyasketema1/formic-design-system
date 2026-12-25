@@ -29,7 +29,7 @@ Run them from the project root. The Formic MCP server, where it is connected, of
 | --- | --- |
 | `npx formicai init [--new <dir>] [--all] [--preset <code>]` | Once, when `src/formic` is missing. In an empty folder it scaffolds a Vite + React + Tailwind v4 app. It installs the base; `--all` installs every component |
 | `npx formicai add <name…>` | Each time a component you need is not installed. `--list` prints every name, `--dry-run` shows the files first |
-| `npx formicai docs [<name>]` | Before using a component for the first time: its props, dependencies and an example. For a chart or a primitive, read its line in `src/formic/guides/components.md` |
+| `npx formicai docs [<name>]` | Before using a component for the first time: its props, dependencies and an example. It takes a file's name (`data-table`, `charts`, `stat-card`); `AGENTS.md` → Components says which file holds what |
 | `npx formicai gates` | At the end of every piece of UI work; both gates must print clean |
 | `npx formicai doctor` | When something does not build or look right: each check comes with its fix |
 | `npx formicai update` | When the registry is newer than `src/formic/VERSION`; it keeps your edits |

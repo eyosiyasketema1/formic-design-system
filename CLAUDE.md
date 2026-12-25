@@ -4,12 +4,12 @@ For anyone, human or AI, changing this repo. (Building an app *on* Formic is `AG
 
 **Start with `HANDOFF.md`** (local only, git-ignored): where the project stands and where it is going. After every unit of work update its **Where we are** and **Log**. If it is missing on a fresh clone, ask the maintainer for his copy.
 
-**Read these only when the work touches them:** `docs/roadmap.md` (what comes next, and in what order), `docs/releasing.md` (versions, tags, npm, what CI runs), `registry/README.md`, `cli/README.md`, `api/pro/README.md` (Formic Pro), `fixtures/README.md` (install tests). `QA-REPORT.md`, `AUDIT.md` and `PLAN-adoption.md` are history: search them for a component's accepted exceptions, do not read them through.
+**Read these only when the work touches them:** `docs/roadmap.md` (what comes next, and in what order), `docs/releasing.md` (Releases: versions, tags, npm, what CI runs), `registry/README.md`, `cli/README.md`, `api/pro/README.md` (Formic Pro), `fixtures/README.md` (install tests). `QA-REPORT.md`, `AUDIT.md` and `PLAN-adoption.md` are history: search them for a component's accepted exceptions or why the installer and the gates work as they do; do not read them through.
 
 ## The loop
 
 1. Branch off fresh `staging`: `git checkout staging && git pull && git checkout -b <topic>`.
-2. Make the change. Mirror it in `preview.html` (rule 9). Rebuild what is generated (below).
+2. Make the change, and only that: no new dependency, no reformatting of unrelated files. Mirror it in `preview.html` (rule 9). Rebuild what is generated (below).
 3. Run `python3 scripts/qa_check.py`. Work is not done while it fails; CI runs the same gate.
 4. For a new component, a token change or a refactor, have a separate QA agent review the diff against this file. It verifies with greps and counts, not with your summary, and always covers rule 15 (fluid root, scroll containers, truncation, the gallery wrapper).
 5. Commit, push, and open a PR into `staging`. Look at https://staging.formicai.dev after the merge.
@@ -18,16 +18,17 @@ For anyone, human or AI, changing this repo. (Building an app *on* Formic is `AG
 
 | You changed | Then run |
 |---|---|
-| `components/`, `styles/`, `AGENTS.md`, `guides/`, `skill/SKILL.md`, a shipped script, `formic.config.json` | `python3 scripts/build_registry.py` (also writes `skills/` and the `.skill` file) |
+| `components/`, `styles/`, `AGENTS.md`, `guides/`, `skill/SKILL.md`, a shipped script, `formic.config.json`, the version in `package.json` | `python3 scripts/build_registry.py` (also writes `skills/` and the `.skill` file) |
 | `README.md`, `AGENTS.md`, or the guide at the top of `llms-full.txt` | `python3 scripts/build_ai_guide.py` |
 | `landing.jsx`, `landing.tailwind.css` | `python3 scripts/build_landing.py` |
 | `formic.config.json` | `python3 scripts/apply_config.py` |
 | a CDN `<script>` tag | `python3 scripts/check_sri.py`; a wrong hash white-screens the live site |
+| `cli/`, `install.sh`, `fixtures/` | `npm run test:cli` and `bash scripts/test_install.sh <fixture> [--cli]` |
 | a file `install.sh` scaffolds | the same file in `cli/templates/`; the two must match |
 
 ## Design rules
 
-The numbers are cited in the code and the gate, so never renumber. **[gate]** means `qa_check.py` checks it.
+The numbers are cited in the code and the gate, so never renumber. **[gate]** means `qa_check.py` catches some breaks of it, not all, so a clean run is not proof.
 
 1. **Tokens only.** Components hardcode no colour, size, radius, shadow or easing; everything reads the variables in `styles/tokens.css`. If a value has no token, add the token first. **[gate]**
 2. **Type.** 13px is the floor. `text-caption` 13 is for hints, tags, counts, axis labels and keycaps; what people read or press is `text-body` 14; then `text-lead` 16, `text-title` 18, `text-heading` 20, `text-display` 24, `-lg` 32, `-xl` 48. Never `text-[Npx]`, a fractional size, or `text-small` / `tiny` / `micro` / `nano` (kept only so installed apps build). Labels are sentence case. When text grows its box grows: tags and badges 24px or taller, keycaps and citation numbers 20px. On coloured fills use `text-canvas`, never `text-white`. `font-medium` is the default, `font-semibold` the maximum, `font-bold` never; tracking only `tracking-wide` / `tracking-tight`. **[gate]**
@@ -49,8 +50,8 @@ The numbers are cited in the code and the gate, so never renumber. **[gate]** me
 18. **Every chart animates in once**, through the shared `useEntrance` in `charts.tsx`: on by default, off with `animate={false}`, skipped under reduced motion.
 19. **Icons mean what their label says.** `iconFor(label)` in `primitives.tsx` is the source; extend its table rather than pick by eye. Brand marks come from `BrandIcon` (monochrome) or `BrandLogo` (full colour; about 220KB, so import it only on pages that show logos). Foreign hex is allowed only in `styles/brands.css` and `brand-logos.tsx`.
 20. **The accent is derived, never typed.** `scripts/set_accent.py` and `setAccent()` in `theme.ts` share one algorithm that fits a light and a dark value from any colour. Never write a hex into either block. **[gate]**
-21. **`formic.config.json` is the source of truth for an app's choices**, applied by `scripts/apply_config.py`; `guides/config.md` lists the keys. Here the config, `tokens.css`, `components/config.ts`, the preview mirror and the customizer's defaults must agree, so change the config and run the script. Components read `FORMIC_CONFIG` only for defaults; a prop still wins. The customizer (`/customize`, inside `preview.html`) keeps its shape: topics in a left rail, one topic's options at the right, one real screen in the middle. **[gate]**
-22. **References give shapes, never content or placement.** Rebuild the shape on our tokens and primitives; demo content is Formic's own world (a design studio, its clients, proposals, invoices, agents). A new capability is shown on the page of the component that owns it. The gallery shows components, not finished screens (maintainer, 2026-12-24); whole pages live in Ready UI.
+21. **`formic.config.json` is the source of truth for an app's choices**, applied by `scripts/apply_config.py`; `guides/config.md` lists the keys. Here the config, `tokens.css`, `components/config.ts`, the preview mirror and the customizer's defaults must agree, so change the config and run the script. Components read `FORMIC_CONFIG` only for defaults; a prop still wins. The customizer (`/customize`, inside `preview.html`) keeps its shape: topics in a left rail, one topic's options at the right, one real screen in the middle. It sets one outer corner and derives the control's from it, never two free sliders. **[gate]**
+22. **References give shapes, never content or placement.** Rebuild the shape on our tokens and primitives; demo content is Formic's own world (a design studio, its clients, proposals, invoices, agents), and a composed screen gets its own layout, never the reference's grid redrawn tile for tile. A new capability is shown on the page of the component that owns it. The gallery shows components, not finished screens (maintainer, 2026-12-24), and the rails once, inside AppShell; whole pages live in Ready UI.
 23. **Nothing on a screen without a reason.** A composed screen follows `AGENTS.md` → Composition intelligence, brief included. A demo that shows one component is exempt.
 24. **Short words on the site.** A page note is one plain sentence of 80 characters at most; an example caption is 40 at most and unique on its page, because it is the deep link. How it works lives in the component's header comment. Old search words go in the entry's `keywords`. **[gate]**
 

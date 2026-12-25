@@ -47,4 +47,4 @@ For a colour chosen at runtime (a theme picker), call `setAccent(hex)` from `com
 | `font` | Urbanist, Inter, Manrope, Plus Jakarta Sans, DM Sans, Outfit, Figtree, Sora, Geist, Onest, Public Sans, Nunito Sans, Work Sans, Rubik, Lexend, Albert Sans, Hanken Grotesk, Montserrat, Jost, Karla, Archivo, Mulish, Raleway, Bricolage Grotesque, Host Grotesk |
 | `type` | `base`, `lg` or `xl`: a 14, 15 or 16px base for all text; control heights do not change |
 | `layout` | `compact` (64rem), `medium` (80rem) or `full`, applied through `.page-content` |
-| `motion` | chart entrances on or off |
+| `motion` | `true` or `false`: chart entrances |

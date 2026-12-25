@@ -8,7 +8,7 @@ Working on Formic itself (`scripts/qa_check.py` and `styles/tokens.css` at the r
 
 | When | Read |
 |---|---|
-| You need a component's props | `npx formicai docs <name>`, or its line in `src/formic/guides/components.md` (every chart, tile and primitive is there) |
+| You need a component's props | its line in `src/formic/guides/components.md`, then `npx formicai docs <name>` for the types |
 | The person wants a colour, font, corners, rail, density or starting theme, or pastes a block from formicai.dev/customize | `src/formic/guides/config.md` |
 | The app has pages that are not on Formic | `src/formic/guides/migrating.md` |
 
@@ -50,6 +50,7 @@ If a line cannot be filled honestly, ask, or build the smallest screen that answ
 
 ```tsx
 import Button from "@/formic/components/Button";
+import { MetricRow, StatCard } from "@/formic/components/StatCard";
 import { Card, Chip, Icon } from "@/formic/components/primitives";
 ```
 
@@ -102,18 +103,18 @@ A page can mix registers by section; each section keeps to its own. A chat's ans
 - **Panels in a row are equal height and their bodies fill.** Never add `items-start`. Charts and `BarList` take `fill`; tables are `w-full`. A half-empty panel, or a chart that stops short of its panel's width, is a bug.
 - **One grid.** Page `p-6 sm:p-8`; sections `gap-6`; panels in a row `gap-3.5`. Numbers align right with `tabular-nums`; nothing is centred unless it is alone.
 - **Controls sit next to what they act on.** Filters are a `FilterBar` directly above the list: one wrapping row, each control given a `width`, search at the right. Never one filter per row, never a row that clips. A comparison's two pickers sit together in the panel's `actions`.
-- **Tables.** In a `DataTable` only the name column stretches; every other column has a `width`, numbers take `align: "end"`. Wide content scrolls in its own `overflow-x-auto`, never the page.
+- **Tables.** A `DataTable` draws its own card; put it in a `Panel` when the section needs a title. Only its name column stretches; every other column has a `width`, numbers take `align: "end"`. Wide content scrolls in its own `overflow-x-auto`, never the page.
 - **Checkbox or Switch.** A `Switch` is a setting that applies the moment it flips. Done, selected or included is a `Checkbox`. Never switches down a list.
 - **Buttons are one line.** The label is a verb, one or two words, and the icon goes in the prop: `<Button variant="accent" icon="plus">New report</Button>`. Never write an icon's name or a "+" in the label.
 - **Icons match their label.** `iconFor("Export CSV")` in `primitives.tsx` returns the name; if it returns `undefined`, use no icon. Card icons are ink on inset; at most one tile per view takes `iconTone="accent"`. Never one per card for decoration, never a colour per card.
 - **People are `Avatar`s**, several an `AvatarGroup`. Without a photo the config picks the fallback; pass `kind` only when one must differ.
-- **Brand marks** are `BrandIcon` (one colour) or `BrandLogo` (the real logo, for sign-in buttons and integration lists). Never recolour, stretch or tile a logo, and no logo image files.
+- **Brand marks** are `BrandIcon` (one colour) or `BrandLogo` (the real logo, for sign-in buttons and integration lists). `color="brand"` is never for navigation. Never recolour, stretch or tile a logo, and no logo image files.
 
 ## Pages and rails
 
 Every page is an `<AppShell>`. It mounts the rail, the page header, `.page-content` and the theme switch, so a page writes no `<h1>`, no rail and no theme switch of its own. The page's kind picks the rail:
 
-- **A page inside the app** takes the rail from the config: `<AppShell sections={nav} active={page} onSelect={setPage} title="Overview" caption="Last 30 days" actions={…}>`.
+- **A page in an app with two or more pages** takes the rail from the config: `<AppShell sections={nav} active={page} onSelect={setPage} title="Overview" caption="Last 30 days" actions={…}>`.
 - **A chat or agent page** (anything with a `PromptBar`) takes `rail="chat"` with `chat={{ recents, onNewChat, onPick }}` and `padding={false}`. The dashboard rail on a chat page is a defect, whatever the config says.
 - **A piece, or a page that stands alone** (sign-in, onboarding, a public form) takes `rail="none"`.
 
@@ -148,12 +149,25 @@ In an app the installer scaffolded, the first real screen replaces the welcome p
 
 ## Components
 
-Names to choose from; props are in `npx formicai docs <name>` and `src/formic/guides/components.md`.
+Names to choose from; what each takes is in `src/formic/guides/components.md`.
+
+**`add` and `docs` take a file's name, in kebab case** (`data-table`, `prompt-bar`), and some files hold several components. "No component named" means you need the file, not that Formic lacks it:
+
+| Ask for | To get |
+|---|---|
+| `charts` | every chart, Gauge, CountUp |
+| `stat-card` | StatCard, StatStrip, MetricRow, Delta |
+| `cards` | CardGroup and the card parts |
+| `input` | Input, Field, Textarea |
+| `data-table` | DataTable, its cells, RowActions |
+| `privacy` | PrivacyScope, PrivacyToggle, Masked |
+
+A pair installs with its first name: RangeSlider with `slider`, InputField with `input-group`, MessageBubble with `chat-thread`, InlineCitation with `sources`, ToolCalls with `tool-call`, ImageResults with `image-result`, `ToastProvider` with `toast`. `primitives`, `hooks` and `brand` come with the base: Card, Badge, IconButton, Checkbox, Switch, Progress, Rating, Popover, Tooltip, Skeleton and the small parts are already there.
 
 - **Shell and navigation:** AppShell (every page), Tabs (underline for page sections, subtle for views and filters), Breadcrumbs, Pagination, Menubar, CommandPalette (⌘K). Mounted by AppShell, never by a page: AppSidebar, ProjectSidebar, SidebarNav, TopBar.
 - **Containers:** Panel, Card, CardGroup with CardHeader / CardMedia / CardTitle / CardDescription / CardFooter / CardButton, Accordion, SplitPane.
 - **Figures:** StatCard, StatStrip (three or four on one bar), MetricRow (one fact, name and value), Delta, Progress, Rating, Gauge, CountUp; PrivacyScope, PrivacyToggle and Masked hide amounts.
-- **Charts** (all in `charts.tsx`): LineChart, BarChart, DonutChart, ShareBar, BarList, RadarChart, ScatterChart, ActivityCalendar, Sparkline, MiniBars, ChartLegend.
+- **Charts:** LineChart, BarChart, DonutChart, ShareBar, BarList, RadarChart, ScatterChart, ActivityCalendar, Sparkline, MiniBars, ChartLegend.
 - **Tables and lists:** DataTable (admin records, with PersonCell, IconCell, ProgressCell, CountCell, StatusCell, RowActions), RecordsTable (an AI spreadsheet), FilterTable, DiffTable, FileTree, Timeline, Steps.
 - **Forms:** Button, IconButton, Field, Input, Textarea, Select, Combobox (long lists), TagInput, Checkbox, Switch, RadioCheck, Slider, RangeSlider, OTPInput, DatePicker, DateRangePicker, Calendar, ColorPicker, FileDropzone, InputGroup, InputField, InputCopy, FilterBar.
 - **Overlays and feedback:** Modal, Drawer, DropdownMenu, Popover, Tooltip, Toast (`ToastProvider`), NotificationList, Alert, EmptyState, LoadingState, Skeleton, Spinner.
