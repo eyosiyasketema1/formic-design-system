@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the dashboard example into one self-contained page (index.html frames it for the comparison).
 
-  python3 examples/dashboard/build.py [--font path/to/urbanist.woff2] [--out file] [--entry other/main.tsx] [--title name]
+  python3 examples/dashboard/build.py [--font path/to/urbanist.woff2] [--out file] [--entry other/main.tsx] [--title name] [--face "Rubik=path/to/rubik.woff2" ...]
 
 Uses the real components in components/ and the real sheets in styles/, with
 the same pinned Tailwind and esbuild the landing page uses. With --font the
@@ -34,6 +34,10 @@ with tempfile.TemporaryDirectory() as tmp:
                    check=True, cwd=ROOT, env={"NODE_PATH": str(TOOLS / "node_modules"), "PATH": "/usr/bin:/bin:/usr/local/bin"})
     if font:
         face = '@font-face{font-family:"Urbanist";font-weight:300 800;font-display:block;src:url(data:font/woff2;base64,' + base64.b64encode(Path(font).read_bytes()).decode() + ') format("woff2")}'
+        for i, a in enumerate(args):
+            if a == "--face":
+                name, path = args[i + 1].split("=", 1)
+                face += f'@font-face{{font-family:"{name}";font-weight:300 800;font-display:swap;src:url(data:font/woff2;base64,{base64.b64encode(Path(path).read_bytes()).decode()}) format("woff2")}}'
         head = f"<style>{face}</style>"
     else:
         head = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300..800&display=swap">'
