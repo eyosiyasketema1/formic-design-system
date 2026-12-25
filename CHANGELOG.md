@@ -6,6 +6,8 @@ Formic is vendored, so a version is the state of `main` you copied. `src/formic/
 
 ### Site
 
+- Quick Setup has the video tutorial, played in the page, under Install and run; a button beside the Components title leads to it. YouTube loads only when play is pressed; Privacy and Cookies say so.
+- Controls start open where they sit beside the content (1280px and wider), and stay hidden once hidden.
 - Ready UI: VoiceRoom, a pill of people that opens into a call card. React, HTML and an AI prompt, no packages.
 - Ready UI: CardDeck, a fan of cards that turns by itself, by swipe, click or keys, with a draft-to-deck entrance. React, HTML and an AI prompt, no packages.
 - Ready UI: SpotlightRow, a row of photos where the middle one grows into a card. React, HTML and an AI prompt, no packages.
