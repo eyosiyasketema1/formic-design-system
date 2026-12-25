@@ -357,7 +357,7 @@ export function MetricRow({
           {meta && <span className="w-10 shrink-0 text-right text-caption text-ink-3 tabular-nums">{meta}</span>}
         </>
       )}
-      {delta ? <Delta tone={deltaTone}>{delta}</Delta> : detail && progress === undefined && !leading ? <span className="text-body text-ink-2">—</span> : null}
+      {delta ? <Delta tone={deltaTone}>{delta}</Delta> : detail && value == null && progress === undefined && !leading ? <span className="text-body text-ink-2">—</span> : null}
     </div>
   );
 }
@@ -370,7 +370,8 @@ export function MetricRow({
  * day's result), never for decoration. Wraps to two columns on narrow
  * screens, dividers becoming rules between rows. */
 export type StatStripItem = {
-  icon: IconName;
+  /** omit it and the figure sits on the left, with no tile */
+  icon?: IconName;
   label: string;
   value?: number;
   /** formatted value, or a node such as <CountUp> */
@@ -389,7 +390,7 @@ const STRIP_TONES: Record<DeltaTone | "neutral", string> = {
   neutral: "text-ink", up: "text-green", down: "text-red", flat: "text-ink-2",
 };
 const STRIP_COLUMNS: Record<number, string> = {
-  1: "grid-cols-1", 2: "grid-cols-1 sm:grid-cols-2", 3: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3", 4: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4",
+  1: "grid-cols-1", 2: "grid-cols-1 sm:grid-cols-2", 3: "grid-cols-1 sm:grid-cols-3", 4: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4",
 };
 
 export function StatStrip({ items = DEFAULT_STRIP, className = "" }: { items?: StatStripItem[]; className?: string }) {
@@ -402,10 +403,10 @@ export function StatStrip({ items = DEFAULT_STRIP, className = "" }: { items?: S
           /* dividers: a rule on the left of every column but the first, and
              above every row but the first — one column on phones, two from
              sm, one row from xl */
-          className={`flex items-center gap-3 border-line px-4 py-3 ${i > 0 ? "border-t" : ""} ${i % 2 === 1 ? "sm:border-l" : ""} ${i === 1 ? "sm:border-t-0" : ""} ${i > 0 ? "xl:border-t-0 xl:border-l" : ""}`}
+          className={`flex items-center gap-3 border-line px-4 py-3 ${i > 0 ? "border-t" : ""} ${items.length === 3 ? (i > 0 ? "sm:border-t-0 sm:border-l" : "") : `${i % 2 === 1 ? "sm:border-l" : ""} ${i === 1 ? "sm:border-t-0" : ""} ${i > 0 ? "xl:border-t-0 xl:border-l" : ""}`}`}
         >
-          <IconTile icon={item.icon} tone={item.iconTone ?? "neutral"} />
-          <span className="min-w-0 flex-1 text-right">
+          {item.icon && <IconTile icon={item.icon} tone={item.iconTone ?? "neutral"} className={items.length === 3 ? "sm:max-lg:hidden" : ""} />}
+          <span className={`min-w-0 flex-1 ${item.icon ? "text-right" : ""}`}>
             <span className={`block truncate text-heading font-semibold tabular-nums ${STRIP_TONES[item.tone ?? "neutral"]}`}>{item.display ?? compact(item.value ?? 0)}</span>
             <span className="block truncate text-caption text-ink-3">{item.label}</span>
           </span>

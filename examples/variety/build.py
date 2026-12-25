@@ -6,7 +6,7 @@
 Copies the system to a scratch app (src/formic), puts examples/variety/<name>/
 beside it as src/app, applies that app's own formic.config.json with the real
 apply_config.py, and bundles src/app/App.tsx into <name>.html. --check only
-type-checks and runs the two gates."""
+runs the two gates."""
 import base64, json, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 

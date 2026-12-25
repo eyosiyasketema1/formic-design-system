@@ -250,7 +250,11 @@ export default function AppShell({
         <ProjectSidebar
           layout={rail}
           open={project.open}
+          workspaces={workspace && [{ key: "app", ...workspace, monogram: workspace.monogram ?? workspace.name.slice(0, 1) }]}
           groups={toGroups(sections ?? DEFAULT_SECTIONS)}
+          onNew={sections ? null : undefined}
+          itemActions={sections ? [] : undefined}
+          searchable={!sections || Boolean(onSearch) || sections.reduce((n, s) => n + s.items.length, 0) > 7}
           active={active}
           onSelect={onSelect}
           user={user}

@@ -240,7 +240,7 @@ const ICON_FOR_VERB: [string, IconName][] = ([
   ["add", "plus"], ["create", "plus"], ["new", "plus"], ["schedule", "calendar"],
   ["play", "play"], ["pause", "pause"], ["zoom in", "zoom-in"], ["zoom out", "zoom-out"], ["expand", "maximize"], ["collapse", "minimize"],
   ["launch", "rocket"], ["deploy", "rocket"], ["translate", "language"], ["scan", "qr"], ["show", "eye"], ["hide", "eye-off"], ["preview", "eye"],
-  ["back", "arrow-left"], ["previous", "arrow-left"], ["next", "arrow-right"], ["continue", "arrow-right"], ["open", "external"],
+  ["back", "arrow-left"], ["previous", "arrow-left"], ["next", "arrow-right"], ["continue", "arrow-right"], ["open", "external"], ["open orders", "receipt"], ["open tasks", "circle-check"], ["open tickets", "message"],
 ] as [string, IconName][]).sort((a, b) => b[0].length - a[0].length);
 const ICON_FOR_NOUN: [string, IconName][] = ([
   ["more", "ellipsis"], ["options", "ellipsis"], ["settings", "gear"], ["preferences", "gear"], ["config", "gear"], ["configuration", "gear"],
@@ -986,7 +986,7 @@ export function Avatar({
 /* ── Tooltip ───────────────────────────────────────────── */
 /* The chip surface is shared with the chart tooltips in charts.tsx —
  * extracted on second use so the two can never drift apart. */
-export const TOOLTIP_CHIP = "primitive-tooltip rounded-chip px-2 py-1 text-caption font-medium whitespace-nowrap";
+export const TOOLTIP_CHIP = "primitive-tooltip tip-box text-caption font-medium whitespace-nowrap";
 export const TOOLTIP_CHIP_STYLE: CSSProperties = {
   background: "var(--tooltip-bg)",
   color: "var(--tooltip-fg)",

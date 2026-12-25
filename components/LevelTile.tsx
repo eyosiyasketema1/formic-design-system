@@ -9,22 +9,24 @@ import { Icon, type IconName } from "./primitives";
  * text above the level. `tone="bright"` for the one that matters
  * now, plain (stripes) for the rest.
  *
+ * `size="lg"` sets the number in display type for the tile that leads.
+ *
  * With `onPress` the whole tile is a switch or a link. A rate toward
  * a target is a Gauge; a number with no range is a StatCard.
  * ───────────────────────────────────────────────────────── */
 export type LevelTone = "plain" | "bright";
-export type LevelItem = { key: string; label: string; value: number; max?: number; /** the value as it is read: "78%", "21 °C" */ display?: string; caption?: string; icon?: IconName; tone?: LevelTone };
+export type LevelItem = { key: string; label: string; value: number; max?: number; /** the value as it is read: "78%", "21 °C" */ display?: string; caption?: string; icon?: IconName; tone?: LevelTone; /** lg: the number in display type, for the tile a view leads with */ size?: "md" | "lg" };
 
-export function LevelTile({ label = "Battery", value = 78, max = 100, display, caption, icon, tone = "plain", onPress, className = "" }: Omit<LevelItem, "key"> & { onPress?: () => void; className?: string }) {
+export function LevelTile({ label = "Battery", value = 78, max = 100, display, caption, icon, tone = "plain", size = "md", action, onPress, className = "" }: Omit<LevelItem, "key"> & { /** a button in the top corner, for a tile that is not itself pressed */ action?: ReactNode; onPress?: () => void; className?: string }) {
   const share = Math.max(0, Math.min(1, value / Math.max(1, max)));
   const body: ReactNode = (
     <>
       <span className="flex min-w-0 items-center justify-between gap-2">
         <span className="min-w-0 truncate text-body font-medium text-ink">{label}</span>
-        {icon && <Icon name={icon} size={16} strokeWidth={2} className="shrink-0 text-ink-2" />}
+        {action && !onPress ? <span className="shrink-0">{action}</span> : icon && <Icon name={icon} size={16} strokeWidth={2} className="shrink-0 text-ink-2" />}
       </span>
-      <span className="block text-display leading-tight font-medium text-ink tabular-nums">{display ?? `${Math.round(share * 100)}%`}</span>
-      <span className="block min-h-5 truncate text-body text-ink-2">{caption}</span>
+      <span className={`block font-medium text-ink tabular-nums ${size === "lg" ? "mt-1 text-display-xl leading-none" : "text-display leading-tight"}`}>{display ?? `${Math.round(share * 100)}%`}</span>
+      <span className={`block min-h-5 truncate text-body text-ink-2 ${size === "lg" ? "mt-2" : ""}`}>{caption}</span>
       <span aria-hidden className="relative mt-2 block min-h-20 flex-1 overflow-hidden rounded-md bg-inset">
         <span
           className={`absolute inset-x-0 bottom-0 rounded-md ${tone === "bright" ? "bg-bright edge-bright" : "fill-stripes"}`}

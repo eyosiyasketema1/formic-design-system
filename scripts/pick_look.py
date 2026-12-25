@@ -9,7 +9,7 @@ Choose a look for a new app, from its subject and its name.
 An AI left to choose picks its favourite, so every dashboard comes out the
 same. Here the subject decides what is possible (guides/looks.json: a few
 directions per subject, each with menus, moods, accents, corners and faces
-that suit it) and the app's name decides among those, so two apps differ,
+that suit it; the ground follows the accent) and the app's name decides among those, so two apps differ,
 and one app gets the same answer every time it asks.
 
 It prints the opening (the arrangement of the first screen, described in
@@ -21,12 +21,23 @@ and changes nothing unless --again is given (the person asked for a new look).
 A colour, font or menu the person asked for always wins: change that key.
 """
 import argparse
+import colorsys
 import hashlib
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-KEYS = ("look", "mood", "accent", "sidebar", "font", "radius", "cardRadius", "controls")
+# Grounds that sit well under a colour, by the colour's hue: the page's greys
+# lean the same way as the brand. "paper" is the neutral one.
+GROUNDS = ((20, ("paper", "rose", "sand", "clay")), (62, ("paper", "sand", "clay", "sage")), (170, ("paper", "sage", "forest", "slate")),
+           (235, ("paper", "ocean", "slate", "twilight")), (285, ("paper", "twilight", "plum", "slate")), (361, ("paper", "rose", "plum", "clay")))
+PATTERNS = ("stripes", "dots", "tint")
+
+
+def grounds(accent):
+    r, g, b = (int(accent[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    hue = colorsys.rgb_to_hls(r, g, b)[0] * 360
+    return next(options for top, options in GROUNDS if hue < top)
 
 
 def pick(data, category, name, other=0):
@@ -36,8 +47,9 @@ def pick(data, category, name, other=0):
     d = directions[(seed[0] + other) % len(directions)]
     choose = lambda i, options: options[(seed[i] + other) % len(options)]
     crisp = d["corners"] == "crisp"
+    accent = choose(2, d["accents"])
     cfg = {
-        "look": "bold", "mood": choose(1, d["moods"]), "accent": choose(2, d["accents"]), "sidebar": choose(3, d["menus"]), "font": choose(4, d["fonts"]),
+        "look": "bold", "mood": choose(1, d["moods"]), "accent": accent, "palette": choose(5, grounds(accent)), "pattern": choose(6, PATTERNS), "sidebar": choose(3, d["menus"]), "font": choose(4, d["fonts"]),
         "radius": 10 if crisp else "default", "cardRadius": 16 if crisp else "auto", "controls": "scale",
     }
     return cat, d, cfg

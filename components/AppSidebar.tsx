@@ -162,7 +162,7 @@ export default function AppSidebar({
      be w-full: the Tooltip's anchor is an inline span, so w-full would fill
      nothing and the icon would sit at the left edge with a shrunken pill. */
   const rowClass = (on: boolean) =>
-    `relative z-10 flex h-9 items-center rounded-control transition-colors duration-150 ${rail ? "w-9 justify-center" : "w-full gap-2.5 px-2.5"} ${on ? "bg-nav-on text-on-nav" : "text-ink-2 hover:text-ink"}`;
+    `relative z-10 flex h-9 items-center rounded-control transition-colors duration-150 ${rail ? "w-9 justify-center" : "nav-row w-full gap-2.5 px-2.5"} ${on ? "bg-nav-on text-on-nav" : "text-ink-2 hover:text-ink"}`;
 
   /* One row, both variants: in the rail the label and count are not
      rendered at all (a tooltip carries the name), so the icon square is
@@ -193,11 +193,11 @@ export default function AppSidebar({
         onClick={onClick}
         className={rowClass(on)}
       >
-        <Icon name={item.icon} size={16} strokeWidth={2} className="shrink-0" />
+        <Icon name={item.icon} size={18} strokeWidth={2} className="shrink-0" />
         {!rail && <span className="min-w-0 flex-1 truncate text-left text-body font-medium">{item.label}</span>}
         {!rail && item.count && <span className={`shrink-0 text-caption font-medium tabular-nums ${on ? "" : "text-ink-3"}`}>{item.count}</span>}
         {!rail && group && (
-          <Icon name="chevron" size={14} strokeWidth={2} className={`shrink-0 text-ink-3 transition-transform duration-150 ${expanded ? "rotate-180" : ""}`} />
+          <Icon name="chevron" size={14} strokeWidth={2} className={`shrink-0 transition-transform duration-150 ${on ? "" : "text-ink-3"} ${expanded ? "rotate-180" : ""}`} />
         )}
       </button>
     );

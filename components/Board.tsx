@@ -13,7 +13,7 @@ import { AvatarGroup, Badge, Icon, IconButton, Progress, type AvatarPerson, type
  * fit. For a list to sort and filter use DataTable.
  * ───────────────────────────────────────────────────────── */
 export type BoardCard = { id: string; title: string; detail?: string; badge?: string; badgeTone?: BadgeTone; /** 0 to 100 */ progress?: number; people?: AvatarPerson[]; lead?: boolean };
-export type BoardColumn = { key: string; title: string; cards: BoardCard[] };
+export type BoardColumn = { key: string; title: string; cards: BoardCard[]; /** how many there are when only some are shown ("23" beside the latest three) */ count?: number };
 const DEFAULT_COLUMNS: BoardColumn[] = [
   { key: "next", title: "Next", cards: [
     { id: "1", title: "Annual report cover", detail: "Blue Nile Trust", people: [{ name: "Hana Mulugeta" }] },
@@ -48,17 +48,17 @@ export default function Board({ columns, defaultColumns = DEFAULT_COLUMNS, onMov
     <div className={`w-full min-w-0 overflow-x-auto ${className}`}>
       <div className="grid gap-3.5" style={{ gridTemplateColumns: `repeat(${cols.length}, minmax(calc(var(--spacing) * 58), 1fr))` }}>
         {cols.map((col) => (
-          <section key={col.key} aria-label={`${col.title}, ${col.cards.length}`} className="flex min-w-0 flex-col gap-2.5">
-            <h3 className="flex items-center gap-2 px-1 text-body font-medium text-ink">{col.title}<span className="text-caption text-ink-3 tabular-nums">{col.cards.length}</span></h3>
+          <section key={col.key} aria-label={`${col.title}, ${col.count ?? col.cards.length}`} className="flex min-w-0 flex-col gap-2.5">
+            <h3 className="flex items-center gap-2 px-1 text-body font-medium text-ink">{col.title}<span className="text-caption text-ink-3 tabular-nums">{col.count ?? col.cards.length}</span></h3>
             {col.cards.length === 0 && <p className="rounded-card border border-dashed border-line-strong px-4 py-6 text-center text-body text-ink-2">Nothing here</p>}
             {col.cards.map((card) => (
               <article key={card.id} className={`flex min-w-0 flex-col gap-3 rounded-card bg-surface p-4 shadow-card ${card.lead ? "fill-bright" : ""}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     {onOpen
-                      ? <button type="button" onClick={() => onOpen(card.id)} className="block max-w-full truncate rounded-sm text-left text-body font-medium text-ink hover:underline">{card.title}</button>
-                      : <p className="truncate text-body font-medium text-ink">{card.title}</p>}
-                    {card.detail && <p className="truncate text-body text-ink-2">{card.detail}</p>}
+                      ? <button type="button" onClick={() => onOpen(card.id)} className="line-clamp-2 max-w-full rounded-sm text-left text-body font-medium text-ink hover:underline">{card.title}</button>
+                      : <p className="line-clamp-2 text-body font-medium text-ink">{card.title}</p>}
+                    {card.detail && <p className="line-clamp-2 text-body text-ink-2">{card.detail}</p>}
                   </div>
                   <DropdownMenu align="end" menuWidth={200} items={cols.filter((c) => c.key !== col.key).map((c) => ({ key: c.key, label: `Move to ${c.title}` }))} onSelect={(to) => move(card, to)}>
                     <IconButton label={`Move ${card.title}`} size="xs" className="shrink-0 text-ink-2 hover:bg-hover hover:text-ink"><Icon name="ellipsis" size={16} strokeWidth={2} /></IconButton>

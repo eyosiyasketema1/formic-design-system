@@ -32,6 +32,7 @@ import sys
 from pathlib import Path
 
 MIN_CONTRAST = 4.5
+NAV_WHITE_FROM = 2.4  # white already holds this much on the colour: only a small step deeper is needed
 LIGHT_ANCHOR = "#ffffff"      # brightest light surface
 TINT_SURFACE_ANCHOR = "#fbfdfd"  # darkest light surface: the tint is fitted against this
 DARK_ANCHOR = "#262626"       # darkest dark surface
@@ -125,6 +126,21 @@ def derive(color):
     }
 
 
+def nav_pair(bright):
+    """the current page in a dark menu: its fill and the text on it. White text
+    wherever the colour can carry it, the fill going deeper until white holds
+    4.5:1; a colour that would have to change too much for that (lime, yellow)
+    keeps its own shade and dark text. Twin of navPair in theme.ts."""
+    rgb, white = hex_to_rgb(bright), (255, 255, 255)
+    if contrast(rgb, white) < NAV_WHITE_FROM:
+        return bright.lower(), "#131312"
+    h, s, l = rgb_to_hsl(rgb)
+    for step in range(0, 101):
+        cand = tuple(round(c) for c in hsl_to_rgb(h, s, max(0, l - step * 0.01)))
+        if contrast(cand, white) >= MIN_CONTRAST:
+            return to_hex(cand), "#ffffff"
+
+
 def in_repo(root):
     """the design-system repo keeps each palette's own accent for the
     gallery; an app that vendors Formic gets the brand accent everywhere.
@@ -172,17 +188,19 @@ def rewrite(path, light, dark, palettes=False):
     return n
 
 
-BRIGHT_LINE = re.compile(r"(--bright:\s*)#[0-9a-fA-F]{6}")
+BRIGHT_LINE = re.compile(r"(--bright:\s*)#[0-9a-fA-F]{6};(?:\s*--nav-bright: #\w{6}; --on-nav-bright: #\w{6};)?")
 
 
 def rewrite_bright(path, bright, palettes=False):
     """--bright in look.css is the dark-mode accent used as a fill in both modes
     (the lead card, the main button, the marked bar). It follows the accent in
-    the :root block; with palettes=True in every palette too, as rewrite() does."""
+    the :root block; with palettes=True in every palette too, as rewrite() does.
+    The menu's pair (nav_pair) is written beside it."""
     if not path.exists():
         return 0
     src = path.read_text()
-    new, n = BRIGHT_LINE.subn(lambda m: m.group(1) + bright, src, count=0 if palettes else 1)
+    fill, text = nav_pair(bright)
+    new, n = BRIGHT_LINE.subn(lambda m: f"{m.group(1)}{bright}; --nav-bright: {fill}; --on-nav-bright: {text};", src, count=0 if palettes else 1)
     if new != src:
         path.write_text(new)
     return n

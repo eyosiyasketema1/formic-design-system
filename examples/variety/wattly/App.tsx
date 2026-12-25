@@ -92,7 +92,7 @@ export default function App() {
               callout={{ index: MADE.length - 1, label: `${MADE[MADE.length - 1]} made` }}
             />
           </Panel>
-          <LevelTile label="Battery" value={batteryPercent} caption="Full at 4 pm" tone="bright" onPress={() => setPage("battery")} className="min-h-64 lg:row-span-2" />
+          <LevelTile label="Battery" size="lg" value={batteryPercent} caption="Full at 4 pm" tone="bright" onPress={() => setPage("battery")} className="min-h-64 lg:row-span-2" />
           <LevelTile label="Car" value={CAR.percent} caption={charging ? `${carAfter}% by 6 pm` : `${carKm} km, plugged in`} onPress={() => setPage("car")} className="min-h-64" />
           <Panel title="Right now" caption={`${kw(now.sun)} of sun goes to`} className="sm:col-span-2 lg:col-span-1" bodyClassName="justify-end gap-4">
             <ShareBar parts={flow} labels={false} />

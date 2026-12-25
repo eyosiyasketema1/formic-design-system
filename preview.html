@@ -362,6 +362,7 @@
 /* Corner shape: smooth (squircle, the default) or round (a plain arc),
  * chosen once for the whole app by formic.config.json's `corners`. */
 :root[data-corners="round"] .corner-smooth, :root[data-corners="round"] .primitive-field { corner-shape: round; }
+.tip-box { border-radius: min(var(--radius-control), 12px); padding: 8px 12px; }
 .primitive-tooltip { --ink: var(--tooltip-fg); --ink-2: var(--tooltip-fg); --ink-3: var(--tooltip-muted); }
 .primitive-field { box-shadow: var(--shadow-field); transition: border-color 150ms; corner-shape: squircle; }
 .primitive-field:focus-within { border-color: var(--ink); }
@@ -1938,7 +1939,7 @@ function Avatar({
 }
 /* The chip surface is shared with the chart tooltips below —
    extracted on second use so the two can never drift apart. */
-const TOOLTIP_CHIP = "primitive-tooltip rounded-chip px-2 py-1 text-caption font-medium whitespace-nowrap";
+const TOOLTIP_CHIP = "primitive-tooltip tip-box text-caption font-medium whitespace-nowrap";
 const TOOLTIP_CHIP_STYLE = { background: "var(--tooltip-bg)", color: "var(--tooltip-fg)" };
 function Tooltip({ label, delay = 250, children }) {
   const id = useId();
@@ -17614,7 +17615,7 @@ function AppShellDemo() {
    the live stylesheet, so they cannot drift. State lives in the URL,
    so a designer can send the link to a developer. */
 const CZ_KEYS = ["accent", "palette", "paletteColor", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "avatar", "sidebar", "sidebarState", "sidebarLines", "font", "layout", "motion"];
-const CZ_DEFAULTS = { accent: "#a5e12a", palette: "paper", paletteColor: "#a5e12a", radius: "default", cardRadius: "auto", corners: "smooth", controls: "scale", size: "default", type: "base", theme: "light", look: "classic", mood: "spark", avatar: "initials", sidebar: "full", sidebarState: "expanded", sidebarLines: true, font: "Urbanist", layout: "full", motion: true };
+const CZ_DEFAULTS = { accent: "#a5e12a", palette: "paper", paletteColor: "#a5e12a", radius: "default", cardRadius: "auto", corners: "smooth", controls: "scale", size: "default", type: "base", theme: "light", look: "classic", mood: "spark", pattern: "stripes", avatar: "initials", sidebar: "full", sidebarState: "expanded", sidebarLines: true, font: "Urbanist", layout: "full", motion: true };
 /* the approved faces (mirror of FONTS in scripts/apply_config.py): variable
    weight through 300–800 on Google Fonts, a full x-height range, tabular figures */
 const CZ_FONTS = [

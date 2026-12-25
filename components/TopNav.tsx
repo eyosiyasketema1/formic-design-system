@@ -53,7 +53,7 @@ export default function TopNav({
   const items = sections.flatMap((s) => s.items);
   const current = active === null ? undefined : (active ?? items[0]?.key);
   const pill = (on: boolean) =>
-    `flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-body leading-none font-medium whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-2! ${on ? "bg-nav-on text-on-nav" : "text-ink-2 hover:bg-hover hover:text-ink"}`;
+    `nav-row flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-body leading-none font-medium whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-2! ${on ? "bg-nav-on text-on-nav" : "text-ink-2 hover:bg-hover hover:text-ink"}`;
   return (
     <header className={`top-nav flex w-full shrink-0 flex-wrap items-center gap-x-4 gap-y-2 bg-canvas px-4 py-3 sm:px-8 ${className}`}>
       <div className="flex min-w-0 flex-1 items-center gap-2">

@@ -24,6 +24,7 @@ export default function Kitchen({ orders, onMove, onOpen }: { orders: Order[]; o
   const columns: BoardColumn[] = STAGES.map(({ key, title }) => ({
     key,
     title,
+    count: key === "served" ? served.length : undefined,
     cards: (key === "served" ? latest : open.filter((o) => o.stage === key)).map((o) => {
       /* a served order is history: its time stays, its colour goes */
       const { text, tone } = isOpen(o) ? standing(o) : { text: `${waited(o)} min`, tone: "neutral" as const };
@@ -50,9 +51,9 @@ export default function Kitchen({ orders, onMove, onOpen }: { orders: Order[]; o
     <div className="flex min-w-0 flex-col gap-6">
       <StatStrip
         items={[
-          { icon: "receipt", label: "Open orders", display: String(open.length) },
-          { icon: "clock", label: "Running late", display: String(late.length), tone: late.length ? "down" : "neutral" },
-          { icon: "target", label: `Average tonight, goal ${GOAL}`, display: `${average} min` },
+          { label: "Open orders", display: String(open.length) },
+          { label: "Running late", display: String(late.length), tone: late.length ? "down" : "neutral" },
+          { label: `Average tonight, goal ${GOAL}`, display: `${average} min` },
         ]}
       />
       <div className="order-2 min-w-0 lg:order-1">

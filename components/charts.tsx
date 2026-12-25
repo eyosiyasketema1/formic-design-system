@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { TOOLTIP_CHIP, TOOLTIP_CHIP_STYLE } from "./primitives";
 import { useReducedMotion, useWidth } from "./hooks";
@@ -34,7 +34,7 @@ const SERIES_BG: Record<MarkColor, string> = {
 };
 const SERIES_STROKE: Record<MarkColor, string> = {
   1: "stroke-chart-1", 2: "stroke-chart-2", 3: "stroke-chart-3", 4: "stroke-chart-4", 5: "stroke-chart-5",
-  bright: "stroke-mark", ink: "stroke-ink", rest: "",
+  bright: "stroke-accent", ink: "stroke-ink", rest: "",
 };
 const SERIES_TEXT: Record<MarkColor, string> = {
   1: "text-chart-1", 2: "text-chart-2", 3: "text-chart-3", 4: "text-chart-4", 5: "text-chart-5",
@@ -106,12 +106,26 @@ function anchorOf(event: React.MouseEvent | React.FocusEvent): [number, number] 
 }
 
 function ChartTip({ tip }: { tip: Tip }) {
-  if (!tip || typeof document === "undefined") return null;
+  const here = useRef<HTMLSpanElement>(null);
+  /* before paint: which fill the chart sits on, so the label is its opposite
+     (look.css), and a nudge back in when it would leave the window */
+  const place = (el: HTMLDivElement | null) => {
+    if (!el || !tip) return;
+    const fill = here.current?.closest(".fill-ink, .fill-bright");
+    if (fill) el.dataset.on = fill.classList.contains("fill-ink") ? "ink" : "bright";
+    else delete el.dataset.on;
+    const half = el.offsetWidth / 2 + 8;
+    el.style.left = `${Math.max(half, Math.min(tip.x, window.innerWidth - half))}px`;
+    el.style.top = `${Math.max(tip.y - 8, el.offsetHeight + 8)}px`;
+  };
+  const anchor = <span ref={here} hidden />;
+  if (!tip || typeof document === "undefined") return anchor;
   /* Portalled and fixed: charts live inside cards with overflow-hidden and
      scroll containers with overflow-x-auto (which also clips vertically), so
      an in-flow tooltip above the tallest bar was cut off. */
-  return createPortal(
+  return <>{anchor}{createPortal(
     <div
+      ref={place}
       /* aria-hidden: the value is already on the mark's aria-label,
          so announcing the tip too would read it twice. */
       aria-hidden="true"
@@ -121,7 +135,7 @@ function ChartTip({ tip }: { tip: Tip }) {
       {tip.node}
     </div>,
     document.body,
-  );
+  )}</>;
 }
 
 /* ── useEntrance — the one-shot "draw in" every chart shares ──── */
@@ -348,7 +362,7 @@ export function BarChart({
               >
                 {labelValues && valuePosition === "top" && (
                   <span className="text-center text-caption font-medium text-ink tabular-nums">
-                    {compact(columnPeak[i])}
+                    {format(columnPeak[i])}
                   </span>
                 )}
                 {callout && <span aria-hidden className="h-8 shrink-0" />}
@@ -364,7 +378,7 @@ export function BarChart({
                       className="pointer-events-none absolute inset-x-0 text-center text-caption leading-none font-medium text-ink tabular-nums"
                       style={{ bottom: `calc(${(columnPeak[i] / max) * 100}% + 4px)`, opacity: settled ? 1 : 0, transition: drawing ? `opacity 400ms var(--ease-out-quint) ${600 + i * 60}ms` : undefined }}
                     >
-                      {compact(columnPeak[i])}
+                      {format(columnPeak[i])}
                     </span>
                   )}
                   {callout && highlight === i && (
@@ -394,7 +408,7 @@ export function BarChart({
                           height: `${(Math.abs(value) / span) * 100}%`,
                           /* below zero the bar hangs from the baseline: pushed down by the
                              positive room above it, in muted ink so the sign reads at a glance */
-                          marginBottom: minV < 0 ? `${((Math.min(value, 0) - minV) / span) * 100}%` : undefined,
+                          position: "relative", bottom: minV < 0 ? `${((Math.min(value, 0) - minV) / span) * 100}%` : undefined,
                           /* scaleY composites on the GPU; animating height relays out every frame */
                           transform: settled ? "scaleY(1)" : "scaleY(0)",
                           transition: drawing ? `transform 900ms var(--ease-out-quint) ${i * 60}ms` : undefined,
@@ -627,7 +641,7 @@ export function LineChart({
                 <span key={`${s.name}-${si}`} className="flex items-center gap-1.5">
                   {s.style === "dashed" ? <span className="w-2.5 border-t border-dashed border-ink-3" /> : <span className={`size-2 rounded-full ${SERIES_BG[toneOf(s.color, si)]}`} />}
                   <span className="text-ink-2">{s.name}</span>
-                  <span className="ml-auto pl-3 font-medium tabular-nums">{format(s.values[i] ?? 0)}</span>
+                  <span className="ml-auto pl-3 font-medium tabular-nums">{s.values[i] === undefined ? "none" : format(s.values[i])}</span>
                 </span>
               ))}
             </span>
@@ -638,7 +652,7 @@ export function LineChart({
             <button
               key={`slot-${i}`}
               type="button"
-              aria-label={`${labels[i] ?? i + 1}: ${series.map((s) => `${s.name} ${format(s.values[i] ?? 0)}`).join(", ")}`}
+              aria-label={`${labels[i] ?? i + 1}: ${series.map((s) => `${s.name} ${s.values[i] === undefined ? "none" : format(s.values[i])}`).join(", ")}`}
               onMouseEnter={enter}
               onFocus={enter}
               onMouseLeave={leave}
@@ -789,7 +803,9 @@ export function DonutChart({
               <defs>
                 <pattern id={patternId} width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
                   <rect width="4.5" height="4.5" className="fill-surface" />
-                  <rect width="1.1" height="4.5" style={{ fill: "var(--stripe)" }} />
+                  <rect width="1.1" height="4.5" className="rest-line" style={{ fill: "var(--stripe)" }} />
+                  <circle cx="2.25" cy="2.25" r="0.75" className="rest-dot" style={{ fill: "var(--stripe)" }} />
+                  <rect width="4.5" height="4.5" className="rest-tint" style={{ fill: "var(--stripe)" }} />
                 </pattern>
               </defs>
             )}
@@ -802,7 +818,7 @@ export function DonutChart({
                   {edge !== null && <circle cx="50" cy="50" r={r} fill="none" strokeWidth={ring} className={edge} strokeDasharray={`${len * sweep} ${C}`} strokeDashoffset={-at * sweep} style={{ ...sweepStyle, ...(tone === "rest" ? { stroke: "var(--stripe)" } : {}) }} />}
                   <circle
                     cx="50" cy="50" r={r} fill="none" strokeWidth={edge !== null ? ring - 1.6 : ring}
-                    className={SERIES_STROKE[tone]}
+                    className={tone === "bright" ? "stroke-mark" : SERIES_STROKE[tone]}
                     strokeDasharray={`${Math.max(0, len - (edge !== null ? 1.6 : 0)) * sweep} ${C}`}
                     strokeDashoffset={-(at + (edge !== null ? 0.8 : 0)) * sweep}
                     style={{ ...sweepStyle, ...(tone === "rest" ? { stroke: `url(#${patternId})` } : {}) }}

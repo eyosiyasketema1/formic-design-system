@@ -21,7 +21,7 @@ export const help = `formicai doctor
     npx formicai doctor
 `;
 
-const CONFIG_KEYS = ["accent", "palette", "paletteColor", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "look", "mood", "avatar", "sidebar", "sidebarState", "sidebarLines", "font", "layout", "motion"];
+const CONFIG_KEYS = ["accent", "palette", "paletteColor", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "look", "mood", "pattern", "avatar", "sidebar", "sidebarState", "sidebarLines", "font", "layout", "motion"];
 const PEERS = ["@phosphor-icons/react", "@dicebear/core", "@dicebear/notionists"];
 /* packages that are a second kit beside Formic: an icon set, a component
    library, a chart library. Formic ships all three, and a mix reads as two

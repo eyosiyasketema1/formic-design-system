@@ -98,7 +98,7 @@ const STATUS: Record<ProjectStatus, { dot: string; text: string }> = {
 /* the shared row: 32px, icon on the leading axis, label, trailing slot */
 const ROW = "group/row relative flex h-8 w-full min-w-0 items-center gap-2 rounded-control pr-1.5 pl-2 text-body transition-colors duration-150";
 const ROW_REST = "text-ink-2 hover:bg-hover hover:text-ink";
-const ROW_ON = "bg-hover-2 font-medium text-ink";
+const ROW_ON = "bg-nav-on font-medium text-on-nav";
 
 export function ProjectSidebarTrigger({ open, toggle, className = "" }: { open: boolean; toggle: () => void; className?: string }) {
   return (
@@ -130,8 +130,9 @@ export default function ProjectSidebar({
   onSelect,
   onNew,
   newLabel = "New project",
-  search = "",
+  search,
   onSearch,
+  searchable = true,
   itemActions = DEFAULT_ITEM_ACTIONS,
   onItemAction,
   user = { name: "Eyosiyas Ketema" },
@@ -152,11 +153,15 @@ export default function ProjectSidebar({
   /** key of the current item; `null` for none (omit = first) */
   active?: string | null;
   onSelect?: (key: string) => void;
-  onNew?: () => void;
+  /** null hides the button, for an app with nothing to add from here */
+  onNew?: (() => void) | null;
   newLabel?: string;
+  /** omit it and the box filters the rows by itself */
   search?: string;
   onSearch?: (value: string) => void;
-  /** the "more" menu on every row */
+  /** false hides the box: a rail of a few rows needs none */
+  searchable?: boolean;
+  /** the "more" menu on every row; an empty list hides it */
   itemActions?: MenuEntry[];
   onItemAction?: (item: string, action: string) => void;
   user?: { name: string; src?: string; kind?: AvatarKind } | null;
@@ -174,6 +179,13 @@ export default function ProjectSidebar({
 }) {
   const currentWs = workspaces.find((w) => w.key === workspace) ?? workspaces[0];
   const current = active === null ? undefined : (active ?? groups[0]?.items[0]?.key);
+  const [typed, setTyped] = useState("");
+  const query = search ?? typed;
+  const wanted = search === undefined ? typed.trim().toLowerCase() : "";
+  const has = (label: string) => label.toLowerCase().includes(wanted);
+  const shown = wanted
+    ? groups.map((g) => ({ ...g, items: g.items.filter((i) => has(i.label) || i.children?.some((c) => has(c.label))) })).filter((g) => g.items.length)
+    : groups;
   const [closed, setClosed] = useState<Record<string, boolean>>({});
   /* level-2 rows: the one holding the current page starts open */
   const parentOf = groups.flatMap((g) => g.items).find((i) => i.children?.some((c) => c.key === current))?.key;
@@ -194,6 +206,18 @@ export default function ProjectSidebar({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   if (!open) return null;
+  const mark = (
+    <>
+      {currentWs?.logo ? (
+        <span aria-hidden className="flex size-5 shrink-0 items-center justify-center">{currentWs.logo}</span>
+      ) : (
+        <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-ink text-caption font-semibold text-canvas">
+          {currentWs?.monogram ?? currentWs?.name.charAt(0)}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 truncate text-left font-medium text-ink">{currentWs?.name}</span>
+    </>
+  );
   const inset = layout === "inset";
   return (
     <aside
@@ -203,54 +227,52 @@ export default function ProjectSidebar({
     >
       {/* header: workspace switcher, then search + New as one block */}
       <div className="flex flex-col gap-2">
-        <DropdownMenu
-          align="start"
-          menuWidth={240}
-          items={[
-            ...workspaces.map((w) => ({ key: w.key, label: w.name, icon: (w.key === currentWs?.key ? "check" : undefined) as IconName | undefined })),
-            { type: "divider" as const },
-            { key: "new-workspace", label: "New workspace", icon: "plus" as IconName },
-          ]}
-          onSelect={(key) => onWorkspace?.(key)}
-        >
-          <button type="button" className={`${ROW} ${ROW_REST} corner-smooth`}>
-            {currentWs?.logo ? (
-              <span aria-hidden className="flex size-5 shrink-0 items-center justify-center">{currentWs.logo}</span>
-            ) : (
-              <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-ink text-caption font-semibold text-canvas">
-                {currentWs?.monogram ?? currentWs?.name.charAt(0)}
-              </span>
-            )}
-            <span className="min-w-0 flex-1 truncate text-left font-medium text-ink">{currentWs?.name}</span>
-            <Icon name="chevron" size={14} strokeWidth={2} className="shrink-0 text-ink-3" />
-          </button>
-        </DropdownMenu>
+        {workspaces.length === 1 && !onWorkspace ? (
+          <div className={`${ROW} corner-smooth`}>{mark}</div>
+        ) : (
+          <DropdownMenu
+            align="start"
+            menuWidth={240}
+            items={[
+              ...workspaces.map((w) => ({ key: w.key, label: w.name, icon: (w.key === currentWs?.key ? "check" : undefined) as IconName | undefined })),
+              { type: "divider" as const },
+              { key: "new-workspace", label: "New workspace", icon: "plus" as IconName },
+            ]}
+            onSelect={(key) => onWorkspace?.(key)}
+          >
+            <button type="button" className={`${ROW} ${ROW_REST} corner-smooth`}>
+              {mark}
+              <Icon name="chevron" size={14} strokeWidth={2} className="shrink-0 text-ink-3" />
+            </button>
+          </DropdownMenu>
+        )}
         <div className="flex flex-col gap-0.5">
-          <label className="group/row primitive-field corner-smooth relative flex h-10 items-center gap-2 rounded-control border border-transparent bg-surface pr-[calc(var(--spacing)*1.5-1px)] pl-[calc(var(--spacing)*2-1px)] text-body">
+          {searchable && <label className="group/row primitive-field corner-smooth relative flex h-10 items-center gap-2 rounded-control border border-transparent bg-surface pr-[calc(var(--spacing)*1.5-1px)] pl-[calc(var(--spacing)*2-1px)] text-body">
             <Icon name="search" size={16} strokeWidth={1.8} className="shrink-0 text-ink-3" />
             <input
               ref={searchRef}
               type="search"
-              value={search}
-              onChange={(event) => onSearch?.(event.target.value)}
+              value={query}
+              onChange={(event) => { setTyped(event.target.value); onSearch?.(event.target.value); }}
               placeholder="Search…"
               aria-label="Search"
               className="min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-3"
             />
             <Shortcut keys={["⌘", "K"]} quiet />
-          </label>
-          <button type="button" onClick={onNew} className={`${ROW} ${ROW_REST} corner-smooth`}>
+          </label>}
+          {onNew !== null && <button type="button" onClick={onNew} className={`${ROW} ${ROW_REST} corner-smooth`}>
             <Icon name="plus" size={16} strokeWidth={1.8} className="shrink-0" />
             <span className="min-w-0 flex-1 truncate text-left">{newLabel}</span>
             <Shortcut keys={["⇧", "⌘", "N"]} quiet />
-          </button>
+          </button>}
         </div>
       </div>
 
       {/* groups */}
       <nav aria-label="Projects" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
-        {groups.map((g) => {
-          const isOpen = !closed[g.key];
+        {wanted && shown.length === 0 && <p className="px-2 text-body text-ink-2">Nothing found</p>}
+        {shown.map((g) => {
+          const isOpen = Boolean(wanted) || !closed[g.key];
           return (
             <section key={g.key} aria-label={g.label}>
               <div className="group/row flex h-7 items-center gap-1 pr-1 pl-2">
@@ -276,7 +298,7 @@ export default function ProjectSidebar({
                   {g.items.map((item) => {
                     const status = item.status ? STATUS[item.status] : null;
                     if (item.children?.length) {
-                      const expanded = Boolean(openRows[item.key]);
+                      const expanded = Boolean(wanted) || Boolean(openRows[item.key]);
                       const holds = item.key === parentOf;
                       return (
                         <li key={item.key} className="flex flex-col">
@@ -288,7 +310,7 @@ export default function ProjectSidebar({
                             type="button"
                             aria-expanded={expanded}
                             onClick={() => setOpenRows((o) => ({ ...o, [item.key]: !expanded }))}
-                            className={`${ROW} ${holds && !expanded ? ROW_ON : ROW_REST} corner-smooth`}
+                            className={`nav-row ${ROW} ${holds && !expanded ? ROW_ON : ROW_REST} corner-smooth`}
                           >
                             <span aria-hidden className="flex size-4 shrink-0 items-center justify-center">
                               <Icon name={item.icon ?? "folder"} size={16} strokeWidth={1.8} />
@@ -339,7 +361,7 @@ export default function ProjectSidebar({
                     }
                     const on = item.key === current;
                     return (
-                      <li key={item.key} className={`${ROW} ${on ? ROW_ON : ROW_REST} corner-smooth`}>
+                      <li key={item.key} className={`nav-row ${ROW} ${on ? ROW_ON : ROW_REST} corner-smooth`}>
                         {/* the row itself is the page link; the menu is a sibling so
                             neither nests a button in a button */}
                         <button type="button" aria-current={on ? "page" : undefined} onClick={() => onSelect?.(item.key)} className="absolute inset-0 rounded-control" aria-label={item.label}>
@@ -352,13 +374,13 @@ export default function ProjectSidebar({
                           {item.label}
                           {status && <span className="sr-only">, {status.text}</span>}
                         </span>
-                        <span className="relative shrink-0">
+                        {itemActions.length > 0 && <span className="relative shrink-0">
                           <DropdownMenu align="end" menuWidth={200} items={itemActions} onSelect={(key) => onItemAction?.(item.key, key)}>
-                            <IconButton label={`More for ${item.label}`} className="size-6 nested-corner [--nest-r:var(--radius-control)] text-ink-3 opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 hover:bg-hover-2 hover:text-ink [@media(hover:none)]:opacity-100">
+                            <IconButton label={`More for ${item.label}`} className={`size-6 nested-corner [--nest-r:var(--radius-control)] opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 [@media(hover:none)]:opacity-100 ${on ? "" : "text-ink-3 hover:bg-hover-2 hover:text-ink"}`}>
                               <Icon name="dots-vertical" size={14} strokeWidth={2} />
                             </IconButton>
                           </DropdownMenu>
-                        </span>
+                        </span>}
                       </li>
                     );
                   })}

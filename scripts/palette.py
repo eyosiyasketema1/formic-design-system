@@ -119,7 +119,8 @@ def css_blocks(name, pal):
                 f"  --hover: {t['hover']}; --hover-2: {t['hover-2']}; --inset: {t['inset']};\n"
                 f"  --canvas: {t['canvas']}; --surface: {t['surface']}; --field: {t['field']}; --sidebar: {t['sidebar']};\n"
                 f"  --accent: {t['accent']};{extra}\n}}\n")
-    return block(f':root[data-palette="{name}"]', pal["light"], f" --bright: {pal['dark']['accent']};"), block(f':root[data-palette="{name}"][data-theme="dark"]', pal["dark"])
+    fill, text = set_accent.nav_pair(pal["dark"]["accent"])
+    return block(f':root[data-palette="{name}"]', pal["light"], f" --bright: {pal['dark']['accent']}; --nav-bright: {fill}; --on-nav-bright: {text};"), block(f':root[data-palette="{name}"][data-theme="dark"]', pal["dark"])
 
 
 if __name__ == "__main__":

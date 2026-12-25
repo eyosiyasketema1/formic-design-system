@@ -1,6 +1,6 @@
 {
-  "accent": "#a5e12a",
-  "palette": "paper",
+  "accent": "#29b6a8",
+  "palette": "twilight",
   "radius": "default",
   "cardRadius": "auto",
   "corners": "smooth",
@@ -14,7 +14,8 @@
   "sidebar": "top",
   "sidebarState": "expanded",
   "sidebarLines": true,
-  "font": "Sora",
+  "font": "Urbanist",
   "layout": "full",
-  "motion": true
+  "motion": true,
+  "pattern": "tint"
 }
