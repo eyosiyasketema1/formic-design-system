@@ -309,12 +309,10 @@
 :root[data-look="bold"][data-mood="frame"] .top-nav { margin: 12px 12px 0; width: calc(100% - 24px); padding-inline: 16px; border-radius: var(--radius-card); }
 /* the page under a top menu lines up with it: with the menu's own edges when
    it is a card, with its name and its last button when it is not */
-@media (min-width: 640px) {
-  :root[data-look="bold"]:not([data-mood="frame"]) .top-nav { padding-inline: 20px; }
-  :root[data-look="bold"][data-mood="frame"] .top-nav ~ * .page-content.p-6 { padding-inline: 12px; }
-  :root[data-look="bold"][data-mood="frame"] .top-nav ~ * .page-content.p-6 > .sticky:first-child { margin-inline: -12px; }
-  :root[data-look="bold"][data-mood="frame"] .top-nav ~ * .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-inline: 12px; }
-}
+:root[data-look="bold"]:not([data-mood="frame"]) .top-nav { padding-inline: 20px; }
+:root[data-look="bold"][data-mood="frame"] .top-nav ~ * .page-content.p-6 { padding-inline: 12px; }
+:root[data-look="bold"][data-mood="frame"] .top-nav ~ * .page-content.p-6 > .sticky:first-child { margin-inline: -12px; }
+:root[data-look="bold"][data-mood="frame"] .top-nav ~ * .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-inline: 12px; }
 
 /* On a phone the rail is a floating bar under the thumb: icons only, the
    names kept for screen readers, the theme switch at its end. The page keeps
@@ -322,6 +320,7 @@
 @media (max-width: 639px) {
   :root[data-look="bold"] .page-title { font-size: var(--text-display); }
   :root[data-look="bold"] .top-bar { height: 72px; padding-inline: 16px; }
+  :root[data-look="bold"]:not([data-mood="frame"]) .top-nav { padding-inline: 16px; }
   :root[data-look="bold"] .top-bar ~ * .page-content.p-6 { padding-top: 16px; }
   :root[data-look="bold"] aside[data-rail="inset"] { padding-top: 12px; }
   :root[data-look="bold"] .rail-trigger:has(+ .page-content > .page-head) > * { top: 22px; left: 10px; }
