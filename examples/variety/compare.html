@@ -1,4 +1,4 @@
-<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#888;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px}div{position:relative;overflow:hidden;aspect-ratio:1440/1000}iframe{position:absolute;top:0;left:0;width:1440px;height:1000px;border:0;transform-origin:0 0}</style><script>
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#888;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px}div{position:relative;overflow:hidden;aspect-ratio:1440/1000}iframe{position:absolute;top:0;left:0;width:1440px;height:1000px;border:0;transform-origin:0 0}</style><body><script>
 const t=location.hash.slice(1)||"light";const L=["../dashboard/dashboard.html#after-"+t,...["tosca","wattly","kidane","abugida","selam"].map(a=>a+".html#"+t)];
 for(const s of L){const d=document.createElement("div"),f=document.createElement("iframe");f.src=s;d.append(f);document.body.append(d);f.style.transform=`scale(${d.clientWidth/1440})`}
 </script>
