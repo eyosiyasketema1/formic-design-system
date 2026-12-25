@@ -156,7 +156,7 @@ export default function TaskRows({
               type="button"
               aria-expanded={open}
               onClick={() => setManualOpen((current) => ({ ...current, [row.key]: !open }))}
-              className="flex h-11 w-full items-center gap-2.5 px-2.5 text-left"
+              className={`flex h-11 w-full items-center gap-2.5 px-2.5 text-left ${list ? "edge-x" : ""}`}
             >
               <span className="flex size-6 shrink-0 items-center justify-center">
                 {badgeFor(row)}
@@ -180,7 +180,7 @@ export default function TaskRows({
             </button>
             {/* dropdown detail — same expandable grammar as the agent traces */}
             <Disclosure open={open} live={demo}>
-                  <div className="mb-2.5 grid grid-cols-[24px_1fr] gap-2.5 px-2.5">
+                  <div className={`mb-2.5 grid grid-cols-[24px_1fr] gap-2.5 px-2.5 ${list ? "edge-x" : "edge-r"} edge-b`}>
                     <span aria-hidden className="mx-auto h-full w-px bg-line" />
                     <div className="flex flex-col gap-1.5">
                       {row.details.map((d, j) => (

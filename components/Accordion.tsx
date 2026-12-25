@@ -80,7 +80,7 @@ export default function Accordion({
                 aria-controls={panelId}
                 onClick={() => toggle(item.key)}
                 className={`flex w-full items-center justify-between gap-3 text-left text-body font-medium text-ink transition-colors duration-150 ${
-                  grouped ? `corner-smooth h-9 rounded-control px-3 ${itemTint ? "" : "hover:bg-hover"}` : "h-11 px-4 hover:bg-hover"
+                  grouped ? `corner-smooth h-9 rounded-control px-3 edge-x ${itemTint ? "" : "hover:bg-hover"}` : "h-11 px-4 edge-x hover:bg-hover"
                 }`}
               >
                 <span className="min-w-0 truncate">{item.title}</span>
@@ -98,7 +98,7 @@ export default function Accordion({
                 id={panelId}
                 role="region"
                 aria-labelledby={headerId}
-                className={`text-body leading-relaxed text-ink-2 ${grouped ? "px-3 pb-3" : "px-4 pb-3.5"}`}
+                className={`text-body leading-relaxed text-ink-2 edge-x ${grouped ? "px-3 pb-3" : "px-4 pb-3.5"}`}
               >
                 {item.content}
               </div>

@@ -41,11 +41,11 @@ const DOT: Record<ChartColor, string> = { 1: "bg-chart-1", 2: "bg-chart-2", 3: "
 function Stage({ caption, action, children }: { caption: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
     <div className="mt-2 overflow-hidden rounded-control radius-box bg-inset shadow-hairline">
-      <div className="flex h-8 items-center justify-between gap-2 border-b border-line px-2.5">
+      <div className="flex h-8 items-center justify-between gap-2 border-b border-line px-2.5 edge-md">
         <span className="min-w-0 truncate text-caption text-ink-2 tabular-nums">{caption}</span>
         {action ?? <Badge>Snapshot</Badge>}
       </div>
-      <div className="bg-surface p-2">{children}</div>
+      <div className="bg-surface p-2 edge-sm edge-b">{children}</div>
     </div>
   );
 }
@@ -59,7 +59,7 @@ const COMPARE: CompareSeries[] = [
 const WEEKS = ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8"];
 export function CompareCard({ series = COMPARE, labels = WEEKS }: { series?: CompareSeries[]; labels?: string[] }) {
   return (
-    <Card className="p-3">
+    <Card className="p-3 edge-pad">
       <div className="flex items-start gap-4">
         {series.map((s) => {
           const last = s.values[s.values.length - 1] ?? 0;
@@ -98,7 +98,7 @@ export function AnomalyCard({ data = ANOMALY, title = "High hosting spend", delt
   const spike = values.findIndex((v) => v > threshold);
   const last = data.spend[data.spend.length - 1] ?? 0;
   return (
-    <Card className="p-3">
+    <Card className="p-3 edge-pad">
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-1.5 text-body font-medium text-ink">
           <Icon name="arrow-up" size={13} strokeWidth={2.5} className="shrink-0 text-red" />
@@ -140,7 +140,7 @@ export function AllocationCard({ segments = ALLOCATION, title = "Client concentr
   const [selected, setSelected] = useState(segments[0]?.name);
   const active = segments.find((s) => s.name === selected) ?? segments[0];
   return (
-    <Card className="p-3">
+    <Card className="p-3 edge-pad">
       <span className="flex items-center gap-1.5 text-body font-medium text-ink">
         <span aria-hidden className={`size-2 rounded-full ${DOT[active.color]}`} />
         {title}
@@ -179,7 +179,7 @@ export function AllocationCard({ segments = ALLOCATION, title = "Client concentr
           );
         })}
       </div>
-      <div className="mt-3 rounded-control radius-box bg-inset px-2.5 py-2 shadow-hairline">
+      <div className="mt-3 rounded-control radius-box bg-inset px-2.5 edge-md py-2 shadow-hairline">
         <span className="block text-caption font-medium text-ink">{active.label}</span>
         <span className="mt-0.5 block text-caption leading-relaxed text-ink-3">{note}</span>
       </div>

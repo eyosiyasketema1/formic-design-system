@@ -172,14 +172,14 @@
   --radius-md: 14px; --radius-card: 18px; --radius-capsule: 26px;
 }
 :root[data-radius="full"] {
-  --radius-sm: 10px; --radius-chip: 999px; --radius-control: 999px;
+  --radius-sm: 10px; --radius-chip: 28px; --radius-control: 28px; /* a pill up to 56px tall; a taller box gets round corners instead of a curve through its text */
   --radius-md: 14px; --radius-card: 20px; --radius-capsule: 999px; --radius-avatar: 999px;
 }
 
 /* Controls alone: buttons, inputs, chips become capsules while cards,
    panels and menus keep the scale; formic.config.json's `controls`. A pixel
    scale folds this into its own [data-radius="custom"] block instead. */
-:root[data-controls="pill"]:not([data-radius="custom"]) { --radius-control: 999px; --radius-chip: 999px; --radius-avatar: 999px; }
+:root[data-controls="pill"]:not([data-radius="custom"]) { --radius-control: 28px; --radius-chip: 28px; --radius-avatar: 999px; }
 
 /* ── Global size (density) scale ───────────────────────── */
 /* Tailwind v4 derives every spacing and sizing utility from --spacing

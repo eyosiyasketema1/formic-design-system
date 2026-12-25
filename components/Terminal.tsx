@@ -113,7 +113,7 @@ export default function Terminal({
         </span>
       </div>
       <div ref={bodyRef} role="log" aria-live={running ? "polite" : "off"} aria-label={title} tabIndex={0} className={`overflow-auto ${maxHeight}`}>
-        <pre className="w-fit min-w-full px-3.5 py-3 font-mono text-caption leading-relaxed">
+        <pre className="w-fit min-w-full px-3.5 edge-x py-3 font-mono text-caption leading-relaxed">
           {shown.map((line, i) => {
             const kind = line.kind ?? "out";
             const last = i === shown.length - 1;

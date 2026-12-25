@@ -216,7 +216,7 @@ export default function AskUserQuestions({
                   role={q.multiSelect ? "checkbox" : "radio"}
                   aria-checked={on}
                   onClick={() => choose(o.id)}
-                  className={`corner-smooth flex w-full items-center gap-3 rounded-control px-2 py-2 text-left transition-colors duration-150 ${on ? "bg-hover-2" : "hover:bg-hover"}`}
+                  className={`corner-smooth flex w-full items-center gap-3 rounded-control px-2 edge-md py-2 text-left transition-colors duration-150 ${on ? "bg-hover-2" : "hover:bg-hover"}`}
                 >
                   <RadioCheck type={q.multiSelect ? "check" : "radio"} on={on} />
                   <span className="min-w-0 flex-1">

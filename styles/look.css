@@ -156,13 +156,39 @@
 /* ── The bold look ─────────────────────────────────────── */
 /* Corners: only when the app has not chosen its own radius or controls. */
 :root[data-look="bold"]:not([data-radius]) {
-  --radius-sm: 10px; --radius-chip: 999px; --radius-control: 999px;
+  /* a control is a pill as long as it is one line; a box taller than 48px
+     gets the card's corner instead of a curve through its text */
+  --radius-sm: 10px; --radius-chip: calc(24px * var(--density, 1)); --radius-control: calc(24px * var(--density, 1));
   --radius-md: 18px; --radius-card: 24px; --radius-capsule: 32px; --radius-avatar: 999px;
 }
 :root[data-look="bold"] {
   --cta: var(--bright); --on-cta: var(--on-bright);
   --nav-on: var(--ink); --on-nav: var(--canvas);
 }
+/* Room at the corners. They are larger here, so what sits in one moves in with
+   it: text and icons keep about half the corner's size to the curve, measured
+   on the diagonal (examples/components/curve.html measures every page). Put
+   edge-x on a row or block that runs to the sides of a rounded-card, edge-md in
+   a rounded-md box, edge-sm where the box around it has padding of its own,
+   edge-cells on a table. In the classic look these classes do nothing. */
+:root[data-look="bold"] {
+  --edge: calc(var(--spacing) * 5); --edge-md: calc(var(--spacing) * 4); --edge-sm: calc(var(--spacing) * 3);
+}
+:root[data-look="bold"] .primitive-card-pad { padding: var(--edge); }
+:root[data-look="bold"] .primitive-card-bar { padding: calc(var(--spacing) * 2.5) var(--edge); }
+:root[data-look="bold"] .primitive-card-footer { padding: var(--edge-sm) var(--edge); }
+:root[data-look="bold"] .edge-pad { padding: var(--edge-md); }
+:root[data-look="bold"] .edge-x { padding-inline: var(--edge); }
+:root[data-look="bold"] .edge-md { padding-inline: var(--edge-md); }
+:root[data-look="bold"] .edge-sm { padding-inline: var(--edge-sm); }
+:root[data-look="bold"] .edge-r { padding-right: var(--edge); }
+:root[data-look="bold"] .edge-b { padding-bottom: var(--edge-sm); }
+:root[data-look="bold"] :is(.primitive-table-cell, .edge-cells tr > *):first-child { padding-left: var(--edge); }
+:root[data-look="bold"] :is(.primitive-table-cell, .edge-cells tr > *):last-child { padding-right: var(--edge); }
+:root[data-look="bold"] .records-cell:first-child, :root[data-look="bold"] .records-company-header { padding-left: var(--edge); }
+:root[data-look="bold"] .records-cell:last-child { padding-right: var(--edge); }
+/* the round button in a box that is not a pill stays round */
+:root[data-look="bold"] .radius-box .nested-corner { border-radius: var(--own-radius-control); }
 /* light: what is on, and the first series, are ink; the bright shade is kept
    for the one thing a view points at */
 :root[data-look="bold"]:not([data-theme="dark"]) { --control-on: var(--ink); --chart-1: var(--ink); }

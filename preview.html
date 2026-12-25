@@ -647,13 +647,13 @@ input:autofill, textarea:autofill, select:autofill { box-shadow: 0 0 0 1000px va
   --radius-md: 14px; --radius-card: 18px; --radius-capsule: 26px;
 }
 :root[data-radius="full"] {
-  --radius-sm: 10px; --radius-chip: 999px; --radius-control: 999px;
+  --radius-sm: 10px; --radius-chip: 28px; --radius-control: 28px; /* a pill up to 56px tall; a taller box gets round corners instead of a curve through its text */
   --radius-md: 14px; --radius-card: 20px; --radius-capsule: 999px; --radius-avatar: 999px;
 }
 /* Controls alone: buttons, inputs, chips become capsules while cards,
    panels and menus keep the scale; formic.config.json's `controls`. A pixel
    scale folds this into its own [data-radius="custom"] block instead. */
-:root[data-controls="pill"]:not([data-radius="custom"]) { --radius-control: 999px; --radius-chip: 999px; --radius-avatar: 999px; }
+:root[data-controls="pill"]:not([data-radius="custom"]) { --radius-control: 28px; --radius-chip: 28px; --radius-avatar: 999px; }
 
 /* ── Global size (density) scale ───────────────────────── */
 /* Tailwind v4 derives every spacing and sizing utility from --spacing
@@ -1303,13 +1303,39 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
 /* ── The bold look ─────────────────────────────────────── */
 /* Corners: only when the app has not chosen its own radius or controls. */
 :root[data-look="bold"]:not([data-radius]) {
-  --radius-sm: 10px; --radius-chip: 999px; --radius-control: 999px;
+  /* a control is a pill as long as it is one line; a box taller than 48px
+     gets the card's corner instead of a curve through its text */
+  --radius-sm: 10px; --radius-chip: calc(24px * var(--density, 1)); --radius-control: calc(24px * var(--density, 1));
   --radius-md: 18px; --radius-card: 24px; --radius-capsule: 32px; --radius-avatar: 999px;
 }
 :root[data-look="bold"] {
   --cta: var(--bright); --on-cta: var(--on-bright);
   --nav-on: var(--ink); --on-nav: var(--canvas);
 }
+/* Room at the corners. They are larger here, so what sits in one moves in with
+   it: text and icons keep about half the corner's size to the curve, measured
+   on the diagonal (examples/components/curve.html measures every page). Put
+   edge-x on a row or block that runs to the sides of a rounded-card, edge-md in
+   a rounded-md box, edge-sm where the box around it has padding of its own,
+   edge-cells on a table. In the classic look these classes do nothing. */
+:root[data-look="bold"] {
+  --edge: calc(var(--spacing) * 5); --edge-md: calc(var(--spacing) * 4); --edge-sm: calc(var(--spacing) * 3);
+}
+:root[data-look="bold"] .primitive-card-pad { padding: var(--edge); }
+:root[data-look="bold"] .primitive-card-bar { padding: calc(var(--spacing) * 2.5) var(--edge); }
+:root[data-look="bold"] .primitive-card-footer { padding: var(--edge-sm) var(--edge); }
+:root[data-look="bold"] .edge-pad { padding: var(--edge-md); }
+:root[data-look="bold"] .edge-x { padding-inline: var(--edge); }
+:root[data-look="bold"] .edge-md { padding-inline: var(--edge-md); }
+:root[data-look="bold"] .edge-sm { padding-inline: var(--edge-sm); }
+:root[data-look="bold"] .edge-r { padding-right: var(--edge); }
+:root[data-look="bold"] .edge-b { padding-bottom: var(--edge-sm); }
+:root[data-look="bold"] :is(.primitive-table-cell, .edge-cells tr > *):first-child { padding-left: var(--edge); }
+:root[data-look="bold"] :is(.primitive-table-cell, .edge-cells tr > *):last-child { padding-right: var(--edge); }
+:root[data-look="bold"] .records-cell:first-child, :root[data-look="bold"] .records-company-header { padding-left: var(--edge); }
+:root[data-look="bold"] .records-cell:last-child { padding-right: var(--edge); }
+/* the round button in a box that is not a pill stays round */
+:root[data-look="bold"] .radius-box .nested-corner { border-radius: var(--own-radius-control); }
 /* light: what is on, and the first series, are ink; the bright shade is kept
    for the one thing a view points at */
 :root[data-look="bold"]:not([data-theme="dark"]) { --control-on: var(--ink); --chart-1: var(--ink); }
@@ -3167,7 +3193,7 @@ function StreamingText({ loop = true, fill = false }) {
           <div className="mt-1.5 flex flex-col rounded-md bg-inset p-1 shadow-hairline">
             {SOURCES.map((source) => (
               <a key={source.domain} href={source.href} target="_blank" rel="noreferrer"
-                className="flex items-center gap-2 nested-corner px-1.5 py-1 text-caption text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink">
+                className="flex items-center gap-2 nested-corner px-1.5 edge-sm py-1 text-caption text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink">
                 <img src={source.image} alt="" className="source-avatar size-4 rounded-[4px]" />
                 <span className="animated-underline">{source.name}</span>
                 <span className="ml-auto font-mono text-caption text-ink-3">{source.domain}</span>
@@ -3452,7 +3478,7 @@ function TaskRows({ variant = "Capsules", rows: rowsProp, demo = false }) {
             style={{ borderRadius: list ? 0 : open ? "var(--radius-card)" : "var(--radius-capsule)", ...fadeUp(i, { duration: 450 }) }}>
             <button type="button" aria-expanded={open}
               onClick={() => setManualOpen((current) => ({ ...current, [row.key]: !open }))}
-              className="flex h-11 w-full items-center gap-2.5 px-2.5 text-left">
+              className={`flex h-11 w-full items-center gap-2.5 px-2.5 text-left ${list ? "edge-x" : ""}`}>
               <span className="flex size-6 shrink-0 items-center justify-center">{badgeFor(row)}</span>
               <span className="min-w-0 flex-1 truncate text-body font-medium text-ink">{row.label}</span>
               <span className="text-body text-ink-2 tabular-nums">{row.amount}</span>
@@ -3462,7 +3488,7 @@ function TaskRows({ variant = "Capsules", rows: rowsProp, demo = false }) {
               </span>
             </button>
             <Disclosure open={open} live={demo}>
-              <div className="mb-2.5 grid grid-cols-[24px_1fr] gap-2.5 px-2.5">
+              <div className={`mb-2.5 grid grid-cols-[24px_1fr] gap-2.5 px-2.5 ${list ? "edge-x" : "edge-r"} edge-b`}>
                 <span aria-hidden className="mx-auto h-full w-px bg-line" />
                 <div className="flex flex-col gap-1.5">
                   {row.details.map((d, j) => (
@@ -4456,7 +4482,7 @@ function Sources({
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => onOpenSource?.(s)}
-                className="group flex min-h-10 items-center gap-3 rounded-control px-2 py-2 transition-colors duration-150 hover:bg-hover"
+                className="group flex min-h-10 items-center gap-3 rounded-control px-2 edge-md py-2 transition-colors duration-150 hover:bg-hover"
               >
                 <span className="w-4 shrink-0 text-caption tabular-nums text-ink-3">{s.id}</span>
                 <SourceMark source={s} />
@@ -5083,7 +5109,7 @@ function Terminal({
         </span>
       </div>
       <div ref={bodyRef} role="log" aria-live={running ? "polite" : "off"} aria-label={title} tabIndex={0} className={`overflow-auto ${maxHeight}`}>
-        <pre className="w-fit min-w-full px-3.5 py-3 font-mono text-caption leading-relaxed">
+        <pre className="w-fit min-w-full px-3.5 edge-x py-3 font-mono text-caption leading-relaxed">
           {shown.map((line, i) => {
             const kind = line.kind ?? "out";
             const last = i === shown.length - 1;
@@ -6765,7 +6791,7 @@ function RecordsTable({
   }
       {prop && meta && <div
     data-recpop
-    className="fixed z-50 w-[320px] rounded-card bg-surface px-3 pt-3 pb-1.5 shadow-overlay"
+    className="fixed z-50 w-[320px] rounded-card bg-surface px-3 edge-md pt-3 pb-1.5 shadow-overlay"
     style={{ top: prop.y, left: prop.x, animation: "pop-in 160ms var(--ease-out-quint) both", transformOrigin: "top left" }}
   >
           <div className="pb-2 text-body font-medium text-ink">{prop.col}</div>
@@ -6954,7 +6980,7 @@ function RecordsTable({
     className="fixed z-50 w-[260px] rounded-card bg-surface p-1.5 shadow-overlay"
     style={{ top: addOpen.y, left: addOpen.x, animation: "pop-in 160ms var(--ease-out-quint) both", transformOrigin: "top left" }}
   >
-          <div className="px-2 pb-1 pt-1 text-caption font-medium text-ink-3">New property</div>
+          <div className="px-2 edge-sm pb-1 pt-1 text-caption font-medium text-ink-3">New property</div>
           <GlideMenu className="flex flex-col gap-px">
             {RT_NEW_TYPES.map((type) => <button
     key={type}
@@ -6966,7 +6992,7 @@ function RecordsTable({
       setAiAdded(true);
       setPendingOpenAi(true);
     }}
-    className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left text-body text-ink"
+    className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 edge-sm text-left text-body text-ink"
   >
                 <span className="text-ink-2"><RtGlyph size={15}>{RT_TYPE_GLYPHS[type]}</RtGlyph></span>
                 {type}
@@ -6981,7 +7007,7 @@ function RecordsTable({
     className="fixed z-50 w-[220px] rounded-card bg-surface p-1.5 shadow-overlay"
     style={{ top: tableMenuOpen.y, left: tableMenuOpen.x, animation: "pop-in 160ms var(--ease-out-quint) both", transformOrigin: "top right" }}
   >
-          <div className="px-2 pb-1 pt-1 text-caption font-medium text-ink-3">Table options</div>
+          <div className="px-2 edge-sm pb-1 pt-1 text-caption font-medium text-ink-3">Table options</div>
           <GlideMenu className="flex flex-col gap-px">
           <button
     data-menu-row
@@ -6991,7 +7017,7 @@ function RecordsTable({
       setTableMenuOpen(null);
       setAddOpen({ x: Math.min(position.x, window.innerWidth - 276), y: position.y });
     }}
-    className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left text-body text-ink"
+    className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 edge-sm text-left text-body text-ink"
   >
             <span className="text-ink-2"><RtGlyph size={15} strokeWidth={2}><path d="M12 5v14M5 12h14" /></RtGlyph></span>
             Add property
@@ -7003,7 +7029,7 @@ function RecordsTable({
       setColumnWidths({ company: 250, categories: 235, last: 165, strength: 190, links: 185, ai: 210 });
       setTableMenuOpen(null);
     }}
-    className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left text-body text-ink"
+    className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 edge-sm text-left text-body text-ink"
   >
             <span className="text-ink-2"><RtGlyph size={15}><path d="M4 8h16M7 4 3 8l4 4M17 4l4 4-4 4M4 16h16" /></RtGlyph></span>
             Compact columns
@@ -7015,7 +7041,7 @@ function RecordsTable({
       setColumnWidths({ ...initialColumnWidthsRef.current ?? RT_COL_WIDTHS });
       setTableMenuOpen(null);
     }}
-    className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left text-body text-ink"
+    className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 edge-sm text-left text-body text-ink"
   >
             <span className="text-ink-2"><RtGlyph size={15}><path d="M3 12a9 9 0 1 0 3-6.7M3 4v6h6" /></RtGlyph></span>
             Reset column widths
@@ -7028,7 +7054,7 @@ function RecordsTable({
       setSelected(/* @__PURE__ */ new Set());
       setTableMenuOpen(null);
     }}
-    className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left text-body text-ink"
+    className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 edge-sm text-left text-body text-ink"
   >
             <span className="text-ink-2"><RtGlyph size={15}><path d="M5 5l14 14M19 5 5 19" /></RtGlyph></span>
             Clear selection
@@ -7099,7 +7125,7 @@ function FilterTable({
     style={{ scrollbarWidth: "none" }}
   >
         <div className="min-w-[420px]">
-          <div className="grid grid-cols-[1.6fr_0.6fr_0.95fr_0.9fr] border-b border-line px-3 py-2 text-caption font-medium text-ink-3">
+          <div className="grid grid-cols-[1.6fr_0.6fr_0.95fr_0.9fr] border-b border-line px-3 edge-x py-2 text-caption font-medium text-ink-3">
             <span>Task name</span>
             <span>Date</span>
             <span>Status</span>
@@ -7110,7 +7136,7 @@ function FilterTable({
     const status = FT_STATUS[row.status];
     return <Disclosure key={row.task} open={shown} className="border-b border-line last:border-0">
                   <div
-      className="grid grid-cols-[1.6fr_0.6fr_0.95fr_0.9fr] items-center px-3 py-2
+      className="grid grid-cols-[1.6fr_0.6fr_0.95fr_0.9fr] items-center px-3 edge-x py-2
                       text-caption transition-colors duration-150 hover:bg-hover"
     >
                     <span className="truncate font-medium text-ink">{row.task}</span>
@@ -7901,7 +7927,7 @@ function MessageBubble({
 }) {
   if (role === "user") {
     return <div className={`flex justify-end ${className}`} style={style}>
-        <div className="max-w-[85%] rounded-card rounded-br-sm bg-inset px-3.5 py-2 text-body leading-relaxed text-ink shadow-hairline">
+        <div className="max-w-[85%] rounded-card rounded-br-sm bg-inset px-3.5 edge-x py-2 text-body leading-relaxed text-ink shadow-hairline">
           {children}
         </div>
       </div>;
@@ -8040,7 +8066,7 @@ function CodeBlock({
        must be reachable without a pointer */
   }
         <div className="overflow-x-auto" role="region" aria-label={`Code: ${filename ?? language}`} tabIndex={0}>
-          <pre className="w-fit min-w-full px-3.5 py-3 font-mono text-caption leading-relaxed">
+          <pre className="w-fit min-w-full px-3.5 edge-x py-3 font-mono text-caption leading-relaxed">
             {lines.map((tokens, index) => (
     /* min-h-[1lh] keeps empty lines tall without placeholder
        characters that would pollute manual text selection */
@@ -9359,7 +9385,7 @@ function Accordion({
       aria-expanded={open}
       aria-controls={panelId}
       onClick={() => toggle(item.key)}
-      className={`flex w-full items-center justify-between gap-3 text-left text-body font-medium text-ink transition-colors duration-150 ${grouped ? `corner-smooth h-9 rounded-control px-3 ${itemTint ? "" : "hover:bg-hover"}` : "h-11 px-4 hover:bg-hover"}`}
+      className={`flex w-full items-center justify-between gap-3 text-left text-body font-medium text-ink transition-colors duration-150 ${grouped ? `corner-smooth h-9 rounded-control px-3 edge-x ${itemTint ? "" : "hover:bg-hover"}` : "h-11 px-4 edge-x hover:bg-hover"}`}
     >
                 <span className="min-w-0 truncate">{item.title}</span>
                 <Icon
@@ -9376,7 +9402,7 @@ function Accordion({
       id={panelId}
       role="region"
       aria-labelledby={headerId}
-      className={`text-body leading-relaxed text-ink-2 ${grouped ? "px-3 pb-3" : "px-4 pb-3.5"}`}
+      className={`text-body leading-relaxed text-ink-2 edge-x ${grouped ? "px-3 pb-3" : "px-4 pb-3.5"}`}
     >
                 {item.content}
               </div>
@@ -12745,7 +12771,7 @@ function AppSidebar({
       {flyout && flyoutItem?.children && (
         <Popover id={flyoutId} role="menu" x={flyout.x} top={flyout.top} bottom={flyout.bottom} className="w-52" onClose={() => setFlyout(null)}>
           <div className="p-1.5">
-            <p className="px-2 pb-1 pt-1 text-caption font-medium text-ink-3">{flyoutItem.label}</p>
+            <p className="px-2 edge-sm pb-1 pt-1 text-caption font-medium text-ink-3">{flyoutItem.label}</p>
             <GlideMenu className="flex flex-col gap-0.5" highlightClassName="inset-x-0 nested-corner [--nest-p:calc(var(--spacing)*1.5)] bg-hover">
               {flyoutItem.children.map((child) => {
                 const childOn = child.key === current;
@@ -14611,9 +14637,9 @@ function DataTable({
 
   return (
     <div className={`flex w-full flex-col rounded-card bg-surface shadow-card ${className}`}>
-      {toolbar && <div className="flex flex-wrap items-center gap-2 border-b border-line p-4">{toolbar}</div>}
+      {toolbar && <div className="flex flex-wrap items-center gap-2 border-b border-line p-4 edge-x">{toolbar}</div>}
       <div role="region" aria-label={`${label}, scrollable`} tabIndex={0} className="overflow-x-auto rounded-b-card">
-        <table className="w-full border-collapse text-body">
+        <table className="edge-cells w-full border-collapse text-body">
           <thead>
             <tr className="border-b border-line">
               {selectable && <th scope="col" className="w-10 px-4 py-3">{box(allOn, someOn, toggleAll, allOn ? "Deselect all rows" : "Select all rows")}</th>}
@@ -14650,7 +14676,7 @@ function DataTable({
         </table>
       </div>
       {pageSize && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 edge-x py-3">
           <span className="text-body text-ink-2 tabular-nums">Showing {from} to {to} of {count} entries</span>
           {pageCount > 1 && <div className="ml-auto flex"><Pagination pageCount={pageCount} page={current} onChange={setPage} /></div>}
         </div>
@@ -17577,11 +17603,11 @@ const IC_DOT = { 1: "bg-chart-1", 2: "bg-chart-2", 3: "bg-chart-3", 4: "bg-chart
 function IC_Stage({ caption, action, children }) {
   return (
     <div className="mt-2 overflow-hidden rounded-control radius-box bg-inset shadow-hairline">
-      <div className="flex h-8 items-center justify-between gap-2 border-b border-line px-2.5">
+      <div className="flex h-8 items-center justify-between gap-2 border-b border-line px-2.5 edge-md">
         <span className="min-w-0 truncate text-caption text-ink-2 tabular-nums">{caption}</span>
         {action ?? <Badge>Snapshot</Badge>}
       </div>
-      <div className="bg-surface p-2">{children}</div>
+      <div className="bg-surface p-2 edge-sm edge-b">{children}</div>
     </div>
   );
 }
@@ -17594,7 +17620,7 @@ const IC_COMPARE = [
 const IC_WEEKS = ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8"];
 function CompareCard({ series = IC_COMPARE, labels = IC_WEEKS }) {
   return (
-    <Card className="p-3">
+    <Card className="p-3 edge-pad">
       <div className="flex items-start gap-4">
         {series.map((s) => {
           const last = s.values[s.values.length - 1] ?? 0;
@@ -17632,7 +17658,7 @@ function AnomalyCard({ data = IC_ANOMALY, title = "High hosting spend", delta = 
   const spike = values.findIndex((v) => v > threshold);
   const last = data.spend[data.spend.length - 1] ?? 0;
   return (
-    <Card className="p-3">
+    <Card className="p-3 edge-pad">
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-1.5 text-body font-medium text-ink">
           <Icon name="arrow-up" size={13} strokeWidth={2.5} className="shrink-0 text-red" />
@@ -17673,7 +17699,7 @@ function AllocationCard({ segments = IC_ALLOCATION, title = "Client concentratio
   const [selected, setSelected] = useState(segments[0]?.name);
   const active = segments.find((s) => s.name === selected) ?? segments[0];
   return (
-    <Card className="p-3">
+    <Card className="p-3 edge-pad">
       <span className="flex items-center gap-1.5 text-body font-medium text-ink">
         <span aria-hidden className={`size-2 rounded-full ${IC_DOT[active.color]}`} />
         {title}
@@ -17712,7 +17738,7 @@ function AllocationCard({ segments = IC_ALLOCATION, title = "Client concentratio
           );
         })}
       </div>
-      <div className="mt-3 rounded-control radius-box bg-inset px-2.5 py-2 shadow-hairline">
+      <div className="mt-3 rounded-control radius-box bg-inset px-2.5 edge-md py-2 shadow-hairline">
         <span className="block text-caption font-medium text-ink">{active.label}</span>
         <span className="mt-0.5 block text-caption leading-relaxed text-ink-3">{note}</span>
       </div>
@@ -18170,7 +18196,7 @@ function AskUserQuestions({
                   role={q.multiSelect ? "checkbox" : "radio"}
                   aria-checked={on}
                   onClick={() => choose(o.id)}
-                  className={`corner-smooth flex w-full items-center gap-3 rounded-control px-2 py-2 text-left transition-colors duration-150 ${on ? "bg-hover-2" : "hover:bg-hover"}`}
+                  className={`corner-smooth flex w-full items-center gap-3 rounded-control px-2 edge-md py-2 text-left transition-colors duration-150 ${on ? "bg-hover-2" : "hover:bg-hover"}`}
                 >
                   <RadioCheck type={q.multiSelect ? "check" : "radio"} on={on} />
                   <span className="min-w-0 flex-1">
@@ -19066,7 +19092,7 @@ function radiusScale(n, card = null, pill = false) {
   n = Math.max(0, Math.min(32, Math.round(n)));
   const c = card == null ? (n === 0 ? 0 : n + 6) : Math.max(0, Math.min(32, Math.round(card)));
   const md = card == null ? (n === 0 ? 0 : n + 2) : Math.round((n + c) / 2);
-  return { sm: Math.round(n * 0.75), chip: pill ? 999 : Math.round(n * 0.9), control: pill ? 999 : n, md, card: c, capsule: pill ? 999 : n === 0 ? 0 : Math.round(n * 2.75), avatar: pill ? 999 : n };
+  return { sm: Math.round(n * 0.75), chip: pill ? 28 : Math.round(n * 0.9), control: pill ? 28 : n, md, card: c, capsule: pill ? 999 : n === 0 ? 0 : Math.round(n * 2.75), avatar: pill ? 999 : n };
 }
 const RADIUS_PRESETS = { sharp: 0, default: 8, rounded: 12, full: 999 };
 /* the three config keys as radiusScale wants them (twin of radius_inputs in apply_config.py) */
@@ -20469,7 +20495,7 @@ function CopyBar({ value, hint, label = "Copy", wrap = false }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => { try { await navigator.clipboard.writeText(value); setCopied(true); setTimeout(() => setCopied(false), 1400); } catch {} };
   return (
-    <div className={`flex flex-col gap-2 rounded-card frame p-3 sm:flex-row ${wrap ? "sm:items-start" : "sm:items-center"}`}>
+    <div className={`flex flex-col gap-2 rounded-card frame p-3 edge-md sm:flex-row ${wrap ? "sm:items-start" : "sm:items-center"}`}>
       <code className={`min-w-0 flex-1 font-mono text-caption text-ink ${wrap ? "whitespace-pre-wrap break-words" : "truncate"}`} title={wrap ? undefined : value}>{value}{hint && <span className="text-ink-3">{hint}</span>}</code>
       <Button variant="accent-soft" size="sm" icon={<Icon name={copied ? "check" : "copy"} size={14} />} onClick={copy} className="shrink-0" aria-live="polite">{copied ? "Copied" : label}</Button>
     </div>

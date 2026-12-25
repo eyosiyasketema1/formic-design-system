@@ -145,7 +145,7 @@ export default function StreamingText({
                 href={source.href}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 nested-corner px-1.5 py-1 text-caption text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink"
+                className="flex items-center gap-2 nested-corner px-1.5 edge-sm py-1 text-caption text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink"
               >
                 <img src={sourceImage(source)} alt="" className="source-avatar size-4 rounded-[4px]" />
                 <span className="animated-underline">{source.name}</span>

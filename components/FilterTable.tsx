@@ -71,7 +71,7 @@ export default function FilterTable({
         style={{ scrollbarWidth: "none" }}
       >
         <div className="min-w-[420px]">
-          <div className="grid grid-cols-[1.6fr_0.6fr_0.95fr_0.9fr] border-b border-line px-3 py-2 text-caption font-medium text-ink-3">
+          <div className="grid grid-cols-[1.6fr_0.6fr_0.95fr_0.9fr] border-b border-line px-3 edge-x py-2 text-caption font-medium text-ink-3">
             <span>Task name</span>
             <span>Date</span>
             <span>Status</span>
@@ -83,7 +83,7 @@ export default function FilterTable({
             return (
               <Disclosure key={row.task} open={shown} className="border-b border-line last:border-0">
                   <div
-                    className="grid grid-cols-[1.6fr_0.6fr_0.95fr_0.9fr] items-center px-3 py-2
+                    className="grid grid-cols-[1.6fr_0.6fr_0.95fr_0.9fr] items-center px-3 edge-x py-2
                       text-caption transition-colors duration-150 hover:bg-hover"
                   >
                     <span className="truncate font-medium text-ink">{row.task}</span>
