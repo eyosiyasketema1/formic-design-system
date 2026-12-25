@@ -2976,7 +2976,7 @@ function PreviewScatterHero({ thumb = false, active = false }) {
     return () => { stop(); hands.forEach((type) => el.removeEventListener(type, stop)); if (thumb) el.scrollTop = end; };
   }, [thumb, active]);
   return (
-    <div ref={box} tabIndex={thumb ? -1 : 0} role="group" aria-label="ScatterHero, scroll to open" className="relative w-full" style={{ overflowY: "auto", outlineOffset: -2, containerType: "size", height: thumb ? 560 : 564 }}>
+    <div ref={box} tabIndex={thumb ? -1 : 0} role="group" aria-label="ScatterHero, scroll to open" className="relative w-full" style={{ overflowY: "auto", scrollbarWidth: thumb ? "none" : "auto", outlineOffset: -2, containerType: "size", height: thumb ? 560 : 564 }}>
       <ScatterHero heading="h2" height="100cqh" />
     </div>
   );
