@@ -1,48 +1,39 @@
 import Button from "@/formic/components/Button";
 import Drawer from "@/formic/components/Drawer";
 import { MetricRow } from "@/formic/components/StatCard";
-import { Badge, Checkbox } from "@/formic/components/primitives";
-import { clock, holding, isOpen, standing, waited, type Order, type Stage } from "./data";
+import { Badge } from "@/formic/components/primitives";
+import { dueAt, isOpen, lines, orderTotal, stageName, type OpenStage, type Order } from "./data";
+import { timing } from "./timing";
 
-/* the one step forward from each stage, in the kitchen's words */
-const NEXT: Record<Stage, { to: Stage; label: string } | null> = {
-  new: { to: "cooking", label: "Start cooking" },
-  cooking: { to: "pass", label: "Plate up" },
-  pass: { to: "served", label: "Serve" },
-  served: null,
+const NEXT: Record<OpenStage, { label: string; to?: OpenStage }> = {
+  new: { label: "Start cooking", to: "cooking" },
+  cooking: { label: "Start plating", to: "plating" },
+  plating: { label: "Mark ready", to: "ready" },
+  ready: { label: "Mark served" },
 };
+const money = (n: number) => `ETB ${n.toLocaleString("en-US")}`;
 
-export default function OrderDrawer({ order, onClose, onMove, onPlate }: {
-  order?: Order;
-  onClose: () => void;
-  onMove: (id: string, to: Stage) => void;
-  onPlate: (id: string, dish: string, plated: boolean) => void;
-}) {
+/** one order in full, with the step that moves it on */
+export default function OrderDrawer({ order, onClose, onMove, onServe }: { order?: Order; onClose: () => void; onMove: (id: string, stage: OpenStage) => void; onServe: (id: string) => void }) {
   if (!order) return null;
-  const next = NEXT[order.stage];
-  const { text, tone } = standing(order);
+  const next = order.stage === "served" ? undefined : NEXT[order.stage];
+  const { label, tone } = timing(order);
+  const go = () => (next?.to ? onMove(order.id, next.to) : onServe(order.id));
   return (
-    <Drawer
-      open
-      onClose={onClose}
-      title={`Table ${order.table}`}
-      footer={next && <Button variant="accent" onClick={() => { onMove(order.id, next.to); onClose(); }}>{next.label}</Button>}
-    >
+    <Drawer open onClose={onClose} title={`Table ${order.table}`} footer={next && <Button variant="accent" onClick={go}>{next.label}</Button>}>
       <div className="flex flex-col gap-6">
-        <div className="flex flex-col items-start gap-3">
-          <Badge tone={tone}>{text}</Badge>
-          <p className="text-lead text-ink">{isOpen(order) ? holding(order) : `Served at ${clock(order.served ?? order.placed)}`}</p>
-        </div>
-        <section aria-label="Dishes" className="flex flex-col gap-3">
-          <h3 className="text-body font-medium text-ink">{order.stage === "cooking" ? "Tick what is plated" : "Dishes"}</h3>
-          {order.dishes.map((d) => order.stage === "cooking"
-            ? <Checkbox key={d.name} checked={d.plated} onChange={(on) => onPlate(order.id, d.name, on)} label={`${d.qty} ${d.name}`} />
-            : <p key={d.name} className="text-ink">{d.qty} {d.name}</p>)}
-        </section>
         <div>
-          <MetricRow label="Ordered" value={clock(order.placed)} />
-          <MetricRow label="Wait" value={`${waited(order)} min`} />
-          <MetricRow label="Waiter" value={order.waiter} />
+          <MetricRow label="Stage" value={stageName(order.stage)} />
+          <MetricRow label={isOpen(order) ? "Time" : "Took"} value={<Badge tone={tone}>{label}</Badge>} />
+          <MetricRow label="Sent" value={order.sent} />
+          <MetricRow label={isOpen(order) ? "Due" : "Served"} value={order.served ?? dueAt(order)} />
+          <MetricRow label="Guests" value={order.guests} />
+          <MetricRow label="Server" value={order.server} />
+        </div>
+        <div>
+          <h3 className="mb-1 text-lead font-medium text-ink">Dishes</h3>
+          {lines(order).map((l) => <MetricRow key={l.key} label={`${l.count} × ${l.name}`} value={money(l.amount)} />)}
+          <MetricRow label="Total" value={money(orderTotal(order))} />
         </div>
       </div>
     </Drawer>

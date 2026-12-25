@@ -21,7 +21,7 @@
  *      wash    the page itself takes a tint of the brand
  *      frame   the menu is a dark frame around the page
  *      plain   a white page, grey cards, colour only in the marks
- *    data-pattern says how "the rest" is drawn: stripes (default) | dots | tint.
+ *    data-pattern says how "the rest" is drawn: stripes (default) | dots | cross | tint.
  *    scripts/apply_config.py writes them from formic.config.json ("look",
  *    "mood", "pattern"), and scripts/set_accent.py keeps --bright in step.
  *
@@ -113,8 +113,10 @@
 /* data-pattern: the same "rest" drawn another way, so two apps do not share
    their hatching. The edge stays in all three and is what holds 3:1. */
 :root[data-pattern="dots"] .fill-stripes { background-image: radial-gradient(circle, var(--stripe-own, var(--stripe)) 1px, transparent 1.4px); background-size: 6px 6px; background-position: 3px 3px; }
+:root[data-pattern="cross"] .fill-stripes { background-image: repeating-linear-gradient(135deg, var(--stripe-own, var(--stripe)) 0 1px, transparent 1px 7px), repeating-linear-gradient(45deg, var(--stripe-own, var(--stripe)) 0 1px, transparent 1px 7px); }
 :root[data-pattern="tint"] .fill-stripes { background-image: none; background-color: color-mix(in srgb, var(--stripe-own, var(--stripe)) 20%, transparent); }
-.rest-dot, .rest-tint { opacity: 0; }
+.rest-dot, .rest-tint, .rest-cross { opacity: 0; }
+:root[data-pattern="cross"] .rest-cross { opacity: 1; }
 :root[data-pattern="dots"] .rest-dot { opacity: 1; }
 :root[data-pattern="tint"] .rest-tint { opacity: 0.2; }
 :root:is([data-pattern="dots"], [data-pattern="tint"]) .rest-line { opacity: 0; }
@@ -236,8 +238,19 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 60%, rgb(0 0 0 / 0.86) 68%, rgb(0 0 0 / 0.5) 80%, rgb(0 0 0 / 0.16) 91%, transparent);
   mask-image: linear-gradient(to bottom, #000 60%, rgb(0 0 0 / 0.86) 68%, rgb(0 0 0 / 0.5) 80%, rgb(0 0 0 / 0.16) 91%, transparent);
 }
-/* type: the page title and the panel titles go up one step */
-:root[data-look="bold"] .page-title { font-size: var(--text-display-lg); line-height: 1.15; font-weight: 500; }
+/* a share bar is a row of capsules, and a gauge is painted in the bright shade */
+:root[data-look="bold"] .share-bar { gap: 4px; overflow: visible; }
+:root[data-look="bold"] .share-bar > button { border-radius: 999px; }
+.gauge-edge { display: none; }
+:root[data-look="bold"] .gauge-edge { display: inline; stroke: var(--accent); stroke-width: 7.5; }
+:root[data-look="bold"] .gauge-on { stroke: var(--mark); }
+:root[data-look="bold"] .gauge-on, :root[data-look="bold"] .gauge-edge ~ line { stroke-width: 6; }
+/* type: large figures are light, whatever the face. Urbanist is thin by
+   nature and keeps 500; the other faces would look heavy at that weight. */
+:root { --figure-weight: 500; }
+:root[data-look="bold"] :is(.text-display, .text-display-lg, .text-display-xl, .page-title) { font-weight: var(--figure-weight); }
+/* the page title and the panel titles go up one step */
+:root[data-look="bold"] .page-title { font-size: var(--text-display-lg); line-height: 1.15; }
 :root[data-look="bold"] .panel-title { font-size: var(--text-lead); }
 /* the rail floats as a card of its own */
 :root[data-look="bold"] :is(aside[data-variant], aside[data-rail="edge"], aside[data-rail="chat"]) {

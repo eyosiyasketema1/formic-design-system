@@ -13,7 +13,7 @@ edited by hand. Every key is optional; a missing key keeps the system default.
       "accent":  "#29E0C2",        any colour — both modes are derived from it
       "look": "classic",           classic (the look Formic had until 0.6) | bold (large corners, one bright lead, white cards on grey)
       "mood": "spark",             with look "bold": how the colour is spread. spark (one bright card) | wash (the page takes a tint) | frame (a dark menu) | plain (a white page, grey cards)
-      "pattern": "stripes",        how a chart draws "the rest" beside its bright mark: stripes | dots | tint
+      "pattern": "stripes",        how a chart draws "the rest" beside its bright mark: stripes | dots | cross | tint
       "palette": "paper",          paper | sage | twilight | clay | ocean | slate | sand | rose | plum | forest | custom
       "paletteColor": "#7C3AED",   with palette "custom": the colour the neutrals are tinted toward (scripts/palette.py)
       "radius":  "default",        sharp | default | rounded | full, or a number: the radius of buttons, fields and chips in px (0-32); everything else derives from it
@@ -175,7 +175,7 @@ CHOICES = {
     "theme": ("light", "dark"),
     "look": ("classic", "bold"),
     "mood": ("spark", "wash", "frame", "plain"),
-    "pattern": ("stripes", "dots", "tint"),
+    "pattern": ("stripes", "dots", "cross", "tint"),
     "avatar": ("initials", "doodle", "photo"),
     "sidebar": ("full", "inset", "edge", "topbar", "top"),
     "sidebarState": ("expanded", "rail"),
@@ -374,6 +374,14 @@ def write_font(cfg):
     new = FONT_LINE.sub(lambda m: f'{m.group(1)}"{fam}"', src, count=1)
     if new != src:
         tok.write_text(new); touched.append("tokens.css")
+    look = ROOT / "styles" / "look.css"
+    if look.exists():
+        src = look.read_text()
+        # these three are drawn thinner than the rest, so their large figures need the extra weight
+        weight = 500 if fam in ("Urbanist", "Jost", "Raleway") else 400
+        new = re.sub(r"(--figure-weight:\s*)\d+", lambda m: f"{m.group(1)}{weight}", src, count=1)
+        if new != src:
+            look.write_text(new); touched.append("look.css")
     for p in (ROOT / "styles" / "fonts.css", ROOT / "preview.html", ROOT / "index.html"):
         if not p.exists():
             continue

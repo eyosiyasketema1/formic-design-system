@@ -1,6 +1,6 @@
 {
   "accent": "#4c6ef5",
-  "palette": "twilight",
+  "palette": "slate",
   "radius": "default",
   "cardRadius": "auto",
   "corners": "smooth",
@@ -10,12 +10,12 @@
   "theme": "light",
   "look": "bold",
   "mood": "plain",
+  "pattern": "cross",
   "avatar": "initials",
   "sidebar": "inset",
   "sidebarState": "expanded",
   "sidebarLines": true,
   "font": "Outfit",
   "layout": "full",
-  "motion": true,
-  "pattern": "tint"
+  "motion": true
 }

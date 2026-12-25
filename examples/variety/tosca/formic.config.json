@@ -1,6 +1,6 @@
 {
   "accent": "#ff7a45",
-  "palette": "clay",
+  "palette": "sand",
   "radius": "default",
   "cardRadius": "auto",
   "corners": "smooth",
@@ -10,12 +10,12 @@
   "theme": "light",
   "look": "bold",
   "mood": "frame",
+  "pattern": "dots",
   "avatar": "initials",
   "sidebar": "full",
   "sidebarState": "expanded",
   "sidebarLines": true,
   "font": "Rubik",
   "layout": "full",
-  "motion": true,
-  "pattern": "dots"
+  "motion": true
 }

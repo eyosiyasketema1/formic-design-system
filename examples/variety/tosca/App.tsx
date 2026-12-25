@@ -1,56 +1,54 @@
 /* Brief
-   Reader:   the kitchen on a tablet beside the pass, and the owner on a laptop or a phone, during Friday dinner
-   Question: which orders are open right now, and which are running late?
-   Action:   move an order on, starting with the one that has waited longest
-   Size:     app (asked for: "the dashboard for our restaurant"): Kitchen for what is open, All orders for the whole night
+   Reader:   whoever runs the floor at Tosca during dinner
+   Question: which orders are open, which are late, and how is the evening going?
+   Action:   open an order and move it on
+   Size:     app (asked for: "the dashboard for our restaurant")
    Register: analytical
-   Opening:  board (from pick_look: food, Pass)
 */
 import { useState } from "react";
 import AppShell from "@/formic/components/AppShell";
+import type { AppSidebarSection } from "@/formic/components/AppSidebar";
 import { useToast } from "@/formic/components/Toast";
-import AllOrders from "./AllOrders";
-import Kitchen from "./Kitchen";
+import Bookings from "./Bookings";
+import Dashboard from "./Dashboard";
 import OrderDrawer from "./OrderDrawer";
-import { NOW, ORDERS, STAGES, clock, count, isOpen, moved, overdue, type Stage } from "./data";
+import Orders, { type OrderFilter } from "./Orders";
+import { NOW, ORDERS, type OpenStage, type Order } from "./data";
+
+type Page = "dashboard" | "orders" | "bookings";
+const NAV: AppSidebarSection[] = [{ items: [
+  { key: "dashboard", label: "Dashboard", icon: "dashboard" },
+  { key: "orders", label: "Orders", icon: "receipt" },
+  { key: "bookings", label: "Bookings", icon: "calendar" },
+] }];
+const TITLES: Record<Page, string> = { dashboard: `Friday dinner, ${NOW}`, orders: "Orders", bookings: "Bookings" };
 
 export default function App() {
   const toast = useToast();
-  const [page, setPage] = useState("kitchen");
-  const [orders, setOrders] = useState(ORDERS);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [page, setPage] = useState<Page>("dashboard");
+  const [orders, setOrders] = useState<Order[]>(ORDERS);
+  const [filter, setFilter] = useState<OrderFilter>("open");
+  const [openId, setOpenId] = useState<string | null>(null);
 
-  const move = (id: string, to: Stage) => {
-    const before = orders.find((o) => o.id === id);
-    if (!before) return;
-    setOrders((all) => all.map((o) => (o.id === id ? moved(o, to) : o)));
-    toast({
-      tone: "success",
-      title: to === "served" ? `Table ${before.table} served` : `Table ${before.table}: ${STAGES.find((s) => s.key === to)?.title.toLowerCase()}`,
-      action: { label: "Undo", onClick: () => setOrders((all) => all.map((o) => (o.id === id ? before : o))) },
-    });
+  const change = (id: string, patch: Partial<Order>) => setOrders((all) => all.map((o) => (o.id === id ? { ...o, ...patch } : o)));
+  const move = (id: string, stage: OpenStage) => change(id, { stage });
+  const serve = (id: string) => {
+    const order = orders.find((o) => o.id === id);
+    if (!order) return;
+    change(id, { stage: "served", served: NOW });
+    setOpenId(null);
+    toast({ tone: "success", title: `Table ${order.table} served`, action: { label: "Undo", onClick: () => change(id, { stage: order.stage, served: undefined }) } });
   };
-  const plate = (id: string, dish: string, plated: boolean) =>
-    setOrders((all) => all.map((o) => (o.id === id ? { ...o, dishes: o.dishes.map((d) => (d.name === dish ? { ...d, plated } : d)) } : o)));
+  const showOrders = (next: OrderFilter) => { setFilter(next); setPage("orders"); };
 
-  const openCount = orders.filter(isOpen).length;
-  const lateCount = orders.filter(overdue).length;
-  const kitchen = page === "kitchen";
   return (
-    <AppShell
-      workspace={{ name: "Tosca", monogram: "T" }}
-      user={{ name: "Lucia Ferri", detail: "Owner" }}
-      sections={[{ items: [
-        { key: "kitchen", label: "Kitchen", icon: "clipboard", count: String(openCount) },
-        { key: "orders", label: "All orders", icon: "receipt", count: String(orders.length) },
-      ] }]}
-      active={page}
-      onSelect={setPage}
-      title={kitchen ? "Kitchen" : "All orders"}
-      caption={kitchen ? `Friday dinner, ${clock(NOW)}` : `${count(orders.length, "order")} tonight, ${lateCount} late`}
-    >
-      {kitchen ? <Kitchen orders={orders} onMove={move} onOpen={setPicked} /> : <AllOrders orders={orders} onOpen={setPicked} />}
-      <OrderDrawer order={orders.find((o) => o.id === picked)} onClose={() => setPicked(null)} onMove={move} onPlate={plate} />
+    <AppShell workspace={{ name: "Tosca" }} sections={NAV} active={page} onSelect={(key) => setPage(key as Page)} title={TITLES[page]}>
+      {page === "dashboard" && (
+        <Dashboard orders={orders} onOpenOrder={setOpenId} onMove={move} onServe={serve} onLate={() => showOrders("late")} onOrders={() => showOrders("all")} onBookings={() => setPage("bookings")} />
+      )}
+      {page === "orders" && <Orders orders={orders} filter={filter} onFilter={setFilter} onOpenOrder={setOpenId} />}
+      {page === "bookings" && <Bookings />}
+      <OrderDrawer order={orders.find((o) => o.id === openId)} onClose={() => setOpenId(null)} onMove={move} onServe={serve} />
     </AppShell>
   );
 }

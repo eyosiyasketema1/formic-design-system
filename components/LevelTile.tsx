@@ -1,12 +1,14 @@
 "use client";
 import type { ReactNode } from "react";
+import { useEntrance } from "./charts";
+import { FORMIC_CONFIG } from "./config";
 import { Icon, type IconName } from "./primitives";
 /* ─────────────────────────────────────────────────────────
  * LEVEL TILE: a tile that fills up
  * One live amount inside a known range: a battery, a tank, a room's
- * light, a course done, seats taken. The tile itself is the gauge,
- * so a row of them reads at a glance; the value and the label are
- * text above the level. `tone="bright"` for the one that matters
+ * light, a course done, seats taken. A row of capsules fills from
+ * the left, so several tiles read at a glance; the value and the
+ * label are text above it. `tone="bright"` for the one that matters
  * now, plain (stripes) for the rest.
  *
  * `size="lg"` sets the number in display type for the tile that leads.
@@ -19,6 +21,11 @@ export type LevelItem = { key: string; label: string; value: number; max?: numbe
 
 export function LevelTile({ label = "Battery", value = 78, max = 100, display, caption, icon, tone = "plain", size = "md", action, onPress, className = "" }: Omit<LevelItem, "key"> & { /** a button in the top corner, for a tile that is not itself pressed */ action?: ReactNode; onPress?: () => void; className?: string }) {
   const share = Math.max(0, Math.min(1, value / Math.max(1, max)));
+  /* a row of capsules, filled from the left: no large flat block of colour, and
+     the empty part is drawn too. Anything above zero lights at least one. */
+  const bars = size === "lg" ? 16 : 8;
+  const lit = share === 0 ? 0 : Math.max(1, Math.round(share * bars));
+  const { drawing } = useEntrance(FORMIC_CONFIG.motion);
   const body: ReactNode = (
     <>
       <span className="flex min-w-0 items-center justify-between gap-2">
@@ -27,11 +34,14 @@ export function LevelTile({ label = "Battery", value = 78, max = 100, display, c
       </span>
       <span className={`block font-medium text-ink tabular-nums ${size === "lg" ? "mt-1 text-display-xl leading-none" : "text-display leading-tight"}`}>{display ?? `${Math.round(share * 100)}%`}</span>
       <span className={`block min-h-5 truncate text-body text-ink-2 ${size === "lg" ? "mt-2" : ""}`}>{caption}</span>
-      <span aria-hidden className="relative mt-2 block min-h-20 flex-1 overflow-hidden rounded-md bg-inset">
-        <span
-          className={`absolute inset-x-0 bottom-0 rounded-md ${tone === "bright" ? "bg-bright edge-bright" : "fill-stripes"}`}
-          style={{ height: `${share * 100}%`, transition: "height 500ms var(--ease-out-quint)" }}
-        />
+      <span aria-hidden className="mt-3 flex min-h-16 flex-1 items-stretch gap-1.5">
+        {Array.from({ length: bars }, (_, i) => (
+          <span
+            key={i}
+            className={`max-w-8 min-w-0 flex-1 rounded-full ${i < lit ? (tone === "bright" ? "bg-mark edge-bright" : "fill-stripes") : tone === "bright" ? "fill-stripes" : "bg-inset"}`}
+            style={drawing && i < lit ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}
+          />
+        ))}
       </span>
     </>
   );

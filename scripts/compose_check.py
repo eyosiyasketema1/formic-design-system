@@ -28,6 +28,9 @@ that is what the Brief comment and the reviewer are for. What it can see:
             6 parts (two parts is a sentence, seven is a BarList)
   accent    more than one iconTone="accent" in a file
   gauge     a Gauge or ring whose max is missing (a rate needs a target)
+  level     a first screen (its brief has an "Opening:") with fewer than four
+            different shapes, with no painted card or more than one, with a
+            table, or with a caption under a card's title (guides/variety.md)
   filler    placeholder copy (lorem, TODO, "Sample", "Placeholder") shipped
             in JSX text
 
@@ -74,6 +77,41 @@ def array_len(src, start):
             empty = False
         i += 1
     return items
+
+
+SHAPES = {"figure": r"<StatCard\b[^>]*?(?:trend|chart|ring)=", "bars": r"<BarChart\b", "line": r"<LineChart\b", "ring": r"<DonutChart\b", "heat": r"<HeatGrid\b|<ActivityCalendar\b",
+          "level": r"<LevelTiles?\b", "progress": r"<Progress\b", "gauge": r"<Gauge\b", "share": r"<ShareBar\b", "ranking": r"<BarList\b", "list": r"<PickList\b|<Avatar\b", "day": r"<DayPlan\b", "board": r"<Board\b", "funnel": r"<Funnel\b", "radar": r"<RadarChart\b"}
+PAINTED = re.compile(r"""\btone=(?:"bright"|\{[^}]*"bright"[^}]*\})""")
+
+
+def level(path, src):
+    """what guides/variety.md asks of a first screen, read from the file that
+    holds the brief and the files it is put together from (one import away,
+    list pages left out: a table and nothing painted)"""
+    parts = [src]
+    for rel in re.findall(r"""from\s+["'](\.{1,2}/[^"']+)["']""", src):
+        for ext in (".tsx", ".jsx"):
+            p = (path.parent / rel).with_suffix(ext)
+            if p.exists():
+                text = p.read_text(errors="replace")
+                if "<DataTable" not in text or PAINTED.search(text):
+                    parts.append(text)
+    all_src = "\n".join(parts)
+    out = []
+    found = [k for k, r in SHAPES.items() if re.search(r, all_src, re.S)]
+    if len(found) < 4:
+        out.append(f"level     {len(found)} different shape(s) on the first screen ({', '.join(found) or 'none'}); four or more, one to a card")
+    painted = sum(1 for m in re.finditer(r"<(StatCard|Panel|LevelTile)\b((?:[^>]|=>)*?)>", all_src, re.S) if PAINTED.search(m.group(2)))
+    if painted == 0:
+        out.append("level     no painted card; the one that answers the screen's question takes tone=\"bright\", its number and a small chart")
+    if painted > 1:
+        out.append(f"level     {painted} painted cards; one leads, a second may be tone=\"ink\"")
+    if "<DataTable" in all_src:
+        out.append("level     a table on the first screen; it belongs on its list page, opened from a card with onOpen")
+    n = len(re.findall(r"<Panel\b(?:[^>]|=>)*?\scaption=", all_src))
+    if n:
+        out.append(f"level     {n} card title(s) with a caption under them; the title alone says it")
+    return out
 
 
 def check(path):
@@ -132,6 +170,9 @@ def check(path):
     for m in re.finditer(r"ring=\{\{([^}]*)\}\}", src):
         if "max" not in m.group(1):
             out.append("gauge     a ring without max; a ring is progress toward a known target")
+    head = re.search(r"/\*\s*Brief[\s\S]*?\*/", src)
+    if head and re.search(r"^\s*\*?\s*Opening:", head.group(0), re.M):
+        out += level(path, src)
     if PLACEHOLDER.search(src):
         out.append("filler    placeholder copy in JSX; ship real words or a real empty state")
     return out

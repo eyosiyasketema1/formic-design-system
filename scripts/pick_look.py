@@ -28,17 +28,19 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# Grounds that sit well under a colour, by the colour's hue: the page's greys
-# lean the same way as the brand. "paper" is the neutral one.
-GROUNDS = ((20, ("paper", "rose", "sand", "clay")), (62, ("paper", "sand", "clay", "sage")), (170, ("paper", "sage", "forest", "slate")),
-           (235, ("paper", "ocean", "slate", "twilight")), (285, ("paper", "twilight", "plum", "slate")), (361, ("paper", "rose", "plum", "clay")))
-PATTERNS = ("stripes", "dots", "tint")
+# The page's greys, by the hue of the colour on them. All near neutral: the
+# colour belongs on a few marks, and a tinted page makes every card look dull.
+GROUNDS = ((62, ("paper", "sand")), (170, ("paper", "forest")), (285, ("paper", "slate")), (361, ("paper", "sand")))
+PATTERNS = ("stripes", "dots", "cross")
+
+
+def hue_of(accent):
+    r, g, b = (int(accent[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return colorsys.rgb_to_hls(r, g, b)[0] * 360
 
 
 def grounds(accent):
-    r, g, b = (int(accent[i:i + 2], 16) / 255 for i in (1, 3, 5))
-    hue = colorsys.rgb_to_hls(r, g, b)[0] * 360
-    return next(options for top, options in GROUNDS if hue < top)
+    return next(options for top, options in GROUNDS if hue_of(accent) < top)
 
 
 def pick(data, category, name, other=0, direction=None):
@@ -54,8 +56,10 @@ def pick(data, category, name, other=0, direction=None):
     choose = lambda i, options: options[(seed[i] + other) % len(options)]
     crisp = d["corners"] == "crisp"
     accent = choose(2, d["accents"])
+    # a page washed in blue or violet comes out lavender, app after app
+    moods = [m for m in d["moods"] if not (m == "wash" and 200 < hue_of(accent) < 320)] or ["spark"]
     cfg = {
-        "look": "bold", "mood": choose(1, d["moods"]), "accent": accent, "palette": choose(5, grounds(accent)), "pattern": choose(6, PATTERNS), "sidebar": choose(3, d["menus"]), "font": choose(4, d["fonts"]),
+        "look": "bold", "mood": choose(1, moods), "accent": accent, "palette": choose(5, grounds(accent)), "pattern": choose(6, PATTERNS), "sidebar": choose(18, d["menus"]), "font": choose(4, d["fonts"]),
         "radius": 10 if crisp else "default", "cardRadius": 16 if crisp else "auto", "controls": "scale",
     }
     return cat, d, cfg

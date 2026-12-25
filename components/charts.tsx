@@ -146,7 +146,7 @@ function ChartTip({ tip }: { tip: Tip }) {
  * garnish one chart gets). It collapses to the final frame under reduced
  * motion, and `animate={false}` switches it off for a chart that re-renders
  * often. Returns true once the entrance should be at its resting state. */
-function useEntrance(animate: boolean): { settled: boolean; drawing: boolean } {
+export function useEntrance(animate: boolean): { settled: boolean; drawing: boolean } {
   const reduced = useReducedMotion();
   const drawing = animate && !reduced;
   const [settled, setSettled] = useState(!drawing);
@@ -810,6 +810,7 @@ export function DonutChart({
                   <rect width="4.5" height="4.5" className="fill-surface" />
                   <rect width="1.1" height="4.5" className="rest-line" style={{ fill: "var(--stripe)" }} />
                   <circle cx="2.25" cy="2.25" r="0.75" className="rest-dot" style={{ fill: "var(--stripe)" }} />
+                  <rect width="4.5" height="1.1" className="rest-cross" style={{ fill: "var(--stripe)" }} />
                   <rect width="4.5" height="4.5" className="rest-tint" style={{ fill: "var(--stripe)" }} />
                 </pattern>
               </defs>
@@ -1373,7 +1374,7 @@ export function HeatGrid({
  * categorical ramp, a tooltip and an aria-label per part. The share
  * is printed on the tick rather than inside the part: ink on a chart
  * colour does not reach 4.5:1 in every mode (rule 5), a tick does. */
-export type SharePart = { name: string; value: number; color?: ChartColor };
+export type SharePart = { name: string; value: number; /** a series colour, or `bright` for the part the bar is about, `ink`, and `rest` (the pattern) for what is left */ color?: MarkColor };
 const DEFAULT_SHARES: SharePart[] = [
   { name: "Design", value: 38 }, { name: "Client calls", value: 22 }, { name: "Reviews", value: 21 }, { name: "Admin", value: 19 },
 ];
@@ -1410,7 +1411,7 @@ export function ShareBar({
           ))}
         </div>
       )}
-      <div role="group" aria-label={parts.map((p, i) => `${p.name} ${format(shares[i])}`).join(", ")} className="flex w-full gap-0.5 overflow-hidden rounded-control" style={{ height: dense(height) }}>
+      <div role="group" aria-label={parts.map((p, i) => `${p.name} ${format(shares[i])}`).join(", ")} className="share-bar flex w-full gap-0.5 overflow-hidden rounded-control" style={{ height: dense(height) }}>
         {parts.map((p, i) => {
           const tone = toneOf(p.color, i);
           const text = `${p.name} · ${format(shares[i])}`;
@@ -1662,14 +1663,15 @@ export function Gauge({
           const a = ((START + (i / (n - 1)) * SWEEP) * Math.PI) / 180;
           const on = i < lit;
           return (
+            <g key={i} style={on && drawing ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}>
+            {on && <line className="gauge-edge" x1={CX + R1 * Math.cos(a)} y1={CY + R1 * Math.sin(a)} x2={CX + R2 * Math.cos(a)} y2={CY + R2 * Math.sin(a)} strokeLinecap="round" />}
             <line
-              key={i}
               x1={CX + R1 * Math.cos(a)} y1={CY + R1 * Math.sin(a)}
               x2={CX + R2 * Math.cos(a)} y2={CY + R2 * Math.sin(a)}
               strokeWidth="4" strokeLinecap="round"
-              className={on ? "stroke-accent" : "stroke-chart-track"}
-              style={on && drawing ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}
+              className={on ? "gauge-on stroke-accent" : "stroke-chart-track"}
             />
+            </g>
           );
         })}
       </svg>

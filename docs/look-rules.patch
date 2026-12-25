@@ -22,7 +22,7 @@
  | **Text** | to understand (settings, a document, an answer, onboarding) | prose, `Field`s, `Steps`, `Accordion` | 0 | 0 | tiles, icons per row |
  | **Balanced** | to see one thing's state and act (a client, a project, an account) | name, status `Badge` and the one action, then facts as `MetricRow`s and a `DataTable` for its children | 0 to 1 | 0 to 1, only for a real trend | a row of StatCards, decorative sparklines |
 -| **Analytical** | to compare and decide across many things (an overview, a report, finance) | the figures that answer the question, then the chart that carries the trend, then the table to act on | 3 to 5 | 1 to 3, each for a different question | figures without a period, a 2×2 grid of cards to make a square |
-+| **Analytical** | to compare and decide across many things (an overview, a report, finance) | the opening `guides/variety.md` gives this app, then what it takes to act | 0 to 5 | 1 to 3, each for a different question | figures without a period, a 2×2 grid of cards to make a square |
++| **Analytical** | to compare and decide across many things (an overview, a report, finance) | the opening `guides/variety.md` gives this app, then what it takes to act | 0 to 5 | 1 to 4, each for a different question | figures without a period, a 2×2 grid of cards to make a square |
  | **Visual** | to browse and pick (templates, people, integrations, files) | a `CardGroup` with `CardMedia`, plus a `FilterBar` | 0 | 0 | a hero number |
  
  A page can mix registers by section; each section keeps to its own. A chat's answers are Text, unless the answer is numbers: then `InsightCards`, never a dashboard inside a bubble.
@@ -75,7 +75,7 @@
  | `cardRadius` | `auto`, or 0 to 32 (pixels) for cards and panels on their own |
 +| `look` | `classic` or `bold`: larger corners and type, one bright card; `scripts/pick_look.py` sets it for a new app (`guides/variety.md`) |
 +| `mood` | with `bold`, where the colour goes: `spark` (one card), `wash` (the page too), `frame` (a dark menu), `plain` (only the marks) |
-+| `pattern` | with `bold`, how a chart draws the rest: `stripes`, `dots`, `tint` |
++| `pattern` | with `bold`, how a chart draws the rest: `stripes`, `dots`, `cross`, `tint` |
  | `corners` | `smooth` (squircle) or `round` (plain arcs) |
  | `controls` | `scale`, or `pill`: buttons, inputs and chips become capsules, cards stay as they are |
  | `size` | `default`, `comfortable`, `spacious` |

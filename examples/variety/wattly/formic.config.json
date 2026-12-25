@@ -1,6 +1,6 @@
 {
   "accent": "#29b6a8",
-  "palette": "twilight",
+  "palette": "slate",
   "radius": "default",
   "cardRadius": "auto",
   "corners": "smooth",
@@ -9,13 +9,13 @@
   "type": "base",
   "theme": "light",
   "look": "bold",
-  "mood": "frame",
+  "mood": "spark",
+  "pattern": "cross",
   "avatar": "initials",
   "sidebar": "top",
   "sidebarState": "expanded",
   "sidebarLines": true,
-  "font": "Urbanist",
+  "font": "Hanken Grotesk",
   "layout": "full",
-  "motion": true,
-  "pattern": "tint"
+  "motion": true
 }
