@@ -20055,6 +20055,14 @@ function ShellSearch({ label, onOpen }) {
 }
 const SHELL_TAB = "corner-smooth flex h-8 items-center px-2.5 text-body font-medium whitespace-nowrap no-underline transition-colors duration-150";
 const shellTab = (on) => `${SHELL_TAB} ${on ? "bg-hover-2 text-ink" : "text-ink-2 hover:bg-hover-2 hover:text-ink"}`;
+/* in the bar from a tablet up, in the menu's foot on a phone */
+function ShellCoffee({ className }) {
+  return (
+    <a href="https://buymeacoffee.com/eyosiyaskei" target="_blank" rel="noopener" className={`corner-smooth flex h-10 items-center justify-center gap-2 rounded-full px-4 text-body font-medium whitespace-nowrap no-underline ${className}`}>
+      <ShellIcon name="coffee" />Buy me a coffee
+    </a>
+  );
+}
 const toTop = () => window.scrollTo({ top: 0 });
 /* the bar every page shares, 64px tall; menu = the button that opens the rail on a small screen */
 function ShellBar({ barRef, menu, section, activeKey, theme, onTheme, searchLabel, onSearch }) {
@@ -20073,13 +20081,13 @@ function ShellBar({ barRef, menu, section, activeKey, theme, onTheme, searchLabe
         </nav>
         <ShellSearch label={searchLabel} onOpen={onSearch} />
       </div>
-      <div className="flex shrink-0 justify-end">
+      <div className="flex shrink-0 items-center justify-end gap-2">
         <div className="flex items-center gap-0.5 rounded-md frame p-1">
           <a href="./preview.html#/about" aria-current={activeKey === "about" ? "page" : undefined} onClick={activeKey === "about" ? toTop : undefined} className={`${shellTab(activeKey === "about")} nested-corner max-sm:hidden`}>About</a>
           <button type="button" aria-label={searchLabel} onClick={onSearch} className={`${SHELL_ICON_BUTTON} nested-corner lg:hidden`}><ShellIcon name="search" /></button>
           <button type="button" aria-label="Toggle dark mode" onClick={onTheme} className={`${SHELL_ICON_BUTTON} nested-corner`}><ShellIcon name={theme === "dark" ? "sun" : "moon"} /></button>
-          <a href="https://buymeacoffee.com/eyosiyaskei" target="_blank" rel="noopener" aria-label="Buy me a coffee" title="Buy me a coffee" className={`${SHELL_ICON_BUTTON} nested-corner max-sm:hidden`}><ShellIcon name="coffee" /></a>
         </div>
+        <ShellCoffee className="bg-ink text-canvas transition-opacity duration-150 hover:opacity-90 max-md:hidden" />
       </div>
     </header>
   );
@@ -20135,16 +20143,16 @@ function DocsShell({ section, theme, onTheme, onSearch, searchLabel, meta, rail,
             <div className="lg:hidden">
               <ShellGroup label="Explore">
                 {[...SHELL_SITE_LINKS, { key: "about", label: "About", href: "./preview.html#/about" }].map((l) => <ShellLink key={l.key} href={l.href} onClick={l.key === activeKey ? toTop : undefined} active={l.key === activeKey} section={l.key === section}>{l.label}</ShellLink>)}
-                <div className="sm:hidden"><ShellLink href="https://buymeacoffee.com/eyosiyaskei" target="_blank" rel="noopener">Buy me a coffee</ShellLink></div>
               </ShellGroup>
             </div>
             {rail}
           </nav>
-          {section === "components" && <div className="shrink-0 p-2">
-            <a href="./customize" className="corner-smooth flex h-10 w-full items-center justify-center gap-2 rounded-control bg-ink text-body font-medium text-canvas no-underline transition-opacity duration-150 hover:opacity-90">
+          <div className={`flex shrink-0 flex-col gap-2 p-2 ${section === "components" ? "" : "md:hidden"}`}>
+            <ShellCoffee className="bg-hover-2 text-ink transition-colors duration-150 hover:bg-hover md:hidden" />
+            {section === "components" && <a href="./customize" className="corner-smooth flex h-10 w-full items-center justify-center gap-2 rounded-control bg-ink text-body font-medium text-canvas no-underline transition-opacity duration-150 hover:opacity-90">
               <ShellIcon name="controls" />Customize
-            </a>
-          </div>}
+            </a>}
+          </div>
         </div>
       </aside>
 

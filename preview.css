@@ -3147,6 +3147,11 @@
       height: 52dvh;
     }
   }
+  @media (width < 48rem) {
+    .max-md\:hidden {
+      display: none;
+    }
+  }
   @media (width < 40rem) {
     .max-sm\:hidden {
       display: none;
@@ -3167,9 +3172,6 @@
     }
     .sm\:block {
       display: block;
-    }
-    .sm\:hidden {
-      display: none;
     }
     .sm\:w-28 {
       width: calc(var(--spacing) * 28);
@@ -3260,6 +3262,9 @@
     }
     .md\:flex {
       display: flex;
+    }
+    .md\:hidden {
+      display: none;
     }
     .md\:h-105 {
       height: calc(var(--spacing) * 105);
