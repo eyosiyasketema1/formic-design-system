@@ -124,7 +124,7 @@ def radius_scale(n, card=None, pill=False):
     n = max(0, min(32, int(round(n))))
     c = (0 if n == 0 else n + 6) if card is None else max(0, min(32, int(round(card))))
     md = (0 if n == 0 else n + 2) if card is None else round((n + c) / 2)
-    return {"sm": round(n * 0.75), "chip": 28 if pill else round(n * 0.9), "control": 28 if pill else n, "md": md, "card": c,
+    return {"sm": round(n * 0.75), "chip": 999 if pill else round(n * 0.9), "control": 999 if pill else n, "md": md, "card": c,
             "capsule": 999 if pill else (0 if n == 0 else round(n * 2.75)), "avatar": 999 if pill else n}
 
 

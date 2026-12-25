@@ -29,8 +29,8 @@
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     --default-font-family: var(--font-sans);
     --default-mono-font-family: var(--font-mono);
-    --radius-chip: var(--radius-chip);
-    --radius-control: var(--radius-control);
+    --radius-chip: min(var(--radius-chip), calc(24px * var(--density, 1)));
+    --radius-control: min(var(--radius-control), calc(24px * var(--density, 1)));
     --radius-card: var(--radius-card);
     --radius-capsule: var(--radius-capsule);
     --shadow-btn: var(--shadow-btn);
@@ -564,7 +564,7 @@
     border-radius: var(--radius-card);
   }
   .rounded-control {
-    border-radius: var(--radius-control);
+    border-radius: min(var(--radius-control), calc(24px * var(--density, 1)));
   }
   .rounded-full {
     border-radius: calc(infinity * 1px);
@@ -1790,8 +1790,8 @@ a:focus-visible {
 }
 :root[data-look="bold"]:not([data-radius]) {
   --radius-sm: 10px;
-  --radius-chip: calc(24px * var(--density, 1));
-  --radius-control: calc(24px * var(--density, 1));
+  --radius-chip: 999px;
+  --radius-control: 999px;
   --radius-md: 18px;
   --radius-card: 24px;
   --radius-capsule: 32px;
@@ -1844,9 +1844,6 @@ a:focus-visible {
 }
 :root[data-look="bold"] .records-cell:last-child {
   padding-right: var(--edge);
-}
-:root[data-look="bold"] .radius-box .nested-corner {
-  border-radius: var(--own-radius-control);
 }
 :root[data-look="bold"]:not([data-theme="dark"]) {
   --control-on: var(--ink);

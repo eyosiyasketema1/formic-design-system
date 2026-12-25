@@ -156,9 +156,7 @@
 /* ── The bold look ─────────────────────────────────────── */
 /* Corners: only when the app has not chosen its own radius or controls. */
 :root[data-look="bold"]:not([data-radius]) {
-  /* a control is a pill as long as it is one line; a box taller than 48px
-     gets the card's corner instead of a curve through its text */
-  --radius-sm: 10px; --radius-chip: calc(24px * var(--density, 1)); --radius-control: calc(24px * var(--density, 1));
+  --radius-sm: 10px; --radius-chip: 999px; --radius-control: 999px;
   --radius-md: 18px; --radius-card: 24px; --radius-capsule: 32px; --radius-avatar: 999px;
 }
 :root[data-look="bold"] {
@@ -187,8 +185,6 @@
 :root[data-look="bold"] :is(.primitive-table-cell, .edge-cells tr > *):last-child { padding-right: var(--edge); }
 :root[data-look="bold"] .records-cell:first-child, :root[data-look="bold"] .records-company-header { padding-left: var(--edge); }
 :root[data-look="bold"] .records-cell:last-child { padding-right: var(--edge); }
-/* the round button in a box that is not a pill stays round */
-:root[data-look="bold"] .radius-box .nested-corner { border-radius: var(--own-radius-control); }
 /* light: what is on, and the first series, are ink; the bright shade is kept
    for the one thing a view points at */
 :root[data-look="bold"]:not([data-theme="dark"]) { --control-on: var(--ink); --chart-1: var(--ink); }

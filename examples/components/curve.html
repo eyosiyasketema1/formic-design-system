@@ -31,7 +31,7 @@ const ROOM = Number(get("room", 0.5));
     document.querySelector("h1").textContent = "Measuring " + p; w.location.hash = "#/" + p; await wait(Number(get("ms", 300)));
     if (q.has("open")) { for (const b of d.querySelectorAll('main [aria-expanded="false"]:not([role="combobox"]):not([aria-haspopup])')) b.click(); await wait(350); }
     const seen = [], range = d.createRange(), tree = d.createTreeWalker(d.querySelector("main"), 4);
-    while (tree.nextNode()) { const n = tree.currentNode, e = n.parentElement; if (!n.data.trim() || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    while (tree.nextNode()) { const n = tree.currentNode, e = n.parentElement; if (!n.data.trim() || e.closest(".sr-only") || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       range.selectNodeContents(n); const cut = []; for (let c = e, i = 0; c && i < 3; c = c.parentElement, i++) if (w.getComputedStyle(c).textOverflow === "ellipsis") cut.push(c.getBoundingClientRect());
       const size = parseFloat(w.getComputedStyle(e).fontSize);
       for (const r of range.getClientRects()) if (r.width > 1) { const mid = (r.top + r.bottom) / 2, h = size * 0.36; seen.push([e, { left: Math.max(r.left, ...cut.map((c) => c.left)), right: Math.min(r.right, ...cut.map((c) => c.right)), top: mid - h, bottom: mid + h }, n.data.trim().slice(0, 30)]); } }

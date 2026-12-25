@@ -104,7 +104,7 @@ export default function ChatComposer({
               type="button"
               aria-pressed={tab === item}
               onClick={() => setTab(item)}
-              className={`nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 py-[3px] text-body text-ink transition-[background-color,opacity] duration-150 ${tab === item ? "bg-field" : "opacity-50 hover:opacity-75"}`}
+              className={`nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 edge-sm py-[3px] text-body text-ink transition-[background-color,opacity] duration-150 ${tab === item ? "bg-field" : "opacity-50 hover:opacity-75"}`}
             >
               {item}
             </button>

@@ -259,7 +259,7 @@ export function radiusScale(n: number, card?: number | null, pill = false): { sm
   n = Math.max(0, Math.min(32, Math.round(n)));
   const c = card == null ? (n === 0 ? 0 : n + 6) : Math.max(0, Math.min(32, Math.round(card)));
   const md = card == null ? (n === 0 ? 0 : n + 2) : Math.round((n + c) / 2);
-  return { sm: Math.round(n * 0.75), chip: pill ? 28 : Math.round(n * 0.9), control: pill ? 28 : n, md, card: c, capsule: pill ? 999 : n === 0 ? 0 : Math.round(n * 2.75), avatar: pill ? 999 : n };
+  return { sm: Math.round(n * 0.75), chip: pill ? 999 : Math.round(n * 0.9), control: pill ? 999 : n, md, card: c, capsule: pill ? 999 : n === 0 ? 0 : Math.round(n * 2.75), avatar: pill ? 999 : n };
 }
 /** the custom block at runtime: the control radius, an optional card radius of its own, capsule controls */
 export function setRadius(px: number | null, card?: number | null, pill = false): void {

@@ -32,8 +32,8 @@
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     --default-font-family: var(--font-sans);
     --default-mono-font-family: var(--font-mono);
-    --radius-chip: var(--radius-chip);
-    --radius-control: var(--radius-control);
+    --radius-chip: min(var(--radius-chip), calc(24px * var(--density, 1)));
+    --radius-control: min(var(--radius-control), calc(24px * var(--density, 1)));
     --radius-card: var(--radius-card);
     --radius-capsule: var(--radius-capsule);
     --radius-avatar: var(--radius-avatar);
@@ -1760,10 +1760,10 @@
     border-radius: var(--radius-card);
   }
   .rounded-chip {
-    border-radius: var(--radius-chip);
+    border-radius: min(var(--radius-chip), calc(24px * var(--density, 1)));
   }
   .rounded-control {
-    border-radius: var(--radius-control);
+    border-radius: min(var(--radius-control), calc(24px * var(--density, 1)));
   }
   .rounded-full {
     border-radius: calc(infinity * 1px);
@@ -1782,16 +1782,16 @@
     border-top-right-radius: calc(infinity * 1px);
   }
   .rounded-l-control {
-    border-top-left-radius: var(--radius-control);
-    border-bottom-left-radius: var(--radius-control);
+    border-top-left-radius: min(var(--radius-control), calc(24px * var(--density, 1)));
+    border-bottom-left-radius: min(var(--radius-control), calc(24px * var(--density, 1)));
   }
   .rounded-l-none {
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
   }
   .rounded-r-control {
-    border-top-right-radius: var(--radius-control);
-    border-bottom-right-radius: var(--radius-control);
+    border-top-right-radius: min(var(--radius-control), calc(24px * var(--density, 1)));
+    border-bottom-right-radius: min(var(--radius-control), calc(24px * var(--density, 1)));
   }
   .rounded-r-none {
     border-top-right-radius: 0;
@@ -4554,16 +4554,16 @@ input:autofill, textarea:autofill, select:autofill {
 }
 :root[data-radius="full"] {
   --radius-sm: 10px;
-  --radius-chip: 28px;
-  --radius-control: 28px;
+  --radius-chip: 999px;
+  --radius-control: 999px;
   --radius-md: 14px;
   --radius-card: 20px;
   --radius-capsule: 999px;
   --radius-avatar: 999px;
 }
 :root[data-controls="pill"]:not([data-radius="custom"]) {
-  --radius-control: 28px;
-  --radius-chip: 28px;
+  --radius-control: 999px;
+  --radius-chip: 999px;
   --radius-avatar: 999px;
 }
 :root {
@@ -5649,8 +5649,8 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
 }
 :root[data-look="bold"]:not([data-radius]) {
   --radius-sm: 10px;
-  --radius-chip: calc(24px * var(--density, 1));
-  --radius-control: calc(24px * var(--density, 1));
+  --radius-chip: 999px;
+  --radius-control: 999px;
   --radius-md: 18px;
   --radius-card: 24px;
   --radius-capsule: 32px;
@@ -5703,9 +5703,6 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
 }
 :root[data-look="bold"] .records-cell:last-child {
   padding-right: var(--edge);
-}
-:root[data-look="bold"] .radius-box .nested-corner {
-  border-radius: var(--own-radius-control);
 }
 :root[data-look="bold"]:not([data-theme="dark"]) {
   --control-on: var(--ink);

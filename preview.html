@@ -163,8 +163,9 @@
   --color-on-nav: var(--on-nav, var(--ink));
   --color-chart-track: var(--chart-track);
   --radius-sm: var(--radius-sm);
-  --radius-chip: var(--radius-chip);
-  --radius-control: var(--radius-control);
+  /* a pill as long as it is one line: above 48px it gets a card's corner, not a curve through its text */
+  --radius-chip: min(var(--radius-chip), calc(24px * var(--density, 1)));
+  --radius-control: min(var(--radius-control), calc(24px * var(--density, 1)));
   --radius-md: var(--radius-md);
   --radius-card: var(--radius-card);
   --radius-capsule: var(--radius-capsule);
@@ -647,13 +648,13 @@ input:autofill, textarea:autofill, select:autofill { box-shadow: 0 0 0 1000px va
   --radius-md: 14px; --radius-card: 18px; --radius-capsule: 26px;
 }
 :root[data-radius="full"] {
-  --radius-sm: 10px; --radius-chip: 28px; --radius-control: 28px; /* a pill up to 56px tall; a taller box gets round corners instead of a curve through its text */
+  --radius-sm: 10px; --radius-chip: 999px; --radius-control: 999px;
   --radius-md: 14px; --radius-card: 20px; --radius-capsule: 999px; --radius-avatar: 999px;
 }
 /* Controls alone: buttons, inputs, chips become capsules while cards,
    panels and menus keep the scale; formic.config.json's `controls`. A pixel
    scale folds this into its own [data-radius="custom"] block instead. */
-:root[data-controls="pill"]:not([data-radius="custom"]) { --radius-control: 28px; --radius-chip: 28px; --radius-avatar: 999px; }
+:root[data-controls="pill"]:not([data-radius="custom"]) { --radius-control: 999px; --radius-chip: 999px; --radius-avatar: 999px; }
 
 /* ── Global size (density) scale ───────────────────────── */
 /* Tailwind v4 derives every spacing and sizing utility from --spacing
@@ -1303,9 +1304,7 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
 /* ── The bold look ─────────────────────────────────────── */
 /* Corners: only when the app has not chosen its own radius or controls. */
 :root[data-look="bold"]:not([data-radius]) {
-  /* a control is a pill as long as it is one line; a box taller than 48px
-     gets the card's corner instead of a curve through its text */
-  --radius-sm: 10px; --radius-chip: calc(24px * var(--density, 1)); --radius-control: calc(24px * var(--density, 1));
+  --radius-sm: 10px; --radius-chip: 999px; --radius-control: 999px;
   --radius-md: 18px; --radius-card: 24px; --radius-capsule: 32px; --radius-avatar: 999px;
 }
 :root[data-look="bold"] {
@@ -1334,8 +1333,6 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
 :root[data-look="bold"] :is(.primitive-table-cell, .edge-cells tr > *):last-child { padding-right: var(--edge); }
 :root[data-look="bold"] .records-cell:first-child, :root[data-look="bold"] .records-company-header { padding-left: var(--edge); }
 :root[data-look="bold"] .records-cell:last-child { padding-right: var(--edge); }
-/* the round button in a box that is not a pill stays round */
-:root[data-look="bold"] .radius-box .nested-corner { border-radius: var(--own-radius-control); }
 /* light: what is on, and the first series, are ink; the bright shade is kept
    for the one thing a view points at */
 :root[data-look="bold"]:not([data-theme="dark"]) { --control-on: var(--ink); --chart-1: var(--ink); }
@@ -3571,7 +3568,7 @@ function ChatComposer({ tabs = CC_TABS, placeholder = "Prompt or tag a client wi
         <div className="flex items-center">
           {tabs.map((item) => (
             <button key={item} type="button" aria-pressed={tab === item} onClick={() => setTab(item)}
-              className={`nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 py-[3px] text-body text-ink transition-[background-color,opacity] duration-150 ${tab === item ? "bg-field" : "opacity-50 hover:opacity-75"}`}>
+              className={`nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 edge-sm py-[3px] text-body text-ink transition-[background-color,opacity] duration-150 ${tab === item ? "bg-field" : "opacity-50 hover:opacity-75"}`}>
               {item}
             </button>
           ))}
@@ -19092,7 +19089,7 @@ function radiusScale(n, card = null, pill = false) {
   n = Math.max(0, Math.min(32, Math.round(n)));
   const c = card == null ? (n === 0 ? 0 : n + 6) : Math.max(0, Math.min(32, Math.round(card)));
   const md = card == null ? (n === 0 ? 0 : n + 2) : Math.round((n + c) / 2);
-  return { sm: Math.round(n * 0.75), chip: pill ? 28 : Math.round(n * 0.9), control: pill ? 28 : n, md, card: c, capsule: pill ? 999 : n === 0 ? 0 : Math.round(n * 2.75), avatar: pill ? 999 : n };
+  return { sm: Math.round(n * 0.75), chip: pill ? 999 : Math.round(n * 0.9), control: pill ? 999 : n, md, card: c, capsule: pill ? 999 : n === 0 ? 0 : Math.round(n * 2.75), avatar: pill ? 999 : n };
 }
 const RADIUS_PRESETS = { sharp: 0, default: 8, rounded: 12, full: 999 };
 /* the three config keys as radiusScale wants them (twin of radius_inputs in apply_config.py) */
