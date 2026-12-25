@@ -20,16 +20,19 @@ is deterministic (sorted keys, sorted items, LF line endings) so the check
 compares bytes. registry/README.md explains the layout and the item type
 decision; read it before changing the shape of an item.
 
-The same run mirrors skill/SKILL.md (the source) to
-skills/formic-design-system/SKILL.md, the layout `npx skills add
-eyosiyasketema1/formic-design-system` installs from; --check fails when the
-two differ, so there is one source of truth.
+The same run builds the skill from its sources: skill/SKILL.md plus, as
+references/, AGENTS.md and guides/*.md (so the skill also works where there is
+no project). It writes them to skills/formic-design-system/, the layout `npx
+skills add eyosiyasketema1/formic-design-system` installs from, and packs the
+same files into skill/formic-design-system.skill for claude.ai. --check fails
+when either differs from the sources.
 """
 from __future__ import annotations
 
 import json
 import re
 import sys
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,7 +41,9 @@ STYLES = ROOT / "styles"
 OUT = ROOT / "registry"
 
 SKILL_SRC = ROOT / "skill" / "SKILL.md"
-SKILL_MIRROR = ROOT / "skills" / "formic-design-system" / "SKILL.md"  # the `skills` CLI's layout: skills/<name>/SKILL.md
+SKILL_DIR = ROOT / "skills" / "formic-design-system"  # the `skills` CLI's layout: skills/<name>/SKILL.md
+SKILL_ZIP = ROOT / "skill" / "formic-design-system.skill"  # the same folder, zipped, for claude.ai
+GUIDES = ROOT / "guides"  # what AGENTS.md points to and an agent reads on demand
 
 BASE_URL = "https://formicai.dev/r"
 HOMEPAGE = "https://formicai.dev"
@@ -171,6 +176,7 @@ def build(base_url: str) -> dict[str, dict]:
     base_files += [file_entry(ROOT / "scripts" / s, f"~/{INSTALL_DIR}/scripts/{s}") for s in SCRIPTS]
     base_files.append(file_entry(ROOT / "formic.config.json", f"~/{INSTALL_DIR}/formic.config.json"))
     base_files.append(file_entry(ROOT / "AGENTS.md", "~/AGENTS.md"))
+    base_files += [file_entry(p, f"~/{INSTALL_DIR}/guides/{p.name}") for p in sorted(GUIDES.glob("*.md"))]
     # the Claude Code skill install.sh writes; one source, so `formicai init` and the registry agree
     base_files.append(file_entry(ROOT / "skill" / "SKILL.md", "~/.claude/skills/formic-design-system/SKILL.md"))
     base_files.append({
@@ -187,7 +193,7 @@ def build(base_url: str) -> dict[str, dict]:
         "name": BASE_NAME,
         "type": "registry:item",
         "title": "Formic",
-        "description": "The Formic AI Design System base: tokens, palettes, the Tailwind v4 bridge, fonts, component sheets, the shared modules every component imports, the config scripts, the gates and AGENTS.md.",
+        "description": "The Formic AI Design System base: tokens, palettes, the Tailwind v4 bridge, fonts, component sheets, the shared modules every component imports, the config scripts, the gates, AGENTS.md and the guides it points to.",
         "dependencies": sorted(with_version(k, peers) for k in base_pkgs if k not in SKIP_PACKAGES),
         "registryDependencies": [],
         "files": base_files,
@@ -234,6 +240,44 @@ def render(items: dict[str, dict]) -> dict[str, str]:
     return out
 
 
+def skill_files() -> dict[str, str]:
+    """the skill folder: SKILL.md, and the rules it points to for use without a project"""
+    out = {"SKILL.md": SKILL_SRC.read_text(), "references/AGENTS.md": (ROOT / "AGENTS.md").read_text()}
+    out |= {f"references/{p.name}": p.read_text() for p in sorted(GUIDES.glob("*.md"))}
+    return out
+
+
+def skill_stale() -> list[str]:
+    """what differs from the sources; the zip is compared by content, since its bytes depend on the zlib that wrote it"""
+    want = skill_files()
+    have = {str(p.relative_to(SKILL_DIR)): p.read_text() for p in SKILL_DIR.rglob("*") if p.is_file()} if SKILL_DIR.exists() else {}
+    out = [f"skills/formic-design-system/{n}" for n in sorted(want.keys() | have.keys()) if want.get(n) != have.get(n)]
+    try:
+        with zipfile.ZipFile(SKILL_ZIP) as z:
+            packed = {n.split("/", 1)[1]: z.read(n).decode() for n in z.namelist() if not n.endswith("/")}
+    except (OSError, zipfile.BadZipFile):
+        packed = {}
+    return out + ([str(SKILL_ZIP.relative_to(ROOT))] if packed != want else [])
+
+
+def write_skill() -> None:
+    files = skill_files()
+    if SKILL_DIR.exists():
+        for p in SKILL_DIR.rglob("*.md"):
+            if str(p.relative_to(SKILL_DIR)) not in files:
+                p.unlink()
+    for n, body in files.items():
+        (SKILL_DIR / n).parent.mkdir(parents=True, exist_ok=True)
+        (SKILL_DIR / n).write_text(body)
+    if str(SKILL_ZIP.relative_to(ROOT)) in skill_stale():
+        with zipfile.ZipFile(SKILL_ZIP, "w", zipfile.ZIP_DEFLATED) as z:
+            for n, body in files.items():
+                info = zipfile.ZipInfo(f"formic-design-system/{n}", (2026, 1, 1, 0, 0, 0))
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = 0o644 << 16
+                z.writestr(info, body)
+
+
 def main() -> int:
     argv = sys.argv[1:]
     known = {"--check", "--base-url", "--out"}
@@ -248,8 +292,8 @@ def main() -> int:
     if check:
         stale = [n for n, body in files.items() if not (out_dir / n).exists() or (out_dir / n).read_text() != body]
         extra = sorted(p.name for p in out_dir.glob("*.json") if p.name not in files) if out_dir.exists() else []
-        if out_dir == OUT and (not SKILL_MIRROR.exists() or SKILL_MIRROR.read_text() != SKILL_SRC.read_text()):
-            stale.append(str(SKILL_MIRROR.relative_to(ROOT)) + " (differs from skill/SKILL.md)")
+        if out_dir == OUT:
+            stale += skill_stale()
         if stale or extra:
             what = ", ".join(stale[:6]) + (" …" if len(stale) > 6 else "")
             if extra:
@@ -262,8 +306,7 @@ def main() -> int:
     for n, body in files.items():
         (out_dir / n).write_text(body)
     if out_dir == OUT:
-        SKILL_MIRROR.parent.mkdir(parents=True, exist_ok=True)
-        SKILL_MIRROR.write_text(SKILL_SRC.read_text())
+        write_skill()
     size = sum((out_dir / n).stat().st_size for n in files)
     print(f"build_registry: wrote {len(files) - 1} items to {out_dir.relative_to(ROOT) if out_dir.is_relative_to(ROOT) else out_dir} ({size // 1024} KB)")
     return 0

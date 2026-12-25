@@ -29,7 +29,7 @@ Needs Node 20 or newer and python3 (the gates and the config script are Python).
 ## What init leaves behind
 
 ```
-src/formic/            styles/, components/, scripts/, formic.config.json, VERSION, registry.lock
+src/formic/            styles/, components/, scripts/, guides/, formic.config.json, VERSION, registry.lock
 components.json        the registry client's config, with the @formic registry
 package.json           "formic": { dir, srcDir, scope, legacy } and the formic script
 AGENTS.md              how an AI tool builds on Formic (appended if you have one)
@@ -90,7 +90,7 @@ When the site refuses a request, the CLI prints the site's own sentence on one `
 
 ## The skill
 
-`npx skills add eyosiyasketema1/formic-design-system` installs the Formic skill (`skills/formic-design-system/SKILL.md` in the repo) into any agent that reads skills; `formicai init` writes the same file into `.claude/skills/` for Claude Code. It covers the procedure, the composition rules, the component inventory and this command line.
+`npx skills add eyosiyasketema1/formic-design-system` installs the Formic skill (`skills/formic-design-system/` in the repo) into any agent that reads skills; `formicai init` writes its `SKILL.md` into `.claude/skills/` for Claude Code. It covers this command line and points to `AGENTS.md` for the rules, which it carries a copy of for use without a project.
 
 In an existing project the global CSS gets the three imports around `@import "tailwindcss"` (fonts first, then Tailwind, then `formic.css`), the peer packages (`@phosphor-icons/react`, `@dicebear/core`, `@dicebear/notionists`) are installed with your package manager, and the migration prompt plus an inventory are printed at the end.
 

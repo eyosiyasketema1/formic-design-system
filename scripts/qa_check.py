@@ -661,6 +661,24 @@ try:
 except Exception as e:
     fails.append(f"registry: check could not run ({e})")
 
+# ── 4f2. what AIs read: the built copies are current, the sources stay short ──
+# AGENTS.md is read before every screen built on Formic, SKILL.md beside it and
+# CLAUDE.md in every session here. They once grew to 18,500 words that said the
+# same things two and three times; over a limit, move or cut before adding.
+try:
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_ai_guide.py"), "--check"], capture_output=True, text=True, timeout=60)
+    if r.returncode != 0:
+        fails.append((r.stdout.strip() or r.stderr.strip()).splitlines()[-1])
+except Exception as e:
+    fails.append(f"ai guide: check could not run ({e})")
+for _f, _max in (("AGENTS.md", 3300), ("skill/SKILL.md", 800), ("CLAUDE.md", 2200)):
+    _n = len((ROOT / _f).read_text().split())
+    if _n > _max:
+        fails.append(f"{_f}: {_n} words, the limit is {_max}; move detail to guides/ or docs/, or cut (CLAUDE.md, Writing rules for AIs)")
+for _g in sorted(set(re.findall(r"src/formic/(guides/[\w-]+\.md)", (ROOT / "AGENTS.md").read_text() + (ROOT / "skill/SKILL.md").read_text()))):
+    if not (ROOT / _g).exists():
+        fails.append(f"AGENTS.md or SKILL.md points to {_g}, which does not exist")
+
 # ── 4g. the Pro registry functions pass their tests ────────
 # api/pro/*.js serve the keyed registry (/r/pro/<name>.json), the activation
 # and the publish endpoint. api/pro/test.mjs runs the handlers in-process
