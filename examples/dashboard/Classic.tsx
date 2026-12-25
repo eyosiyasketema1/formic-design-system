@@ -1,11 +1,12 @@
-/* The same numbers on Formic 0.6.0, built the way AGENTS.md says to today:
-   the "before" side of the comparison. Nothing here uses the new pieces.
-   Brief
+/* Brief
    Reader:   the studio lead, Monday morning, on a laptop
    Question: did we collect enough this month, and who still owes us?
    Action:   open the late invoice
    Size:     app (asked for: "a dashboard for the studio")
    Register: analytical (four figures, the trend, who to chase)
+
+   The same numbers on Formic 0.6.0, built the way AGENTS.md says to today: the
+   "before" side of the comparison. Nothing here uses the new pieces.
 */
 import AppShell from "../../components/AppShell";
 import Button from "../../components/Button";
