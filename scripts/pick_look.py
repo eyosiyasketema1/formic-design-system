@@ -30,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # The page's greys, by the hue of the colour on them. All near neutral: the
 # colour belongs on a few marks, and a tinted page makes every card look dull.
-GROUNDS = ((62, ("paper", "sand")), (170, ("paper", "forest")), (285, ("paper", "slate")), (361, ("paper", "sand")))
+GROUNDS = ((62, ("paper", "sand")), (170, ("paper", "forest")), (200, ("paper", "ocean")), (285, ("paper",)), (361, ("paper", "sand")))
 PATTERNS = ("stripes", "dots", "lines")
 
 
