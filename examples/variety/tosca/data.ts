@@ -18,7 +18,7 @@ export const NOW = at("20:14");
 
 /* "2 branzino*, 1 osso buco": a star marks what is already plated */
 const dishes = (text: string): Dish[] => text.split(", ").map((part) => {
-  const [qty, ...name] = part.replace("*", "").split(" ");
+  const [qty, ...name] = part.replace(/\*$/, "").split(" ");
   return { name: name.join(" "), qty: Number(qty), plated: part.endsWith("*") };
 });
 const open = (table: number, waiter: string, stage: Stage, placed: string, what: string): Order => ({ id: `t${table}-${placed}`, table, waiter, stage, placed: at(placed), dishes: dishes(what) });
