@@ -29,16 +29,15 @@ function measure(root, where) {
   const card = [...content.querySelectorAll(".shadow-card")].filter((e) => !e.closest(".page-head") && e.getBoundingClientRect().height > 40).map((e) => e.getBoundingClientRect());
   const cl = Math.min(...card.map((r) => r.left)), cr = Math.max(...card.map((r) => r.right));
   const m = { name: mid(name || flipped, top), title: mid(title, top), buttons: mid(buttons, top), hide: mid(hide, top), left: Math.round(range.getBoundingClientRect().left - (hide ? 32 : 0)), cl: Math.round(cl), cr: Math.round(cr) };
-  const scroller = content.closest(".overflow-y-auto"), gutter = scroller ? scroller.offsetWidth - scroller.clientWidth : 0;
-  const last = bar ? bar.lastElementChild : content.querySelector(".page-head > :last-child");
-  m.right = Math.round(last.getBoundingClientRect().right - (bar ? gutter : 0));
+  const last = nav || bar ? (nav || bar).lastElementChild : content.querySelector(".page-head > :last-child");
+  m.right = Math.round(last.getBoundingClientRect().right);
   const strip = q(".sticky-strip");
   m.scrolled = strip ? mid(strip.firstElementChild, top) - (strip.classList.contains("-translate-y-2") ? -8 : 0) : null;
   /* a menu across the top is a line of its own: its name, its pages and the picture at its end */
   if (nav) {
     const ends = [nav.querySelector("nav"), nav.lastElementChild].map((e) => mid(e, top));
     const under = phone && Math.abs(ends[0] - m.name) > 24;
-    const off = Math.abs((under ? m.name : ends[0]) - m.name) > 1 || Math.abs(ends[1] - m.name) > 1 || Math.abs(m.title - m.buttons) > 1 && Math.abs(m.title - m.buttons) < 24 || Math.abs(m.left - m.cl) > 2;
+    const off = Math.abs((under ? m.name : ends[0]) - m.name) > 1 || Math.abs(ends[1] - m.name) > 1 || Math.abs(m.title - m.buttons) > 1 && Math.abs(m.title - m.buttons) < 24 || Math.abs(m.left - m.cl) > 2 || !phone && !where.includes("frame") && Math.abs(m.right - m.cr) > 1; // in the frame mood the menu is a card with its own padding
     if (off) bad++;
     return row([where, m.name, m.title, ends[1], "", m.left, m.cl, m.right, m.cr, m.scrolled ?? "", off ? "line" : "ok"]);
   }
@@ -63,10 +62,12 @@ async function open(src, ready) {
   const jobs = [];
   for (const side of ["full", "inset", "edge", "topbar", "top"]) for (const state of side === "top" ? ["expanded"] : ["expanded", "rail"]) for (const radius of ["default", "sharp", "full"]) for (const mood of radius === "default" ? ["spark", "wash", "frame", "plain"] : ["spark"]) jobs.push({ side, state, radius, mood });
   const one = async ({ side, state, radius, mood }) => {
-    const [f, el] = await open(`../../preview.html?look=bold&mood=${mood}&sidebar=${side}&sidebarState=${state}&radius=${radius}&edit=navigation#/customize`, (d) => { const s = d.querySelector('section[aria-label="Preview of your app"]'); return s && s.querySelector(".page-content .shadow-card") && s; });
+    const [f, el] = await open(`../../preview.html?look=bold&mood=${mood}&sidebar=${side}&sidebarState=${state}&radius=${radius}&edit=navigation#/customize`, (d) => { const s = d.querySelector('section[aria-label="Preview of your app"]'); const c = s && s.querySelector(".page-content .shadow-card"); return c && getComputedStyle(c).borderTopLeftRadius !== "0px" && d.fonts.status === "loaded" && s; });
     try { measure(el, `customizer ${side} ${state} ${radius} ${mood}`); } catch (e) { bad++; row([`customizer ${side} ${state} ${radius} ${mood}`, String(e)]); }
     f.remove();
   };
+  const only = location.hash.slice(1); // #topbar measures one menu option, #phone the gallery at phone width
+  if (!phone && only) jobs.splice(0, jobs.length, ...jobs.filter((j) => j.side === only));
   if (!phone) await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await one(jobs.shift()); }));
   for (const theme of ["light", "dark"]) {
     localStorage.setItem("ds-theme", theme);
