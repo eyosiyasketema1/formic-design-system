@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Corner check</title>
+<style>body{margin:12px;font:14px/1.5 system-ui}iframe{height:1400px;border:1px solid #ccc}pre{white-space:pre-wrap}</style></head>
+<body><h1>Measuring</h1><pre></pre><main></main><script>
+// Does any text or icon sit too close to a rounded corner? Opens every page of the gallery and measures,
+// for each line of text, the room left between its ink and the curve of the box around it, open or hovered.
+// ?page= folder with a preview.html, &look=classic, &theme=dark, &w=390, &room=6 the least room in pixels,
+// &only=accordion a few pages, &open=1 also opens every closed accordion, row and card first.
+const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) || d, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const ROOM = Number(get("room", 6));
+(async () => {
+  localStorage.setItem("ds-look", get("look", "bold")); localStorage.setItem("ds-theme", get("theme", "light"));
+  const f = document.createElement("iframe"); f.style.width = get("w", "1440") + "px"; f.src = new URL(get("page", "../..") + "/preview.html#/components", location.href);
+  document.querySelector("main").append(f); await wait(500);
+  for (let i = 0; i < 300 && !f.contentDocument?.documentElement.classList.contains("tw-ready"); i++) await wait(100);
+  await wait(800);
+  const w = f.contentWindow, d = f.contentDocument, out = new Map();
+  const cls = (e) => (typeof e.className === "string" ? e.className : e.getAttribute("class") || "").trim().replace(/\s+/g, " ");
+  const boxed = (e, s) => (s.backgroundColor !== "rgba(0, 0, 0, 0)" && s.backgroundColor !== "transparent") || s.overflow !== "visible" || /inset|0px 0px 0px 1px/.test(s.boxShadow) || s.borderTopWidth !== "0px" || /(^|\s)(enabled:|group-hover[^:]*:)?hover:bg-/.test(cls(e));
+  const room = (r, b, s) => {
+    const half = Math.min(b.width, b.height) / 2; let least = Infinity;
+    for (const [k, x, y] of [["borderTopLeftRadius", r.left - b.left, r.top - b.top], ["borderTopRightRadius", b.right - r.right, r.top - b.top], ["borderBottomLeftRadius", r.left - b.left, b.bottom - r.bottom], ["borderBottomRightRadius", b.right - r.right, b.bottom - r.bottom]]) {
+      const c = Math.min(parseFloat(s[k]) || 0, half); if (c < 4 || x >= c || y >= c || x < -1 || y < -1) continue;
+      least = Math.min(least, c - Math.hypot(c - x, c - y));
+    }
+    return least;
+  };
+  const pages = q.has("only") ? get("only").split(",") : [...new Set([...d.querySelectorAll('nav a[href^="#/"]')].map((e) => e.getAttribute("href").slice(2)))].concat("setup", "about");
+  for (const p of pages) {
+    document.querySelector("h1").textContent = "Measuring " + p; w.location.hash = "#/" + p; await wait(Number(get("ms", 900)));
+    if (q.has("open")) { for (const b of d.querySelectorAll('main [aria-expanded="false"]:not([role="combobox"]):not([aria-haspopup])')) b.click(); await wait(600); }
+    const seen = [], range = d.createRange(), tree = d.createTreeWalker(d.querySelector("main"), 4);
+    while (tree.nextNode()) { const n = tree.currentNode, e = n.parentElement; if (!n.data.trim() || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      range.selectNodeContents(n); const size = parseFloat(w.getComputedStyle(e).fontSize);
+      for (const r of range.getClientRects()) if (r.width > 1) { const mid = (r.top + r.bottom) / 2, h = size * 0.36; seen.push([e, { left: r.left, right: r.right, top: mid - h, bottom: mid + h }, n.data.trim().slice(0, 30)]); } }
+    for (const e of d.querySelectorAll("main svg")) if (e.checkVisibility({ opacityProperty: true })) { const r = e.getBoundingClientRect(); if (r.width > 8 && r.width < 40) seen.push([e, { left: r.left + 2, right: r.right - 2, top: r.top + 2, bottom: r.bottom - 2 }, "icon"]); }
+    for (const [e, r, text] of seen) for (let b = e, i = 0; b && i < 12 && b.tagName !== "MAIN"; b = b.parentElement, i++) {
+      if (b.tagName === "svg" || !b.offsetHeight) continue; const s = w.getComputedStyle(b); if (!boxed(b, s)) continue;
+      const box = b.getBoundingClientRect(); if (box.height < 26 || box.height <= 48 && box.width / box.height > 0.8 && box.height < 45) continue; // one-line controls are capsules on purpose
+      const left = room(r, box, s); if (left >= ROOM) continue;
+      const key = `${b.tagName.toLowerCase()}.${cls(b).slice(0, 200)}`, o = out.get(key) || { n: 0, least: 99, text, size: "", pages: new Set() };
+      o.n++; o.pages.add(p); if (left < o.least) { o.least = left; o.text = text; o.size = `${Math.round(box.width)}x${Math.round(box.height)} r${s.borderTopLeftRadius}`; } out.set(key, o);
+    }
+  }
+  const rows = [...out].sort((x, y) => x[1].least - y[1].least);
+  document.querySelector("h1").textContent = `Done: ${pages.length} pages, ${rows.length} boxes with under ${ROOM}px of room`;
+  document.querySelector("pre").textContent = rows.map(([k, v]) => `${v.least.toFixed(1)}px ${v.size} "${v.text}" ${v.n}x [${[...v.pages].join(" ")}] ${k}`).join("\n"); f.remove();
+})();
+</script></body></html>
