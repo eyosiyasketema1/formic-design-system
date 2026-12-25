@@ -2,6 +2,13 @@
 
 Formic is vendored, so a version is the state of `main` you copied. `src/formic/VERSION` in an app records which one; re-running the installer moves it forward. Versions follow semver: while 0.x, a minor bump can change an API.
 
+## Unreleased
+
+### Site
+
+- Quick Setup has the video tutorial, played in the page, under Install and run; a button beside the Components title leads to it. YouTube loads only when play is pressed; Privacy and Cookies say so.
+- Controls start open where they sit beside the content (1280px and wider), and stay hidden once hidden.
+
 ## 0.6.0 · 2026-12-24
 
 ### Breaking

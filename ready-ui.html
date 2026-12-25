@@ -1454,9 +1454,19 @@ function ShellBar({ barRef, menu, section, activeKey, theme, onTheme, searchLabe
     </header>
   );
 }
+/* the Controls panel: open or hidden as the reader left it, on every page of this file, until a reload */
+const SHELL_WIDE = window.matchMedia("(min-width: 1280px)");
+let shellPanelOpen = SHELL_WIDE.matches;
 function DocsShell({ section, theme, onTheme, onSearch, searchLabel, meta, rail, activeKey, controls, controlsDisplay = "flex", children }) {
   const [menu, setMenu] = useState(false);
-  const [panel, setPanel] = useState(false); // opens only when asked
+  /* starts open where it has its own column beside the content (xl); below that it would cover the page, so it opens only when asked */
+  const [panel, setPanel] = useState(shellPanelOpen);
+  useEffect(() => { shellPanelOpen = panel; }, [panel]);
+  useEffect(() => {
+    const onNarrow = (e) => { if (!e.matches) setPanel(false); };
+    SHELL_WIDE.addEventListener("change", onNarrow);
+    return () => SHELL_WIDE.removeEventListener("change", onNarrow);
+  }, []);
   const asideRef = useRef(null), bodyRef = useRef(null), barRef = useRef(null), menuRef = useRef(null);
   /* keep the rail's own scroll on the active link */
   useEffect(() => { asideRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" }); }, [activeKey, menu]);
