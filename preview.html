@@ -18725,7 +18725,7 @@ function GalleryRail({ current }) {
    that part of the page. */
 const SITE_PAGES = {
   components: { title: "Components", text: "components all overview index list gallery" },
-  setup: { title: "Quick Setup", text: "quick setup start install terminal npx init new existing project skill download claude cursor codex" },
+  setup: { title: "Quick Setup", text: "quick setup start install terminal npx init new existing project skill download claude cursor codex video tutorial watch youtube" },
   about: { title: "About", text: "about formic principles faq questions pro waitlist contact privacy terms security cookies license" },
 };
 const SITE_FAQ = [
@@ -18797,7 +18797,7 @@ const SITE_LEGAL = [
       ],
       [
         "p",
-        "Loading the site sends the usual requests to the services that serve it, each of which sees your IP address and browser details: Vercel (hosting; the waitlist is stored in a Vercel-managed Upstash database), Cloudflare cdnjs, jsDelivr and unpkg (script files), Google Fonts (the Urbanist typeface) and Unsplash (demo photographs). Buy Me a Coffee and GitHub are separate sites with their own policies; we link to them, nothing loads from them here."
+        "Loading the site sends the usual requests to the services that serve it, each of which sees your IP address and browser details: Vercel (hosting; the waitlist is stored in a Vercel-managed Upstash database), Cloudflare cdnjs, jsDelivr and unpkg (script files), Google Fonts (the Urbanist typeface) and Unsplash (demo photographs). Buy Me a Coffee and GitHub are separate sites with their own policies; we link to them, nothing loads from them here. The video on Quick Setup plays from YouTube: nothing loads from YouTube until you press play, and from then on Google sees the request under its own policy."
       ],
       [
         "h3",
@@ -18817,7 +18817,7 @@ const SITE_LEGAL = [
       ],
       [
         "p",
-        "Last updated 23 December 2026."
+        "Last updated 25 December 2026."
       ]
     ]
   },
@@ -18971,7 +18971,7 @@ const SITE_LEGAL = [
       ],
       [
         "p",
-        "The scripts and fonts on the site are loaded from Cloudflare cdnjs, jsDelivr, unpkg and Google Fonts. These requests may be logged by those providers under their own policies; none of them sets a cookie through this site to our knowledge. Page views are counted by Vercel Web Analytics, which works without cookies or any identifier stored in your browser."
+        "The scripts and fonts on the site are loaded from Cloudflare cdnjs, jsDelivr, unpkg and Google Fonts. These requests may be logged by those providers under their own policies; none of them sets a cookie through this site to our knowledge. Page views are counted by Vercel Web Analytics, which works without cookies or any identifier stored in your browser. The video on Quick Setup uses YouTube's privacy-enhanced player and loads only when you press play; YouTube may then store data in your browser under its own policy."
       ],
       [
         "h3",
@@ -18983,7 +18983,7 @@ const SITE_LEGAL = [
       ],
       [
         "p",
-        "Last updated 23 December 2026."
+        "Last updated 25 December 2026."
       ]
     ]
   }
@@ -19007,7 +19007,7 @@ const SITE_CONTACT = [
   ["LinkedIn", "https://www.linkedin.com/in/eyosiyas-ketema/"],
   ["GitHub", "https://github.com/eyosiyasketema1/formic-design-system"],
 ];
-const TUTORIAL_URL = "https://youtu.be/CiwrYD_ahUw";
+const TUTORIAL = { id: "CiwrYD_ahUw", title: "Give your AI coding tool a design system" };
 const SITE_LINK = "font-medium text-ink underline decoration-line underline-offset-2 hover:decoration-ink";
 
 /* one line to copy: the text on a quiet fill, the button beside it */
@@ -19034,11 +19034,36 @@ function SiteFolds(props) {
   return <div className="rounded-card frame p-2"><Accordion variant="grouped" {...props} /></div>;
 }
 
+/* the video tutorial. The cover is our own file, and YouTube's player loads
+   only when play is pressed, so the page stays quick and no request goes to
+   YouTube before that. YouTube needs the referrer to play an embed. */
+function TutorialVideo() {
+  const [playing, setPlaying] = useState(false);
+  const frame = useRef(null);
+  useEffect(() => { if (playing) frame.current?.focus({ preventScroll: true }); }, [playing]);
+  const box = "block aspect-video w-full rounded-card";
+  if (playing) return (
+    <iframe ref={frame} className={`${box} border-0 bg-inset`} title={`Video: ${TUTORIAL.title}`}
+      src={`https://www.youtube-nocookie.com/embed/${TUTORIAL.id}?autoplay=1&rel=0`}
+      allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+  );
+  return (
+    <button type="button" onClick={() => setPlaying(true)} aria-label={`Play video: ${TUTORIAL.title}`} className={`${box} group relative overflow-hidden bg-inset`}>
+      <img src="./assets/tutorial-cover.webp" alt="" width="1280" height="720" className="size-full object-cover" />
+      <span aria-hidden className="absolute inset-0 m-auto flex size-16 items-center justify-center rounded-full bg-ink text-canvas transition-opacity duration-150 group-hover:opacity-90"><Icon name="play" size={24} /></span>
+    </button>
+  );
+}
+
 function SetupPage() {
   const example = (src, alt) => <img src={src} alt={alt} loading="lazy" className="block h-auto w-full rounded-md" />;
   return (
     <>
       <ShellTitle title="Quick Setup" note="Run it in a new project or an existing one. Needs Node 20 or newer." />
+
+      <SiteSection id="watch" title="Watch the tutorial" note={<>Every step in three minutes, from an empty folder to a checked screen. You can also <a href={`https://youtu.be/${TUTORIAL.id}`} target="_blank" rel="noopener" className={SITE_LINK}>watch it on YouTube</a>.</>}>
+        <TutorialVideo />
+      </SiteSection>
 
       <SiteSection id="install" title="Install and run" note="One command, typed in your project folder.">
         <CopyBar value="npx formicai init && npm run dev" />
@@ -19300,8 +19325,7 @@ function App({ intro = false }) {
       <DocsShell section="components" theme={theme} onTheme={() => setTheme(theme === "dark" ? "light" : "dark")} onSearch={() => setSearchOpen(true)} searchLabel="Search components"
         meta={<GalleryMeta />} activeKey={current} rail={<GalleryRail current={current} />}
         controls={<RailPanels page={page} pg={pg} knobs={knobs} pgState={pgState} pgSet={pgSet} pgReset={pgReset} />}>
-          {intro && <ShellTitle title="Components" note={`${COMPONENT_COUNT} components for chat, agents, dashboards and forms.`}
-            actions={<Button variant="secondary" href={TUTORIAL_URL} target="_blank" icon={<Icon name="play" size={16} />}>Watch the tutorial</Button>} />}
+          {intro && <ShellTitle title="Components" note={`${COMPONENT_COUNT} components for chat, agents, dashboards and forms.`} />}
           {shown.map((p, i) => {
             const ppg = PLAYGROUNDS[p.id];
             return (
