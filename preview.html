@@ -163,9 +163,9 @@
   --color-on-nav: var(--on-nav, var(--ink));
   --color-chart-track: var(--chart-track);
   --radius-sm: var(--radius-sm);
-  /* a pill as long as it is one line: above 48px it gets a card's corner, not a curve through its text */
-  --radius-chip: min(var(--radius-chip), calc(24px * var(--density, 1)));
-  --radius-control: min(var(--radius-control), calc(24px * var(--density, 1)));
+  /* the bold look caps a pill: above one line it gets a card's corner, not a curve through its text */
+  --radius-chip: min(var(--radius-chip), var(--pill-cap, 9999px));
+  --radius-control: min(var(--radius-control), var(--pill-cap, 9999px));
   --radius-md: var(--radius-md);
   --radius-card: var(--radius-card);
   --radius-capsule: var(--radius-capsule);
@@ -1316,9 +1316,13 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
    on the diagonal (examples/components/curve.html measures every page). Put
    edge-x on a row or block that runs to the sides of a rounded-card, edge-md in
    a rounded-md box, edge-sm where the box around it has padding of its own,
-   edge-cells on a table. In the classic look these classes do nothing. */
+   edge-cells on a table. The room follows the app's own corners, and --pill-cap
+   gives a control taller than one line the corner of a card. In the classic look these classes do nothing. */
 :root[data-look="bold"] {
-  --edge: calc(var(--spacing) * 5); --edge-md: calc(var(--spacing) * 4); --edge-sm: calc(var(--spacing) * 3);
+  --edge: max(var(--spacing) * 4, var(--radius-card) * var(--density, 1) * 5 / 6);
+  --edge-md: max(var(--spacing) * 3, var(--radius-md) * var(--density, 1) * 8 / 9);
+  --edge-sm: max(var(--spacing) * 2.5, var(--radius-md) * var(--density, 1) * 2 / 3);
+  --pill-cap: calc(var(--spacing) * 6);
 }
 :root[data-look="bold"] .primitive-card-pad { padding: var(--edge); }
 :root[data-look="bold"] .primitive-card-bar { padding: calc(var(--spacing) * 2.5) var(--edge); }
@@ -1329,8 +1333,11 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
 :root[data-look="bold"] .edge-sm { padding-inline: var(--edge-sm); }
 :root[data-look="bold"] .edge-r { padding-right: var(--edge); }
 :root[data-look="bold"] .edge-b { padding-bottom: var(--edge-sm); }
-:root[data-look="bold"] :is(.primitive-table-cell, .edge-cells tr > *):first-child { padding-left: var(--edge); }
-:root[data-look="bold"] :is(.primitive-table-cell, .edge-cells tr > *):last-child { padding-right: var(--edge); }
+/* a list of edge-md rows whose text lines up with an edge-x title above it, and a field under a row's text */
+:root[data-look="bold"] .edge-rows { padding-inline: calc(var(--edge) - var(--edge-md)); }
+:root[data-look="bold"] .edge-under { padding-inline: calc(var(--edge-md) + var(--spacing) * 7) var(--edge-md); }
+:root[data-look="bold"] :is(.primitive-table-cell, .edge-cells tr > :not([colspan])):first-child { padding-left: var(--edge); }
+:root[data-look="bold"] :is(.primitive-table-cell, .edge-cells tr > :not([colspan])):last-child { padding-right: var(--edge); }
 :root[data-look="bold"] .records-cell:first-child, :root[data-look="bold"] .records-company-header { padding-left: var(--edge); }
 :root[data-look="bold"] .records-cell:last-child { padding-right: var(--edge); }
 /* light: what is on, and the first series, are ink; the bright shade is kept
@@ -12780,7 +12787,7 @@ function AppSidebar({
                     data-menu-row
                     aria-current={childOn ? "page" : undefined}
                     onClick={() => pick(child.key)}
-                    className={`relative z-10 flex h-8 w-full items-center gap-2 nested-corner [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left transition-colors duration-150 ${childOn ? "bg-hover-2 text-ink" : "text-ink-2 hover:text-ink"}`}
+                    className={`relative z-10 flex h-8 w-full items-center gap-2 nested-corner [--nest-p:calc(var(--spacing)*1.5)] px-2 edge-sm text-left transition-colors duration-150 ${childOn ? "bg-hover-2 text-ink" : "text-ink-2 hover:text-ink"}`}
                   >
                     <span className="min-w-0 flex-1 truncate text-body font-medium">{child.label}</span>
                     {child.count && <span className="shrink-0 text-caption text-ink-3 tabular-nums">{child.count}</span>}
@@ -18156,20 +18163,20 @@ function AskUserQuestions({
     <Card className={`w-full max-w-130 ${className}`} onKeyDown={onKeyDown}>
       {/* progress: one hairline segment per question */}
       {total > 1 && (
-        <div className="flex gap-1 px-5 pt-4" aria-hidden>
+        <div className="flex gap-1 px-5 edge-x pt-4" aria-hidden>
           {questions.map((x, i) => (
             <span key={x.id} className={`h-0.5 flex-1 rounded-full transition-colors duration-300 ${i <= index ? "bg-ink" : "bg-line"}`} />
           ))}
         </div>
       )}
-      <div className="flex flex-col gap-1 px-5 pt-4">
+      <div className="flex flex-col gap-1 px-5 edge-x pt-4">
         {total > 1 && <p className="font-medium text-caption text-ink-3">Question {index + 1} of {total}</p>}
         <h3 ref={titleRef} id={`${id}-title`} tabIndex={-1} className="text-title font-semibold tracking-tight text-ink outline-none">{q.title}</h3>
         {q.description && <p className="text-body text-ink-2">{q.description}</p>}
       </div>
 
       {q.freeText ? (
-        <div className="px-5 pt-4">
+        <div className="px-5 edge-x pt-4">
           <textarea
             ref={textRef}
             value={other}
@@ -18182,7 +18189,7 @@ function AskUserQuestions({
           <p className="mt-1.5 text-caption text-ink-3">⌘ Enter to continue</p>
         </div>
       ) : (
-        <div role={q.multiSelect ? "group" : "radiogroup"} aria-labelledby={`${id}-title`} className="flex flex-col gap-1 px-3 pt-4">
+        <div role={q.multiSelect ? "group" : "radiogroup"} aria-labelledby={`${id}-title`} className="flex flex-col gap-1 px-3 edge-rows pt-4">
           {rows.map((o, i) => {
             const on = picked.includes(o.id);
             const isOther = o.id === AUQ_OTHER;
@@ -18205,7 +18212,7 @@ function AskUserQuestions({
                   )}
                 </button>
                 {isOther && otherOn && (
-                  <div className="pt-1 pr-2 pl-9">
+                  <div className="pt-1 pr-2 pl-9 edge-under">
                     <input
                       ref={otherRef}
                       value={other}

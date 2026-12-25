@@ -75,9 +75,9 @@
 
   /* Radii */
   --radius-sm: var(--radius-sm);
-  /* a pill as long as it is one line: above 48px it gets a card's corner, not a curve through its text */
-  --radius-chip: min(var(--radius-chip), calc(24px * var(--density, 1)));
-  --radius-control: min(var(--radius-control), calc(24px * var(--density, 1)));
+  /* the bold look caps a pill: above one line it gets a card's corner, not a curve through its text */
+  --radius-chip: min(var(--radius-chip), var(--pill-cap, 9999px));
+  --radius-control: min(var(--radius-control), var(--pill-cap, 9999px));
   --radius-md: var(--radius-md);
   --radius-card: var(--radius-card);
   --radius-capsule: var(--radius-capsule);

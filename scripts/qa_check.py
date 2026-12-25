@@ -305,13 +305,19 @@ if _checked < 1500:
 
 # Larger corners need more room inside (examples/components/curve.html measures the pages themselves)
 _look = (ROOT / "styles/look.css").read_text()
-for _r, _e in (("card", "edge"), ("md", "edge-md")):
-    _px, _step = re.search(rf"--radius-{_r}:\s*(\d+)px", _look), re.search(rf"--{_e}: calc\(var\(--spacing\) \* ([\d.]+)\)", _look)
-    if not _px or not _step or float(_step[1]) * 4 < 0.8 * float(_px[1]):
-        fails.append(f"look.css: --{_e} is under 80% of --radius-{_r}, so text sits in the curve of the corner (rule 25)")
-for _r in ("chip", "control"):
-    if f"--radius-{_r}: min(var(--radius-{_r}), calc(24px" not in (ROOT / "styles/tailwind-theme.css").read_text():
-        fails.append(f"tailwind-theme.css: rounded-{_r} needs its 24px cap, or a tall box turns into an ellipse (rule 25)")
+for _r, _e, _least in (("card", "edge", 5 / 6), ("md", "edge-md", 8 / 9), ("md", "edge-sm", 2 / 3)):
+    _m = re.search(rf"--{_e}: max\(.*var\(--radius-{_r}\) \* var\(--density, 1\) \* (\d+) / (\d+)\)", _look)
+    if not _m or int(_m[1]) / int(_m[2]) < _least:
+        fails.append(f"look.css: --{_e} gives less room than its corner needs, so text sits in the curve (rule 25)")
+for _e in ("edge-x", "edge-md", "edge-sm", "edge-pad", "edge-cells", "primitive-card-pad", "primitive-card-bar"):
+    if not re.search(rf'\[data-look="bold"\] [^{{]*\.{_e}\b[^{{]*\{{ padding[^}}]*var\(--edge', _look):
+        fails.append(f"look.css: .{_e} no longer sets its room (rule 25)")
+if "--pill-cap: calc(var(--spacing) * 6)" not in _look:
+    fails.append("look.css: --pill-cap must be 6 steps, or a tall box turns into an ellipse (rule 25)")
+for _f in ("styles/tailwind-theme.css", "preview.html"):
+    for _r in ("chip", "control"):
+        if f"--radius-{_r}: min(var(--radius-{_r}), var(--pill-cap, 9999px))" not in (ROOT / _f).read_text():
+            fails.append(f"{_f}: rounded-{_r} no longer reads --pill-cap (rule 25)")
 
 # ── 3. Token drift: styles/ vs preview.html ─────────────────
 preview = (ROOT / "preview.html").read_text()

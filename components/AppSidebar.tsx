@@ -295,7 +295,7 @@ export default function AppSidebar({
       {flyout && flyoutItem?.children && (
         <Popover id={flyoutId} role="menu" x={flyout.x} top={flyout.top} bottom={flyout.bottom} className="w-52" onClose={() => setFlyout(null)}>
           <div className="p-1.5">
-            <p className="px-2 pb-1 pt-1 text-caption font-medium text-ink-3">{flyoutItem.label}</p>
+            <p className="px-2 edge-sm pb-1 pt-1 text-caption font-medium text-ink-3">{flyoutItem.label}</p>
             <GlideMenu className="flex flex-col gap-0.5" highlightClassName="inset-x-0 nested-corner [--nest-p:calc(var(--spacing)*1.5)] bg-hover">
               {flyoutItem.children.map((child) => {
                 const childOn = child.key === current;
@@ -307,7 +307,7 @@ export default function AppSidebar({
                     data-menu-row
                     aria-current={childOn ? "page" : undefined}
                     onClick={() => pick(child.key)}
-                    className={`relative z-10 flex h-8 w-full items-center gap-2 nested-corner [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left transition-colors duration-150 ${childOn ? "bg-hover-2 text-ink" : "text-ink-2 hover:text-ink"}`}
+                    className={`relative z-10 flex h-8 w-full items-center gap-2 nested-corner [--nest-p:calc(var(--spacing)*1.5)] px-2 edge-sm text-left transition-colors duration-150 ${childOn ? "bg-hover-2 text-ink" : "text-ink-2 hover:text-ink"}`}
                   >
                     <span className="min-w-0 flex-1 truncate text-body font-medium">{child.label}</span>
                     {child.count && <span className="shrink-0 text-caption text-ink-3 tabular-nums">{child.count}</span>}
