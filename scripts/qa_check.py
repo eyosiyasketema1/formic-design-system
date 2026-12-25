@@ -568,6 +568,24 @@ try:
 except FileNotFoundError as e:
     fails.append(f"config: {e.filename} missing (rule 21)")
 
+# ── 3d. guides/looks.json: every direction names things that exist ──
+try:
+    import apply_config as _ac
+    _looks = _json.loads((ROOT / "guides" / "looks.json").read_text())["categories"]
+    _openings = set(re.findall(r"^\| \*\*(\w+)\*\* \|", (ROOT / "guides" / "variety.md").read_text(), re.M))
+    for _k, _c in _looks.items():
+        if len(_c["directions"]) < 2:
+            fails.append(f"looks.json: {_k} has one direction, so every {_c['name']} app would look the same")
+        for _d in _c["directions"]:
+            _bad = [f"opening {_d['opening']}"] if _d["opening"] not in _openings else []
+            _bad += [f"{_n} {_v}" for _n, _opts in (("menus", _ac.CHOICES["sidebar"]), ("moods", _ac.CHOICES["mood"]), ("fonts", _ac.FONTS)) for _v in _d[_n] if _v not in _opts]
+            _bad += [f"accent {_v}" for _v in _d["accents"] if not re.fullmatch(r"#[0-9a-f]{6}", _v)]
+            _bad += [f"no {_n}" for _n in ("menus", "moods", "accents", "fonts") if not _d[_n]]
+            if _bad:
+                fails.append(f"looks.json: {_k}, {_d['name']}: {', '.join(_bad)}")
+except (KeyError, ValueError, FileNotFoundError) as e:
+    fails.append(f"looks.json: {type(e).__name__} {e}")
+
 # ── 4. Components compile ───────────────────────────────────
 try:
     r = subprocess.run(

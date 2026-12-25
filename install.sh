@@ -265,6 +265,7 @@ cp "$TMP/formic/scripts/apply_config.py" "$DEST/scripts/apply_config.py"
 cp "$TMP/formic/scripts/palette.py" "$DEST/scripts/palette.py"
 cp "$TMP/formic/scripts/compose_check.py" "$DEST/scripts/compose_check.py"
 cp "$TMP/formic/scripts/formic_check.py" "$DEST/scripts/formic_check.py"
+cp "$TMP/formic/scripts/pick_look.py" "$DEST/scripts/pick_look.py"
 printf 'formic-design-system %s (%s)\nhttps://github.com/eyosiyasketema1/formic-design-system\nre-run install.sh to update\n' "$VER" "$SHA" > "$DEST/VERSION"
 say "$DEST/styles, $DEST/components, $DEST/scripts and $DEST/guides (Formic $VER, commit $SHA)"
 

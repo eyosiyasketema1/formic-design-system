@@ -785,6 +785,11 @@
           "type": "registry:file"
         },
         {
+          "path": "scripts/pick_look.py",
+          "target": "~/src/formic/scripts/pick_look.py",
+          "type": "registry:file"
+        },
+        {
           "path": "formic.config.json",
           "target": "~/src/formic/formic.config.json",
           "type": "registry:file"
@@ -807,6 +812,16 @@
         {
           "path": "guides/migrating.md",
           "target": "~/src/formic/guides/migrating.md",
+          "type": "registry:file"
+        },
+        {
+          "path": "guides/variety.md",
+          "target": "~/src/formic/guides/variety.md",
+          "type": "registry:file"
+        },
+        {
+          "path": "guides/looks.json",
+          "target": "~/src/formic/guides/looks.json",
           "type": "registry:file"
         },
         {
