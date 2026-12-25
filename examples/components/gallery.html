@@ -1,15 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Gallery pages side by side</title>
-<style>body{margin:8px;background:#888;display:flex;gap:8px;align-items:start}div{flex:1;position:relative;overflow:hidden}iframe{border:0;transform-origin:0 0;position:absolute}</style></head>
-<body aria-hidden="true"><script>
-// gallery.html#light,900,3200,charts,statcard: those pages of preview.html, each 900 wide and 3200 tall, shrunk to fit
+<style>body{margin:8px;background:#888}</style></head>
+<body><main></main><script>
+// gallery.html#light,900,3200,charts,statcard: those pages of preview.html, each 900 wide and 3200 tall, shrunk to fit.
+// light-classic and dark-classic show the old look; a page that starts with ? is the customizer (?edit=look).
 const [theme, w, h, ...pages] = location.hash.slice(1).split(",");
 localStorage.setItem("ds-theme", theme.replace("-classic", "")); theme.endsWith("-classic") ? localStorage.setItem("ds-look", "classic") : localStorage.removeItem("ds-look");
+const root = document.querySelector("main").attachShadow({ mode: "closed" });
+const s = Math.min(1, (innerWidth - 16 - 8 * (pages.length - 1)) / pages.length / w);
+root.innerHTML = `<style>section{display:flex;gap:8px}div{width:${w * s}px;height:${h * s}px;flex:none;overflow:hidden}iframe{border:0;width:${w}px;height:${h}px;transform:scale(${s});transform-origin:0 0}</style><section></section>`;
 for (const p of pages) {
   const d = document.createElement("div"), f = document.createElement("iframe");
-  f.src = `../../preview.html${p.startsWith("?") ? p + "#/customize" : "#/" + p}`; f.style.width = w + "px"; f.style.height = h + "px"; f.title = p;
-  d.append(f); document.body.append(d);
-  const s = d.clientWidth / w; f.style.transform = `scale(${s})`; d.style.height = h * s + "px";
+  f.src = "../../preview.html" + (p.startsWith("?") ? p + "#/customize" : "#/" + p);
+  d.append(f); root.querySelector("section").append(d);
 }
 </script></body></html>
