@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import DropdownMenu from "./DropdownMenu";
 import { AvatarGroup, Badge, Icon, IconButton, Progress, type AvatarPerson, type BadgeTone } from "./primitives";
 /* ─────────────────────────────────────────────────────────
@@ -12,7 +12,7 @@ import { AvatarGroup, Badge, Icon, IconButton, Progress, type AvatarPerson, type
  * Columns scroll sideways inside the board's own box when they do not
  * fit. For a list to sort and filter use DataTable.
  * ───────────────────────────────────────────────────────── */
-export type BoardCard = { id: string; title: string; detail?: string; badge?: string; badgeTone?: BadgeTone; /** 0 to 100 */ progress?: number; people?: AvatarPerson[]; lead?: boolean };
+export type BoardCard = { id: string; title: string; detail?: string; badge?: string; badgeTone?: BadgeTone; /** 0 to 100 */ progress?: number; people?: AvatarPerson[]; lead?: boolean; /** one button at the card's foot, e.g. Assign */ action?: ReactNode };
 export type BoardColumn = { key: string; title: string; cards: BoardCard[]; /** how many there are when only some are shown ("23" beside the latest three) */ count?: number };
 const DEFAULT_COLUMNS: BoardColumn[] = [
   { key: "next", title: "Next", cards: [
@@ -31,7 +31,8 @@ export default function Board({ columns, defaultColumns = DEFAULT_COLUMNS, onMov
   /** controlled columns; omit to let the board keep its own */
   columns?: BoardColumn[];
   defaultColumns?: BoardColumn[];
-  onMove?: (card: string, to: string) => void;
+  /** return false to refuse: the card stays and nothing is announced */
+  onMove?: (card: string, to: string) => void | false;
   /** opens a card's page; without it the title is plain text */
   onOpen?: (card: string) => void;
   className?: string;
@@ -40,9 +41,9 @@ export default function Board({ columns, defaultColumns = DEFAULT_COLUMNS, onMov
   const [said, setSaid] = useState("");
   const cols = columns ?? own;
   const move = (card: BoardCard, to: string) => {
+    if (onMove?.(card.id, to) === false) return;
     if (!columns) setOwn((all) => all.map((c) => ({ ...c, cards: c.key === to ? [card, ...c.cards.filter((x) => x.id !== card.id)] : c.cards.filter((x) => x.id !== card.id) })));
     setSaid(`${card.title} moved to ${cols.find((c) => c.key === to)?.title}`);
-    onMove?.(card.id, to);
   };
   return (
     <div className={`w-full min-w-0 overflow-x-auto ${className}`}>
@@ -71,6 +72,7 @@ export default function Board({ columns, defaultColumns = DEFAULT_COLUMNS, onMov
                     {card.people && <AvatarGroup people={card.people} size="sm" max={3} ring="surface" />}
                   </div>
                 )}
+                {card.action}
               </article>
             ))}
           </section>

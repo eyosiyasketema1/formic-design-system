@@ -75,7 +75,7 @@ export default function AppShell({
   active,
   onSelect,
   workspace,
-  user,
+  user: account,
   title,
   caption,
   actions,
@@ -97,7 +97,7 @@ export default function AppShell({
   active?: string | null;
   onSelect?: (key: string) => void;
   workspace?: AppSidebarWorkspace;
-  /** the account; null hides it everywhere */
+  /** the account; null hides it, and so does leaving it out once the menu is your own (the demo person belongs to the demo menu) */
   user?: AppSidebarUser | null;
   /** the page header: in the TopBar when there is one, above the content otherwise */
   title?: ReactNode;
@@ -119,6 +119,7 @@ export default function AppShell({
   className?: string;
   children: ReactNode;
 }) {
+  const user = account === undefined && sections ? null : account;
   const project = useProjectSidebar(FORMIC_CONFIG.sidebarState === "expanded");
   const own = useTheme();
   const themeNow = theme ?? own.theme;
@@ -257,7 +258,7 @@ export default function AppShell({
           searchable={!sections || Boolean(onSearch) || sections.reduce((n, s) => n + s.items.length, 0) > 7}
           active={active}
           onSelect={onSelect}
-          user={user === undefined && sections ? null : user}
+          user={user}
           theme={themeNow}
           onTheme={onThemeNow}
           onSearch={onSearch}

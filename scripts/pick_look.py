@@ -17,7 +17,8 @@ guides/variety.md) and the config keys. --write puts the keys in
 formic.config.json; then run apply_config.py. An app that already has a look
 keeps it: every page after the first follows the config, and --write says so
 and changes nothing unless --again is given (the person asked for a new look).
---other gives the next direction, for "show me something different".
+--other gives the next direction, for "show me something different";
+--direction names one, when the one picked cannot show what was asked.
 A colour, font or menu the person asked for always wins: change that key.
 """
 import argparse
@@ -40,11 +41,16 @@ def grounds(accent):
     return next(options for top, options in GROUNDS if hue < top)
 
 
-def pick(data, category, name, other=0):
+def pick(data, category, name, other=0, direction=None):
     cat = data["categories"][category]
     seed = hashlib.sha256(f"{category}|{name.strip().lower()}".encode()).digest()
     directions = cat["directions"]
     d = directions[(seed[0] + other) % len(directions)]
+    if direction:
+        named = [x for x in directions if x["name"].lower() == direction.strip().lower()]
+        if not named:
+            raise SystemExit(f"no direction {direction!r} in {category}; it has: {', '.join(x['name'] for x in directions)}")
+        d = named[0]
     choose = lambda i, options: options[(seed[i] + other) % len(options)]
     crisp = d["corners"] == "crisp"
     accent = choose(2, d["accents"])
@@ -60,6 +66,7 @@ def main():
     ap.add_argument("--category")
     ap.add_argument("--name", help="the app's name, or the person's or company's")
     ap.add_argument("--other", type=int, default=0, help="1 for the next direction, 2 for the one after")
+    ap.add_argument("--direction", help="one of the subject's directions by name (--list shows them)")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--again", action="store_true")
     ap.add_argument("--list", action="store_true")
@@ -74,8 +81,8 @@ def main():
         raise SystemExit(f"no category {a.category!r}; the closest of: {', '.join(data['categories'])}")
     if not a.name:
         raise SystemExit("--name is needed: it is what makes this app's look its own")
-    cat, d, cfg = pick(data, a.category, a.name, a.other)
-    print(f"{cat['name']}, direction \"{d['name']}\"\n  asks     {cat['asks']}\n  opening  {d['opening']} (guides/variety.md)\n  lead     {d['lead']}")
+    cat, d, cfg = pick(data, a.category, a.name, a.other, a.direction)
+    print(f"{cat['name']}, direction \"{d['name']}\"\n  others   {', '.join(f"{x['name']} ({x['opening']})" for x in cat['directions'] if x is not d)}\n  asks     {cat['asks']}\n  opening  {d['opening']} (guides/variety.md)\n  lead     {d['lead']}")
     print("  config   " + json.dumps(cfg))
     if a.write:
         path = Path(a.config)

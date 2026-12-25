@@ -33,6 +33,7 @@ export default function Modern({ theme, onTheme, open }: { theme: "light" | "dar
   const peak = period === "week" ? 3 : last;
   return (
     <AppShell
+      user={{ name: "Eyosiyas Ketema", detail: "Admin" }}
       sections={NAV} active="overview" onSelect={open} theme={theme} onTheme={onTheme}
       title="Good morning, Eyosiyas"
       actions={<>
