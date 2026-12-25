@@ -156,7 +156,7 @@ export default function AppShell({
   const stickyBar = hasHeader && (
     <div className={`sticky top-0 z-20 h-0 ${padding ? "-mx-6 -mt-6 sm:-mx-8 sm:-mt-8 sm:mb-2" : "-mb-6"}`} aria-hidden={!stuck}>
       <div
-        className={`absolute inset-x-0 top-0 flex h-12 items-center justify-between gap-3 sticky-strip fill-glass border-b border-line px-6 transition-[opacity,transform] duration-150 sm:px-8 ${stuck ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+        className={`absolute inset-x-0 top-0 flex h-12 items-center justify-between gap-3 sticky-strip border-b border-line bg-surface px-6 transition-[opacity,transform] duration-150 sm:px-8 ${stuck ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
         style={{ transitionTimingFunction: "var(--ease-out-quint)" }}
       >
         <div className="min-w-0 truncate text-lead font-semibold tracking-tight text-ink">{title}</div>
