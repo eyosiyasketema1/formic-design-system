@@ -55,7 +55,7 @@ INSTALL_DIR = "src/formic"  # where install.sh vendors Formic; the registry writ
 # relative imports resolve after `add formic`. Each is also its own item so a
 # single component can pull in only the module it imports.
 SHARED = ("primitives", "hooks", "config", "brand", "theme", "doodle")
-SCRIPTS = ("set_accent.py", "apply_config.py", "palette.py", "compose_check.py", "formic_check.py")
+SCRIPTS = ("set_accent.py", "apply_config.py", "palette.py", "compose_check.py", "formic_check.py", "pick_look.py")
 SKIP_PACKAGES = {"react", "react-dom"}
 
 # Packages a module loads on demand (a dynamic import()) are still
@@ -176,7 +176,7 @@ def build(base_url: str) -> dict[str, dict]:
     base_files += [file_entry(ROOT / "scripts" / s, f"~/{INSTALL_DIR}/scripts/{s}") for s in SCRIPTS]
     base_files.append(file_entry(ROOT / "formic.config.json", f"~/{INSTALL_DIR}/formic.config.json"))
     base_files.append(file_entry(ROOT / "AGENTS.md", "~/AGENTS.md"))
-    base_files += [file_entry(p, f"~/{INSTALL_DIR}/guides/{p.name}") for p in sorted(GUIDES.glob("*.md"))]
+    base_files += [file_entry(p, f"~/{INSTALL_DIR}/guides/{p.name}") for p in sorted(GUIDES.glob("*.md")) + sorted(GUIDES.glob("*.json"))]
     # the Claude Code skill install.sh writes; one source, so `formicai init` and the registry agree
     base_files.append(file_entry(ROOT / "skill" / "SKILL.md", "~/.claude/skills/formic-design-system/SKILL.md"))
     base_files.append({

@@ -6,7 +6,8 @@
  *   @import "./formic/styles/formic.css";
  *
  * Pulls in the tokens, the 5 palettes, the Tailwind v4 bridge, and the
- * per-component sheets (sidebar, records). Import the individual files
+ * per-component sheets (sidebar, records) and the look (fills, stripes, the
+ * optional bold look). Import the individual files
  * instead if you want to leave something out.
  * ───────────────────────────────────────────────────────── */
 @import "./tokens.css";
@@ -15,3 +16,4 @@
 @import "./brands.css";
 @import "./sidebar.css";
 @import "./records.css";
+@import "./look.css";

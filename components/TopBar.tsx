@@ -63,7 +63,7 @@ export default function TopBar({
 }) {
   const ctl = "bg-surface text-ink-2 shadow-btn transition-colors duration-150 hover:bg-hover hover:text-ink";
   return (
-    <header className={`flex h-14 w-full shrink-0 items-center gap-3 border-b border-sidebar-line bg-canvas px-4 sm:px-6 ${className}`}>
+    <header className={`top-bar flex h-14 w-full shrink-0 items-center gap-3 border-b border-sidebar-line bg-canvas px-4 sm:px-6 ${className}`}>
       {leading}
       <h1 className="min-w-0 shrink-0 truncate text-heading font-semibold tracking-tight text-ink-title">{title}</h1>
       <div className="flex min-w-0 flex-1 items-center justify-end gap-2">

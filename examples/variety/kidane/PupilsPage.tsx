@@ -1,0 +1,88 @@
+/* Brief
+   Reader:   the head of the school, looking for a pupil or a class
+   Question: how is each pupil doing, the lowest average first?
+   Action:   open one pupil and book a talk
+   Size:     page (the list behind the dashboard)
+   Register: balanced
+*/
+import { useState } from "react";
+import Button from "@/formic/components/Button";
+import { DataTable, PersonCell, RowActions, StatusCell } from "@/formic/components/DataTable";
+import Drawer from "@/formic/components/Drawer";
+import EmptyState from "@/formic/components/EmptyState";
+import FilterBar from "@/formic/components/FilterBar";
+import Input from "@/formic/components/Input";
+import Select from "@/formic/components/Select";
+import type { BadgeTone } from "@/formic/components/primitives";
+import { BY_NEED, CLASSES, LESSONS_SO_FAR, averageOf, classOf, missedOf, statusOf, type Pupil, type Status } from "./data";
+import { PupilProgress, TalkButton } from "./PupilProgress";
+
+export type PupilFilter = { classId: string; status: Status | "all"; query: string };
+export const NO_FILTER: PupilFilter = { classId: "all", status: "all", query: "" };
+const PAGE_SIZE = 10;
+const STATUS: Record<Status, { label: string; tone: BadgeTone }> = {
+  behind: { label: "Behind", tone: "red" },
+  steady: { label: "Steady", tone: "neutral" },
+  well: { label: "Doing well", tone: "green" },
+};
+
+export default function PupilsPage({ filter, onFilter, talks, onTalk }: { filter: PupilFilter; onFilter: (filter: PupilFilter) => void; talks: string[]; onTalk: (pupil: Pupil) => void }) {
+  const [page, setPage] = useState(1);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const change = (part: Partial<PupilFilter>) => { onFilter({ ...filter, ...part }); setPage(1); };
+  const clear = () => { onFilter(NO_FILTER); setPage(1); };
+  const words = filter.query.trim().toLowerCase();
+  const found = BY_NEED.filter((pupil) =>
+    (filter.classId === "all" || pupil.classId === filter.classId)
+    && (filter.status === "all" || statusOf(pupil) === filter.status)
+    && pupil.name.toLowerCase().includes(words));
+  const open = BY_NEED.find((pupil) => pupil.id === openId);
+  return (
+    <div className="flex flex-col gap-3.5">
+      <FilterBar
+        active={Number(filter.classId !== "all") + Number(filter.status !== "all")}
+        onClear={() => change({ classId: "all", status: "all" })}
+        search={<Input type="search" width="w-56" leadingIcon="search" aria-label="Search pupils" placeholder="Search pupils" value={filter.query} onChange={(event) => change({ query: event.target.value })} />}
+      >
+        <Select width="w-40" value={filter.classId} onChange={(classId) => change({ classId })} options={[{ value: "all", label: "All classes" }, ...CLASSES.map((item) => ({ value: item.id, label: item.name }))]} />
+        <Select width="w-40" value={filter.status} onChange={(status) => change({ status: status as PupilFilter["status"] })} options={[{ value: "all", label: "All pupils" }, ...Object.entries(STATUS).map(([value, item]) => ({ value, label: item.label }))]} />
+      </FilterBar>
+      <DataTable
+        label="Pupils"
+        rows={found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}
+        total={found.length}
+        pageSize={PAGE_SIZE}
+        page={page}
+        onPageChange={setPage}
+        onRowClick={(pupil) => setOpenId(pupil.id)}
+        actions={(pupil) => <RowActions onView={() => setOpenId(pupil.id)} />}
+        empty={<EmptyState size="sm" kind={words ? "search" : "filter"} query={words ? filter.query.trim() : undefined} action={<Button variant="secondary" onClick={clear}>Clear</Button>} />}
+        columns={[
+          { key: "name", header: "Pupil", render: (pupil) => <PersonCell name={pupil.name} detail={classOf(pupil).name} /> },
+          { key: "status", header: "Doing", width: "230px", render: (pupil) => (
+            <span className="flex gap-2">
+              <StatusCell tone={STATUS[statusOf(pupil)].tone}>{STATUS[statusOf(pupil)].label}</StatusCell>
+              {talks.includes(pupil.id) && <StatusCell>Talk booked</StatusCell>}
+            </span>
+          ) },
+          { key: "average", header: "4-week average", width: "140px", align: "end", render: (pupil) => <span className="tabular-nums">{averageOf(pupil)}%</span> },
+          { key: "latest", header: "Last quiz", width: "110px", align: "end", render: (pupil) => <span className="tabular-nums">{pupil.quizzes[pupil.quizzes.length - 1]}%</span> },
+          { key: "missed", header: "Lessons missed", width: "140px", align: "end", render: (pupil) => <span className="tabular-nums">{missedOf(pupil)} of {LESSONS_SO_FAR}</span> },
+        ]}
+      />
+      <Drawer
+        open={Boolean(open)}
+        onClose={() => setOpenId(null)}
+        title={open?.name ?? ""}
+        footer={open && <TalkButton booked={talks.includes(open.id)} onToggle={() => onTalk(open)} />}
+      >
+        {open && (
+          <div className="flex flex-col gap-4">
+            <p>{classOf(open).name} with {classOf(open).teacher}, next lesson {classOf(open).next} at {classOf(open).time} in {classOf(open).room}.</p>
+            <PupilProgress key={open.id} pupil={open} />
+          </div>
+        )}
+      </Drawer>
+    </div>
+  );
+}

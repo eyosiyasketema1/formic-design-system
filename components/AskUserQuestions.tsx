@@ -200,7 +200,7 @@ export default function AskUserQuestions({
             placeholder={q.freeTextPlaceholder ?? "Type your answer…"}
             aria-labelledby={`${id}-title`}
             rows={4}
-            className="primitive-field w-full resize-y rounded-control border border-transparent bg-surface px-3 py-2 text-body text-ink outline-none placeholder:text-ink-3"
+            className="primitive-field w-full resize-y rounded-control radius-box border border-transparent bg-surface px-3 py-2 text-body text-ink outline-none placeholder:text-ink-3"
           />
           <p className="mt-1.5 text-caption text-ink-3">⌘ Enter to continue</p>
         </div>

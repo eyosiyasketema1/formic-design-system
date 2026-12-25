@@ -308,7 +308,7 @@ export function RangeSlider({
       <span className="relative flex h-6 min-w-0 flex-1 items-center">
         {/* the shared track: inset with the accent between the thumbs */}
         <span aria-hidden className="absolute inset-x-0 rounded-full bg-inset shadow-hairline" style={{ height: trackPx(thickness) }}>
-          <span className="absolute inset-y-0 rounded-full bg-accent" style={{ left: `${pct(lo)}%`, right: `${100 - pct(hi)}%` }} />
+          <span className="absolute inset-y-0 rounded-full bg-control-on" style={{ left: `${pct(lo)}%`, right: `${100 - pct(hi)}%` }} />
         </span>
         {thumb(0)}
         {thumb(1)}

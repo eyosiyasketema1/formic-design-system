@@ -113,13 +113,14 @@ def fit_accent(accent, surface, direction):
 
 
 def css_blocks(name, pal):
-    def block(sel, t):
+    def block(sel, t, extra=""):
         return (f"{sel} {{\n  --ink: {t['ink']}; --ink-2: {t['ink-2']}; --ink-3: {t['ink-3']};\n"
                 f"  --line: {t['line']}; --line-strong: {t['line-strong']};\n"
                 f"  --hover: {t['hover']}; --hover-2: {t['hover-2']}; --inset: {t['inset']};\n"
                 f"  --canvas: {t['canvas']}; --surface: {t['surface']}; --field: {t['field']}; --sidebar: {t['sidebar']};\n"
-                f"  --accent: {t['accent']};\n}}\n")
-    return block(f':root[data-palette="{name}"]', pal["light"]), block(f':root[data-palette="{name}"][data-theme="dark"]', pal["dark"])
+                f"  --accent: {t['accent']};{extra}\n}}\n")
+    fill, text = set_accent.nav_pair(pal["dark"]["accent"])
+    return block(f':root[data-palette="{name}"]', pal["light"], f" --bright: {pal['dark']['accent']}; --nav-bright: {fill}; --on-nav-bright: {text};"), block(f':root[data-palette="{name}"][data-theme="dark"]', pal["dark"])
 
 
 if __name__ == "__main__":

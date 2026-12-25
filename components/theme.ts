@@ -126,6 +126,25 @@ export function deriveAccentVariants(color: string): { light: string; dark: stri
     dark: toHex(fitContrast(rgb, darkAnchor, 1)) /* lighter until it holds on dark */,
   };
 }
+/** The current page in a dark menu: its fill and the text on it. White text
+ *  wherever the colour can carry it (the fill goes deeper until white holds
+ *  4.5:1), dark text on a colour as light as lime or yellow. Twin of
+ *  nav_pair in scripts/set_accent.py. */
+const NAV_WHITE_FROM = 2.4;
+export function navPair(bright: string): { fill: string; text: string } {
+  const rgb = hexToRgb(bright)!, white = { r: 255, g: 255, b: 255 };
+  if (contrast(rgb, white) < NAV_WHITE_FROM) return { fill: bright.toLowerCase(), text: "#131312" };
+  const hsl = rgbToHsl(rgb);
+  let fill = rgb;
+  for (let step = 0; step <= 100; step += 1) {
+    const c = hslToRgb({ ...hsl, l: Math.max(0, hsl.l - step * 0.01) });
+    fill = { r: Math.round(c.r), g: Math.round(c.g), b: Math.round(c.b) };
+    if (contrast(fill, white) >= MIN_CONTRAST) break;
+  }
+  return { fill: toHex(fill), text: "#ffffff" };
+}
+const brightCss = (bright: string) => { const nav = navPair(bright); return `--bright: ${bright}; --nav-bright: ${nav.fill}; --on-nav-bright: ${nav.text};`; };
+
 /** Apply (or clear, with null) a runtime accent override. Returns the
  *  derived variants; null when cleared or not in a browser. Invalid
  *  colors return null and leave any existing override untouched. */
@@ -144,7 +163,7 @@ export function setAccent(color: string | null): { light: string; dark: string }
    * working. The stacked :root repetitions lift specificity above every
    * palette rule — themes.css peaks at (0,3,0) for palette+dark combos,
    * so light rides at (0,4,0) and dark at (0,5,0). */
-  element.textContent = `:root:root:root:root { --accent: ${variants.light}; }
+  element.textContent = `:root:root:root:root { --accent: ${variants.light}; ${brightCss(variants.dark)} }
 :root:root:root:root[data-theme="dark"] { --accent: ${variants.dark}; }`;
   if (!existing) document.head.appendChild(element);
   return variants;
@@ -212,7 +231,7 @@ export function derivePalette(color: string): { light: PaletteTokens; dark: Pale
 }
 export function paletteCss(pal: { light: PaletteTokens; dark: PaletteTokens }, selector = ':root[data-palette="custom"]'): string {
   const decl = (t: PaletteTokens) => Object.entries(t).map(([k, v]) => `--${k}: ${v};`).join(" ");
-  return `${selector} { ${decl(pal.light)} }\n${selector}[data-theme="dark"] { ${decl(pal.dark)} }\n`;
+  return `${selector} { ${decl(pal.light)} ${brightCss(pal.dark.accent)} }\n${selector}[data-theme="dark"] { ${decl(pal.dark)} }\n`;
 }
 /** Apply (or clear, with null) a runtime custom palette; pair with <html data-palette="custom">. */
 export function setPalette(color: string | null): ReturnType<typeof derivePalette> {

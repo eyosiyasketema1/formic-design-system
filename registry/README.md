@@ -54,7 +54,7 @@ The result is byte-identical to the source tree: the CLI does not rewrite import
 
 The item schema's `css` field can inject `@import` lines, but it was tested and rejected: the CLI only applies it when a `components.json` names the CSS file, it de-duplicates the existing `@import "tailwindcss"` and appends the new imports *after* it, which puts `fonts.css` (a Google Fonts `@import url(...)`) behind Tailwind's output where Lightning CSS drops it and the font never loads. `cssVars` is the wrong tool too — Formic's tokens are a whole file with light and dark blocks and ten palettes, not a flat variable map. So the base item tells the person in `docs` instead, and Phase 2's `formic init` will write the lines in the right order.
 
-`formic.css` is the one stylesheet an app imports; it pulls in `tokens.css`, `themes.css`, `tailwind-theme.css`, `brands.css`, `sidebar.css` and `records.css`, so the components that rely on a sheet (`AppSidebar`, `SidebarNav`, `ProjectSidebar` → `sidebar.css`; `RecordsTable` → `records.css`; `brand.tsx`, `brand-logos.tsx` → `brands.css`) need nothing declared: the base item carries all eight files.
+`formic.css` is the one stylesheet an app imports; it pulls in `tokens.css`, `themes.css`, `tailwind-theme.css`, `brands.css`, `sidebar.css`, `records.css` and `look.css`, so the components that rely on a sheet (`AppSidebar`, `SidebarNav`, `ProjectSidebar` → `sidebar.css`; `RecordsTable` → `records.css`; `brand.tsx`, `brand-logos.tsx` → `brands.css`) need nothing declared: the base item carries all nine files.
 
 ## Item types: why everything is `registry:item` + `registry:file`
 
@@ -88,7 +88,7 @@ Every component item declares `formic` in its `registryDependencies`, so tokens,
 
 `formic.json`, ~250 KB (`brand-logos.tsx`, the other large file, is its own item and not in the base):
 
-- `styles/` — all eight sheets (`tokens.css`, `themes.css`, `tailwind-theme.css`, `fonts.css`, `brands.css`, `sidebar.css`, `records.css`, `formic.css`)
+- `styles/` — all nine sheets (`tokens.css`, `themes.css`, `tailwind-theme.css`, `fonts.css`, `brands.css`, `sidebar.css`, `records.css`, `look.css`, `formic.css`)
 - `scripts/` — `set_accent.py`, `apply_config.py`, `palette.py`, `compose_check.py`, `formic_check.py` (the two gates and the config tools install.sh ships)
 - `guides/` — `components.md`, `config.md`, `motion.md`, `migrating.md`: what `AGENTS.md` points to and an agent reads only when it needs it
 - `formic.config.json` (stock choices), `VERSION` (from `package.json`), `AGENTS.md` (project root), `.claude/skills/formic-design-system/SKILL.md` (the Claude Code skill install.sh writes, so one source for both paths)

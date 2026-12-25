@@ -11,6 +11,7 @@ Working on Formic itself (`scripts/qa_check.py` and `styles/tokens.css` at the r
 | You need a component's props | its line in `src/formic/guides/components.md`, then `npx formicai docs <name>` for the types |
 | The person wants a colour, font, corners, rail, density or starting theme, or pastes a block from formicai.dev/customize | `src/formic/guides/config.md` |
 | You are about to animate something, or the person wants a screen to feel alive or smooth | `src/formic/guides/motion.md` |
+| You build an app's first screen, or any dashboard | `src/formic/guides/variety.md`, so it does not look like the last one |
 | The app has pages that are not on Formic | `src/formic/guides/migrating.md` |
 
 Everything else you need is in `src/formic`. The gallery at formicai.dev is for people; never fetch it.
@@ -61,7 +62,7 @@ import { Card, Chip, Icon } from "@/formic/components/primitives";
 
 ## Composition intelligence
 
-Formic's value is in what it leaves out. AI-built screens fail the same way each time: four KPI cards with invented deltas, a chart because dashboards have charts, an icon on every card. Each is an element placed by habit.
+Formic's value is in what it leaves out. AI-built screens fail the same way: four KPI cards with invented deltas, a chart because dashboards have charts, an icon on every card, all by habit.
 
 ### Pick one register and stay in it
 
@@ -69,7 +70,7 @@ Formic's value is in what it leaves out. AI-built screens fail the same way each
 |---|---|---|---|---|---|
 | **Text** | to understand (settings, a document, an answer, onboarding) | prose, `Field`s, `Steps`, `Accordion` | 0 | 0 | tiles, icons per row |
 | **Balanced** | to see one thing's state and act (a client, a project, an account) | name, status `Badge` and the one action, then facts as `MetricRow`s and a `DataTable` for its children | 0 to 1 | 0 to 1, only for a real trend | a row of StatCards, decorative sparklines |
-| **Analytical** | to compare and decide across many things (an overview, a report, finance) | the figures that answer the question, then the chart that carries the trend, then the table to act on | 3 to 5 | 1 to 3, each for a different question | figures without a period, a 2×2 grid of cards to make a square |
+| **Analytical** | to compare and decide across many things (an overview, a report, finance) | the opening `guides/variety.md` gives this app, then what it takes to act | 0 to 5 | 1 to 4, each for a different question | figures without a period, a 2×2 grid of cards to make a square |
 | **Visual** | to browse and pick (templates, people, integrations, files) | a `CardGroup` with `CardMedia`, plus a `FilterBar` | 0 | 0 | a hero number |
 
 A page can mix registers by section; each section keeps to its own. A chat's answers are Text, unless the answer is numbers: then `InsightCards`, never a dashboard inside a bubble.
@@ -115,7 +116,7 @@ A page can mix registers by section; each section keeps to its own. A chat's ans
 
 Every page is an `<AppShell>`. It mounts the rail, the page header, `.page-content` and the theme switch, so a page writes no `<h1>`, no rail and no theme switch of its own. The page's kind picks the rail:
 
-- **A page in an app with two or more pages** takes the rail from the config: `<AppShell sections={nav} active={page} onSelect={setPage} title="Overview" caption="Last 30 days" actions={…}>`.
+- **A page in an app with two or more pages** takes the rail from the config: `<AppShell workspace={{ name }} sections={nav} active={page} onSelect={setPage} title="Overview" caption="Last 30 days" actions={…}>`.
 - **A chat or agent page** (anything with a `PromptBar`) takes `rail="chat"` with `chat={{ recents, onNewChat, onPick }}` and `padding={false}`. The dashboard rail on a chat page is a defect, whatever the config says.
 - **A piece, or a page that stands alone** (sign-in, onboarding, a public form) takes `rail="none"`.
 
@@ -130,16 +131,16 @@ In an app the installer scaffolded, the first real screen replaces the welcome p
 1. **Tokens only.** No hardcoded colours, sizes, radii, shadows or easings. Text: `text-ink`, `text-ink-2`, `text-ink-3`, `text-ink-title` (page titles), `text-accent`, `text-green`, `text-red`, `text-orange`. Fills: `bg-canvas`, `bg-surface`, `bg-field`, `bg-inset`, `bg-hover`, `bg-hover-2`, `bg-sidebar`, and `bg-accent-tint`, `bg-green-tint`, `bg-red-tint`, `bg-orange-tint`. Lines: `border-line`, `border-line-strong` (dividers), `border-line-soft` (a container with no fill), `border-line-control` (a checkbox). If no token fits, add the token first.
 2. **Type.** 13px is the floor. `text-caption` 13 (hints, tags, counts, axis labels), `text-body` 14 (the base), `text-lead` 16, `text-title` 18, `text-heading` 20, `text-display` 24, `text-display-lg` 32, `text-display-xl` 48. Never `text-[Npx]`, Tailwind's `text-sm` family, or the retired `text-small` / `tiny` / `micro` / `nano`. Labels are sentence case, never tiny capitals. `font-medium` is the default, `font-semibold` the maximum, `font-bold` never. Tracking is only `tracking-wide` or `tracking-tight`.
 3. **Readable.** Copy is `text-ink` or `text-ink-2`; `text-ink-3` goes only with `text-caption`. Never fade text with `opacity-*`. On a coloured fill use `text-canvas`, never `text-white`.
-4. **Colour means something.** The accent marks the one primary action per view (plus at most one destructive one) and the lead chart series; everything else is secondary, outline or ghost. Green and red mean success and danger, never a data series: those use `chart-1..5` and `chart-track`, and several series need a legend.
+4. **Colour means something.** The accent marks the one primary action per view (plus at most one destructive one), the lead chart series and, with `look: "bold"`, one bright card; the rest is secondary, outline or ghost. Green and red mean success and danger, never a data series: those use `chart-1..5` and `chart-track`, and several series need a legend.
 5. **Fill, not lines, and no drop shadows.** A filled card is `rounded-card bg-surface shadow-card` with no border. An unfilled one is `bg-canvas shadow-card` or `border border-line-soft`. A quiet button is `bg-surface shadow-btn`, a floating layer `shadow-overlay`. Never put `border-line` on something filled.
-6. **Radii.** `rounded-sm` 6, `rounded-chip` 7, `rounded-control` 8, `rounded-md` 10, `rounded-card` 14, `rounded-capsule` 22. Buttons, fields and cards inside a rounded container fit themselves. A row or highlight that fills a container's corner uses `nested-corner` with `[--nest-r:var(--radius-card)]` (the container's radius, default `--radius-md`) and `[--nest-p:…]` (its border plus padding, default 4px).
+6. **Radii.** `rounded-sm`, `rounded-chip`, `rounded-control`, `rounded-md`, `rounded-card`, `rounded-capsule`, sized by the config. Buttons, fields and cards inside a rounded container fit themselves. A row or highlight that fills a container's corner uses `nested-corner` with `[--nest-r:var(--radius-card)]` (the container's radius, default `--radius-md`) and `[--nest-p:…]` (its border plus padding, default 4px).
 7. **Control heights** are 24, 32, 40 and 44 (`xs`, `sm`, `md`, `lg`), shared by buttons, fields and `IconButton`; `md` is the default. Controls side by side take the same `size`. A hand-built control adds `.corner-smooth`, and `leading-none` with `.optical-text` on its label; a field is `primitive-field border border-transparent bg-surface` and always has a label or placeholder.
 8. **Motion** follows the section below.
 9. **Light by default**; dark is `<html data-theme="dark">`. Components read tokens and never branch on theme, palette or any other `data-*` setting.
 10. **Contrast** is WCAG AA in both modes and every palette: text 4.5:1, control edges and marks 3:1.
 11. **Icons** are Phosphor through `<Icon name="check" size={14} />`. To add one, map it in `ICONS` in `primitives.tsx`. No inline SVG, no second icon, chart or UI package.
 12. **Responsive.** Fluid roots (`w-full` plus a `max-w-*` cap), text truncates with `min-w-0 truncate`, touch targets are 24px or more.
-13. **The config decides the look.** `src/formic/formic.config.json` holds the accent, palette, corners, font, density, avatars and rail. "Make it rounder", "use our green", "start dark" are config edits plus a script, never a hex typed into `tokens.css` or a prop that overrides the config: see `src/formic/guides/config.md`.
+13. **The config decides the look.** `src/formic/formic.config.json` holds the look, accent, palette, corners, font, density, avatars and rail. "Make it rounder", "use our green", "start dark" are config edits plus a script, never a hex typed into `tokens.css` or a prop that overrides the config: see `src/formic/guides/config.md`.
 
 ## Motion
 
@@ -166,9 +167,10 @@ Names to choose from; what each takes is in `src/formic/guides/components.md`.
 
 A pair installs with its first name: RangeSlider with `slider`, InputField with `input-group`, MessageBubble with `chat-thread`, InlineCitation with `sources`, ToolCalls with `tool-call`, ImageResults with `image-result`, `ToastProvider` with `toast`. `primitives`, `hooks` and `brand` come with the base: Card, Badge, IconButton, Checkbox, Switch, Progress, Rating, Popover, Tooltip, Skeleton and the small parts are already there.
 
-- **Shell and navigation:** AppShell (every page), Tabs (underline for page sections, subtle for views and filters), Breadcrumbs, Pagination, Menubar, CommandPalette (⌘K). Mounted by AppShell, never by a page: AppSidebar, ProjectSidebar, SidebarNav, TopBar.
+- **Shell and navigation:** AppShell (every page), Tabs (underline for page sections, subtle for views and filters), Breadcrumbs, Pagination, Menubar, CommandPalette (⌘K). Mounted by AppShell, never by a page: AppSidebar, ProjectSidebar, SidebarNav, TopBar, TopNav.
 - **Containers:** Panel, Card, CardGroup with CardHeader / CardMedia / CardTitle / CardDescription / CardFooter / CardButton, Accordion, SplitPane.
 - **Figures:** StatCard, StatStrip (three or four on one bar), MetricRow (one fact, name and value), Delta, Progress, Rating, Gauge, CountUp; PrivacyScope, PrivacyToggle and Masked hide amounts.
+- **Dashboard leads:** DayPlan, Board, LevelTile, PickList, Funnel, HeatGrid (in `charts`).
 - **Charts:** LineChart, BarChart, DonutChart, ShareBar, BarList, RadarChart, ScatterChart, ActivityCalendar, Sparkline, MiniBars, ChartLegend.
 - **Tables and lists:** DataTable (admin records, with PersonCell, IconCell, ProgressCell, CountCell, StatusCell, RowActions), RecordsTable (an AI spreadsheet), FilterTable, DiffTable, FileTree, Timeline, Steps.
 - **Forms:** Button, IconButton, Field, Input, Textarea, Select, Combobox (long lists), TagInput, Checkbox, Switch, RadioCheck, Slider, RangeSlider, OTPInput, DatePicker, DateRangePicker, Calendar, ColorPicker, FileDropzone, InputGroup, InputField, InputCopy, FilterBar.

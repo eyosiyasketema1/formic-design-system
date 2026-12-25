@@ -240,14 +240,14 @@ const ICON_FOR_VERB: [string, IconName][] = ([
   ["add", "plus"], ["create", "plus"], ["new", "plus"], ["schedule", "calendar"],
   ["play", "play"], ["pause", "pause"], ["zoom in", "zoom-in"], ["zoom out", "zoom-out"], ["expand", "maximize"], ["collapse", "minimize"],
   ["launch", "rocket"], ["deploy", "rocket"], ["translate", "language"], ["scan", "qr"], ["show", "eye"], ["hide", "eye-off"], ["preview", "eye"],
-  ["back", "arrow-left"], ["previous", "arrow-left"], ["next", "arrow-right"], ["continue", "arrow-right"], ["open", "external"],
+  ["back", "arrow-left"], ["previous", "arrow-left"], ["next", "arrow-right"], ["continue", "arrow-right"], ["open", "external"], ["open orders", "receipt"], ["open tasks", "circle-check"], ["open tickets", "message"],
 ] as [string, IconName][]).sort((a, b) => b[0].length - a[0].length);
 const ICON_FOR_NOUN: [string, IconName][] = ([
   ["more", "ellipsis"], ["options", "ellipsis"], ["settings", "gear"], ["preferences", "gear"], ["config", "gear"], ["configuration", "gear"],
   ["date", "calendar"], ["calendar", "calendar"], ["time", "clock"], ["history", "history"], ["recent", "history"],
   ["dashboard", "dashboard"], ["overview", "home"], ["home", "home"], ["report", "chart"], ["reports", "chart"], ["analytics", "chart-line"], ["trend", "chart-line"], ["trends", "chart-line"], ["breakdown", "chart-pie"],
   ["table", "table"], ["list", "list"], ["record", "file"], ["records", "file"], ["document", "file"], ["documents", "file"], ["file", "file"], ["files", "file"], ["folder", "folder"], ["image", "image"], ["images", "image"], ["photo", "image"], ["photos", "image"], ["video", "video"], ["videos", "video"],
-  ["people", "users"], ["team", "users"], ["members", "users"], ["customer", "user"], ["customers", "user"], ["profile", "user"], ["account", "user"], ["company", "building"], ["organisation", "building"], ["organization", "building"],
+  ["people", "users"], ["team", "users"], ["members", "users"], ["staff", "users"], ["pupils", "users"], ["students", "users"], ["patients", "users"], ["guests", "users"], ["customer", "user"], ["customers", "user"], ["profile", "user"], ["account", "user"], ["company", "building"], ["organisation", "building"], ["organization", "building"],
   ["payment", "credit-card"], ["payments", "credit-card"], ["billing", "credit-card"], ["card", "credit-card"], ["invoice", "receipt"], ["invoices", "receipt"], ["receipt", "receipt"], ["wallet", "wallet"], ["cart", "cart"], ["order", "package"], ["orders", "package"], ["shipping", "truck"], ["delivery", "truck"],
   ["database", "database"], ["cloud", "cloud"], ["key", "key"], ["password", "key"], ["security", "shield"], ["lock", "lock"], ["privacy", "eye-off"],
   ["notification", "bell"], ["notifications", "bell"], ["alert", "warning"], ["alerts", "warning"], ["warning", "warning"], ["error", "alert"], ["help", "help"], ["support", "help"], ["info", "info"], ["about", "info"],
@@ -720,7 +720,7 @@ export function Switch({
       disabled={disabled}
       onClick={onToggle}
       className={`relative shrink-0 rounded-full transition-colors duration-150 disabled:opacity-60 ${spec.track} ${className}`}
-      style={{ background: on ? "var(--accent)" : "var(--line-control)" }}
+      style={{ background: on ? "var(--control-on)" : "var(--line-control)" }}
     >
       <span
         className={`absolute top-0.5 left-0.5 rounded-full bg-canvas shadow-btn transition-transform duration-150 ${spec.thumb}`}
@@ -761,6 +761,8 @@ export function Progress({
   indeterminate = false,
   segments,
   vertical = false,
+  size = "sm",
+  rest = "track",
   className = "",
 }: {
   value?: number;
@@ -768,7 +770,11 @@ export function Progress({
   /** accessible name — what is progressing */
   label?: string;
   /** accent (default), green for done, ink for a neutral quantity beside others */
-  tone?: "accent" | "green" | "ink";
+  tone?: "accent" | "green" | "ink" | "bright";
+  /** sm: a 6px line. lg: a 20px bar that is the shape of its card, for a target or a budget */
+  size?: "sm" | "lg";
+  /** what is left: a plain track, or stripes (with `size="lg"`) */
+  rest?: "track" | "stripes";
   /** unknown duration — animated sweep instead of a fill */
   indeterminate?: boolean;
   /** draw the track as this many pill segments that fill one by one, for a plan or a quota */
@@ -780,7 +786,7 @@ export function Progress({
   const percent = Math.min(100, Math.max(0, (value / max) * 100));
   if (segments && !indeterminate) {
     const lit = Math.round((percent / 100) * segments);
-    const on = tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : "bg-accent";
+    const on = tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : tone === "bright" ? "bg-bright edge-bright" : "bg-control-on";
     if (vertical) {
       /* column-reverse: the first segment is the bottom rung */
       return (
@@ -806,10 +812,10 @@ export function Progress({
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={indeterminate ? undefined : Math.round(Math.min(max, Math.max(0, value)))}
-      className={`h-1.5 w-full overflow-hidden rounded-full bg-chart-track ${className}`}
+      className={`${size === "lg" ? "h-5" : "h-1.5"} w-full overflow-hidden rounded-full ${rest === "stripes" ? "fill-stripes" : "bg-chart-track"} ${className}`}
     >
       <div
-        className={`h-full rounded-full ${tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : "bg-accent"} ${
+        className={`h-full rounded-full ${tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : tone === "bright" ? "bg-bright edge-bright" : "bg-control-on"} ${
           indeterminate ? "progress-indeterminate-bar" : ""
         }`}
         style={
@@ -980,7 +986,7 @@ export function Avatar({
 /* ── Tooltip ───────────────────────────────────────────── */
 /* The chip surface is shared with the chart tooltips in charts.tsx —
  * extracted on second use so the two can never drift apart. */
-export const TOOLTIP_CHIP = "primitive-tooltip rounded-chip px-2 py-1 text-caption font-medium whitespace-nowrap";
+export const TOOLTIP_CHIP = "primitive-tooltip tip-box px-3 py-2 text-caption font-medium whitespace-nowrap";
 export const TOOLTIP_CHIP_STYLE: CSSProperties = {
   background: "var(--tooltip-bg)",
   color: "var(--tooltip-fg)",

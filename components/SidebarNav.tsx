@@ -260,6 +260,7 @@ export default function SidebarNav({
   };
   return (
     <aside
+      data-rail="chat"
       data-sidebar-collapsed={collapsed}
       aria-label="Workspace navigation"
       className={`relative flex shrink-0 overflow-hidden border-r border-sidebar-line bg-sidebar transition-[width] ${fill ? "h-full" : "h-[600px]"} ${className}`}

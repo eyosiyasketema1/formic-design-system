@@ -1,0 +1,361 @@
+/* ─────────────────────────────────────────────────────────
+ * LOOK — bright fills, stripes, glass, and the "bold" look
+ *
+ * Load LAST (formic.css does). Two layers:
+ *
+ * 1. Shared pieces any app can use, whatever its look:
+ *      .fill-bright    a container painted in the brand's bright colour
+ *      .fill-ink       a container painted in ink
+ *      .fill-stripes   diagonal stripes for "the rest" in a chart
+ *      .fill-glass     a see-through layer over a chart or a page
+ *    A fill re-points the ink ramp for everything inside it, so text,
+ *    icons and charts stay readable with no extra class (the way
+ *    .primitive-tooltip does).
+ *
+ * 2. <html data-look="bold">: softer, larger corners, capsule controls,
+ *    white cards on a grey page, a bright main button and an ink pill
+ *    for the current page. An app that does not set the attribute looks
+ *    exactly as it did before this file existed.
+ *    data-mood says how the colour is spread, with the same parts:
+ *      spark   (default) a neutral page and one bright card
+ *      wash    the page itself takes a tint of the brand
+ *      frame   the menu is a dark frame around the page
+ *      plain   a white page, grey cards, colour only in the marks
+ *    data-pattern says how "the rest" is drawn: stripes (default) | dots | lines | tint.
+ *    scripts/apply_config.py writes them from formic.config.json ("look",
+ *    "mood", "pattern"), and scripts/set_accent.py keeps --bright in step.
+ *
+ * --bright is the accent's dark-mode shade used as a FILL in both modes.
+ * It is fitted to 4.5:1 on the dark canvas, so --on-bright (that same
+ * canvas) always reads on it. It is never text and never a thin line on
+ * a light surface; where a bright mark must be seen against white it
+ * carries an --accent edge (.edge-bright).
+ * ───────────────────────────────────────────────────────── */
+:root {
+  --bright: #a5e12a; --nav-bright: #a5e12a; --on-nav-bright: #131312;
+  --on-bright: #131312;
+  --mark: var(--bright); /* a bright mark in a chart; ink on a tile that is itself bright */
+  /* what the main button and the current page in a rail are painted with */
+  --cta: var(--accent);
+  --on-cta: var(--canvas);
+  --nav-on: var(--hover-2);
+  --control-on: var(--accent); /* a switch that is on, a slider's range, progress */
+  --on-nav: var(--ink);
+  --ink-ground: var(--ink); /* what an ink piece is painted with: the palette's own ink, or a step up from its canvas in the dark */
+}
+:root[data-theme="dark"] { --ink-ground: color-mix(in srgb, var(--ink) 13%, var(--canvas)); }
+:root[data-palette="sage"] { --bright: #7fb08d; --nav-bright: #4f7f5d; --on-nav-bright: #ffffff; }
+:root[data-palette="twilight"] { --bright: #8b97ff; --nav-bright: #4e60ff; --on-nav-bright: #ffffff; }
+:root[data-palette="clay"] { --bright: #d98253; --nav-bright: #b75a28; --on-nav-bright: #ffffff; }
+:root[data-palette="ocean"] { --bright: #45a5c4; --nav-bright: #307e97; --on-nav-bright: #ffffff; }
+:root[data-palette="slate"] { --bright: #6985f7; --nav-bright: #4769f5; --on-nav-bright: #ffffff; }
+:root[data-palette="sand"] { --bright: #c48221; --nav-bright: #a16b1b; --on-nav-bright: #ffffff; }
+:root[data-palette="rose"] { --bright: #df628e; --nav-bright: #d63870; --on-nav-bright: #ffffff; }
+:root[data-palette="plum"] { --bright: #a477f3; --nav-bright: #8b52f0; --on-nav-bright: #ffffff; }
+:root[data-palette="forest"] { --bright: #30a246; --nav-bright: #28863a; --on-nav-bright: #ffffff; }
+:root[data-theme="dark"][data-theme="dark"] { --bright: var(--accent); }
+
+/* ── Fills ─────────────────────────────────────────────── */
+.fill-bright {
+  --control-on: var(--on-bright); --accent-tint: var(--inset); --orange: var(--on-bright); --orange-tint: var(--inset);
+  --field: var(--inset); --fill-card: var(--inset); --fill-field: var(--inset); --fill-hover: var(--hover-2); --fill-hover-2: var(--hover-2); --fill-inset: var(--hover-2); --fill-btn: var(--btn); --fill-btn-hover: var(--btn-hover); --fill-btn-in: var(--btn-hover); --fill-btn-in-hover: var(--hover-2); --box: var(--inset); --box-hover: var(--hover-2); --own-surface: var(--hover-2);
+  --surface: var(--bright); --canvas: var(--bright);
+  --ink: var(--on-bright); --ink-title: var(--on-bright);
+  --ink-2: color-mix(in srgb, var(--on-bright) 88%, var(--bright));
+  --ink-3: color-mix(in srgb, var(--on-bright) 84%, var(--bright));
+  --accent: var(--on-bright); --chart-1: var(--on-bright); --mark: var(--on-bright);
+  --chart-track: color-mix(in srgb, var(--on-bright) 24%, var(--bright));
+  --line: color-mix(in srgb, var(--on-bright) 22%, var(--bright));
+  --inset: color-mix(in srgb, #ffffff 30%, var(--bright));
+  --hover: color-mix(in srgb, #ffffff 30%, var(--bright));
+  --hover-2: color-mix(in srgb, #ffffff 42%, var(--bright));
+  --btn: color-mix(in srgb, #ffffff 30%, var(--bright));
+  --btn-hover: color-mix(in srgb, #ffffff 44%, var(--bright));
+  --green: var(--on-bright); --red: var(--on-bright);
+  --green-tint: color-mix(in srgb, #ffffff 30%, var(--bright));
+  --red-tint: color-mix(in srgb, #ffffff 30%, var(--bright));
+  --stripe: color-mix(in srgb, var(--on-bright) 62%, var(--bright));
+  background-color: var(--bright);
+  color: var(--on-bright);
+}
+/* a dark piece: a painted card, or the menu when the mood is "frame" */
+:root[data-look="bold"][data-mood="frame"] :is(aside[aria-label], .top-nav),
+.fill-ink {
+  --fill-ink-bg: var(--ink-ground); --fill-ink-fg: #f5f4f1;
+  --surface: var(--fill-ink-bg); --canvas: var(--fill-ink-bg);
+  --ink: var(--fill-ink-fg); --ink-title: var(--fill-ink-fg);
+  --ink-2: #cfcdc8; --ink-3: #b3b1ab;
+  --accent: var(--bright); --chart-1: var(--bright);
+  --cta: var(--bright); --on-cta: var(--on-bright); --control-on: var(--bright); --mark: var(--bright);
+  --green: #4ade80; --green-tint: #1d3626; --red: #fda4a4; --red-tint: #45211f; --orange: #f5b05c; --orange-tint: #402b12;
+  --accent-tint: color-mix(in srgb, var(--bright) 9%, #131312);
+  --line-control: #8d8b85; --line-soft: #3a3935;
+  --field: var(--inset); --fill-card: var(--inset); --fill-field: var(--inset); --fill-hover: var(--hover-2); --fill-hover-2: var(--hover-2); --fill-inset: var(--hover-2); --fill-btn: var(--btn); --fill-btn-hover: var(--btn-hover); --fill-btn-in: var(--btn-hover); --fill-btn-in-hover: var(--hover-2); --box: var(--inset); --box-hover: var(--hover-2); --own-surface: var(--hover-2);
+  --nav-on: var(--nav-bright); --on-nav: var(--on-nav-bright); --sidebar: var(--fill-ink-bg); --sidebar-line: #3a3935;
+  --chart-track: #45443f; --line: #3a3935;
+  --inset: color-mix(in srgb, #ffffff 8%, var(--ink-ground)); --hover: var(--inset); --hover-2: color-mix(in srgb, #ffffff 13%, var(--ink-ground));
+  --btn: var(--inset); --btn-hover: color-mix(in srgb, #ffffff 14%, var(--ink-ground)); --stripe: #8d8b85;
+  background-color: var(--fill-ink-bg);
+  color: var(--fill-ink-fg);
+}
+:root[data-look="bold"][data-mood="frame"][data-theme="dark"] :is(aside[aria-label], .top-nav),
+:root[data-theme="dark"] .fill-ink { --inset: color-mix(in srgb, #ffffff 9%, var(--ink-ground)); --hover: var(--inset); --hover-2: color-mix(in srgb, #ffffff 13%, var(--ink-ground)); --btn: var(--inset); --btn-hover: var(--hover-2); --ink-3: #c6c4be; --chart-track: #55534e; --line: #4c4a46; }
+
+/* The rest of a chart: stripes with an edge, both at 3:1, so a bar reads as a
+   shape without its colour. --stripe is --line-control, already checked on
+   every surface; a text-* class recolours the stripes for a second series. */
+:root { --stripe: var(--line-control); }
+.fill-stripes {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(135deg, var(--stripe-own, var(--stripe)) 0 1.25px, transparent 1.25px 6px);
+  box-shadow: inset 0 0 0 1.25px var(--stripe-own, var(--stripe));
+}
+/* data-pattern: the same "rest" drawn another way, so two apps do not share
+   their hatching. The edge stays in all three and is what holds 3:1. */
+:root[data-pattern="dots"] .fill-stripes { background-image: radial-gradient(circle, var(--stripe-own, var(--stripe)) 1px, transparent 1.4px); background-size: 6px 6px; background-position: 3px 3px; }
+:root[data-pattern="lines"] .fill-stripes { background-image: repeating-linear-gradient(90deg, transparent 0 4px, var(--stripe-own, var(--stripe)) 4px 5px); }
+:root[data-pattern="tint"] .fill-stripes { background-image: none; background-color: color-mix(in srgb, var(--stripe-own, var(--stripe)) 20%, transparent); }
+.rest-dot, .rest-tint { opacity: 0; }
+:root[data-pattern="dots"] .rest-dot { opacity: 1; }
+:root[data-pattern="tint"] .rest-tint { opacity: 0.2; }
+:root:is([data-pattern="dots"], [data-pattern="tint"]) .rest-line { opacity: 0; }
+.fill-stripes.is-series { --stripe-own: currentColor; }
+/* a quieter hatch with no edge, for a track that is only the empty part */
+.fill-stripes-quiet { background-image: repeating-linear-gradient(135deg, var(--chart-track) 0 2px, transparent 2px 7px); }
+/* a bright mark on a light surface: the accent's own dark shade as its edge */
+.edge-bright { box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+/* the hover label: rounded, never a capsule, since it can hold two lines. It
+   is the opposite of what it floats over, so it is never grey on grey: dark on
+   a light page or a bright card, light on a dark page or an ink card. */
+.tip-box { border-radius: min(var(--radius-control), 12px); padding: 8px 12px; }
+:root[data-look="bold"][data-theme="dark"] .primitive-tooltip:not([data-on="bright"]),
+.primitive-tooltip[data-on="ink"] {
+  --tooltip-bg: #f5f4f1; --tooltip-fg: #131312; --tooltip-muted: #55534e;
+  --accent: color-mix(in srgb, var(--bright) 55%, #131312); --chart-1: #131312;
+}
+.primitive-tooltip[data-on="bright"] { --tooltip-bg: #131312; --tooltip-fg: #f5f4f1; --tooltip-muted: #b3b1ab; }
+
+/* the first of a ranking */
+.mark-lead { background-color: var(--accent); }
+:root[data-look="bold"] .mark-lead { background-color: var(--mark); box-shadow: inset 0 0 0 1.5px var(--accent); }
+/* a control-shaped box with more than one line in it: it keeps the control's
+   corner until that would be a capsule, then stays a rounded box */
+.radius-box { border-radius: min(var(--radius-control), 18px); }
+
+.fill-glass {
+  background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .fill-glass { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ── The bold look ─────────────────────────────────────── */
+/* Corners: only when the app has not chosen its own radius or controls. */
+:root[data-look="bold"]:not([data-radius]) {
+  --radius-sm: 10px; --radius-chip: 999px; --radius-control: 999px;
+  --radius-md: 18px; --radius-card: 24px; --radius-capsule: 32px; --radius-avatar: 999px;
+}
+:root[data-look="bold"] {
+  --cta: var(--bright); --on-cta: var(--on-bright);
+  --nav-on: var(--ink); --on-nav: var(--canvas);
+}
+/* light: what is on, and the first series, are ink; the bright shade is kept
+   for the one thing a view points at */
+:root[data-look="bold"]:not([data-theme="dark"]) { --control-on: var(--ink); --chart-1: var(--ink); }
+/* Light: white cards on a soft grey page, grey pieces inside a card. Every
+   grey is mixed from the palette's own --inset and --surface, so all ten
+   palettes follow and the text checks on --inset cover them. */
+:root[data-look="bold"]:not([data-theme="dark"]) {
+  --canvas: color-mix(in srgb, var(--inset) 72%, var(--surface));
+  --sidebar: var(--surface);
+  --fill-card: var(--surface);
+  --own-surface: color-mix(in srgb, var(--inset) 52%, var(--surface));
+  --fill-hover: color-mix(in srgb, var(--inset) 44%, var(--surface));
+  --fill-hover-2: color-mix(in srgb, var(--inset) 70%, var(--surface));
+  --fill-inset: color-mix(in srgb, var(--inset) 66%, var(--surface));
+  --fill-field: var(--surface);
+  --fill-btn: var(--surface);
+  --fill-btn-hover: color-mix(in srgb, var(--inset) 40%, var(--surface));
+  --fill-btn-in: color-mix(in srgb, var(--inset) 60%, var(--surface));
+  --fill-btn-in-hover: var(--inset);
+}
+/* wash: light, the page is tinted and the cards stay white; dark, the page
+   stays black and the cards take the tint */
+:root[data-look="bold"][data-mood="wash"]:not([data-theme="dark"]) {
+  --canvas: color-mix(in srgb, var(--bright) 20%, var(--surface));
+  --sidebar: var(--canvas);
+  /* quiet text, edges and small marks go a step darker, so they hold on the tint */
+  --ink-3: var(--ink-2);
+  --line-control: color-mix(in srgb, var(--ink-2) 80%, var(--surface));
+  --edge-accent: color-mix(in srgb, var(--accent) 80%, var(--ink));
+}
+:root[data-look="bold"][data-mood="wash"][data-theme="dark"] {
+  --fill-card: color-mix(in srgb, var(--bright) 7%, var(--surface));
+  --chart-3: #a852ea; /* the violet, a step lighter for the tinted card */
+  --sidebar: var(--canvas);
+}
+:root[data-look="bold"][data-mood="wash"]:not([data-theme="dark"]) body { --accent: var(--edge-accent); }
+/* frame: whatever surrounds the page is ink, the menu on it reads as one piece */
+:root[data-look="bold"][data-mood="frame"] { --sidebar: var(--ink-ground); }
+/* plain: the page is the paper, cards are a step of grey on it */
+:root[data-look="bold"][data-mood="plain"]:not([data-theme="dark"]) {
+  --canvas: var(--surface); --sidebar: var(--surface);
+  --fill-card: color-mix(in srgb, var(--inset) 58%, var(--surface));
+  --own-surface: var(--surface);
+  --fill-hover: color-mix(in srgb, var(--inset) 92%, var(--surface));
+  --fill-hover-2: var(--inset);
+  --fill-inset: var(--surface);
+  --fill-field: color-mix(in srgb, var(--inset) 58%, var(--surface));
+  --fill-btn: color-mix(in srgb, var(--inset) 72%, var(--surface));
+  --fill-btn-hover: var(--inset);
+  --fill-btn-in: var(--surface);
+  --fill-btn-in-hover: var(--inset);
+}
+/* capsules and circles are plain arcs: a squircle at full radius reads as a square */
+:root[data-look="bold"] :is(.corner-smooth, .primitive-field) { corner-shape: round; }
+/* The bar that stays while the page scrolls is the page itself: its own
+   colour, no line and no edge. Below the title it fades out, so a card
+   dissolves as it slides under instead of being cut. */
+/* The bar and the page's own header sit on one line with the name at the top
+   of the menu: the menu starts 12px down and its first row is 56px, so that
+   line is 40px from the top. A page title, the buttons beside it, a top bar
+   and the button that hides the menu are centred on it too; examples/
+   components/align.html measures all of them. The page keeps the same 20px on its left, its
+   right and above, and the title does not jump when the bar takes over. */
+:root[data-look="bold"] .page-content.p-6 { padding: 20px; }
+:root[data-look="bold"] .page-content.p-6 > .sticky:first-child { margin: -20px -20px -4px; }
+:root[data-look="bold"] .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-inline: 20px; }
+:root[data-look="bold"] aside[data-variant="rail"] > div:first-child:not(.h-14) { padding-top: 14px; }
+:root[data-look="bold"] aside[data-variant] > div:first-child { border-bottom: 0; }
+/* a title of one line and the buttons beside it share that line; a caption hangs below */
+:root[data-look="bold"] .page-head:has(.page-title) { align-items: flex-start; }
+/* the bar across the top: on the same line, as wide as the cards, and no edge.
+   It lies over the first 16px of the page, where it fades out. */
+:root[data-look="bold"] .top-bar { position: relative; z-index: 20; isolation: isolate; height: 80px; padding-inline: 20px; border-bottom: 0; background-color: transparent; }
+:root[data-look="bold"] .top-bar:has(~ * .page-content) { margin-bottom: -16px; pointer-events: none; }
+:root[data-look="bold"] .top-bar > * { pointer-events: auto; }
+/* where scrollbars take up room, the bar leaves the same room as the page below it */
+:root[data-look="bold"] :is(.top-bar, .top-nav):has(~ * .page-content) { overflow: hidden; scrollbar-gutter: stable; }
+:root[data-look="bold"] :is(.top-bar, .top-nav) ~ *:has(> .page-content) { scrollbar-gutter: stable; }
+:root[data-look="bold"][data-mood="frame"] .top-nav:has(~ * .page-content) { scrollbar-gutter: auto; }
+:root[data-look="bold"] .top-bar::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background-color: var(--canvas);
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, rgb(0 0 0 / 0.5) 90%, transparent);
+  mask-image: linear-gradient(to bottom, #000 78%, rgb(0 0 0 / 0.5) 90%, transparent);
+}
+:root[data-look="bold"] .top-bar ~ * .page-content.p-6 { padding-top: 16px; }
+:root[data-look="bold"] .top-bar ~ * .page-content.p-6 > p:first-child { margin-top: 0; }
+/* the button that hides a project rail joins the title's line and stays there */
+:root[data-look="bold"] .rail-trigger:has(+ .page-content > .page-head) { position: sticky; top: 0; z-index: 21; height: 0; margin: 0; padding: 0; }
+:root[data-look="bold"] .rail-trigger:has(+ .page-content > .page-head) > * { position: absolute; top: 26px; left: 14px; }
+:root[data-look="bold"] .rail-trigger + .page-content > :is(.page-head, .sticky) { --title-indent: 32px; }
+:root[data-look="bold"] .rail-trigger + .page-content > .page-head { padding-left: var(--title-indent); }
+:root[data-look="bold"] .rail-trigger + .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-left: calc(20px + var(--title-indent)); }
+:root[data-look="bold"] aside[data-rail="edge"] { padding-top: 12px; }
+/* an inset page starts 8px down, so its line is at 48px */
+:root[data-look="bold"] aside[data-rail="inset"] { padding-top: 32px; }
+:root[data-look="bold"] aside[data-rail="chat"]:has(+ * > .page-strip) > div:first-child { padding-top: 8px; }
+:root[data-look="bold"] .page-strip { height: 80px; padding-inline: 20px; border-bottom: 0; background-color: transparent; }
+:root[data-look="bold"] .page-strip + main > .page-content.p-6 { padding-top: 0; }
+:root[data-look="bold"] .sticky-strip { isolation: isolate; height: 80px; border-bottom: 0; background-color: transparent; }
+:root[data-look="bold"] .sticky-strip::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 -24px; pointer-events: none; background-color: var(--canvas);
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, rgb(0 0 0 / 0.86) 68%, rgb(0 0 0 / 0.5) 80%, rgb(0 0 0 / 0.16) 91%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, rgb(0 0 0 / 0.86) 68%, rgb(0 0 0 / 0.5) 80%, rgb(0 0 0 / 0.16) 91%, transparent);
+}
+/* guides/motion.md, dashboard stagger, for a whole grid: its cards arrive one
+   after another. On the grid of the first load only, never after a filter. */
+.motion-cards > * { animation: motion-enter var(--duration-base) var(--ease-out-quint) calc(min(var(--at, 0), 5) * var(--stagger)) backwards; }
+.motion-cards > :nth-child(2) { --at: 1; } .motion-cards > :nth-child(3) { --at: 2; } .motion-cards > :nth-child(4) { --at: 3; } .motion-cards > :nth-child(n + 5) { --at: 4; }
+
+/* a share bar is a row of capsules, and a gauge is painted in the bright shade */
+:root[data-look="bold"] .share-bar { gap: 4px; overflow: visible; }
+:root[data-look="bold"] .share-bar > button { border-radius: 999px; }
+.gauge-edge { display: none; }
+:root[data-look="bold"] .gauge-edge { display: inline; stroke: var(--accent); stroke-width: 7.5; }
+:root[data-look="bold"] .gauge-on { stroke: var(--mark); }
+:root[data-look="bold"] .gauge-on, :root[data-look="bold"] .gauge-edge ~ line { stroke-width: 6; }
+/* type: large figures are light, whatever the face. Urbanist is thin by
+   nature and keeps 500; the other faces would look heavy at that weight. */
+:root { --figure-weight: 500; }
+:root[data-look="bold"] :is(.text-display, .text-display-lg, .text-display-xl, .page-title) { font-weight: var(--figure-weight); }
+:root[data-look="bold"] :is(.text-display-lg, .text-display-xl) { font-variant-numeric: normal; } /* fixed-width digits leave holes in an 11 this large */
+/* the page title and the panel titles go up one step */
+:root[data-look="bold"] .page-title { font-size: var(--text-display-lg); line-height: 40px; }
+:root[data-look="bold"] .panel-title { font-size: var(--text-lead); }
+/* a title sits on the same line whether or not its card has a button */
+:root[data-look="bold"] .panel-head { min-height: calc(var(--spacing) * 8); }
+/* the rail floats as a card of its own */
+:root[data-look="bold"] :is(aside[data-variant], aside[data-rail="edge"], aside[data-rail="chat"]) {
+  margin: 12px 0 12px 12px; height: calc(100% - 24px);
+  border-right: 0; border-radius: var(--radius-card); overflow: hidden;
+}
+
+/* a project rail lies over the page on a phone: the page behind it is dimmed
+   and a tap there closes it */
+.rail-scrim { display: none; }
+
+/* the names in a menu: a step larger than body copy, in a taller row. A rail
+   collapsed to icons has no .nav-row and keeps its squares. */
+:root[data-look="bold"] .nav-row { height: calc(var(--spacing) * 10); font-size: var(--text-lead); }
+:root[data-look="bold"] .nav-row .text-body { font-size: inherit; }
+:root[data-look="bold"] .nav-row .text-caption { font-size: var(--text-body); }
+
+/* and so does a menu across the top */
+:root[data-look="bold"][data-mood="frame"] .top-nav { margin: 12px 12px 0; width: calc(100% - 24px); padding-inline: 16px; border-radius: var(--radius-card); }
+/* the page under a top menu lines up with it: with the menu's own edges when
+   it is a card, with its name and its last button when it is not */
+:root[data-look="bold"]:not([data-mood="frame"]) .top-nav { padding-inline: 20px; }
+:root[data-look="bold"][data-mood="frame"] .top-nav ~ * .page-content.p-6 { padding-inline: 12px; }
+:root[data-look="bold"][data-mood="frame"] .top-nav ~ * .page-content.p-6 > .sticky:first-child { margin-inline: -12px; }
+:root[data-look="bold"][data-mood="frame"] .top-nav ~ * .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-inline: 12px; }
+
+/* On a phone the rail is a floating bar under the thumb: icons only, the
+   names kept for screen readers, the theme switch at its end. The page keeps
+   room for it at the foot. */
+@media (max-width: 639px) {
+  :root[data-look="bold"] .page-title { font-size: var(--text-display); }
+  :root[data-look="bold"] .top-bar { height: 72px; padding-inline: 16px; }
+  :root[data-look="bold"]:not([data-mood="frame"]) .top-nav { padding-inline: 16px; }
+  :root[data-look="bold"] .top-bar ~ * .page-content.p-6 { padding-top: 16px; }
+  :root[data-look="bold"] aside[data-rail="inset"] { padding-top: 12px; }
+  :root[data-look="bold"] .rail-trigger:has(+ .page-content > .page-head) > * { top: 22px; left: 10px; }
+  :root[data-look="bold"] .rail-trigger + .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-left: calc(16px + var(--title-indent)); }
+  /* a project rail slides over the page instead of squeezing it */
+  :root[data-look="bold"] aside[data-rail]:not([data-rail="chat"]) { position: fixed; z-index: 40; inset: 0 auto 0 0; background-color: var(--sidebar); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); }
+  :root[data-look="bold"] .rail-scrim { display: block; position: fixed; inset: 0; z-index: 35; background: var(--scrim); }
+  :root[data-look="bold"] .page-content.p-6 { padding: 16px 16px 96px; }
+  :root[data-look="bold"] .page-content.p-6 > .sticky:first-child { margin: -16px -16px -8px; }
+  :root[data-look="bold"] .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-inline: 16px; }
+  :root[data-look="bold"] .page-strip { height: 72px; padding-inline: 16px; }
+  :root[data-look="bold"] .sticky-strip { height: 72px; }
+  :root[data-look="bold"] aside[data-variant] {
+    position: fixed; z-index: 30; inset: auto 12px 12px; margin: 0;
+    width: auto; height: 56px; flex-direction: row; align-items: center; border-radius: 999px;
+    background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  :root[data-look="bold"] aside[data-variant] > div:first-child { display: none; }
+  :root[data-look="bold"] aside[data-variant] nav { display: flex; min-width: 0; padding: 0 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  :root[data-look="bold"] aside[data-variant] nav > div { margin: 0; flex: 1; }
+  :root[data-look="bold"] aside[data-variant] nav p { display: none; }
+  :root[data-look="bold"] aside[data-variant] nav > div > div { flex-direction: row; justify-content: space-around; gap: 4px; }
+  /* the highlight that follows the pointer is made for a column */
+  :root[data-look="bold"] aside[data-variant] nav > div > div > span[aria-hidden] { display: none; }
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row] { width: 40px; height: 40px; padding: 0; justify-content: center; gap: 0; }
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row] > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  /* the page you are on also shows its name */
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row]:is([aria-current], [data-on]) { width: auto; padding: 0 14px; gap: 8px; }
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row]:is([aria-current], [data-on]) > span:first-of-type { position: static; width: auto; height: auto; clip-path: none; }
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row] > svg:not(:first-child) { display: none; }
+  :root[data-look="bold"] aside[data-variant] nav [data-menu-row] ~ *, :root[data-look="bold"] aside[data-variant] nav [inert] { display: none; }
+  :root[data-look="bold"] aside[data-variant] > div:last-child { margin: 0; padding: 0 8px 0 0; border: 0; }
+  :root[data-look="bold"] aside[data-variant] > div:last-child button:has([role="img"]) { display: none; }
+}

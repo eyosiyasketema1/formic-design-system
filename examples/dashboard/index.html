@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New Formic dashboard</title>
+<meta name="claude:search" content="A before and after comparison of a dashboard made with the Formic design system. Three switches choose the old or the new look, light or dark, and desktop or phone size. The new look has one bright green lead card, striped rounded bars, an hour-by-day heatmap and a thick ring chart.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500&display=swap">
+<style>
+:root { --bg: #efefef; --box: #fff; --ink: #1a1a1a; --quiet: #525252; }
+:root[data-theme="dark"] { --bg: #131312; --box: #232221; --ink: #f0efec; --quiet: #bdbbb7; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--ink); font: 500 14px/1 Urbanist, system-ui, sans-serif; }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 12px; }
+fieldset { display: flex; margin: 0; padding: 4px; border: 0; border-radius: 99px; background: var(--box); }
+button { height: 32px; padding: 0 14px; border: 0; border-radius: 99px; background: none; color: var(--quiet); font: inherit; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+main { flex: 1; position: relative; overflow: hidden; }
+iframe { position: absolute; top: 0; left: 50%; border: 0; transform-origin: 0 0; background: var(--bg); }
+</style>
+</head>
+<body>
+<nav aria-label="What to show">
+  <fieldset id="look" aria-label="Look"><button value="before">Before</button><button value="after">After</button></fieldset>
+  <fieldset id="theme" aria-label="Theme"><button value="light">Light</button><button value="dark">Dark</button></fieldset>
+  <fieldset id="size" aria-label="Size"><button value="desktop">Desktop</button><button value="phone">Phone</button></fieldset>
+</nav>
+<main><iframe id="frame" title="Dashboard"></iframe></main>
+<script>
+{
+  const view = { look: "after", theme: "light", size: "desktop" };
+  const frame = document.getElementById("frame"), stage = frame.parentElement;
+  /* desktop is always at least 1360px wide inside; a narrower window shows it scaled down, never as the phone layout */
+  const fit = () => {
+    const w = stage.clientWidth, h = stage.clientHeight, phone = view.size === "phone";
+    const width = phone ? Math.min(390, w) : Math.max(1360, w), scale = phone ? 1 : w / width;
+    frame.style.width = width + "px";
+    frame.style.height = h / scale + "px";
+    frame.style.transform = `translateX(${-width * scale / 2}px) scale(${scale})`;
+  };
+  const show = () => {
+    document.documentElement.dataset.theme = view.theme === "dark" ? "dark" : "light";
+    for (const b of document.querySelectorAll("button")) b.setAttribute("aria-pressed", view[b.parentElement.id] === b.value);
+    const look = view.look === "before" ? "before" : "after", theme = view.theme === "dark" ? "dark" : "light";
+    frame.src = `dashboard.html#${look}-${theme}`;
+    fit();
+  };
+  document.querySelector("nav").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b) { view[b.parentElement.id] = b.value; show(); }
+  });
+  const ro = new ResizeObserver(fit);
+  ro.observe(stage);
+  show();
+}
+</script>
+</body>
+</html>

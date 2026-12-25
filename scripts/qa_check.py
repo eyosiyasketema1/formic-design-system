@@ -56,6 +56,9 @@ _motion = lambda p: re.search(r"/\* Motion: the classes.*?/\* end motion \*/", (
 _motion_src, _motion_copy = _motion("styles/tokens.css"), _motion("preview.html")
 if not _motion_src or not _motion_copy or _motion_src.group(0) != _motion_copy.group(0):
     fails.append("preview.html: the motion block differs from styles/tokens.css; copy it whole (rule 4)")
+_look_copy = re.search(r"/\* look\.css, copied whole[^\n]*\n(.*?)/\* end look \*/", (ROOT / "preview.html").read_text(), re.S)
+if not _look_copy or _look_copy.group(1) != (ROOT / "styles/look.css").read_text():
+    fails.append("preview.html: the look block differs from styles/look.css; run python3 scripts/apply_config.py (rule 25)")
 for f in sorted((ROOT / "components").rglob("*.tsx")):
     for m in re.finditer(r"motion-(?:line|uncover|parallax|tilt|zoom|reveal)\b", f.read_text()):
         fails.append(f"{f.name}: {m.group(0)} is landing page motion; a component people work in never uses it (rule 4)")
@@ -213,6 +216,92 @@ for label, vars_ in palette_sets():
         r = cr(fgv, bgv)
         if r < mn:
             fails.append(f"contrast: {label} {what} = {r:.2f} (min {mn}) [{fgv} on {bgv}]")
+
+# ── 2b. The bold look and the bright fills (styles/look.css): same thresholds, every mode × palette ──
+def _look_blocks():
+    """(selector, {var: raw value}) in cascade order: tokens, themes, look; media queries left out"""
+    for f in ("tokens.css", "themes.css", "look.css"):
+        css = re.sub(r"/\*.*?\*/", "", (ROOT / "styles" / f).read_text(), flags=re.S)
+        css = re.sub(r"@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}", "", css)
+        for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+            yield sel.strip().splitlines()[-1].strip(), dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", body))
+
+def _root_vars(palette, dark, look, fill=None, mood=None):
+    rows = []
+    for order, (sel, vars_) in enumerate(_look_blocks()):
+        if sel in (f".{fill}", f':root[data-theme="dark"] .{fill}'):
+            if sel.startswith(":root") and not dark:
+                continue
+            rows.append((99, order, vars_))
+            continue
+        if not re.fullmatch(r":root(?:\[[^\]]+\]|:not\(\[[^\]]+\]\))*", sel):
+            continue
+        attrs = {"theme": "dark" if dark else None, "palette": palette if palette != "paper" else None, "look": look, "mood": mood}
+        want = re.findall(r'(:not\()?\[data-([\w-]+)(?:="([^"]+)")?\]', sel)
+        if all((attrs.get(k) == v if v else attrs.get(k) is not None) != bool(neg) for neg, k, v in want):
+            rows.append((len(want), order, vars_))
+    out = {}
+    for _, _, vars_ in sorted(rows, key=lambda r: r[:2]):
+        out.update(vars_)
+    return out
+
+def _value(expr, vars_, outer=None, depth=0):
+    """hex for a value made of hex, var() and color-mix(in srgb, …), or None"""
+    expr = expr.strip()
+    if depth > 12:
+        return None
+    if re.fullmatch(r"#[0-9a-fA-F]{6}", expr):
+        return expr
+    m = re.fullmatch(r"var\((--[\w-]+)\)", expr)
+    if m:
+        return _value(vars_[m.group(1)], vars_, outer, depth + 1) if m.group(1) in vars_ else None
+    m = re.fullmatch(r"color-mix\(in srgb,\s*(var\(--[\w-]+\)|#\w{6})\s+([\d.]+)%\s*,\s*(var\(--[\w-]+\)|#\w{6})\s*\)", expr)
+    if not m:
+        return None
+    a, b, k = _value(m.group(1), vars_, outer, depth + 1), _value(m.group(3), vars_, outer, depth + 1), float(m.group(2)) / 100
+    if not a or not b:
+        return None
+    return "#%02x%02x%02x" % tuple(round(int(a[i:i + 2], 16) * k + int(b[i:i + 2], 16) * (1 - k)) for i in (1, 3, 5))
+
+_LOOK_PAIRS = [("--on-cta", "--cta", 4.5), ("--on-nav", "--nav-on", 4.5), ("--on-bright", "--bright", 4.5), ("--accent", "--canvas", 4.5), ("--canvas", "--ink", 4.5), ("--canvas", "--red", 4.5), ("--canvas", "--green", 4.5)]
+_LOOK_PAIRS += [(t, b, 4.5) for t in ("--ink", "--ink-2", "--ink-3") for b in ("--canvas", "--fill-card", "--own-surface", "--fill-hover", "--fill-hover-2", "--fill-inset", "--sidebar")] + [("--ink", "--fill-btn-in", 4.5)]
+_LOOK_PAIRS += [(t, b, 4.5) for t in ("--accent", "--green", "--red", "--orange") for b in ("--fill-card",)]
+_LOOK_PAIRS += [(m, b, 3.0) for m in ("--accent", "--stripe", "--line-control", "--chart-2", "--chart-3", "--chart-4", "--chart-5") for b in ("--fill-card", "--canvas")]
+_FILL_PAIRS = [(t, b, 4.5) for t in ("--ink", "--ink-2", "--ink-3") for b in ("--surface", "--inset", "--fill-card", "--hover-2")] + [("--green", "--green-tint", 4.5), ("--red", "--red-tint", 4.5), ("--orange", "--orange-tint", 4.5), ("--accent", "--accent-tint", 4.5), ("--control-on", "--surface", 3.0)] + [("--on-nav", "--nav-on", 4.5), ("--on-cta", "--cta", 4.5), ("--mark", "--surface", 3.0), ("--stripe", "--surface", 3.0)]
+_palettes = ["paper"] + sorted({m.group(1) for sel in themes for m in [re.search(r'data-palette="(\w+)"', sel)] if m})
+_checked = 0
+sys.path.insert(0, str(ROOT / "scripts"))
+from set_accent import nav_pair as _nav_pair  # noqa: E402
+for _p in _palettes:
+    for _dark in (False, True):
+        _root = _root_vars(_p, _dark, "bold")
+        if (_root.get("--nav-bright"), _root.get("--on-nav-bright")) != _nav_pair(_value("var(--bright)", _root)):
+            fails.append(f"look.css: {_p} {'dark' if _dark else 'light'}, --nav-bright is not what set_accent.nav_pair gives for --bright (run scripts/apply_config.py)")
+        _jobs = [("bold look", _root, _LOOK_PAIRS)] + [(f"bold look, {_m} mood", _root_vars(_p, _dark, "bold", None, _m), _LOOK_PAIRS) for _m in ("wash", "frame", "plain")]
+        for _fill in ("fill-bright", "fill-ink"):
+            # a fill re-points --ink, --surface… for what is inside it; the brand pair comes from the root
+            _own = _root_vars(_p, _dark, "bold", _fill)
+            for _k in ("--bright", "--on-bright", "--nav-bright", "--on-nav-bright", "--ink-ground"):
+                _own[_k] = _value(f"var({_k})", _root) or ""
+            if _fill == "fill-bright":
+                _own["--accent"] = _own["--on-bright"]
+            _jobs.append((_fill, _own, _FILL_PAIRS))
+        for _what, _vars, _pairs in _jobs:
+            for _fg, _bg, _min in _pairs:
+                if _what.endswith("frame mood") and _bg == "--sidebar":
+                    continue  # the menu there is a dark piece, checked as fill-ink
+                if _fg == "--accent" and "--edge-accent" in _vars:
+                    _fg = "--edge-accent"  # what <body> repoints --accent to in the wash mood
+                _f, _b = _value(f"var({_fg})", _vars), _value(f"var({_bg})", _vars)
+                _where = f"look.css: {_p} {'dark' if _dark else 'light'}, {_what}, {_fg} on {_bg}"
+                if not _f or not _b:
+                    fails.append(f"{_where} could not be resolved")
+                    continue
+                _checked += 1
+                if cr(_f, _b) < _min:
+                    fails.append(f"{_where} = {cr(_f, _b):.2f} (min {_min}) [{_f} on {_b}]")
+if _checked < 1500:
+    fails.append(f"look.css: only {_checked} contrast pairs were checked, the parser is broken")
 
 # ── 3. Token drift: styles/ vs preview.html ─────────────────
 preview = (ROOT / "preview.html").read_text()
@@ -470,6 +559,9 @@ try:
         fails.append(f"config: tokens.css light --accent is {base_light.get('--accent')} but formic.config.json accent {_cfg['accent']} derives {_pair['light']} (run scripts/apply_config.py)")
     if _dark_tokens.get("--accent", "").lower() != _pair["dark"]:
         fails.append(f"config: tokens.css dark --accent is {_dark_tokens.get('--accent')} but formic.config.json accent {_cfg['accent']} derives {_pair['dark']} (run scripts/apply_config.py)")
+    _bright = re.search(r"--bright:\s*(#\w{6})", (ROOT / "styles" / "look.css").read_text())
+    if not _bright or _bright.group(1).lower() != _pair["dark"]:
+        fails.append(f"config: look.css --bright is {_bright.group(1) if _bright else None} but formic.config.json accent {_cfg['accent']} derives {_pair['dark']} (run scripts/apply_config.py)")
     _ts = (ROOT / "components" / "config.ts").read_text()
     _ts_vals = dict(re.findall(r"^\s+(avatar|sidebarState|sidebar|motion):\s*\"?([\w]+)\"?,", _ts, re.M))
     _pv_m = re.search(r"const FORMIC_CONFIG = \{([^}]*)\}", preview)
@@ -482,7 +574,7 @@ try:
             fails.append(f"config: components/config.ts {k} is {_ts_vals.get(k)} but formic.config.json says {want} (run scripts/apply_config.py)")
         if _pv_vals.get(k) != want:
             fails.append(f"config: preview.html FORMIC_CONFIG {k} is {_pv_vals.get(k)} but formic.config.json says {want} (rule 9)")
-    for k in ("accent", "palette", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "avatar", "sidebar", "sidebarState", "sidebarLines", "font", "layout", "motion"):
+    for k in ("accent", "palette", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "look", "mood", "pattern", "avatar", "sidebar", "sidebarState", "sidebarLines", "font", "layout", "motion"):
         want = str(_cfg.get(k, "auto" if k == "cardRadius" else None)).lower()
         if _cz_vals.get(k, "").strip().lower() != want:
             fails.append(f"config: customizer CZ_DEFAULTS {k} is {_cz_vals.get(k)} but formic.config.json says {want}")
@@ -491,6 +583,28 @@ try:
         fails.append(f"config: tokens.css --font-sans is {_fs.group(1) if _fs else None} but formic.config.json font is {_cfg.get('font')} (run scripts/apply_config.py)")
 except FileNotFoundError as e:
     fails.append(f"config: {e.filename} missing (rule 21)")
+
+# ── 3d. guides/looks.json: every direction names things that exist ──
+try:
+    import apply_config as _ac
+    import pick_look as _pl
+    _looks = _json.loads((ROOT / "guides" / "looks.json").read_text())["categories"]
+    _openings = set(re.findall(r"^\| \*\*(\w+)\*\* \|", (ROOT / "guides" / "variety.md").read_text(), re.M))
+    for _k, _c in _looks.items():
+        if len(_c["directions"]) < 2:
+            fails.append(f"looks.json: {_k} has one direction, so every {_c['name']} app would look the same")
+        for _d in _c["directions"]:
+            _bad = [f"opening {_d['opening']}"] if _d["opening"] not in _openings else []
+            _bad += [f"{_n} {_v}" for _n, _opts in (("menus", _ac.CHOICES["sidebar"]), ("moods", _ac.CHOICES["mood"]), ("fonts", _ac.FONTS)) for _v in _d[_n] if _v not in _opts]
+            _bad += [f"accent {_v}" for _v in _d["accents"] if not re.fullmatch(r"#[0-9a-f]{6}", _v)]
+            _hues = sorted(_pl.hue_of(_v) for _v in _d["accents"])
+            _near = [f"{_a:.0f} and {_b:.0f}" for _a, _b in zip(_hues, _hues[1:] + [_hues[0] + 360]) if _b - _a < 20]
+            _bad += [f"two accents of one colour family (hues {_n})" for _n in _near]
+            _bad += [f"no {_n}" for _n in ("menus", "moods", "accents", "fonts") if not _d[_n]]
+            if _bad:
+                fails.append(f"looks.json: {_k}, {_d['name']}: {', '.join(_bad)}")
+except (KeyError, ValueError, FileNotFoundError) as e:
+    fails.append(f"looks.json: {type(e).__name__} {e}")
 
 # ── 4. Components compile ───────────────────────────────────
 try:

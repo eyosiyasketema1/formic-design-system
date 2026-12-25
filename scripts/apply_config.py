@@ -11,6 +11,9 @@ edited by hand. Every key is optional; a missing key keeps the system default.
 
     {
       "accent":  "#29E0C2",        any colour — both modes are derived from it
+      "look": "classic",           classic (the look Formic had until 0.6) | bold (large corners, one bright lead, white cards on grey)
+      "mood": "spark",             with look "bold": how the colour is spread. spark (one bright card) | wash (the page takes a tint) | frame (a dark menu) | plain (a white page, grey cards)
+      "pattern": "stripes",        how a chart draws "the rest" beside its bright mark: stripes | dots | lines | tint
       "palette": "paper",          paper | sage | twilight | clay | ocean | slate | sand | rose | plum | forest | custom
       "paletteColor": "#7C3AED",   with palette "custom": the colour the neutrals are tinted toward (scripts/palette.py)
       "radius":  "default",        sharp | default | rounded | full, or a number: the radius of buttons, fields and chips in px (0-32); everything else derives from it
@@ -72,6 +75,9 @@ DEFAULTS = {
     "size": "default",
     "type": "base",
     "theme": "light",
+    "look": "classic",
+    "mood": "spark",
+    "pattern": "stripes",
     "avatar": "initials",
     "sidebar": "full",
     "sidebarState": "expanded",
@@ -167,8 +173,11 @@ CHOICES = {
     "size": ("default", "comfortable", "spacious"),
     "type": ("base", "lg", "xl"),
     "theme": ("light", "dark"),
+    "look": ("classic", "bold"),
+    "mood": ("spark", "wash", "frame", "plain"),
+    "pattern": ("stripes", "dots", "lines", "tint"),
     "avatar": ("initials", "doodle", "photo"),
-    "sidebar": ("full", "inset", "edge", "topbar"),
+    "sidebar": ("full", "inset", "edge", "topbar", "top"),
     "sidebarState": ("expanded", "rail"),
     "font": tuple(FONTS),
     "layout": ("compact", "medium", "full"),
@@ -248,7 +257,7 @@ def write_preview_mirrors(cfg):
     src = path.read_text()
     fc = f'const FORMIC_CONFIG = {{ avatar: "{cfg["avatar"]}", sidebar: "{cfg["sidebar"]}", sidebarState: "{cfg["sidebarState"]}", motion: {"true" if cfg["motion"] else "false"} }};'
     cz = (f'const CZ_DEFAULTS = {{ accent: "{(cfg["accent"] or DEFAULTS_ACCENT).lower()}", palette: "{cfg["palette"]}", paletteColor: "{(cfg["paletteColor"] or cfg["accent"] or DEFAULTS_ACCENT).lower()}", radius: {cfg["radius"] if isinstance(cfg["radius"], int) else json.dumps(cfg["radius"])}, cardRadius: {cfg["cardRadius"] if isinstance(cfg["cardRadius"], int) else json.dumps(cfg["cardRadius"])}, corners: "{cfg["corners"]}", controls: "{cfg["controls"]}", '
-          f'size: "{cfg["size"]}", type: "{cfg["type"]}", theme: "{cfg["theme"]}", avatar: "{cfg["avatar"]}", sidebar: "{cfg["sidebar"]}", sidebarState: "{cfg["sidebarState"]}", sidebarLines: {"true" if cfg["sidebarLines"] else "false"}, '
+          f'size: "{cfg["size"]}", type: "{cfg["type"]}", theme: "{cfg["theme"]}", look: "{cfg["look"]}", mood: "{cfg["mood"]}", pattern: "{cfg["pattern"]}", avatar: "{cfg["avatar"]}", sidebar: "{cfg["sidebar"]}", sidebarState: "{cfg["sidebarState"]}", sidebarLines: {"true" if cfg["sidebarLines"] else "false"}, '
           f'font: "{cfg["font"]}", layout: "{cfg["layout"]}", motion: {"true" if cfg["motion"] else "false"} }};')
     new, n1 = re.subn(r"const FORMIC_CONFIG = \{[^}]*\};", fc, src, count=1)
     new, n2 = re.subn(r"const CZ_DEFAULTS = \{[^}]*\};", cz, new, count=1)
@@ -279,10 +288,16 @@ def write_html_attrs(path, cfg):
     if not m:
         raise SystemExit(f"{path}: no <html> tag")
     attrs = m.group(1)
-    attrs = re.sub(r'\s+data-(theme|palette|radius|corners|controls|size|type|layout|sidebar-lines)="[^"]*"', "", attrs)
+    attrs = re.sub(r'\s+data-(theme|look|mood|pattern|palette|radius|corners|controls|size|type|layout|sidebar-lines)="[^"]*"', "", attrs)
     add = []
     if cfg["theme"] == "dark":
         add.append('data-theme="dark"')
+    if cfg["look"] != "classic":
+        add.append(f'data-look="{cfg["look"]}"')
+        if cfg["mood"] != "spark":
+            add.append(f'data-mood="{cfg["mood"]}"')
+    if cfg["pattern"] != "stripes":
+        add.append(f'data-pattern="{cfg["pattern"]}"')
     if cfg["palette"] != "paper":
         add.append(f'data-palette="{cfg["palette"]}"')
     if radius_is_custom(cfg):
@@ -359,6 +374,14 @@ def write_font(cfg):
     new = FONT_LINE.sub(lambda m: f'{m.group(1)}"{fam}"', src, count=1)
     if new != src:
         tok.write_text(new); touched.append("tokens.css")
+    look = ROOT / "styles" / "look.css"
+    if look.exists():
+        src = look.read_text()
+        # these three are drawn thinner than the rest, so their large figures need the extra weight
+        weight = 500 if fam in ("Urbanist", "Jost", "Raleway") else 400
+        new = re.sub(r"(--figure-weight:\s*)\d+", lambda m: f"{m.group(1)}{weight}", src, count=1)
+        if new != src:
+            look.write_text(new); touched.append("look.css")
     for p in (ROOT / "styles" / "fonts.css", ROOT / "preview.html", ROOT / "index.html"):
         if not p.exists():
             continue
@@ -390,6 +413,8 @@ def main():
         # (as setAccent() does at runtime); the repo keeps them for the gallery
         if not set_accent.in_repo(ROOT) and set_accent.rewrite(ROOT / "styles" / "themes.css", v["light"], v["dark"], palettes=True):
             touched.append("themes.css (all palettes)")
+        if set_accent.rewrite_bright(ROOT / "styles" / "look.css", v["dark"], palettes=not set_accent.in_repo(ROOT)):
+            touched.append("look.css (--bright)")
         lr, dr = set_accent.hex_to_rgb(v["light"]), set_accent.hex_to_rgb(v["dark"])
         tint = set_accent.mix(lr, set_accent.hex_to_rgb(set_accent.TINT_SURFACE_ANCHOR), 0.1)
         print(f"  accent   {cfg['accent']} -> light {v['light']} ({set_accent.contrast(lr, set_accent.hex_to_rgb(set_accent.LIGHT_ANCHOR)):.2f}:1 on white, "
@@ -419,7 +444,7 @@ def main():
 
     # html attributes
     idx = app_index()
-    attrs = [f"{k}={cfg[k]}" for k in ("theme", "palette", "radius", "corners", "controls", "size", "type", "layout")] + [f"sidebarLines={str(cfg['sidebarLines']).lower()}"]
+    attrs = [f"{k}={cfg[k]}" for k in ("theme", "look", "mood", "pattern", "palette", "radius", "corners", "controls", "size", "type", "layout")] + [f"sidebarLines={str(cfg['sidebarLines']).lower()}"]
     if idx:
         added = write_html_attrs(idx, cfg)
         print(f"  html     {', '.join(attrs)} -> <html {' '.join(added) if added else '(defaults, no attributes)'}> in {idx.name}")
@@ -435,6 +460,8 @@ def main():
                   "\n    (until then people show initials, and the console says why)")
     p = write_config_ts(cfg)
     print(f"  defaults avatar={cfg['avatar']} sidebar={cfg['sidebar']} sidebarState={cfg['sidebarState']} motion={str(cfg['motion']).lower()} -> {p.relative_to(ROOT)}")
+    if set_accent.mirror_look(ROOT):
+        print("  mirrors  look.css in preview.html")
     if write_preview_mirrors(cfg):
         print("  mirrors  preview.html FORMIC_CONFIG and CZ_DEFAULTS")
 

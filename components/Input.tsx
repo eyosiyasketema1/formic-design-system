@@ -125,7 +125,7 @@ export function Textarea({
     <span
       data-invalid={invalid || undefined}
       onClick={() => innerRef.current?.focus()}
-      className={`primitive-field flex w-full cursor-text rounded-control border border-transparent bg-surface px-3 py-2 ${className}`}
+      className={`primitive-field flex w-full cursor-text rounded-control radius-box border border-transparent bg-surface px-3 py-2 ${className}`}
     >
       <textarea
         ref={innerRef}

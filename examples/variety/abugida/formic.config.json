@@ -1,0 +1,21 @@
+{
+  "accent": "#e64980",
+  "palette": "sand",
+  "radius": 10,
+  "cardRadius": 16,
+  "corners": "smooth",
+  "controls": "scale",
+  "size": "default",
+  "type": "base",
+  "theme": "light",
+  "look": "bold",
+  "mood": "spark",
+  "pattern": "dots",
+  "avatar": "initials",
+  "sidebar": "top",
+  "sidebarState": "expanded",
+  "sidebarLines": true,
+  "font": "Figtree",
+  "layout": "full",
+  "motion": true
+}

@@ -157,7 +157,7 @@ export default function ColorPicker({
         onPointerDown={onSquareDown}
         onPointerMove={onSquareMove}
         onKeyDown={onSquareKey}
-        className="corner-smooth relative aspect-[4/3] w-full cursor-crosshair touch-none overflow-hidden rounded-control"
+        className="corner-smooth relative aspect-[4/3] w-full cursor-crosshair touch-none overflow-hidden rounded-control radius-box"
         style={{
           background: `linear-gradient(to top, #000000, transparent), linear-gradient(to right, #ffffff, ${hueHex})`,
         }}

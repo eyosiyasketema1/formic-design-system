@@ -141,12 +141,13 @@ export default function AppSidebar({
 
   /* Rail: one flyout at a time, placed beside the icon that opened it. */
   const flyoutId = useId();
-  const [flyout, setFlyout] = useState<{ key: string; x: number; top: number } | null>(null);
+  const [flyout, setFlyout] = useState<{ key: string; x: number; top?: number; bottom?: number } | null>(null);
   useEffect(() => {
     if (!flyout) return;
     const onDown = (event: MouseEvent) => {
       const layer = document.getElementById(flyoutId);
-      if (layer && !layer.contains(event.target as Node)) setFlyout(null);
+      /* its own button closes it by itself */
+      if (layer && !layer.contains(event.target as Node) && !(event.target as Element).closest("aside [aria-expanded]")) setFlyout(null);
     };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
@@ -162,7 +163,7 @@ export default function AppSidebar({
      be w-full: the Tooltip's anchor is an inline span, so w-full would fill
      nothing and the icon would sit at the left edge with a shrunken pill. */
   const rowClass = (on: boolean) =>
-    `relative z-10 flex h-9 items-center rounded-control transition-colors duration-150 ${rail ? "w-9 justify-center" : "w-full gap-2.5 px-2.5"} ${on ? "bg-hover-2 text-ink" : "text-ink-2 hover:text-ink"}`;
+    `relative z-10 flex h-9 items-center rounded-control transition-colors duration-150 ${rail ? "w-9 justify-center" : "nav-row w-full gap-2.5 px-2.5"} ${on ? "bg-nav-on text-on-nav" : "text-ink-2 hover:text-ink"}`;
 
   /* One row, both variants: in the rail the label and count are not
      rendered at all (a tooltip carries the name), so the icon square is
@@ -174,11 +175,18 @@ export default function AppSidebar({
     const expanded = Boolean(openGroups[item.key]);
     const onClick = (event: React.MouseEvent<HTMLButtonElement>) => {
       if (!group) return pick(item.key);
+      const aside = event.currentTarget.closest("aside");
+      /* the bold look's phone bar: the menu opens above the icon */
+      if (!rail && aside && getComputedStyle(aside).position === "fixed") {
+        const at = event.currentTarget.getBoundingClientRect();
+        const x = Math.max(8, Math.min(at.left, window.innerWidth - 216));
+        return setFlyout((f) => (f?.key === item.key ? null : { key: item.key, x, bottom: window.innerHeight - at.top + 14 }));
+      }
       if (!rail) return toggleGroup(item.key);
       /* Anchor x to the aside's edge, not the 36px button, so the flyout
          clears the rail instead of overlapping it. */
       const r = event.currentTarget.getBoundingClientRect();
-      const edge = event.currentTarget.closest("aside")?.getBoundingClientRect().right ?? r.right;
+      const edge = aside?.getBoundingClientRect().right ?? r.right;
       setFlyout((f) => (f?.key === item.key ? null : { key: item.key, x: edge + 6, top: r.top }));
     };
     const button = (
@@ -186,18 +194,19 @@ export default function AppSidebar({
         type="button"
         data-menu-row
         aria-current={!group && on ? "page" : undefined}
-        aria-expanded={group ? (rail ? flyout?.key === item.key : expanded) : undefined}
+        data-on={group && on ? "" : undefined}
+        aria-expanded={group ? (rail ? flyout?.key === item.key : expanded || flyout?.key === item.key) : undefined}
         aria-haspopup={group && rail ? "menu" : undefined}
         aria-controls={group && rail && flyout?.key === item.key ? flyoutId : undefined}
         aria-label={rail ? item.label : undefined}
         onClick={onClick}
         className={rowClass(on)}
       >
-        <Icon name={item.icon} size={16} strokeWidth={2} className="shrink-0" />
+        <Icon name={item.icon} size={18} strokeWidth={2} className="shrink-0" />
         {!rail && <span className="min-w-0 flex-1 truncate text-left text-body font-medium">{item.label}</span>}
-        {!rail && item.count && <span className="shrink-0 text-caption font-medium text-ink-3 tabular-nums">{item.count}</span>}
+        {!rail && item.count && <span className={`shrink-0 text-caption font-medium tabular-nums ${on ? "" : "text-ink-3"}`}>{item.count}</span>}
         {!rail && group && (
-          <Icon name="chevron" size={14} strokeWidth={2} className={`shrink-0 text-ink-3 transition-transform duration-150 ${expanded ? "rotate-180" : ""}`} />
+          <Icon name="chevron" size={14} strokeWidth={2} className={`shrink-0 transition-transform duration-150 ${on ? "" : "text-ink-3"} ${expanded ? "rotate-180" : ""}`} />
         )}
       </button>
     );
@@ -283,8 +292,8 @@ export default function AppSidebar({
       </nav>
 
       {/* Rail flyout for a group: the sub-menu beside its icon */}
-      {rail && flyout && flyoutItem?.children && (
-        <Popover id={flyoutId} role="menu" x={flyout.x} top={flyout.top} className="w-52" onClose={() => setFlyout(null)}>
+      {flyout && flyoutItem?.children && (
+        <Popover id={flyoutId} role="menu" x={flyout.x} top={flyout.top} bottom={flyout.bottom} className="w-52" onClose={() => setFlyout(null)}>
           <div className="p-1.5">
             <p className="px-2 pb-1 pt-1 text-caption font-medium text-ink-3">{flyoutItem.label}</p>
             <GlideMenu className="flex flex-col gap-0.5" highlightClassName="inset-x-0 nested-corner [--nest-p:calc(var(--spacing)*1.5)] bg-hover">
@@ -311,7 +320,7 @@ export default function AppSidebar({
       )}
 
       <div className={`mt-auto shrink-0 border-t border-sidebar-line empty:hidden ${rail ? "flex flex-col items-center py-2" : "p-2.5"}`}>
-        {footer !== undefined ? footer : user && (
+        {footer !== undefined ? footer : !user ? (themeButton && <div className={`flex ${rail ? "" : "justify-end"}`}>{themeButton}</div>) : (
           rail ? (
             <>
               {themeButton}

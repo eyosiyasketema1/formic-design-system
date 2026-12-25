@@ -148,7 +148,7 @@ export default function ChatComposer({
         <div
           role="presentation"
           onClick={() => inputRef.current?.focus()}
-          className="primitive-field flex cursor-text flex-col gap-2 rounded-control border border-transparent bg-surface p-2.5"
+          className="primitive-field flex cursor-text flex-col gap-2 rounded-control radius-box border border-transparent bg-surface p-2.5"
         >
           <input
             ref={inputRef}

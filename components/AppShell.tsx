@@ -4,6 +4,7 @@ import AppSidebar, { DEFAULT_SECTIONS, type AppSidebarSection, type AppSidebarUs
 import ProjectSidebar, { ProjectInset, ProjectSidebarTrigger, useProjectSidebar, type ProjectGroup } from "./ProjectSidebar";
 import SidebarNav, { type SidebarNavItem, type SidebarRecent } from "./SidebarNav";
 import TopBar from "./TopBar";
+import TopNav from "./TopNav";
 import { FORMIC_CONFIG, type FormicConfig } from "./config";
 import { useTheme } from "./hooks";
 import { Icon, IconButton, Tooltip } from "./primitives";
@@ -20,6 +21,8 @@ import { Icon, IconButton, Tooltip } from "./primitives";
  *   inset   ProjectSidebar with the page as a surface card beside it
  *   edge    ProjectSidebar with a hairline edge, the page flat beside it
  *   topbar  AppSidebar without its user row, plus a TopBar above the page
+ *   top     no rail: TopNav, the pages as pills across the top, for an
+ *           app with a few pages that wants the whole width
  *   chat    SidebarNav, the chat rail (new chat, recent conversations,
  *           search) with the conversation's title strip beside it, for a
  *           chat or agent page. A prop like `none`: the page's kind
@@ -72,7 +75,7 @@ export default function AppShell({
   active,
   onSelect,
   workspace,
-  user,
+  user: account,
   title,
   caption,
   actions,
@@ -94,7 +97,7 @@ export default function AppShell({
   active?: string | null;
   onSelect?: (key: string) => void;
   workspace?: AppSidebarWorkspace;
-  /** the account; null hides it everywhere */
+  /** the account; null hides it, and so does leaving it out once the menu is your own (the demo person belongs to the demo menu) */
   user?: AppSidebarUser | null;
   /** the page header: in the TopBar when there is one, above the content otherwise */
   title?: ReactNode;
@@ -116,8 +119,12 @@ export default function AppShell({
   className?: string;
   children: ReactNode;
 }) {
+  const user = account === undefined && sections ? null : account;
   const project = useProjectSidebar(FORMIC_CONFIG.sidebarState === "expanded");
-  const own = useTheme();
+  const own = useTheme(theme === undefined);
+  /* a new page starts at its top, not where the last one was scrolled to */
+  const pageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { pageRef.current?.closest("main")?.scrollTo(0, 0); }, [active]);
   const themeNow = theme ?? own.theme;
   const onThemeNow = onTheme ?? own.toggle;
   const isProject = rail === "inset" || rail === "edge";
@@ -140,10 +147,10 @@ export default function AppShell({
     return () => io.disconnect();
   }, [hasHeader]);
   const header = hasHeader && (
-    <header ref={headerRef} className="flex flex-wrap items-center justify-between gap-3">
+    <header ref={headerRef} className="page-head flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2">
         <div className="min-w-0">
-          {title && <h1 className="truncate text-display font-semibold tracking-tight text-ink-title">{title}</h1>}
+          {title && <h1 className="page-title truncate text-display font-semibold tracking-tight text-ink-title">{title}</h1>}
           {caption && <p className="mt-0.5 text-body text-ink-2">{caption}</p>}
         </div>
       </div>
@@ -156,7 +163,7 @@ export default function AppShell({
   const stickyBar = hasHeader && (
     <div className={`sticky top-0 z-20 h-0 ${padding ? "-mx-6 -mt-6 sm:-mx-8 sm:-mt-8 sm:mb-2" : "-mb-6"}`} aria-hidden={!stuck}>
       <div
-        className={`absolute inset-x-0 top-0 flex h-12 items-center justify-between gap-3 border-b border-line bg-surface px-6 transition-[opacity,transform] duration-150 sm:px-8 ${stuck ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
+        className={`absolute inset-x-0 top-0 flex h-12 items-center justify-between gap-3 sticky-strip border-b border-line bg-surface px-6 transition-[opacity,transform] duration-150 sm:px-8 ${stuck ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}
         style={{ transitionTimingFunction: "var(--ease-out-quint)" }}
       >
         <div className="min-w-0 truncate text-lead font-semibold tracking-tight text-ink">{title}</div>
@@ -165,7 +172,7 @@ export default function AppShell({
     </div>
   );
   const content = (
-    <div className={`page-content flex min-w-0 flex-col gap-6 ${padding ? "p-6 sm:p-8" : ""}`}>
+    <div ref={pageRef} className={`page-content flex min-w-0 flex-col gap-6 ${padding ? "p-6 sm:p-8" : ""}`}>
       {stickyBar}
       {header}
       {isTopBar && caption && <p className="-mt-3 text-body text-ink-2">{caption}</p>}
@@ -176,7 +183,7 @@ export default function AppShell({
   /* the project rails' trigger: a slim strip in the page's top-left corner,
      where every app keeps it, never beside a title the layout may centre */
   const trigger = isProject && (
-    <div className="-mb-3 flex h-9 shrink-0 items-center px-2 pt-1">
+    <div className="rail-trigger -mb-3 flex h-9 shrink-0 items-center px-2 pt-1">
       <ProjectSidebarTrigger open={project.open} toggle={project.toggle} />
     </div>
   );
@@ -185,9 +192,9 @@ export default function AppShell({
      conversation's title bar beside the chat rail (the theme switch is in
      that rail, so the strip carries it only when there is no rail) */
   const strip = (withTheme: boolean) => (title || actions || withTheme) && (
-    <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4">
+    <header className="page-strip flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4">
       <div className="flex min-w-0 items-baseline gap-2">
-        {title && <h1 className="truncate text-lead font-semibold tracking-tight text-ink-title">{title}</h1>}
+        {title && <h1 className="page-title truncate text-lead font-semibold tracking-tight text-ink-title">{title}</h1>}
         {caption && <p className="hidden truncate text-body text-ink-2 sm:block">{caption}</p>}
       </div>
       <div className="flex shrink-0 items-center gap-2">
@@ -206,7 +213,7 @@ export default function AppShell({
     return (
       <div className={`flex ${height} min-w-0 flex-col ${className}`}>
         {strip(true)}
-        <main className="min-w-0 flex-1 overflow-y-auto">{content}</main>
+        <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
       </div>
     );
   }
@@ -228,20 +235,33 @@ export default function AppShell({
         />
         <div className="flex min-w-0 flex-1 flex-col">
           {strip(false)}
-          <main className="min-w-0 flex-1 overflow-y-auto">{content}</main>
+          <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
         </div>
+      </div>
+    );
+  }
+  if (rail === "top") {
+    return (
+      <div className={`flex ${height} min-w-0 flex-col ${className}`}>
+        <TopNav sections={sections} active={active} onSelect={onSelect} workspace={workspace} user={user} theme={themeNow} onTheme={onThemeNow} />
+        <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
       </div>
     );
   }
   if (isProject) {
     return (
       <div className={`flex ${height} min-w-0 ${rail === "inset" ? "bg-sidebar" : ""} ${className}`}>
+        {project.open && <button type="button" aria-label="Close menu" onClick={() => project.setOpen(false)} className="rail-scrim" />}
         <ProjectSidebar
           layout={rail}
           open={project.open}
+          workspaces={workspace && [{ key: "app", ...workspace, monogram: workspace.monogram ?? workspace.name.slice(0, 1) }]}
           groups={toGroups(sections ?? DEFAULT_SECTIONS)}
+          onNew={sections ? null : undefined}
+          itemActions={sections ? [] : undefined}
+          searchable={!sections || Boolean(onSearch) || sections.reduce((n, s) => n + s.items.length, 0) > 7}
           active={active}
-          onSelect={onSelect}
+          onSelect={(key) => { onSelect?.(key); if (window.innerWidth < 640) project.setOpen(false); }}
           user={user}
           theme={themeNow}
           onTheme={onThemeNow}
@@ -251,7 +271,7 @@ export default function AppShell({
             app keeps it, not beside a title that may be centred by the layout */}
         {rail === "inset"
           ? <ProjectInset>{trigger}{content}</ProjectInset>
-          : <main className="min-w-0 flex-1 overflow-y-auto">{trigger}{content}</main>}
+          : <main className="relative min-w-0 flex-1 overflow-y-auto">{trigger}{content}</main>}
       </div>
     );
   }
@@ -279,7 +299,7 @@ export default function AppShell({
             actions={actions}
           />
         )}
-        <main className="min-w-0 flex-1 overflow-y-auto">{content}</main>
+        <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
       </div>
     </div>
   );

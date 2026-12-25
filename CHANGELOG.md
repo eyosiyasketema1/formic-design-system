@@ -6,6 +6,12 @@ Formic is vendored, so a version is the state of `main` you copied. `src/formic/
 
 ### Added
 
+- **A new look, `look: "bold"`:** white cards on a soft grey page, one card painted in your colour, patterns for the quiet parts of a chart, large light figures and softer corners. `mood` says where the colour goes and `pattern` how the rest is drawn. An app that does not set it keeps its look.
+- **Dashboards that do not look alike.** `guides/variety.md` has an AI run `scripts/pick_look.py`, which picks the colour, font, menu, background, pattern and layout from the app's subject and name (20 subjects in `guides/looks.json`). An app keeps its look on every page.
+- The customizer has a Look topic: the look, where the colour goes and the pattern in charts, plus a top menu in Navigation. The gallery opens in the bold look, with a switch back to the classic one, and has five new pages.
+- `compose_check.py` counts the level of a first screen: four kinds of card or more, one painted card, no table.
+- Components: `TopNav` (`sidebar: "top"`), `DayPlan`, `Board`, `PickList`, `LevelTile`, `Funnel`, and `HeatGrid` in `charts`.
+- `Panel` has `tone` and `onOpen`; `Tabs` has `variant="pill"`.
 - **Motion for each place.** `guides/motion.md` tells an AI what to move, when and for how long, in three groups that never mix: UI interaction, dashboard and landing page. No library is needed.
 - Classes in `tokens.css`: `motion-enter`, `motion-from-right` and `motion-swap` for apps; `motion-line`, `motion-uncover`, `motion-reveal`, `motion-parallax`, `motion-tilt` and `motion-zoom` for landing pages.
 - `useMorph` in `hooks.ts`: a card opens into its detail, and a chart zooms into the bar you press. `BarChart` has `onSelect` for it.
@@ -15,10 +21,16 @@ Formic is vendored, so a version is the state of `main` you copied. `src/formic/
 
 ### Changed
 
+- `AppShell` with an `inset` or `edge` rail and your own `sections` no longer shows the demo's New project button and row menus, and shows a search box only with `onSearch` or more than seven pages.
+- Small changes in every look: menu icons are 18px, three figures in a `StatStrip` sit side by side sooner, a donut's list has more room, and `BarChart` writes its values with your `format`.
+- `AppShell`: a new page starts at its top, and the demo person no longer shows in an app with its own menu.
+- `ProjectSidebar` starts closed on a phone, and closes after you choose a page. Its search box filters the rows by itself when you give no `search`.
+- The label over a chart has more room, softer corners and stands out in dark mode.
 - `Modal` and `Drawer` fade or slide away when they close, instead of vanishing. A closed one stays in the page for 150ms, so a test that checks it is gone has to wait for that.
 
 ### Fixed
 
+- `AppShell` no longer brings back an old light or dark choice when your app sets `theme` itself.
 - With reduced motion on, staggered items appear together. They used to pop in one by one, because delays were kept.
 
 ## 0.6.1 · 2026-12-25

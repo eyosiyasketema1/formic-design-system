@@ -16,7 +16,7 @@ A React + Tailwind v4 design system for AI product interfaces, vendored in the p
 
 1. If `src/formic/styles/tokens.css` is missing, run `npx formicai init` first.
 2. Size the request (a piece, a page or an app) and build only that. One chart is one chart: no sidebar, no KPI tiles.
-3. Write the brief comment at the top of the file: Reader, Question, Action, Size, Register.
+3. Write the brief comment at the top of the file: Reader, Question, Action, Size, Register. An app's first screen or a dashboard starts with `src/formic/guides/variety.md`, so two apps never look alike.
 4. Import components from `src/formic/components`. **When one you need is not there, run `npx formicai add <name>` (names: `npx formicai add --list`); never write a stand-in.** When the registry has nothing that fits, build it in `src/formic/components` from the primitives and say so.
 5. Use tokens only (`text-ink`, `bg-surface`, `text-body`, `rounded-card`): no hex colours, no Tailwind palette classes, no `text-sm`, no drop shadows.
 6. Run `npx formicai gates` until both print clean, then check the screen against its brief.

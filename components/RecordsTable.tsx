@@ -360,7 +360,7 @@ function InputPicker({
               onClick={() => onToggle(option)}
               className="relative z-10 flex h-8 w-full items-center gap-1.5 nested-corner [--nest-p:calc(var(--spacing)*1.5)] px-1.5 text-left text-body font-medium text-ink"
             >
-              <span className={`flex size-4 shrink-0 items-center justify-center rounded-[5px] border ${checked ? "border-accent bg-accent text-canvas" : "border-line-control text-transparent"}`}>
+              <span className={`flex size-4 shrink-0 items-center justify-center rounded-[5px] border ${checked ? "border-control-on bg-control-on text-canvas" : "border-line-control text-transparent"}`}>
                 <Glyph size={11} strokeWidth={2.4}><path d="m5 12 4 4L19 6" /></Glyph>
               </span>
               <span className="min-w-0 flex-1 truncate">{option}</span>

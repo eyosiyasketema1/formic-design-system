@@ -1,0 +1,21 @@
+{
+  "accent": "#ff7a45",
+  "palette": "sand",
+  "radius": "default",
+  "cardRadius": "auto",
+  "corners": "smooth",
+  "controls": "scale",
+  "size": "default",
+  "type": "base",
+  "theme": "light",
+  "look": "bold",
+  "mood": "frame",
+  "pattern": "dots",
+  "avatar": "initials",
+  "sidebar": "full",
+  "sidebarState": "expanded",
+  "sidebarLines": true,
+  "font": "Rubik",
+  "layout": "full",
+  "motion": true
+}

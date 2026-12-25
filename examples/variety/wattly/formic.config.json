@@ -1,0 +1,21 @@
+{
+  "accent": "#29b6a8",
+  "palette": "ocean",
+  "radius": "default",
+  "cardRadius": "auto",
+  "corners": "smooth",
+  "controls": "scale",
+  "size": "default",
+  "type": "base",
+  "theme": "light",
+  "look": "bold",
+  "mood": "spark",
+  "pattern": "lines",
+  "avatar": "initials",
+  "sidebar": "top",
+  "sidebarState": "expanded",
+  "sidebarLines": true,
+  "font": "Hanken Grotesk",
+  "layout": "full",
+  "motion": true
+}

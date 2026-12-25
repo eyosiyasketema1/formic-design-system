@@ -19,8 +19,9 @@ export type FormicConfig = {
    *  inset (ProjectSidebar, the page a surface card beside it) or
    *  edge (ProjectSidebar with a hairline edge, the page flat beside it) or
    *  topbar (the full rail without its user row, plus a TopBar above the page
-   *  with search, theme, notifications and the account) */
-  sidebar: "full" | "inset" | "edge" | "topbar";
+   *  with search, theme, notifications and the account) or
+   *  top (no rail: the pages are pills in a bar across the top) */
+  sidebar: "full" | "inset" | "edge" | "topbar" | "top";
   /** how that rail first opens: full collapses to an icon rail, inset and edge hide behind their trigger */
   sidebarState: "expanded" | "rail";
   /** charts and sparklines animate in (reduced-motion still wins) */

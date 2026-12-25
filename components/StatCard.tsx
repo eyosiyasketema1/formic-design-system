@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import { Card, Chip, Icon, IconTile, Progress, type IconName, type IconTileTone } from "./primitives";
+import { Card, Chip, Icon, IconButton, IconTile, Progress, type IconName, type IconTileTone } from "./primitives";
 import { DonutChart, MiniBars, Sparkline, compact, type ChartColor } from "./charts";
 import { FORMIC_CONFIG } from "./config";
 /* ─────────────────────────────────────────────────────────
@@ -24,6 +24,10 @@ import { FORMIC_CONFIG } from "./config";
  *   layout="key"           no card: a coloured rule on the left, the
  *                          number and label beside it — the headline
  *                          figures above a chart that are also its legend
+ *   layout="figure"        few words: the label and a round arrow (`onOpen`)
+ *                          on top, one large number, how it moved, and one
+ *                          shape beside it. `tone="bright"` paints the tile
+ *                          the view leads with; the others stay plain
  *   StatStrip              one bar of headline figures divided by
  *                          hairlines, an icon tile per figure, for the
  *                          top of a finance screen
@@ -43,7 +47,8 @@ const DELTA_ICONS: Record<DeltaTone, IconName> = {
   flat: "minus",
 };
 
-export function Delta({ tone = "up", children }: { tone?: DeltaTone; children: ReactNode }) {
+export function Delta({ tone = "up", arrow, children }: { tone?: DeltaTone; /** which way the arrow points when that is not what the colour says: money owed going down is good, so tone="up" arrow="down" */ arrow?: "up" | "down"; children: ReactNode }) {
+  const points = arrow ?? (tone === "down" ? "down" : "up");
   return (
     <span
       className={`corner-smooth inline-flex h-6 shrink-0 items-center gap-0.5 rounded-chip px-2 text-caption font-medium tabular-nums ${DELTA_TONES[tone]}`}
@@ -52,7 +57,7 @@ export function Delta({ tone = "up", children }: { tone?: DeltaTone; children: R
         name={DELTA_ICONS[tone]}
         size={12}
         strokeWidth={2}
-        className={tone === "down" ? "rotate-180" : ""}
+        className={tone !== "flat" && points === "down" ? "rotate-180" : ""}
       />
       {children}
     </span>
@@ -70,6 +75,7 @@ export function StatCard({
   caption,
   delta,
   deltaTone = "up",
+  deltaArrow,
   icon,
   iconTone = "neutral",
   trend,
@@ -86,6 +92,9 @@ export function StatCard({
   period,
   keyTone = 1,
   size = "md",
+  tone = "plain",
+  highlight,
+  onOpen,
   className = "",
 }: {
   label?: string;
@@ -95,6 +104,8 @@ export function StatCard({
   caption?: string;
   delta?: string;
   deltaTone?: DeltaTone;
+  /** which way the arrow points when it differs from the colour: less money owed is good, and still points down */
+  deltaArrow?: "up" | "down";
   icon?: IconName;
   /** "neutral" (default) or "accent" for the single lead tile */
   iconTone?: StatIconTone;
@@ -111,7 +122,7 @@ export function StatCard({
   trendNames?: [string, string];
   /** label-first (default), value-first (the number leads, the label under it), chart-middle (label, chart, then the number)
    *  or inline (the icon tile and the number on one row, the label under, the delta as text before the caption) */
-  layout?: "label-first" | "value-first" | "chart-middle" | "inline" | "tile" | "key";
+  layout?: "label-first" | "value-first" | "chart-middle" | "inline" | "tile" | "key" | "figure";
   /** sm: a compact tile on inset, icon tile left, label and value right; for a grid of four inside a panel */
   size?: "md" | "sm";
   /** centre everything: the hero halves of a report panel */
@@ -124,9 +135,16 @@ export function StatCard({
   period?: string;
   /** with layout="key": the series colour of the rule on the left, so the figure doubles as the chart's legend */
   keyTone?: ChartColor;
+  /** `bright` or `ink` paints the whole tile. One painted tile per view, the one it leads with */
+  tone?: "plain" | "bright" | "ink";
+  /** with trendKind="bars": the one column the tile is about; the others step back */
+  highlight?: number;
+  /** with layout="figure": draws the round arrow, the tile opens a page of its own */
+  onOpen?: () => void;
   className?: string;
 }) {
   const centred = align === "center";
+  const paint = tone === "bright" ? "fill-bright" : tone === "ink" ? "fill-ink" : "";
   const copy = (
     <div className={`min-w-0 ${centred ? "text-center" : ""}`}>
       <div className="truncate text-body font-medium text-ink">{label}</div>
@@ -143,12 +161,12 @@ export function StatCard({
     (trend && trend.length > 1
       ? trendKind === "line"
         ? <Sparkline values={trend} color={trendTone} smooth={trendSmooth} animate={trendAnimate} />
-        : <MiniBars values={trend} split={trendKind === "stacked" ? trendSplit : undefined} names={trendNames} legend={trendKind === "stacked"} track={trendKind === "bars"} color={trendTone} animate={trendAnimate} />
+        : <MiniBars values={trend} split={trendKind === "stacked" ? trendSplit : undefined} names={trendNames} legend={trendKind === "stacked"} track={trendKind === "bars"} highlight={highlight} color={trendTone} animate={trendAnimate} />
       : null);
   const body = layout === "value-first" ? <>{number}{copy}</> : layout === "chart-middle" ? <>{copy}{chart}{number}</> : <>{copy}{number}</>;
   if (size === "sm") {
     return (
-      <div className={`flex w-full items-center gap-3 rounded-control bg-inset p-3 shadow-hairline ${className}`}>
+      <div className={`flex w-full items-center gap-3 rounded-control radius-box bg-inset p-3 shadow-hairline ${className}`}>
         {icon && <IconTile icon={icon} tone={iconTone} />}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-caption text-ink-3">{label}</span>
@@ -156,6 +174,33 @@ export function StatCard({
         </span>
         {delta && <Delta tone={deltaTone}>{delta}</Delta>}
       </div>
+    );
+  }
+  if (layout === "figure") {
+    return (
+      <Card className={`@container flex w-full min-w-0 flex-col justify-between gap-5 p-4 ${paint} ${className}`}>
+        <div className="flex min-h-8 items-center justify-between gap-3">
+          <span className="min-w-0 truncate text-lead font-medium text-ink">{label}</span>
+          {onOpen ? (
+            <IconButton label={`Open ${label}`} onClick={onOpen} size="sm" className="bg-inset text-ink hover:bg-hover-2">
+              <Icon name="external" size={15} strokeWidth={2} />
+            </IconButton>
+          ) : icon ? <IconTile icon={icon} tone={iconTone} /> : null}
+        </div>
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="text-display-lg leading-none font-medium whitespace-nowrap text-ink tabular-nums">{display ?? compact(value)}</div>
+            {(delta || caption) && (
+              <div className="mt-2.5 flex items-center gap-2 text-body whitespace-nowrap text-ink-2">
+                {delta && <Delta tone={deltaTone} arrow={deltaArrow}>{delta}</Delta>}
+                <span className="min-w-0 truncate">{caption}</span>
+              </div>
+            )}
+          </div>
+          {/* a narrow tile keeps the number and drops the drawing */}
+          {chart && <div className="hidden w-20 shrink-0 @min-[220px]:block">{chart}</div>}
+        </div>
+      </Card>
     );
   }
   if (layout === "key") {
@@ -171,7 +216,7 @@ export function StatCard({
   }
   if (layout === "tile") {
     return (
-      <Card className={`flex w-full max-w-95 flex-col gap-4 p-4 ${className}`}>
+      <Card className={`flex w-full max-w-95 flex-col gap-4 p-4 ${paint} ${className}`}>
         <div className="flex items-center justify-between gap-3">
           {icon ? <IconTile icon={icon} tone={iconTone} /> : <span />}
           {delta && <Delta tone={deltaTone}>{delta}</Delta>}
@@ -188,7 +233,7 @@ export function StatCard({
   }
   if (layout === "inline") {
     return (
-      <Card className={`flex w-full max-w-95 flex-col gap-3 p-4 ${className}`}>
+      <Card className={`flex w-full max-w-95 flex-col gap-3 p-4 ${paint} ${className}`}>
         <div className="flex items-center gap-3">
           {icon && <IconTile icon={icon} tone={iconTone} />}
           <span className="text-display font-semibold text-ink tabular-nums">{display ?? compact(value)}</span>
@@ -208,7 +253,7 @@ export function StatCard({
     );
   }
   return (
-    <Card className={`flex w-full max-w-95 flex-col gap-3 p-4 ${centred ? "items-center" : ""} ${className}`}>
+    <Card className={`flex w-full max-w-95 flex-col gap-3 p-4 ${centred ? "items-center" : ""} ${paint} ${className}`}>
       {icon && <IconTile icon={icon} tone={iconTone} />}
       {ring ? (
         <div className="flex items-center justify-between gap-3">
@@ -313,7 +358,7 @@ export function MetricRow({
           {meta && <span className="w-10 shrink-0 text-right text-caption text-ink-3 tabular-nums">{meta}</span>}
         </>
       )}
-      {delta ? <Delta tone={deltaTone}>{delta}</Delta> : detail && progress === undefined && !leading ? <span className="text-body text-ink-2">—</span> : null}
+      {delta ? <Delta tone={deltaTone}>{delta}</Delta> : detail && value == null && progress === undefined && !leading ? <span className="text-body text-ink-2">—</span> : null}
     </div>
   );
 }
@@ -326,7 +371,8 @@ export function MetricRow({
  * day's result), never for decoration. Wraps to two columns on narrow
  * screens, dividers becoming rules between rows. */
 export type StatStripItem = {
-  icon: IconName;
+  /** omit it and the figure sits on the left, with no tile */
+  icon?: IconName;
   label: string;
   value?: number;
   /** formatted value, or a node such as <CountUp> */
@@ -345,7 +391,7 @@ const STRIP_TONES: Record<DeltaTone | "neutral", string> = {
   neutral: "text-ink", up: "text-green", down: "text-red", flat: "text-ink-2",
 };
 const STRIP_COLUMNS: Record<number, string> = {
-  1: "grid-cols-1", 2: "grid-cols-1 sm:grid-cols-2", 3: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3", 4: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4",
+  1: "grid-cols-1", 2: "grid-cols-1 sm:grid-cols-2", 3: "grid-cols-1 sm:grid-cols-3", 4: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4",
 };
 
 export function StatStrip({ items = DEFAULT_STRIP, className = "" }: { items?: StatStripItem[]; className?: string }) {
@@ -358,10 +404,10 @@ export function StatStrip({ items = DEFAULT_STRIP, className = "" }: { items?: S
           /* dividers: a rule on the left of every column but the first, and
              above every row but the first — one column on phones, two from
              sm, one row from xl */
-          className={`flex items-center gap-3 border-line px-4 py-3 ${i > 0 ? "border-t" : ""} ${i % 2 === 1 ? "sm:border-l" : ""} ${i === 1 ? "sm:border-t-0" : ""} ${i > 0 ? "xl:border-t-0 xl:border-l" : ""}`}
+          className={`flex items-center gap-3 border-line px-4 py-3 ${i > 0 ? "border-t" : ""} ${items.length === 3 ? (i > 0 ? "sm:border-t-0 sm:border-l" : "") : `${i % 2 === 1 ? "sm:border-l" : ""} ${i === 1 ? "sm:border-t-0" : ""} ${i > 0 ? "xl:border-t-0 xl:border-l" : ""}`}`}
         >
-          <IconTile icon={item.icon} tone={item.iconTone ?? "neutral"} />
-          <span className="min-w-0 flex-1 text-right">
+          {item.icon && <IconTile icon={item.icon} tone={item.iconTone ?? "neutral"} className={items.length === 3 ? "sm:max-lg:hidden" : ""} />}
+          <span className={`min-w-0 flex-1 ${item.icon ? "text-right" : ""}`}>
             <span className={`block truncate text-heading font-semibold tabular-nums ${STRIP_TONES[item.tone ?? "neutral"]}`}>{item.display ?? compact(item.value ?? 0)}</span>
             <span className="block truncate text-caption text-ink-3">{item.label}</span>
           </span>

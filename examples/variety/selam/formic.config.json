@@ -1,0 +1,21 @@
+{
+  "accent": "#35d39a",
+  "palette": "paper",
+  "radius": 10,
+  "cardRadius": 16,
+  "corners": "smooth",
+  "controls": "scale",
+  "size": "default",
+  "type": "base",
+  "theme": "light",
+  "look": "bold",
+  "mood": "wash",
+  "pattern": "dots",
+  "avatar": "initials",
+  "sidebar": "top",
+  "sidebarState": "expanded",
+  "sidebarLines": true,
+  "font": "Inter",
+  "layout": "full",
+  "motion": true
+}
