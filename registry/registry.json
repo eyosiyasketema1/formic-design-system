@@ -674,7 +674,7 @@
         "@dicebear/notionists@^9.2.2",
         "@phosphor-icons/react"
       ],
-      "description": "The Formic AI Design System base: tokens, palettes, the Tailwind v4 bridge, fonts, component sheets, the shared modules every component imports, the config scripts, the gates and AGENTS.md.",
+      "description": "The Formic AI Design System base: tokens, palettes, the Tailwind v4 bridge, fonts, component sheets, the shared modules every component imports, the config scripts, the gates, AGENTS.md and the guides it points to.",
       "files": [
         {
           "path": "styles/brands.css",
@@ -749,6 +749,21 @@
         {
           "path": "AGENTS.md",
           "target": "~/AGENTS.md",
+          "type": "registry:file"
+        },
+        {
+          "path": "guides/components.md",
+          "target": "~/src/formic/guides/components.md",
+          "type": "registry:file"
+        },
+        {
+          "path": "guides/config.md",
+          "target": "~/src/formic/guides/config.md",
+          "type": "registry:file"
+        },
+        {
+          "path": "guides/migrating.md",
+          "target": "~/src/formic/guides/migrating.md",
           "type": "registry:file"
         },
         {
@@ -1661,5 +1676,5 @@
     }
   ],
   "name": "formic",
-  "version": "0.6.0"
+  "version": "0.6.1"
 }

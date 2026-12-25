@@ -57,7 +57,7 @@ python3 scripts/qa_check.py
 
 ## The rules
 
-They live in [`CLAUDE.md`](CLAUDE.md), and a condensed version for AI coding agents is in [`AGENTS.md`](AGENTS.md). Read `CLAUDE.md` before writing a component. The short version:
+They live in [`CLAUDE.md`](CLAUDE.md); the rules for building an app with Formic are in [`AGENTS.md`](AGENTS.md). Read `CLAUDE.md` before writing a component. The short version:
 
 1. **Tokens only.** Never hardcode a color, font size, radius, shadow, or easing. If a value has no token, add the token first.
 2. **Compose, never fork.** Build from `components/primitives.tsx`. If a pattern appears a second time, extract it and rewire the first use in the same PR.
