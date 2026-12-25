@@ -28,6 +28,7 @@ Formic is vendored, so a version is the state of `main` you copied. `src/formic/
 
 ### Fixed
 
+- `AppShell` no longer brings back an old light or dark choice when your app sets `theme` itself.
 - With reduced motion on, staggered items appear together. They used to pop in one by one, because delays were kept.
 
 ## 0.6.1 · 2026-12-25

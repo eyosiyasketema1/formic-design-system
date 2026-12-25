@@ -121,7 +121,7 @@ export default function AppShell({
 }) {
   const user = account === undefined && sections ? null : account;
   const project = useProjectSidebar(FORMIC_CONFIG.sidebarState === "expanded");
-  const own = useTheme();
+  const own = useTheme(theme === undefined);
   /* a new page starts at its top, not where the last one was scrolled to */
   const pageRef = useRef<HTMLDivElement>(null);
   useEffect(() => { pageRef.current?.closest("main")?.scrollTo(0, 0); }, [active]);

@@ -266,7 +266,8 @@ export function BarChart({
   const span = max - minV || 1;
   const zeroPct = (max / span) * 100;
   const striped = rest === "stripes" && highlight !== undefined && !stacked;
-  const barCorner = shape === "capsule" ? "rounded-full" : "rounded-sm";
+  /* fully round, and square with the rest when an app picks sharp corners */
+  const barCorner = shape === "capsule" ? "rounded-[calc(var(--radius-sm)*99)]" : "rounded-sm";
 
   /* A headline number over the column only means something when it
    * represents the whole column. Grouped multi-series has no such

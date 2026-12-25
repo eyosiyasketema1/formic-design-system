@@ -2497,15 +2497,16 @@ function useWidth() {
   }, []);
   return [ref, width];
 }
-function useTheme() {
+function useTheme(restore = true) {
   const read = () => (document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
   const [theme, setTheme] = useState(read);
   useEffect(() => {
+    if (!restore) return;
     let stored = null;
     try { stored = localStorage.getItem("formic-theme"); } catch {}
     if (stored === "dark" || stored === "light") { document.documentElement.setAttribute("data-theme", stored); setTheme(stored); }
     else setTheme(read());
-  }, []);
+  }, [restore]);
   const set = useCallback((next) => { document.documentElement.setAttribute("data-theme", next); try { localStorage.setItem("formic-theme", next); } catch {} setTheme(next); }, []);
   const toggle = useCallback(() => set(read() === "dark" ? "light" : "dark"), [set]);
   return { theme, toggle, set };
@@ -10966,7 +10967,8 @@ function BarChart({
   const span = max - minV || 1;
   const zeroPct = (max / span) * 100;
   const striped = rest === "stripes" && highlight !== undefined && !stacked;
-  const barCorner = shape === "capsule" ? "rounded-full" : "rounded-sm";
+  /* fully round, and square with the rest when an app picks sharp corners */
+  const barCorner = shape === "capsule" ? "rounded-[calc(var(--radius-sm)*99)]" : "rounded-sm";
 
   /* A headline number over the column only means something when it
    * represents the whole column. Grouped multi-series has no such
@@ -15610,7 +15612,7 @@ function LevelTile({ label = "Battery", value = 78, max = 100, display, caption,
         {Array.from({ length: bars }, (_, i) => (
           <span
             key={i}
-            className={`max-w-8 min-w-0 flex-1 rounded-full ${i < lit ? (tone === "bright" ? "bg-mark edge-bright" : "fill-stripes") : tone === "bright" ? "fill-stripes" : "bg-inset"}`}
+            className={`max-w-8 min-w-0 flex-1 rounded-[calc(var(--radius-sm)*99)] ${i < lit ? (tone === "bright" ? "bg-mark edge-bright" : "fill-stripes") : tone === "bright" ? "fill-stripes" : "bg-inset"}`}
             style={drawing && i < lit ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}
           />
         ))}
@@ -18758,7 +18760,7 @@ function AppShell({
 }) {
   const user = account === undefined && sections ? null : account;
   const project = useProjectSidebar(FORMIC_CONFIG.sidebarState === "expanded");
-  const own = useTheme();
+  const own = useTheme(theme === undefined);
   /* a new page starts at its top, not where the last one was scrolled to */
   const pageRef = useRef(null);
   useEffect(() => { pageRef.current?.closest("main")?.scrollTo(0, 0); }, [active]);

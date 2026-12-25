@@ -38,7 +38,7 @@ export function LevelTile({ label = "Battery", value = 78, max = 100, display, c
         {Array.from({ length: bars }, (_, i) => (
           <span
             key={i}
-            className={`max-w-8 min-w-0 flex-1 rounded-full ${i < lit ? (tone === "bright" ? "bg-mark edge-bright" : "fill-stripes") : tone === "bright" ? "fill-stripes" : "bg-inset"}`}
+            className={`max-w-8 min-w-0 flex-1 rounded-[calc(var(--radius-sm)*99)] ${i < lit ? (tone === "bright" ? "bg-mark edge-bright" : "fill-stripes") : tone === "bright" ? "fill-stripes" : "bg-inset"}`}
             style={drawing && i < lit ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}
           />
         ))}
