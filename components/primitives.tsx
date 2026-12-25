@@ -761,6 +761,8 @@ export function Progress({
   indeterminate = false,
   segments,
   vertical = false,
+  size = "sm",
+  rest = "track",
   className = "",
 }: {
   value?: number;
@@ -768,7 +770,11 @@ export function Progress({
   /** accessible name — what is progressing */
   label?: string;
   /** accent (default), green for done, ink for a neutral quantity beside others */
-  tone?: "accent" | "green" | "ink";
+  tone?: "accent" | "green" | "ink" | "bright";
+  /** sm: a 6px line. lg: a 20px bar that is the shape of its card, for a target or a budget */
+  size?: "sm" | "lg";
+  /** what is left: a plain track, or stripes (with `size="lg"`) */
+  rest?: "track" | "stripes";
   /** unknown duration — animated sweep instead of a fill */
   indeterminate?: boolean;
   /** draw the track as this many pill segments that fill one by one, for a plan or a quota */
@@ -780,7 +786,7 @@ export function Progress({
   const percent = Math.min(100, Math.max(0, (value / max) * 100));
   if (segments && !indeterminate) {
     const lit = Math.round((percent / 100) * segments);
-    const on = tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : "bg-accent";
+    const on = tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : tone === "bright" ? "bg-bright edge-bright" : "bg-accent";
     if (vertical) {
       /* column-reverse: the first segment is the bottom rung */
       return (
@@ -806,10 +812,10 @@ export function Progress({
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={indeterminate ? undefined : Math.round(Math.min(max, Math.max(0, value)))}
-      className={`h-1.5 w-full overflow-hidden rounded-full bg-chart-track ${className}`}
+      className={`${size === "lg" ? "h-5" : "h-1.5"} w-full overflow-hidden rounded-full ${rest === "stripes" ? "fill-stripes" : "bg-chart-track"} ${className}`}
     >
       <div
-        className={`h-full rounded-full ${tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : "bg-accent"} ${
+        className={`h-full rounded-full ${tone === "green" ? "bg-green" : tone === "ink" ? "bg-ink" : tone === "bright" ? "bg-bright edge-bright" : "bg-accent"} ${
           indeterminate ? "progress-indeterminate-bar" : ""
         }`}
         style={

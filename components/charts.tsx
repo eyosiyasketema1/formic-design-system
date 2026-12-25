@@ -22,16 +22,25 @@ import { FORMIC_CONFIG } from "./config";
  * green/red. Mapped statically because Tailwind only sees class
  * names that appear literally in the source. */
 export type ChartColor = 1 | 2 | 3 | 4 | 5;
-const SERIES_BG: Record<ChartColor, string> = {
+/* Three more ways to paint one mark, for a chart that makes a single point:
+ * `bright` the brand's bright fill (with an accent edge, so it holds 3:1 on
+ * white), `ink` solid ink, `rest` stripes, for everything that is not the
+ * point. The stripes say "the rest" without colour, so they also carry the
+ * difference for a colour-blind reader (rule 16). */
+export type MarkColor = ChartColor | "bright" | "ink" | "rest";
+const SERIES_BG: Record<MarkColor, string> = {
   1: "bg-chart-1", 2: "bg-chart-2", 3: "bg-chart-3", 4: "bg-chart-4", 5: "bg-chart-5",
+  bright: "bg-bright edge-bright", ink: "bg-ink", rest: "fill-stripes",
 };
-const SERIES_STROKE: Record<ChartColor, string> = {
+const SERIES_STROKE: Record<MarkColor, string> = {
   1: "stroke-chart-1", 2: "stroke-chart-2", 3: "stroke-chart-3", 4: "stroke-chart-4", 5: "stroke-chart-5",
+  bright: "stroke-bright", ink: "stroke-ink", rest: "",
 };
-const SERIES_TEXT: Record<ChartColor, string> = {
+const SERIES_TEXT: Record<MarkColor, string> = {
   1: "text-chart-1", 2: "text-chart-2", 3: "text-chart-3", 4: "text-chart-4", 5: "text-chart-5",
+  bright: "text-accent", ink: "text-ink", rest: "text-ink-3",
 };
-const toneOf = (color: ChartColor | undefined, index: number): ChartColor =>
+const toneOf = (color: MarkColor | undefined, index: number): MarkColor =>
   color ?? (((index % 5) + 1) as ChartColor);
 
 /* Every interactive mark is at least this wide/tall (rule 15).
@@ -40,7 +49,7 @@ const HIT = 24;
 /** a size given in px follows the app's spacing scale (--density in tokens.css) */
 const dense = (px: number) => `calc(${px}px * var(--density, 1))`;
 
-export type Series = { name: string; color?: ChartColor; values: number[]; /** dashed: a comparison line (last period, the target) behind the real one */ style?: "solid" | "dashed" };
+export type Series = { name: string; color?: MarkColor; values: number[]; /** dashed: a comparison line (last period, the target) behind the real one */ style?: "solid" | "dashed" };
 
 /* ── compact number formatting ─────────────────────────── */
 export function compact(n: number): string {
@@ -142,11 +151,23 @@ export function ChartLegend({ series }: { series: Series[] }) {
         <span key={`${s.name}-${i}`} className="flex items-center gap-1.5 text-caption text-ink-2">
           {s.style === "dashed"
             ? <span aria-hidden className="w-3.5 shrink-0 border-t border-dashed border-ink-3" />
-            : <span className={`size-2 shrink-0 rounded-full ${SERIES_BG[toneOf(s.color, i)]}`} />}
+            : <span className={`${typeof toneOf(s.color, i) === "string" ? "h-3 w-4.5" : "size-2"} shrink-0 rounded-full ${SERIES_BG[toneOf(s.color, i)]}`} />}
           {s.name}
         </span>
       ))}
     </div>
+  );
+}
+
+/* ── callout ───────────────────────────────────────────── */
+/* The one label a chart pins on the point it makes: an ink pill and a ringed
+ * dot. Always text, so the point is readable without hovering. */
+export type ChartCallout = { index: number; label: string };
+function CalloutPill({ children, className = "", style }: { children: ReactNode; className?: string; style?: React.CSSProperties }) {
+  return (
+    <span aria-hidden className={`pointer-events-none absolute z-10 flex h-6 items-center rounded-full bg-ink px-2.5 text-caption leading-none font-medium whitespace-nowrap text-canvas tabular-nums ${className}`} style={style}>
+      {children}
+    </span>
   );
 }
 
@@ -164,6 +185,9 @@ export function BarChart({
   variant = "grouped",
   /** index of the column to emphasise; the rest drop to a tint */
   highlight,
+  rest = "dim",
+  shape = "block",
+  callout,
   height = 168,
   fill = false,
   showValues = true,
@@ -179,6 +203,12 @@ export function BarChart({
   series?: Series[];
   variant?: BarVariant;
   highlight?: number;
+  /** with `highlight`, how the other columns step back: `dim` fades them; `stripes` hatches them and paints the highlighted one bright, so the difference holds without colour */
+  rest?: "dim" | "stripes";
+  /** block: the small corner every bar has. capsule: fully round ends, for a chart of up to about eight columns */
+  shape?: "block" | "capsule";
+  /** with `highlight`: a short label pinned above the highlighted bar, usually its value ("ETB 432k") */
+  callout?: string;
   /** plot height in px; with `fill` it becomes the minimum */
   height?: number;
   /** stretch to the parent's height — inside a Panel body this fills the card */
@@ -215,12 +245,14 @@ export function BarChart({
   const minV = stacked ? 0 : Math.min(0, ...series.flatMap((s) => s.values));
   const span = max - minV || 1;
   const zeroPct = (max / span) * 100;
+  const striped = rest === "stripes" && highlight !== undefined && !stacked;
+  const barCorner = shape === "capsule" ? "rounded-full" : "rounded-sm";
 
   /* A headline number over the column only means something when it
    * represents the whole column. Grouped multi-series has no such
    * number — printing the tallest series would read as the total. An
    * axis already says how tall a column is, so it switches them off. */
-  const labelValues = showValues && !axis && (stacked || series.length === 1);
+  const labelValues = showValues && !axis && !callout && (stacked || series.length === 1);
   /* gridlines at round values between the floor and the ceiling, zero among them */
   const tickValues = niceTicks(minV, max);
   const grid = tickValues.map((v) => (max - v) / span);
@@ -319,6 +351,7 @@ export function BarChart({
                     {compact(columnPeak[i])}
                   </span>
                 )}
+                {callout && <span aria-hidden className="h-8 shrink-0" />}
                 {labelValues && valuePosition === "bar" && (
                   /* a spacer keeps the plot below the tallest possible label */
                   <span aria-hidden className="h-5" />
@@ -334,10 +367,19 @@ export function BarChart({
                       {compact(columnPeak[i])}
                     </span>
                   )}
+                  {callout && highlight === i && (
+                    <CalloutPill
+                      className={`left-1/2 -translate-x-1/2`}
+                      style={{ bottom: `calc(${(columnPeak[i] / span) * 100}% + 8px)`, opacity: settled ? 1 : 0, transition: drawing ? "opacity 400ms var(--ease-out-quint) 700ms" : undefined }}
+                    >
+                      {callout}
+                    </CalloutPill>
+                  )}
                   {series.map((s, si) => {
                     const value = s.values[i] ?? 0;
-                    const tone = toneOf(s.color, si);
-                    const dimmed = highlight !== undefined && highlight !== i;
+                    const lead = highlight === i;
+                    const tone = striped ? (lead ? "bright" : "rest") : toneOf(s.color, si);
+                    const dimmed = !striped && highlight !== undefined && !lead;
                     const text = `${s.name} · ${format(value)}`;
                     return (
                       <button
@@ -347,7 +389,7 @@ export function BarChart({
                         onMouseEnter={(e) => onEnter(e, text)}
                         onFocus={(e) => onEnter(e, text)}
                         onBlur={hide}
-                        className={`w-full transition-opacity duration-150 hover:opacity-80 ${value < 0 ? "origin-top" : "origin-bottom"} ${thin ? "max-w-3 rounded-[2px]" : "rounded-sm"} ${value < 0 ? "bg-ink-3" : SERIES_BG[tone]} ${dimmed ? "opacity-25" : ""}`}
+                        className={`w-full transition-opacity duration-150 hover:opacity-80 ${value < 0 ? "origin-top" : "origin-bottom"} ${stacked && shape === "capsule" ? "max-w-10 rounded-sm" : thin ? "max-w-3 rounded-[2px]" : shape === "capsule" ? `max-w-14 ${barCorner}` : barCorner} ${value < 0 ? "bg-ink-3" : SERIES_BG[tone]} ${dimmed ? "opacity-25" : ""}`}
                         style={{
                           height: `${(Math.abs(value) / span) * 100}%`,
                           /* below zero the bar hangs from the baseline: pushed down by the
@@ -367,7 +409,7 @@ export function BarChart({
           <span />
           <div className="flex gap-1.5 pt-1">
             {labels.map((label, i) => (
-              <span key={`${label}-${i}`} className="min-w-0 flex-1 truncate text-center text-caption text-ink-3" style={{ minWidth: columnMin }}>{label}</span>
+              <span key={`${label}-${i}`} className={`min-w-0 flex-1 truncate text-center text-caption ${striped && highlight === i ? "font-medium text-ink" : "text-ink-3"}`} style={{ minWidth: columnMin }}>{label}</span>
             ))}
           </div>
         </div>
@@ -399,6 +441,7 @@ export function LineChart({
   format = compact,
   endMarker = false,
   tooltip = "point",
+  callout,
   className = "",
 }: {
   labels?: string[];
@@ -431,6 +474,8 @@ export function LineChart({
   endMarker?: boolean;
   /** point: each dot is its own target. shared: one target per label, the tip lists every series at that label under a crosshair */
   tooltip?: "point" | "shared";
+  /** one point the chart is about: a guide, a ringed dot on the first series and an ink pill with a short label */
+  callout?: ChartCallout;
   className?: string;
 }) {
   const gradientId = useId();
@@ -555,6 +600,19 @@ export function LineChart({
             </span>
           );
         })}
+        {callout && series[0]?.values[callout.index] !== undefined && (() => {
+          const share = slots > 1 ? callout.index / (slots - 1) : 0;
+          const top = (yOf(series[0].values[callout.index]) / H) * 100;
+          const seen = { opacity: settled ? 1 : 0, transition: drawing ? "opacity 400ms var(--ease-out-quint) 900ms" : undefined };
+          return (
+            <>
+              <span aria-hidden className="pointer-events-none absolute bottom-0 border-l border-dashed border-ink-3" style={{ left: `${share * 100}%`, top: `${top}%`, ...seen }} />
+              <span aria-hidden className="pointer-events-none absolute z-10 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-ink bg-surface" style={{ left: `${share * 100}%`, top: `${top}%`, ...seen }} />
+              {/* the pill slides inward at the edges, so it never leaves the plot */}
+              <CalloutPill style={{ left: `${share * 100}%`, top: `${top}%`, transform: `translate(-${share * 100}%, calc(-100% - 12px))`, ...seen }}>{callout.label}</CalloutPill>
+            </>
+          );
+        })()}
         {/* Dots live in HTML, not SVG: the stretched viewBox would turn
             circles into ellipses, and they need to be real focus targets.
             The button is a 24px hit area; the visible dot is the inner span.
@@ -644,7 +702,7 @@ export function LineChart({
  * until a segment is hovered or its legend row is focused, when that
  * part takes the centre. The legend carries every value as text, so the
  * colours are never the only way to read it (rule 16). */
-export type DonutSegment = { name: string; value: number; color?: ChartColor; detail?: string };
+export type DonutSegment = { name: string; value: number; /** a series colour, or `bright` for the part the chart is about and `rest` (stripes) for what is left over */ color?: MarkColor; detail?: string };
 
 export function DonutChart({
   value = 500,
@@ -655,6 +713,7 @@ export function DonutChart({
   segments,
   legend = true,
   center,
+  thick = false,
   format = compact,
   animate = FORMIC_CONFIG.motion,
   className = "",
@@ -670,6 +729,8 @@ export function DonutChart({
   legend?: boolean | "list";
   /** with `segments`: what the middle shows instead of the leading part — a total, say */
   center?: ReactNode;
+  /** with `segments`: a wider ring with clear gaps, for a panel where the ring is the only shape */
+  thick?: boolean;
   /** how a value prints in the centre and the legend */
   format?: (n: number) => string;
   /** the arc sweeps from zero to its value once; off for live-updating charts */
@@ -678,10 +739,12 @@ export function DonutChart({
 }) {
   const { settled, drawing } = useEntrance(animate);
   const [active, setActive] = useState<number | null>(null);
-  const r = 42, C = 2 * Math.PI * r;
+  const patternId = useId();
+  const r = thick ? 39 : 42, C = 2 * Math.PI * r;
+  const ring = thick ? 19 : 11;
   if (segments && segments.length) {
     const total = segments.reduce((n, s) => n + s.value, 0) || 1;
-    const gap = segments.length > 1 ? 1.2 : 0;
+    const gap = segments.length > 1 ? (thick ? 2.6 : 1.2) : 0;
     let start = 0;
     const arcs = segments.map((seg, i) => {
       const len = (seg.value / total) * C;
@@ -701,9 +764,9 @@ export function DonutChart({
           onMouseEnter={() => setActive(i)}
           onFocus={() => setActive(i)}
           onBlur={() => setActive(null)}
-          className={`flex items-center gap-1.5 rounded-sm px-1 transition-colors duration-150 ${list ? "h-7 w-full gap-2.5 text-body" : "h-6 text-caption"} ${active === i ? "text-ink" : "text-ink-2"}`}
+          className={`flex items-center gap-1.5 rounded-sm px-1 transition-colors duration-150 ${list ? "h-8 w-full gap-2.5 text-body" : "h-6 text-caption"} ${active === i ? "text-ink" : "text-ink-2"}`}
         >
-          <span className={`size-2 shrink-0 rounded-full ${SERIES_BG[tone]}`} />
+          <span className={`${tone === "rest" || tone === "bright" ? "h-3 w-4.5" : "size-2"} shrink-0 rounded-full ${SERIES_BG[tone]}`} />
           <span className={list ? "min-w-0 flex-1 truncate text-left" : undefined}>{seg.name}</span>
           {list && <span className="min-w-10 shrink-0 text-right font-medium whitespace-nowrap text-ink tabular-nums">{format(seg.value)}</span>}
           <span className={`text-ink-3 tabular-nums ${list ? "w-9 shrink-0 text-right text-caption" : ""}`}>{Math.round((seg.value / total) * 100)}%</span>
@@ -720,17 +783,31 @@ export function DonutChart({
           onMouseLeave={() => setActive(null)}
         >
           <svg viewBox="0 0 100 100" className="size-full -rotate-90">
-            {arcs.map(({ seg, i, start: at, len, tone }) => (
-              <circle
-                key={`${seg.name}-${i}`}
-                cx="50" cy="50" r={r} fill="none" strokeWidth="11"
-                className={`transition-opacity duration-150 ${SERIES_STROKE[tone]} ${active !== null && active !== i ? "opacity-40" : ""}`}
-                strokeDasharray={`${len * sweep} ${C}`}
-                strokeDashoffset={-at * sweep}
-                style={{ transition: `stroke-dasharray ${drawing ? 1100 : 520}ms var(--ease-out-quint), stroke-dashoffset ${drawing ? 1100 : 520}ms var(--ease-out-quint), opacity 150ms` }}
-                onMouseEnter={() => setActive(i)}
-              />
-            ))}
+            {arcs.some((a) => a.tone === "rest") && (
+              <defs>
+                <pattern id={patternId} width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+                  <rect width="4.5" height="4.5" className="fill-surface" />
+                  <rect width="1.1" height="4.5" style={{ fill: "var(--stripe)" }} />
+                </pattern>
+              </defs>
+            )}
+            {arcs.map(({ seg, i, start: at, len, tone }) => {
+              const sweepStyle = { transition: `stroke-dasharray ${drawing ? 1100 : 520}ms var(--ease-out-quint), stroke-dashoffset ${drawing ? 1100 : 520}ms var(--ease-out-quint), opacity 150ms` };
+              /* bright and striped arcs get an edge: the same arc a hair wider underneath */
+              const edge = tone === "bright" ? "stroke-accent" : tone === "rest" ? "" : null;
+              return (
+                <g key={`${seg.name}-${i}`} className={`transition-opacity duration-150 ${active !== null && active !== i ? "opacity-40" : ""}`} onMouseEnter={() => setActive(i)}>
+                  {edge !== null && <circle cx="50" cy="50" r={r} fill="none" strokeWidth={ring} className={edge} strokeDasharray={`${len * sweep} ${C}`} strokeDashoffset={-at * sweep} style={{ ...sweepStyle, ...(tone === "rest" ? { stroke: "var(--stripe)" } : {}) }} />}
+                  <circle
+                    cx="50" cy="50" r={r} fill="none" strokeWidth={edge !== null ? ring - 1.6 : ring}
+                    className={SERIES_STROKE[tone]}
+                    strokeDasharray={`${Math.max(0, len - (edge !== null ? 1.6 : 0)) * sweep} ${C}`}
+                    strokeDashoffset={-(at + (edge !== null ? 0.8 : 0)) * sweep}
+                    style={{ ...sweepStyle, ...(tone === "rest" ? { stroke: `url(#${patternId})` } : {}) }}
+                  />
+                </g>
+              );
+            })}
           </svg>
           {center !== undefined && active === null ? (
             <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center">{center}</span>
@@ -1150,6 +1227,121 @@ export function ActivityCalendar({
   );
 }
 
+/* ═══════════ HeatGrid ═══════════ */
+/* When things happen: one row per hour block, one column per day (or any two
+ * short lists), each cell a rounded tile in one of four steps. The steps
+ * differ in texture as well as colour (empty, stripes, pale, bright), so the
+ * pattern reads without telling the greens apart, and the busiest cell prints
+ * its value. One keyboard stop: arrows walk the cells and the tip follows. */
+const HEAT_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const HEAT_HOURS = ["8 am", "10 am", "12 pm", "2 pm", "4 pm", "6 pm"];
+const HEAT_VALUES = [
+  [42, 58, 61, 55, 38, 12, 9], [96, 121, 148, 132, 88, 24, 18], [88, 140, 176, 151, 102, 41, 30],
+  [120, 168, 214, 172, 126, 36, 22], [74, 110, 139, 118, 81, 28, 26], [31, 44, 52, 47, 35, 33, 38],
+];
+const HEAT_STEPS = ["bg-inset", "fill-stripes", "bg-[color-mix(in_srgb,var(--bright)_42%,var(--surface))]", "bg-bright edge-bright"];
+export function HeatGrid({
+  rows = HEAT_HOURS,
+  columns = HEAT_DAYS,
+  values = HEAT_VALUES,
+  label = "Site visits by hour",
+  format = compact,
+  height = 220,
+  fill = false,
+  legend = true,
+  animate = FORMIC_CONFIG.motion,
+  className = "",
+}: {
+  /** one label per row, top to bottom */
+  rows?: string[];
+  /** one label per column, left to right */
+  columns?: string[];
+  /** values[row][column] */
+  values?: number[][];
+  /** what the cells count, for a screen reader */
+  label?: string;
+  format?: (n: number) => string;
+  /** plot height in px; with `fill` it becomes the minimum */
+  height?: number;
+  /** stretch to the parent's height: inside a Panel body this fills the card */
+  fill?: boolean;
+  /** the four steps and the range each one covers */
+  legend?: boolean;
+  animate?: boolean;
+  className?: string;
+}) {
+  const { tip, show, hide } = useTip();
+  const { settled, drawing } = useEntrance(animate);
+  const [active, setActive] = useState<[number, number] | null>(null);
+  const flat = values.flat();
+  const peak = Math.max(1, ...flat);
+  const stepOf = (v: number) => (v <= 0 ? 0 : Math.min(3, Math.floor((v / peak) * 4)));
+  const at = (r: number, c: number) => values[r]?.[c] ?? 0;
+  const [peakRow, peakCol] = (() => { let best: [number, number] = [0, 0]; values.forEach((row, r) => row.forEach((v, c) => { if (v > at(...best)) best = [r, c]; })); return best; })();
+  const tipFor = (r: number, c: number, el: Element) => {
+    const box = el.getBoundingClientRect();
+    show(box.left + box.width / 2, box.top, <span className="flex flex-col gap-0.5"><span className="font-medium text-ink">{format(at(r, c))}</span><span className="text-ink-3">{columns[c]}, {rows[r]}</span></span>);
+  };
+  const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const move: Record<string, [number, number]> = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] };
+    const by = move[e.key];
+    if (!by) return;
+    e.preventDefault();
+    const from = active ?? [peakRow, peakCol];
+    const next: [number, number] = [Math.max(0, Math.min(rows.length - 1, from[0] + by[0])), Math.max(0, Math.min(columns.length - 1, from[1] + by[1]))];
+    setActive(next);
+    const el = e.currentTarget.querySelector(`[data-cell="${next[0]}-${next[1]}"]`);
+    if (el) tipFor(next[0], next[1], el);
+  };
+  const bounds = [0, 0.25, 0.5, 0.75].map((k) => Math.round(peak * k));
+  return (
+    <div className={`flex w-full flex-col gap-3 ${fill ? "h-full min-h-0" : ""} ${className}`}>
+      <div
+        role="img"
+        tabIndex={0}
+        aria-label={`${label}. Busiest: ${columns[peakCol]}, ${rows[peakRow]}, ${format(peak)}. ${rows.map((r, ri) => `${r}: ${columns.map((c, ci) => `${c} ${format(at(ri, ci))}`).join(", ")}`).join(". ")}`}
+        onKeyDown={onKey}
+        onFocus={(e) => { if (!e.currentTarget.matches(":focus-visible")) return; const el = e.currentTarget.querySelector(`[data-cell="${peakRow}-${peakCol}"]`); if (el) { setActive([peakRow, peakCol]); tipFor(peakRow, peakCol, el); } }}
+        onBlur={() => { hide(); setActive(null); }}
+        onMouseLeave={() => { hide(); setActive(null); }}
+        className={`grid w-full gap-1 rounded-sm ${fill ? "min-h-0 flex-1" : ""}`}
+        style={{ gridTemplateColumns: `auto repeat(${columns.length}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows.length}, minmax(24px, 1fr)) auto`, [fill ? "minHeight" : "height"]: dense(height) }}
+      >
+        {rows.map((r, ri) => [
+          <span key={`r-${ri}`} aria-hidden className="self-center pr-2 text-right text-caption leading-none whitespace-nowrap text-ink-3 tabular-nums">{r}</span>,
+          ...columns.map((c, ci) => {
+            const v = at(ri, ci);
+            const top = ri === peakRow && ci === peakCol;
+            const here = active?.[0] === ri && active?.[1] === ci;
+            return (
+              <span
+                key={`${ri}-${ci}`}
+                data-cell={`${ri}-${ci}`}
+                aria-hidden
+                onMouseEnter={(e) => { setActive([ri, ci]); tipFor(ri, ci, e.currentTarget); }}
+                className={`flex min-w-0 items-center justify-center overflow-hidden rounded-sm ${HEAT_STEPS[stepOf(v)]} ${here ? "outline-2 outline-offset-1 outline-ink" : ""}`}
+                style={{ opacity: settled ? undefined : 0, transition: drawing ? `opacity 500ms var(--ease-out-quint) ${(ri + ci) * 30}ms` : undefined }}
+              >
+                {top && <span className="truncate text-caption leading-none font-semibold text-on-bright tabular-nums">{format(v)}</span>}
+              </span>
+            );
+          }),
+        ])}
+        <span />
+        {columns.map((c, ci) => <span key={`c-${ci}`} aria-hidden className={`truncate pt-1 text-center text-caption ${ci === peakCol ? "font-medium text-ink" : "text-ink-3"}`}>{c}</span>)}
+      </div>
+      {legend && (
+        <div className="flex shrink-0 flex-wrap gap-x-3.5 gap-y-1.5">
+          {HEAT_STEPS.map((cls, i) => (
+            <span key={i} className="flex items-center gap-1.5 text-caption text-ink-2 tabular-nums"><span aria-hidden className={`h-3 w-4.5 rounded-full ${cls}`} />{i === 0 ? `under ${format(bounds[1])}` : `${format(bounds[i])}+`}</span>
+          ))}
+        </div>
+      )}
+      <ChartTip tip={tip} />
+    </div>
+  );
+}
+
 /* ═══════════ ShareBar ═══════════ */
 /* One bar split into its parts — where the week went, what the fleet
  * is doing — each part named on a tick above with its share, in the
@@ -1303,7 +1495,8 @@ export function MiniBars({
   color = 1,
   height = 64,
   legend = false,
-  format = (v) => v.toLocaleString(),
+  highlight,
+  format = (v: number) => v.toLocaleString(),
   animate = FORMIC_CONFIG.motion,
   className = "",
 }: {
@@ -1320,6 +1513,8 @@ export function MiniBars({
   height?: number;
   /** a two-dot legend under a stacked chart */
   legend?: boolean;
+  /** the one column the tile is about, solid; the others step back to the track colour */
+  highlight?: number;
   format?: (v: number) => string;
   animate?: boolean;
   className?: string;
@@ -1354,7 +1549,7 @@ export function MiniBars({
               onMouseEnter={(e) => show(...anchorOf(e), tipNode(i, v, top))}
               onFocus={(e) => show(...anchorOf(e), tipNode(i, v, top))}
               onBlur={hide}
-              className={`relative flex h-full w-full max-w-4 min-w-1.5 flex-col justify-end overflow-hidden rounded-full transition-opacity duration-150 hover:opacity-80 ${track ? "bg-chart-track" : ""}`}
+              className={`relative flex h-full w-full max-w-4 min-w-1.5 flex-col justify-end overflow-hidden rounded-full transition-opacity duration-150 hover:opacity-80 ${track && highlight === undefined ? "bg-chart-track" : ""}`}
             >
               {split ? (
                 <>
@@ -1362,7 +1557,7 @@ export function MiniBars({
                   <span className={`w-full rounded-b-full ${SERIES_BG[color]}`} style={{ height: `${(v / max) * 100}%`, transform: settled ? "scaleY(1)" : "scaleY(0)", transformOrigin: "bottom", transition: drawing ? `transform 700ms var(--ease-out-quint) ${i * 40}ms` : undefined }} />
                 </>
               ) : (
-                <span className={`w-full rounded-full ${SERIES_BG[color]}`} style={{ height: `${(v / max) * 100}%`, transform: settled ? "scaleY(1)" : "scaleY(0)", transformOrigin: "bottom", transition: drawing ? `transform 700ms var(--ease-out-quint) ${i * 40}ms` : undefined }} />
+                <span className={`w-full rounded-full ${highlight === undefined ? SERIES_BG[color] : highlight === i ? SERIES_BG.bright : "bg-chart-track"}`} style={{ height: `${(v / max) * 100}%`, transform: settled ? "scaleY(1)" : "scaleY(0)", transformOrigin: "bottom", transition: drawing ? `transform 700ms var(--ease-out-quint) ${i * 40}ms` : undefined }} />
               )}
             </button>
           );

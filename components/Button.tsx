@@ -51,7 +51,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   link: "animated-underline !px-1 text-accent enabled:hover:opacity-90 disabled:pointer-events-none",
   destructive: "bg-red text-canvas enabled:hover:opacity-90",
   "destructive-soft": "bg-red-tint text-red enabled:hover:opacity-85",
-  accent: "bg-accent text-canvas enabled:hover:opacity-90",
+  accent: "bg-cta text-on-cta enabled:hover:opacity-90",
   "accent-soft": "bg-accent-tint text-accent enabled:hover:opacity-85",
   success: "bg-green text-canvas enabled:hover:opacity-90",
 };

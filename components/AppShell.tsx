@@ -143,7 +143,7 @@ export default function AppShell({
     <header ref={headerRef} className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2">
         <div className="min-w-0">
-          {title && <h1 className="truncate text-display font-semibold tracking-tight text-ink-title">{title}</h1>}
+          {title && <h1 className="page-title truncate text-display font-semibold tracking-tight text-ink-title">{title}</h1>}
           {caption && <p className="mt-0.5 text-body text-ink-2">{caption}</p>}
         </div>
       </div>

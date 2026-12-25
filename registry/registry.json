@@ -692,6 +692,11 @@
           "type": "registry:file"
         },
         {
+          "path": "styles/look.css",
+          "target": "~/src/formic/styles/look.css",
+          "type": "registry:file"
+        },
+        {
           "path": "styles/records.css",
           "target": "~/src/formic/styles/records.css",
           "type": "registry:file"

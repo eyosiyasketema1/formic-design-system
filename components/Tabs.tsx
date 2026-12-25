@@ -13,6 +13,8 @@ import { Icon, type IconName } from "./primitives";
  *   subtle     the active tab is one flat hover-2 pill: views of
  *              the same thing, filters, toolbars, range pickers.
  *              No track and no border, so never a box in a box
+ *   pill       a capsule track with a solid ink pill on the active tab:
+ *              the one switch a page leads with (its period, its section)
  *   segmented  the same look as subtle, kept so existing apps
  *              and prompts that name it still work
  *
@@ -20,7 +22,7 @@ import { Icon, type IconName } from "./primitives";
  * ring is drawn inside the tab, not around it.
  * ───────────────────────────────────────────────────────── */
 export type TabItem = { key: string; label: string; icon?: IconName; content?: ReactNode };
-export type TabsVariant = "underline" | "segmented" | "subtle";
+export type TabsVariant = "underline" | "segmented" | "subtle" | "pill";
 /* one flat pill, shared by subtle and segmented */
 const PILL = {
   list: "inline-flex max-w-full items-center gap-1",
@@ -30,17 +32,20 @@ const PILL = {
 const LIST: Record<TabsVariant, string> = {
   underline: "flex w-full items-center gap-1 border-b border-line",
   segmented: PILL.list,
+  pill: "inline-flex max-w-full items-center rounded-full bg-surface p-1 shadow-hairline",
   subtle: PILL.list,
 };
 const TAB: Record<TabsVariant, string> = {
   underline: "h-9 px-2.5",
   segmented: PILL.tab,
+  pill: "h-8 rounded-full px-3.5",
   subtle: PILL.tab,
 };
 /* the moving piece: a bar under the tab, or a pill behind it */
 const INDICATOR: Record<TabsVariant, string> = {
   underline: "bottom-0 h-0.5 rounded-full bg-ink",
   segmented: PILL.indicator,
+  pill: "top-1 bottom-1 rounded-full bg-ink",
   subtle: PILL.indicator,
 };
 const DEFAULT_TABS: TabItem[] = [
@@ -148,7 +153,7 @@ export default function Tabs({
               tabIndex={isActive ? 0 : -1}
               onClick={() => select(tab.key)}
               className={`relative flex shrink-0 items-center gap-1.5 text-body font-medium whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-2! ${TAB[variant]} ${
-                isActive ? "text-ink" : "text-ink-3 hover:text-ink-2"
+                isActive ? (variant === "pill" ? "text-canvas" : "text-ink") : variant === "pill" ? "text-ink-2 hover:text-ink" : "text-ink-3 hover:text-ink-2"
               }`}
             >
               {tab.icon && <Icon name={tab.icon} size={14} strokeWidth={2} />}

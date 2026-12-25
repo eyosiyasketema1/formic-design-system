@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import { Card, Chip, Icon, IconTile, Progress, type IconName, type IconTileTone } from "./primitives";
+import { Card, Chip, Icon, IconButton, IconTile, Progress, type IconName, type IconTileTone } from "./primitives";
 import { DonutChart, MiniBars, Sparkline, compact, type ChartColor } from "./charts";
 import { FORMIC_CONFIG } from "./config";
 /* ─────────────────────────────────────────────────────────
@@ -24,6 +24,10 @@ import { FORMIC_CONFIG } from "./config";
  *   layout="key"           no card: a coloured rule on the left, the
  *                          number and label beside it — the headline
  *                          figures above a chart that are also its legend
+ *   layout="figure"        few words: the label and a round arrow (`onOpen`)
+ *                          on top, one large number, how it moved, and one
+ *                          shape beside it. `tone="bright"` paints the tile
+ *                          the view leads with; the others stay plain
  *   StatStrip              one bar of headline figures divided by
  *                          hairlines, an icon tile per figure, for the
  *                          top of a finance screen
@@ -86,6 +90,9 @@ export function StatCard({
   period,
   keyTone = 1,
   size = "md",
+  tone = "plain",
+  highlight,
+  onOpen,
   className = "",
 }: {
   label?: string;
@@ -111,7 +118,7 @@ export function StatCard({
   trendNames?: [string, string];
   /** label-first (default), value-first (the number leads, the label under it), chart-middle (label, chart, then the number)
    *  or inline (the icon tile and the number on one row, the label under, the delta as text before the caption) */
-  layout?: "label-first" | "value-first" | "chart-middle" | "inline" | "tile" | "key";
+  layout?: "label-first" | "value-first" | "chart-middle" | "inline" | "tile" | "key" | "figure";
   /** sm: a compact tile on inset, icon tile left, label and value right; for a grid of four inside a panel */
   size?: "md" | "sm";
   /** centre everything: the hero halves of a report panel */
@@ -124,9 +131,16 @@ export function StatCard({
   period?: string;
   /** with layout="key": the series colour of the rule on the left, so the figure doubles as the chart's legend */
   keyTone?: ChartColor;
+  /** `bright` or `ink` paints the whole tile. One painted tile per view, the one it leads with */
+  tone?: "plain" | "bright" | "ink";
+  /** with trendKind="bars": the one column the tile is about; the others step back */
+  highlight?: number;
+  /** with layout="figure": draws the round arrow, the tile opens a page of its own */
+  onOpen?: () => void;
   className?: string;
 }) {
   const centred = align === "center";
+  const paint = tone === "bright" ? "fill-bright" : tone === "ink" ? "fill-ink" : "";
   const copy = (
     <div className={`min-w-0 ${centred ? "text-center" : ""}`}>
       <div className="truncate text-body font-medium text-ink">{label}</div>
@@ -143,7 +157,7 @@ export function StatCard({
     (trend && trend.length > 1
       ? trendKind === "line"
         ? <Sparkline values={trend} color={trendTone} smooth={trendSmooth} animate={trendAnimate} />
-        : <MiniBars values={trend} split={trendKind === "stacked" ? trendSplit : undefined} names={trendNames} legend={trendKind === "stacked"} track={trendKind === "bars"} color={trendTone} animate={trendAnimate} />
+        : <MiniBars values={trend} split={trendKind === "stacked" ? trendSplit : undefined} names={trendNames} legend={trendKind === "stacked"} track={trendKind === "bars"} highlight={highlight} color={trendTone} animate={trendAnimate} />
       : null);
   const body = layout === "value-first" ? <>{number}{copy}</> : layout === "chart-middle" ? <>{copy}{chart}{number}</> : <>{copy}{number}</>;
   if (size === "sm") {
@@ -156,6 +170,32 @@ export function StatCard({
         </span>
         {delta && <Delta tone={deltaTone}>{delta}</Delta>}
       </div>
+    );
+  }
+  if (layout === "figure") {
+    return (
+      <Card className={`flex w-full min-w-0 flex-col justify-between gap-5 p-4 ${paint} ${className}`}>
+        <div className="flex min-h-8 items-center justify-between gap-3">
+          <span className="min-w-0 truncate text-lead font-medium text-ink">{label}</span>
+          {onOpen ? (
+            <IconButton label={`Open ${label}`} onClick={onOpen} size="sm" className="bg-inset text-ink hover:bg-hover-2">
+              <Icon name="external" size={15} strokeWidth={2} />
+            </IconButton>
+          ) : icon ? <IconTile icon={icon} tone={iconTone} /> : null}
+        </div>
+        <div className="flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            <div className="text-display-lg leading-none font-medium whitespace-nowrap text-ink tabular-nums">{display ?? compact(value)}</div>
+            {(delta || caption) && (
+              <div className="mt-2.5 flex items-center gap-2 text-body whitespace-nowrap text-ink-2">
+                {delta && <Delta tone={deltaTone}>{delta}</Delta>}
+                {caption}
+              </div>
+            )}
+          </div>
+          {chart && <div className="w-24 max-w-[40%] min-w-0 shrink">{chart}</div>}
+        </div>
+      </Card>
     );
   }
   if (layout === "key") {
@@ -171,7 +211,7 @@ export function StatCard({
   }
   if (layout === "tile") {
     return (
-      <Card className={`flex w-full max-w-95 flex-col gap-4 p-4 ${className}`}>
+      <Card className={`flex w-full max-w-95 flex-col gap-4 p-4 ${paint} ${className}`}>
         <div className="flex items-center justify-between gap-3">
           {icon ? <IconTile icon={icon} tone={iconTone} /> : <span />}
           {delta && <Delta tone={deltaTone}>{delta}</Delta>}
@@ -188,7 +228,7 @@ export function StatCard({
   }
   if (layout === "inline") {
     return (
-      <Card className={`flex w-full max-w-95 flex-col gap-3 p-4 ${className}`}>
+      <Card className={`flex w-full max-w-95 flex-col gap-3 p-4 ${paint} ${className}`}>
         <div className="flex items-center gap-3">
           {icon && <IconTile icon={icon} tone={iconTone} />}
           <span className="text-display font-semibold text-ink tabular-nums">{display ?? compact(value)}</span>
@@ -208,7 +248,7 @@ export function StatCard({
     );
   }
   return (
-    <Card className={`flex w-full max-w-95 flex-col gap-3 p-4 ${centred ? "items-center" : ""} ${className}`}>
+    <Card className={`flex w-full max-w-95 flex-col gap-3 p-4 ${centred ? "items-center" : ""} ${paint} ${className}`}>
       {icon && <IconTile icon={icon} tone={iconTone} />}
       {ring ? (
         <div className="flex items-center justify-between gap-3">

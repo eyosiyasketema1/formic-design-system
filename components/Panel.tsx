@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import { Card } from "./primitives";
+import { Card, Icon, IconButton } from "./primitives";
 /* ─────────────────────────────────────────────────────────
  * PANEL — the dashboard card, with its anatomy built in
  * Title and caption on the left, actions on the right, on one
@@ -14,10 +14,16 @@ import { Card } from "./primitives";
  * Use Card directly only for things that are not a titled
  * section: a stat tile, a message, a composer.
  * ───────────────────────────────────────────────────────── */
+export type PanelTone = "plain" | "bright" | "ink";
+const TONES: Record<PanelTone, string> = { plain: "", bright: "fill-bright", ink: "fill-ink" };
+
 export default function Panel({
   title,
   caption,
   actions,
+  onOpen,
+  openLabel,
+  tone = "plain",
   children,
   padding = "md",
   className = "",
@@ -28,6 +34,12 @@ export default function Panel({
   caption?: ReactNode;
   /** controls that act on this panel — a select, subtle Tabs, a button */
   actions?: ReactNode;
+  /** draws the round arrow in the corner: the panel opens a page of its own */
+  onOpen?: () => void;
+  /** what the arrow opens, for a screen reader; "Open <title>" by default */
+  openLabel?: string;
+  /** `bright` or `ink` paints the whole panel; one painted panel or tile per view */
+  tone?: PanelTone;
   children: ReactNode;
   /** `md` for a section, `lg` for a hero panel */
   padding?: "md" | "lg";
@@ -35,16 +47,25 @@ export default function Panel({
   /** extra classes on the body — e.g. `justify-between` to spread rows */
   bodyClassName?: string;
 }) {
-  const hasHeader = title || caption || actions;
+  const hasHeader = title || caption || actions || onOpen;
   return (
-    <Card className={`flex h-full min-w-0 flex-col ${padding === "lg" ? "p-5" : "p-4"} ${className}`}>
+    <Card className={`flex h-full min-w-0 flex-col ${TONES[tone]} ${padding === "lg" ? "p-5" : "p-4"} ${className}`}>
       {hasHeader && (
         <div className="flex shrink-0 items-start justify-between gap-3">
           <div className="min-w-0">
-            {title && <h3 className="truncate text-body font-medium text-ink">{title}</h3>}
+            {title && <h3 className="panel-title truncate text-body font-medium text-ink">{title}</h3>}
             {caption && <p className="mt-0.5 text-body text-ink-2">{caption}</p>}
           </div>
-          {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+          {(actions || onOpen) && (
+            <div className="flex shrink-0 items-center gap-2">
+              {actions}
+              {onOpen && (
+                <IconButton label={openLabel ?? (typeof title === "string" ? `Open ${title}` : "Open")} onClick={onOpen} size="sm" className="bg-inset text-ink hover:bg-hover-2">
+                  <Icon name="external" size={15} strokeWidth={2} />
+                </IconButton>
+              )}
+            </div>
+          )}
         </div>
       )}
       <div className={`flex min-h-0 flex-1 flex-col ${hasHeader ? "mt-3" : ""} ${bodyClassName}`}>{children}</div>

@@ -1,0 +1,141 @@
+/* ─────────────────────────────────────────────────────────
+ * LOOK — bright fills, stripes, glass, and the "bold" look
+ *
+ * Load LAST (formic.css does). Two layers:
+ *
+ * 1. Shared pieces any app can use, whatever its look:
+ *      .fill-bright    a container painted in the brand's bright colour
+ *      .fill-ink       a container painted in ink
+ *      .fill-stripes   diagonal stripes for "the rest" in a chart
+ *      .fill-glass     a see-through layer over a chart or a page
+ *    A fill re-points the ink ramp for everything inside it, so text,
+ *    icons and charts stay readable with no extra class (the way
+ *    .primitive-tooltip does).
+ *
+ * 2. <html data-look="bold">: softer, larger corners, capsule controls,
+ *    white cards on a grey page, a bright main button and an ink pill
+ *    for the current page. An app that does not set the attribute looks
+ *    exactly as it did before this file existed.
+ *
+ * --bright is the accent's dark-mode shade used as a FILL in both modes.
+ * It is fitted to 4.5:1 on the dark canvas, so --on-bright (that same
+ * canvas) always reads on it. It is never text and never a thin line on
+ * a light surface; where a bright mark must be seen against white it
+ * carries an --accent edge (.edge-bright).
+ * ───────────────────────────────────────────────────────── */
+:root {
+  --bright: #a5e12a;
+  --on-bright: #131312;
+  /* what the main button and the current page in a rail are painted with */
+  --cta: var(--accent);
+  --on-cta: var(--canvas);
+  --nav-on: var(--hover-2);
+  --on-nav: var(--ink);
+}
+:root[data-palette="sage"] { --bright: #7fb08d; }
+:root[data-palette="twilight"] { --bright: #8b97ff; }
+:root[data-palette="clay"] { --bright: #d98253; }
+:root[data-palette="ocean"] { --bright: #45a5c4; }
+:root[data-palette="slate"] { --bright: #6985f7; }
+:root[data-palette="sand"] { --bright: #c48221; }
+:root[data-palette="rose"] { --bright: #df628e; }
+:root[data-palette="plum"] { --bright: #a477f3; }
+:root[data-palette="forest"] { --bright: #30a246; }
+:root[data-theme="dark"][data-theme="dark"] { --bright: var(--accent); }
+
+/* ── Fills ─────────────────────────────────────────────── */
+.fill-bright {
+  --surface: var(--bright); --canvas: var(--bright);
+  --ink: var(--on-bright); --ink-title: var(--on-bright);
+  --ink-2: color-mix(in srgb, var(--on-bright) 88%, var(--bright));
+  --ink-3: color-mix(in srgb, var(--on-bright) 84%, var(--bright));
+  --accent: var(--on-bright); --chart-1: var(--on-bright);
+  --chart-track: color-mix(in srgb, var(--on-bright) 24%, var(--bright));
+  --line: color-mix(in srgb, var(--on-bright) 22%, var(--bright));
+  --inset: color-mix(in srgb, var(--on-bright) 12%, var(--bright));
+  --hover: color-mix(in srgb, var(--on-bright) 12%, var(--bright));
+  --hover-2: color-mix(in srgb, var(--on-bright) 18%, var(--bright));
+  --btn: color-mix(in srgb, var(--on-bright) 12%, var(--bright));
+  --btn-hover: color-mix(in srgb, var(--on-bright) 20%, var(--bright));
+  --green: var(--on-bright); --red: var(--on-bright);
+  --green-tint: color-mix(in srgb, var(--on-bright) 12%, var(--bright));
+  --red-tint: color-mix(in srgb, var(--on-bright) 12%, var(--bright));
+  --stripe: color-mix(in srgb, var(--on-bright) 62%, var(--bright));
+  background-color: var(--bright);
+  color: var(--on-bright);
+}
+.fill-ink {
+  --fill-ink-bg: #1a1a1a; --fill-ink-fg: #f5f4f1;
+  --surface: var(--fill-ink-bg); --canvas: var(--fill-ink-bg);
+  --ink: var(--fill-ink-fg); --ink-title: var(--fill-ink-fg);
+  --ink-2: #cfcdc8; --ink-3: #b3b1ab;
+  --accent: var(--bright); --chart-1: var(--bright);
+  --cta: var(--bright); --on-cta: var(--on-bright);
+  --chart-track: #45443f; --line: #3a3935;
+  --inset: #2d2c2a; --hover: #2d2c2a; --hover-2: #383734;
+  --btn: #2d2c2a; --btn-hover: #3a3935; --stripe: #8d8b85;
+  background-color: var(--fill-ink-bg);
+  color: var(--fill-ink-fg);
+}
+:root[data-theme="dark"] .fill-ink { --fill-ink-bg: #2f2e2c; --inset: #42413d; --hover: #42413d; --hover-2: #4c4a46; --btn: #42413d; --btn-hover: #4c4a46; --chart-track: #55534e; --line: #4c4a46; }
+
+/* The rest of a chart: stripes with an edge, both at 3:1, so a bar reads as a
+   shape without its colour. --stripe is --line-control, already checked on
+   every surface; a text-* class recolours the stripes for a second series. */
+:root { --stripe: var(--line-control); }
+.fill-stripes {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(135deg, var(--stripe-own, var(--stripe)) 0 1.25px, transparent 1.25px 6px);
+  box-shadow: inset 0 0 0 1.25px var(--stripe-own, var(--stripe));
+}
+.fill-stripes.is-series { --stripe-own: currentColor; }
+/* a quieter hatch with no edge, for a track that is only the empty part */
+.fill-stripes-quiet { background-image: repeating-linear-gradient(135deg, var(--chart-track) 0 2px, transparent 2px 7px); }
+/* a bright mark on a light surface: the accent's own dark shade as its edge */
+.edge-bright { box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+.fill-glass {
+  background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .fill-glass { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ── The bold look ─────────────────────────────────────── */
+/* Corners: only when the app has not chosen its own radius or controls. */
+:root[data-look="bold"]:not([data-radius]) {
+  --radius-sm: 10px; --radius-chip: 999px; --radius-control: 999px;
+  --radius-md: 18px; --radius-card: 24px; --radius-capsule: 32px; --radius-avatar: 999px;
+}
+:root[data-look="bold"] {
+  --cta: var(--bright); --on-cta: var(--on-bright);
+  --nav-on: var(--ink); --on-nav: var(--canvas);
+}
+/* Light: white cards on a soft grey page, grey pieces inside a card. Every
+   grey is mixed from the palette's own --inset and --surface, so all ten
+   palettes follow and the text checks on --inset cover them. */
+:root[data-look="bold"]:not([data-theme="dark"]) {
+  --canvas: color-mix(in srgb, var(--inset) 78%, var(--surface));
+  --sidebar: var(--surface);
+  --fill-card: var(--surface);
+  --own-surface: color-mix(in srgb, var(--inset) 52%, var(--surface));
+  --fill-hover: color-mix(in srgb, var(--inset) 44%, var(--surface));
+  --fill-hover-2: color-mix(in srgb, var(--inset) 70%, var(--surface));
+  --fill-inset: color-mix(in srgb, var(--inset) 66%, var(--surface));
+  --fill-field: var(--surface);
+  --fill-btn: var(--surface);
+  --fill-btn-hover: color-mix(in srgb, var(--inset) 40%, var(--surface));
+  --fill-btn-in: color-mix(in srgb, var(--inset) 60%, var(--surface));
+  --fill-btn-in-hover: var(--inset);
+}
+/* type: the page title and the panel titles go up one step */
+:root[data-look="bold"] .page-title { font-size: var(--text-display-lg); line-height: 1.15; font-weight: 500; }
+:root[data-look="bold"] .panel-title { font-size: var(--text-lead); }
+/* the rail floats as a card of its own */
+:root[data-look="bold"] aside[data-variant] {
+  margin: 12px 0 12px 12px; height: calc(100% - 24px);
+  border-right: 0; border-radius: var(--radius-card); overflow: hidden;
+}
