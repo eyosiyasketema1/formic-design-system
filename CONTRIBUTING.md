@@ -44,7 +44,7 @@ There is nothing to install to look at the system:
 ```bash
 git clone https://github.com/eyosiyasketema1/formic-design-system.git
 cd formic-design-system
-open preview.html          # the full gallery, CDN React and Tailwind, no build
+open preview.html          # the full gallery; after a change run python3 scripts/build_preview.py
 ```
 
 To run the QA gate you need Python 3 and Node (for the compile check):
@@ -62,7 +62,7 @@ They live in [`CLAUDE.md`](CLAUDE.md); the rules for building an app with Formic
 1. **Tokens only.** Never hardcode a color, font size, radius, shadow, or easing. If a value has no token, add the token first.
 2. **Compose, never fork.** Build from `components/primitives.tsx`. If a pattern appears a second time, extract it and rewire the first use in the same PR.
 3. **Both themes for free.** Components read tokens and never branch on theme or palette.
-4. **Mirror into `preview.html`.** It duplicates styles inline so it can run standalone. Any token or component change has to appear there too, and the QA gate checks for drift.
+4. **Mirror into `preview.html`.** It holds its own copy of the styles and components; `python3 scripts/build_preview.py` compiles it. Any token or component change has to appear there too, and the QA gate checks for drift.
 5. **Responsive by default.** Fluid roots with a `max-w-*` cap, wide content scrolls in its own container, text truncates. Check it at 360px before you call it done.
 
 ---

@@ -47,8 +47,9 @@ def node_bin(name: str) -> Path | None:
     """the tool from this platform's own install, made on first use from the
     pinned devDependencies in package.json so every machine builds the same bytes"""
     binary = TOOLS / "node_modules" / ".bin" / name
-    if binary.exists():
-        return binary
+    lock, had = ROOT / "package-lock.json", TOOLS / "package-lock.json"
+    if binary.exists() and (not lock.exists() or (had.exists() and had.read_bytes() == lock.read_bytes())):
+        return binary  # made from the versions pinned today
     if shutil.which("npm") is None:
         return None
     TOOLS.mkdir(parents=True, exist_ok=True)

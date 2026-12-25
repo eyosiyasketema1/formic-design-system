@@ -20,6 +20,7 @@ For anyone, human or AI, changing this repo. (Building an app *on* Formic is `AG
 |---|---|
 | `components/`, `styles/`, `AGENTS.md`, `guides/`, `skill/SKILL.md`, a shipped script, `formic.config.json`, the version in `package.json` | `python3 scripts/build_registry.py` (also writes `skills/` and the `.skill` file) |
 | `README.md`, `AGENTS.md`, or the guide at the top of `llms-full.txt` | `python3 scripts/build_ai_guide.py` |
+| `preview.html` | `python3 scripts/build_preview.py` |
 | `landing.jsx`, `landing.tailwind.css` | `python3 scripts/build_landing.py` |
 | `formic.config.json` | `python3 scripts/apply_config.py` |
 | a CDN `<script>` tag | `python3 scripts/check_sri.py`; a wrong hash white-screens the live site |
@@ -38,7 +39,7 @@ The numbers are cited in the code and the gate, so never renumber. **[gate]** me
 6. **Accessibility.** Correct ARIA on interactive elements, `aria-live` on streamed content, `prefers-reduced-motion` everywhere. Focus uses the shared `:focus-visible` rule; the one exception is text inside a `.primitive-field`, whose wrapper shifts its border instead. Ring and exception are one block in `tokens.css`: a page that mirrors it copies all of it. Elements focused by script carry `tabindex="-1"` and show no ring. **[gate: the block]**
 7. **Props, not hardcoded content.** Demo data lives in `DEFAULT_*` prop defaults. Variant props are typed unions, never `string`.
 8. **Light is the default and both themes come free.** Dark is only `<html data-theme="dark">`, with no OS detection; palettes are `data-palette`. Components never branch on either.
-9. **`preview.html` mirrors every token and component change.** It duplicates them inline so it runs with no build. **[gate: drift]**
+9. **`preview.html` mirrors every token and component change.** It holds its own copy, compiled into `preview.css` and `preview.js`. **[gate: drift]**
 10. **Urbanist** (variable, 300 to 800) is the default face. Its metrics are symmetric, so labels centre without correction.
 11. **Control metrics.** Heights 24 (xs), 32 (sm), 40 (md), 44 (lg); `md` is the default for every button and field, wherever it sits. An `IconButton` beside a button takes the same `size`. Horizontal padding is about height/3. Labels use `leading-none` and `.optical-text`, corners `.corner-smooth`. Fills are flat: no sheen, no bevel. **[gate]**
 12. **Fill, not lines, and no drop shadows.** A container with a fill has no line; one without draws `--line-soft`. The soft-surfaces block in `tokens.css` does it from the classes: `bg-surface` with `shadow-card` or `shadow-hairline` is filled, `bg-surface shadow-btn` a quiet button, `.primitive-field` or `.field-fill` with `border border-transparent bg-surface` a field, `bg-canvas shadow-card` unfilled. Never add `border-line` to something filled. Floating layers, checkboxes and row dividers keep their line. `--shadow-*` tokens are rings or nothing. The block is mirrored whole in `preview.html` and `ready-ui.html`. **[gate]**

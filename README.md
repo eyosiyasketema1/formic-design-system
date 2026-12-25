@@ -175,7 +175,7 @@ skill/           SKILL.md (the source) and formic-design-system.skill, the insta
 skills/          the same skill in the layout `npx skills add` reads (built by build_registry.py)
 scripts/         qa_check.py (the QA gate), check_sri.py, set_accent.py (brand colour → both modes), apply_config.py (formic.config.json → tokens, html attributes, component defaults)
 .github/         CI workflow, PR template, issue forms
-preview.html     standalone gallery, opens in any browser with no build
+preview.html     the gallery; preview.css and preview.js are built from it
 index.html       forwards to preview.html (the retired landing page is still in it)
 CONTRIBUTING.md  how to contribute
 CLAUDE.md        the design rules and QA workflow

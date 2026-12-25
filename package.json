@@ -21,6 +21,7 @@
   "main": "index.html",
   "scripts": {
     "build:landing": "python3 scripts/build_landing.py",
+    "build:preview": "python3 scripts/build_preview.py",
     "check": "python3 scripts/qa_check.py && python3 scripts/check_sri.py",
     "test:cli": "bash cli/test/run.sh"
   },
@@ -37,8 +38,8 @@
   },
   "homepage": "https://github.com/eyosiyasketema1/formic-design-system#readme",
   "devDependencies": {
-    "@tailwindcss/cli": "4.1.11",
+    "@tailwindcss/cli": "4.3.3",
     "esbuild": "0.28.1",
-    "tailwindcss": "4.1.11"
+    "tailwindcss": "4.3.3"
   }
 }

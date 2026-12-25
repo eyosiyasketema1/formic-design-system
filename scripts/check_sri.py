@@ -55,6 +55,12 @@ for page in PAGES:
             fails.append(f"{page}: unsupported hash algorithm {algo!r} on {url}")
             continue
 
+        # jsDelivr makes the file itself when the address names no file, and its
+        # own header says never to pin a hash to one: the bytes can change.
+        if re.search(r"cdn\.jsdelivr\.net/npm/(?:@[^/]+/)?[^/]+$", url):
+            fails.append(f"{page}: {url} names no file, so jsDelivr generates one; name the file or serve it from assets/vendor/")
+            continue
+
         # A floating version can change under a fixed hash at any time.
         if re.search(r"@\d+$", url):
             fails.append(f"{page}: {url} is a floating version, pin it to an exact release")

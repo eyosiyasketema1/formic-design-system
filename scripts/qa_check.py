@@ -752,9 +752,22 @@ try:
 except Exception as e:
     print(f"note: landing build check skipped ({e})")
 
+# ── 4d. the gallery's compiled files are current ──────────
+# preview.html loads preview.css and preview.js, built from its own two
+# source blocks by scripts/build_preview.py.
+try:
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_preview.py"), "--check"], capture_output=True, text=True, timeout=600)
+    _line = (r.stdout.strip().splitlines() or [""])[-1]
+    if r.returncode != 0:
+        fails.append(f"gallery: {_line or r.stderr.strip()}")
+    elif "skipping" in _line:
+        print(f"note: {_line}")
+except Exception as e:
+    print(f"note: gallery build check skipped ({e})")
+
 if fails:
     print(f"QA FAILED — {len(fails)} issue(s):")
     for f in fails:
         print("  ✗", f)
     sys.exit(1)
-print("QA PASSED — forbidden patterns, contrast (all modes × palettes), drift, compile, gallery script, landing build, registry, pro api: all clean")
+print("QA PASSED — forbidden patterns, contrast (all modes × palettes), drift, compile, gallery build, landing build, registry, pro api: all clean")
