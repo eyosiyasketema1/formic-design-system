@@ -12,7 +12,6 @@ Formic is vendored, so a version is the state of `main` you copied. `src/formic/
 - `compose_check.py` counts the level of a first screen: four kinds of card or more, one painted card, no table.
 - Components: `TopNav` (`sidebar: "top"`), `DayPlan`, `Board`, `PickList`, `LevelTile`, `Funnel`, and `HeatGrid` in `charts`.
 - `Panel` has `tone` and `onOpen`; `Tabs` has `variant="pill"`.
-- Ready UI has the new look, light and dark, and four more pieces, each as React, HTML and an AI prompt, with no packages: `VoiceRoom`, a pill of people that opens into a call card; `CardDeck`, a fan of cards that turns; `SpotlightRow`, a row of photos where the middle one grows into a card; `ScatterHero`, a pile of cards that opens around the headline as you scroll. One search in the top bar finds them.
 - **Motion for each place.** `guides/motion.md` tells an AI what to move, when and for how long, in three groups that never mix: UI interaction, dashboard and landing page. No library is needed.
 - Classes in `tokens.css`: `motion-enter`, `motion-from-right` and `motion-swap` for apps; `motion-line`, `motion-uncover`, `motion-reveal`, `motion-parallax`, `motion-tilt` and `motion-zoom` for landing pages.
 - `useMorph` in `hooks.ts`: a card opens into its detail, and a chart zooms into the bar you press. `BarChart` has `onSelect` for it.
@@ -31,7 +30,8 @@ Formic is vendored, so a version is the state of `main` you copied. `src/formic/
 
 ### Fixed
 
-- The gallery, the customizer and Ready UI always open with their styling. They were compiled in the visitor's browser, and a cached visit could stop that halfway; they now ship compiled, with every script from Formic's own site, and show a Reload button if a file does not arrive.
+- The gallery and the customizer always open with their styling. They were compiled in the visitor's browser, and a cached visit could stop that halfway; they now ship compiled, with every script from Formic's own site, and show a Reload button if a file does not arrive.
+- In the bold look, text and icons keep their distance from the round corners: tables, accordions, code blocks, cards with rows, lists and chat panels have more room inside, and an open accordion item or any other control taller than one line has the corners of a card. The corners themselves and the classic look are unchanged.
 - `AppShell` no longer brings back an old light or dark choice when your app sets `theme` itself.
 - With reduced motion on, staggered items appear together. They used to pop in one by one, because delays were kept.
 

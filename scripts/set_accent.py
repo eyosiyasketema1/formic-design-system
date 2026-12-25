@@ -207,20 +207,15 @@ def rewrite_bright(path, bright, palettes=False):
 
 
 def mirror_look(root):
-    """preview.html and ready-ui.html hold look.css whole, because each page is its own source"""
-    look = root / "styles" / "look.css"
+    """preview.html holds look.css whole, because the gallery runs with no build"""
+    page, look = root / "preview.html", root / "styles" / "look.css"
     if not (in_repo(root) and look.exists()):
         return False
-    changed = False
-    for page in (root / "preview.html", root / "ready-ui.html"):
-        if not page.exists():
-            continue
-        src = page.read_text()
-        new = re.sub(r"(/\* look\.css, copied whole[^\n]*\n).*?(/\* end look \*/)", lambda m: m.group(1) + look.read_text() + m.group(2), src, count=1, flags=re.S)
-        if new != src:
-            page.write_text(new)
-            changed = True
-    return changed
+    src = page.read_text()
+    new = re.sub(r"(/\* look\.css, copied whole[^\n]*\n).*?(/\* end look \*/)", lambda m: m.group(1) + look.read_text() + m.group(2), src, count=1, flags=re.S)
+    if new != src:
+        page.write_text(new)
+    return new != src
 
 
 def main():

@@ -56,10 +56,9 @@ _motion = lambda p: re.search(r"/\* Motion: the classes.*?/\* end motion \*/", (
 _motion_src, _motion_copy = _motion("styles/tokens.css"), _motion("preview.html")
 if not _motion_src or not _motion_copy or _motion_src.group(0) != _motion_copy.group(0):
     fails.append("preview.html: the motion block differs from styles/tokens.css; copy it whole (rule 4)")
-for _f in ("preview.html", "ready-ui.html"):
-    _look_copy = re.search(r"/\* look\.css, copied whole[^\n]*\n(.*?)/\* end look \*/", (ROOT / _f).read_text(), re.S)
-    if not _look_copy or _look_copy.group(1) != (ROOT / "styles/look.css").read_text():
-        fails.append(f"{_f}: the look block differs from styles/look.css; run python3 scripts/apply_config.py (rule 25)")
+_look_copy = re.search(r"/\* look\.css, copied whole[^\n]*\n(.*?)/\* end look \*/", (ROOT / "preview.html").read_text(), re.S)
+if not _look_copy or _look_copy.group(1) != (ROOT / "styles/look.css").read_text():
+    fails.append("preview.html: the look block differs from styles/look.css; run python3 scripts/apply_config.py (rule 25)")
 for f in sorted((ROOT / "components").rglob("*.tsx")):
     for m in re.finditer(r"motion-(?:line|uncover|parallax|tilt|zoom|reveal)\b", f.read_text()):
         fails.append(f"{f.name}: {m.group(0)} is landing page motion; a component people work in never uses it (rule 4)")
@@ -303,6 +302,16 @@ for _p in _palettes:
                     fails.append(f"{_where} = {cr(_f, _b):.2f} (min {_min}) [{_f} on {_b}]")
 if _checked < 1500:
     fails.append(f"look.css: only {_checked} contrast pairs were checked, the parser is broken")
+
+# Larger corners need more room inside (examples/components/curve.html measures the pages themselves)
+_look = (ROOT / "styles/look.css").read_text()
+for _r, _e in (("card", "edge"), ("md", "edge-md")):
+    _px, _step = re.search(rf"--radius-{_r}:\s*(\d+)px", _look), re.search(rf"--{_e}: calc\(var\(--spacing\) \* ([\d.]+)\)", _look)
+    if not _px or not _step or float(_step[1]) * 4 < 0.8 * float(_px[1]):
+        fails.append(f"look.css: --{_e} is under 80% of --radius-{_r}, so text sits in the curve of the corner (rule 25)")
+for _r in ("chip", "control"):
+    if f"--radius-{_r}: min(var(--radius-{_r}), calc(24px" not in (ROOT / "styles/tailwind-theme.css").read_text():
+        fails.append(f"tailwind-theme.css: rounded-{_r} needs its 24px cap, or a tall box turns into an ellipse (rule 25)")
 
 # ── 3. Token drift: styles/ vs preview.html ─────────────────
 preview = (ROOT / "preview.html").read_text()
@@ -753,9 +762,9 @@ try:
 except Exception as e:
     print(f"note: landing build check skipped ({e})")
 
-# ── 4d. the compiled files of the gallery and Ready UI are current ──
-# preview.html and ready-ui.html load a .css and a .js built from their own
-# two source blocks by scripts/build_preview.py.
+# ── 4d. the gallery's compiled files are current ──────────
+# preview.html loads preview.css and preview.js, built from its own two
+# source blocks by scripts/build_preview.py.
 try:
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_preview.py"), "--check"], capture_output=True, text=True, timeout=600)
     _line = (r.stdout.strip().splitlines() or [""])[-1]
