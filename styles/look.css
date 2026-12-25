@@ -41,7 +41,9 @@
   --nav-on: var(--hover-2);
   --control-on: var(--accent); /* a switch that is on, a slider's range, progress */
   --on-nav: var(--ink);
+  --ink-ground: var(--ink); /* what an ink piece is painted with: the palette's own ink, or a step up from its canvas in the dark */
 }
+:root[data-theme="dark"] { --ink-ground: color-mix(in srgb, var(--ink) 13%, var(--canvas)); }
 :root[data-palette="sage"] { --bright: #7fb08d; --nav-bright: #4f7f5d; --on-nav-bright: #ffffff; }
 :root[data-palette="twilight"] { --bright: #8b97ff; --nav-bright: #4e60ff; --on-nav-bright: #ffffff; }
 :root[data-palette="clay"] { --bright: #d98253; --nav-bright: #b75a28; --on-nav-bright: #ffffff; }
@@ -79,7 +81,7 @@
 /* a dark piece: a painted card, or the menu when the mood is "frame" */
 :root[data-look="bold"][data-mood="frame"] :is(aside[aria-label], .top-nav),
 .fill-ink {
-  --fill-ink-bg: #1a1a1a; --fill-ink-fg: #f5f4f1;
+  --fill-ink-bg: var(--ink-ground); --fill-ink-fg: #f5f4f1;
   --surface: var(--fill-ink-bg); --canvas: var(--fill-ink-bg);
   --ink: var(--fill-ink-fg); --ink-title: var(--fill-ink-fg);
   --ink-2: #cfcdc8; --ink-3: #b3b1ab;
@@ -91,13 +93,13 @@
   --fill-card: var(--inset); --fill-field: var(--inset); --fill-hover: var(--hover-2); --fill-hover-2: var(--hover-2); --fill-inset: var(--hover-2); --fill-btn: var(--btn); --fill-btn-hover: var(--btn-hover); --fill-btn-in: var(--btn-hover); --fill-btn-in-hover: var(--hover-2); --box: var(--inset); --box-hover: var(--hover-2); --own-surface: var(--hover-2);
   --nav-on: var(--nav-bright); --on-nav: var(--on-nav-bright); --sidebar: var(--fill-ink-bg); --sidebar-line: #3a3935;
   --chart-track: #45443f; --line: #3a3935;
-  --inset: #2d2c2a; --hover: #2d2c2a; --hover-2: #383734;
-  --btn: #2d2c2a; --btn-hover: #3a3935; --stripe: #8d8b85;
+  --inset: color-mix(in srgb, #ffffff 8%, var(--ink-ground)); --hover: var(--inset); --hover-2: color-mix(in srgb, #ffffff 13%, var(--ink-ground));
+  --btn: var(--inset); --btn-hover: color-mix(in srgb, #ffffff 14%, var(--ink-ground)); --stripe: #8d8b85;
   background-color: var(--fill-ink-bg);
   color: var(--fill-ink-fg);
 }
 :root[data-look="bold"][data-mood="frame"][data-theme="dark"] :is(aside[aria-label], .top-nav),
-:root[data-theme="dark"] .fill-ink { --fill-ink-bg: #2f2e2c; --inset: #42413d; --hover: #42413d; --hover-2: #4c4a46; --btn: #42413d; --btn-hover: #4c4a46; --ink-3: #c6c4be; --chart-track: #55534e; --line: #4c4a46; }
+:root[data-theme="dark"] .fill-ink { --inset: color-mix(in srgb, #ffffff 9%, var(--ink-ground)); --hover: var(--inset); --hover-2: color-mix(in srgb, #ffffff 13%, var(--ink-ground)); --btn: var(--inset); --btn-hover: var(--hover-2); --ink-3: #c6c4be; --chart-track: #55534e; --line: #4c4a46; }
 
 /* The rest of a chart: stripes with an edge, both at 3:1, so a bar reads as a
    shape without its colour. --stripe is --line-control, already checked on
@@ -140,14 +142,14 @@
    corner until that would be a capsule, then stays a rounded box */
 .radius-box { border-radius: min(var(--radius-control), 18px); }
 
-.fill-glass, :root[data-look="bold"] .sticky-strip {
+.fill-glass {
   background-color: color-mix(in srgb, var(--surface) 78%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(1.5);
   backdrop-filter: blur(14px) saturate(1.5);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
 }
 @media (prefers-reduced-transparency: reduce) {
-  .fill-glass, :root[data-look="bold"] .sticky-strip { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .fill-glass { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* ── The bold look ─────────────────────────────────────── */
@@ -197,7 +199,7 @@
 }
 :root[data-look="bold"][data-mood="wash"]:not([data-theme="dark"]) body { --accent: var(--edge-accent); }
 /* frame: whatever surrounds the page is ink, the menu on it reads as one piece */
-:root[data-look="bold"][data-mood="frame"] { --sidebar: #1a1a1a; }
+:root[data-look="bold"][data-mood="frame"] { --sidebar: var(--ink-ground); }
 /* plain: the page is the paper, cards are a step of grey on it */
 :root[data-look="bold"][data-mood="plain"]:not([data-theme="dark"]) {
   --canvas: var(--surface); --sidebar: var(--surface);
@@ -214,8 +216,15 @@
 }
 /* capsules and circles are plain arcs: a squircle at full radius reads as a square */
 :root[data-look="bold"] :is(.corner-smooth, .primitive-field) { corner-shape: round; }
-/* the bar that stays while the page scrolls is see-through */
-:root[data-look="bold"] .sticky-strip { border-bottom: 0; }
+/* The bar that stays while the page scrolls is the page itself: its own
+   colour, no line and no edge. Below the title it fades out, so a card
+   dissolves as it slides under instead of being cut. */
+:root[data-look="bold"] .sticky-strip { isolation: isolate; height: 64px; border-bottom: 0; background-color: transparent; }
+:root[data-look="bold"] .sticky-strip::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 -32px; pointer-events: none; background-color: var(--canvas);
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, rgb(0 0 0 / 0.86) 66%, rgb(0 0 0 / 0.5) 78%, rgb(0 0 0 / 0.16) 90%, transparent);
+  mask-image: linear-gradient(to bottom, #000 58%, rgb(0 0 0 / 0.86) 66%, rgb(0 0 0 / 0.5) 78%, rgb(0 0 0 / 0.16) 90%, transparent);
+}
 /* type: the page title and the panel titles go up one step */
 :root[data-look="bold"] .page-title { font-size: var(--text-display-lg); line-height: 1.15; font-weight: 500; }
 :root[data-look="bold"] .panel-title { font-size: var(--text-lead); }

@@ -269,7 +269,7 @@ for _p in _palettes:
         for _fill in ("fill-bright", "fill-ink"):
             # a fill re-points --ink, --surface… for what is inside it; the brand pair comes from the root
             _own = _root_vars(_p, _dark, "bold", _fill)
-            for _k in ("--bright", "--on-bright", "--nav-bright", "--on-nav-bright"):
+            for _k in ("--bright", "--on-bright", "--nav-bright", "--on-nav-bright", "--ink-ground"):
                 _own[_k] = _value(f"var({_k})", _root) or ""
             if _fill == "fill-bright":
                 _own["--accent"] = _own["--on-bright"]
