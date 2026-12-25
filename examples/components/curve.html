@@ -5,10 +5,10 @@
 <body><h1>Measuring</h1><pre></pre><main></main><script>
 // Does any text or icon sit too close to a rounded corner? Opens every page of the gallery and measures,
 // for each line of text, the room left between its ink and the curve of the box around it, open or hovered.
-// ?page= folder with a preview.html, &look=classic, &theme=dark, &w=390, &room=6 the least room in pixels,
+// ?page= folder with a preview.html, &look=classic, &theme=dark, &w=390, &room=0.55 the least room as a share of the corner,
 // &only=accordion a few pages, &open=1 also opens every closed accordion, row and card first.
 const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) || d, wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const ROOM = Number(get("room", 6));
+const ROOM = Number(get("room", 0.55));
 (async () => {
   localStorage.setItem("ds-look", get("look", "bold")); localStorage.setItem("ds-theme", get("theme", "light"));
   const f = document.createElement("iframe"); f.style.width = get("w", "1440") + "px"; f.src = new URL(get("page", "../..") + "/preview.html#/components", location.href);
@@ -22,7 +22,7 @@ const ROOM = Number(get("room", 6));
     const half = Math.min(b.width, b.height) / 2; let least = Infinity;
     for (const [k, x, y] of [["borderTopLeftRadius", r.left - b.left, r.top - b.top], ["borderTopRightRadius", b.right - r.right, r.top - b.top], ["borderBottomLeftRadius", r.left - b.left, b.bottom - r.bottom], ["borderBottomRightRadius", b.right - r.right, b.bottom - r.bottom]]) {
       const c = Math.min(parseFloat(s[k]) || 0, half); if (c < 4 || x >= c || y >= c || x < -1 || y < -1) continue;
-      least = Math.min(least, c - Math.hypot(c - x, c - y));
+      least = Math.min(least, (c - Math.hypot(c - x, c - y)) / c);
     }
     return least;
   };
@@ -37,14 +37,14 @@ const ROOM = Number(get("room", 6));
     for (const e of d.querySelectorAll("main svg")) if (e.checkVisibility({ opacityProperty: true })) { const r = e.getBoundingClientRect(); if (r.width > 8 && r.width < 40) seen.push([e, { left: r.left + 2, right: r.right - 2, top: r.top + 2, bottom: r.bottom - 2 }, "icon"]); }
     for (const [e, r, text] of seen) for (let b = e, i = 0; b && i < 12 && b.tagName !== "MAIN"; b = b.parentElement, i++) {
       if (b.tagName === "svg" || !b.offsetHeight) continue; const s = w.getComputedStyle(b); if (!boxed(b, s)) continue;
-      const box = b.getBoundingClientRect(); if (box.height < 26 || box.height <= 48 && box.width / box.height > 0.8 && box.height < 45) continue; // one-line controls are capsules on purpose
+      const box = b.getBoundingClientRect(); if (box.height < 45) continue; // one-line controls are capsules on purpose
       const left = room(r, box, s); if (left >= ROOM) continue;
       const key = `${b.tagName.toLowerCase()}.${cls(b).slice(0, 200)}`, o = out.get(key) || { n: 0, least: 99, text, size: "", pages: new Set() };
       o.n++; o.pages.add(p); if (left < o.least) { o.least = left; o.text = text; o.size = `${Math.round(box.width)}x${Math.round(box.height)} r${s.borderTopLeftRadius}`; } out.set(key, o);
     }
   }
   const rows = [...out].sort((x, y) => x[1].least - y[1].least);
-  document.querySelector("h1").textContent = `Done: ${pages.length} pages, ${rows.length} boxes with under ${ROOM}px of room`;
-  document.querySelector("pre").textContent = rows.map(([k, v]) => `${v.least.toFixed(1)}px ${v.size} "${v.text}" ${v.n}x [${[...v.pages].join(" ")}] ${k}`).join("\n"); f.remove();
+  document.querySelector("h1").textContent = `Done: ${pages.length} pages, ${rows.length} boxes with text in the curve (room under ${ROOM} of the corner)`;
+  document.querySelector("pre").textContent = rows.map(([k, v]) => `${v.least.toFixed(2)} ${v.size} "${v.text}" ${v.n}x [${[...v.pages].join(" ")}] ${k}`).join("\n"); f.remove();
 })();
 </script></body></html>
