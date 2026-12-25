@@ -680,7 +680,7 @@ export default function RecordsTable({
       {prop && meta && (
         <div
           data-recpop
-          className="fixed z-50 w-[320px] rounded-card bg-surface px-3 pt-3 pb-1.5 shadow-overlay"
+          className="fixed z-50 w-[320px] rounded-card bg-surface px-3 edge-md pt-3 pb-1.5 shadow-overlay"
           style={{ top: prop.y, left: prop.x, animation: "pop-in 160ms var(--ease-out-quint) both", transformOrigin: "top left" }}
         >
           <div className="pb-2 text-body font-medium text-ink">{prop.col}</div>
@@ -891,7 +891,7 @@ export default function RecordsTable({
           className="fixed z-50 w-[260px] rounded-card bg-surface p-1.5 shadow-overlay"
           style={{ top: addOpen.y, left: addOpen.x, animation: "pop-in 160ms var(--ease-out-quint) both", transformOrigin: "top left" }}
         >
-          <div className="px-2 pb-1 pt-1 text-caption font-medium text-ink-3">New property</div>
+          <div className="px-2 edge-sm pb-1 pt-1 text-caption font-medium text-ink-3">New property</div>
           <GlideMenu className="flex flex-col gap-px">
             {NEW_PROPERTY_TYPES.map((type) => (
               <button
@@ -904,7 +904,7 @@ export default function RecordsTable({
                   setAiAdded(true);
                   setPendingOpenAi(true);
                 }}
-                className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left text-body text-ink"
+                className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 edge-sm text-left text-body text-ink"
               >
                 <span className="text-ink-2"><Glyph size={15}>{TYPE_GLYPHS[type]}</Glyph></span>
                 {type}
@@ -920,7 +920,7 @@ export default function RecordsTable({
           className="fixed z-50 w-[220px] rounded-card bg-surface p-1.5 shadow-overlay"
           style={{ top: tableMenuOpen.y, left: tableMenuOpen.x, animation: "pop-in 160ms var(--ease-out-quint) both", transformOrigin: "top right" }}
         >
-          <div className="px-2 pb-1 pt-1 text-caption font-medium text-ink-3">Table options</div>
+          <div className="px-2 edge-sm pb-1 pt-1 text-caption font-medium text-ink-3">Table options</div>
           <GlideMenu className="flex flex-col gap-px">
           <button
             data-menu-row
@@ -930,7 +930,7 @@ export default function RecordsTable({
               setTableMenuOpen(null);
               setAddOpen({ x: Math.min(position.x, window.innerWidth - 276), y: position.y });
             }}
-            className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left text-body text-ink"
+            className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 edge-sm text-left text-body text-ink"
           >
             <span className="text-ink-2"><Glyph size={15} strokeWidth={2}><path d="M12 5v14M5 12h14" /></Glyph></span>
             Add property
@@ -942,7 +942,7 @@ export default function RecordsTable({
               setColumnWidths({ company: 220, categories: 220, last: 155, strength: 180, links: 160, ai: 200 });
               setTableMenuOpen(null);
             }}
-            className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left text-body text-ink"
+            className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 edge-sm text-left text-body text-ink"
           >
             <span className="text-ink-2"><Glyph size={15}><path d="M4 8h16M7 4 3 8l4 4M17 4l4 4-4 4M4 16h16" /></Glyph></span>
             Compact columns
@@ -954,7 +954,7 @@ export default function RecordsTable({
               setColumnWidths({ ...(initialColumnWidthsRef.current ?? DEFAULT_COLUMN_WIDTHS) });
               setTableMenuOpen(null);
             }}
-            className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left text-body text-ink"
+            className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 edge-sm text-left text-body text-ink"
           >
             <span className="text-ink-2"><Glyph size={15}><path d="M3 12a9 9 0 1 0 3-6.7M3 4v6h6" /></Glyph></span>
             Reset column widths
@@ -967,7 +967,7 @@ export default function RecordsTable({
               setSelected(new Set());
               setTableMenuOpen(null);
             }}
-            className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 text-left text-body text-ink"
+            className="relative z-10 flex h-9 w-full items-center gap-2.5 nested-corner [--nest-r:var(--radius-card)] [--nest-p:calc(var(--spacing)*1.5)] px-2 edge-sm text-left text-body text-ink"
           >
             <span className="text-ink-2"><Glyph size={15}><path d="M5 5l14 14M19 5 5 19" /></Glyph></span>
             Clear selection

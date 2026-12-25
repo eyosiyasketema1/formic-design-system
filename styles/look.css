@@ -163,6 +163,35 @@
   --cta: var(--bright); --on-cta: var(--on-bright);
   --nav-on: var(--ink); --on-nav: var(--canvas);
 }
+/* Room at the corners. They are larger here, so what sits in one moves in with
+   it: text and icons keep about half the corner's size to the curve, measured
+   on the diagonal (examples/components/curve.html measures every page). Put
+   edge-x on a row or block that runs to the sides of a rounded-card, edge-md in
+   a rounded-md box, edge-sm where the box around it has padding of its own,
+   edge-cells on a table. The room follows the app's own corners, and --pill-cap
+   gives a control taller than one line the corner of a card. In the classic look these classes do nothing. */
+:root[data-look="bold"] {
+  --edge: max(var(--spacing) * 4, var(--radius-card) * var(--density, 1) * 5 / 6);
+  --edge-md: max(var(--spacing) * 3, var(--radius-md) * var(--density, 1) * 8 / 9);
+  --edge-sm: max(var(--spacing) * 2.5, var(--radius-md) * var(--density, 1) * 2 / 3);
+  --pill-cap: calc(var(--spacing) * 6);
+}
+:root[data-look="bold"] .primitive-card-pad { padding: var(--edge); }
+:root[data-look="bold"] .primitive-card-bar { padding: calc(var(--spacing) * 2.5) var(--edge); }
+:root[data-look="bold"] .primitive-card-footer { padding: var(--edge-sm) var(--edge); }
+:root[data-look="bold"] .edge-pad { padding: var(--edge-md); }
+:root[data-look="bold"] .edge-x { padding-inline: var(--edge); }
+:root[data-look="bold"] .edge-md { padding-inline: var(--edge-md); }
+:root[data-look="bold"] .edge-sm { padding-inline: var(--edge-sm); }
+:root[data-look="bold"] .edge-r { padding-right: var(--edge); }
+:root[data-look="bold"] .edge-b { padding-bottom: var(--edge-sm); }
+/* a list of edge-md rows whose text lines up with an edge-x title above it, and a field under a row's text */
+:root[data-look="bold"] .edge-rows { padding-inline: calc(var(--edge) - var(--edge-md)); }
+:root[data-look="bold"] .edge-under { padding-inline: calc(var(--edge-md) + var(--spacing) * 7) var(--edge-md); }
+:root[data-look="bold"] :is(.primitive-table-cell, .edge-cells tr > :not([colspan])):first-child { padding-left: var(--edge); }
+:root[data-look="bold"] :is(.primitive-table-cell, .edge-cells tr > :not([colspan])):last-child { padding-right: var(--edge); }
+:root[data-look="bold"] .records-cell:first-child, :root[data-look="bold"] .records-company-header { padding-left: var(--edge); }
+:root[data-look="bold"] .records-cell:last-child { padding-right: var(--edge); }
 /* light: what is on, and the first series, are ink; the bright shade is kept
    for the one thing a view points at */
 :root[data-look="bold"]:not([data-theme="dark"]) { --control-on: var(--ink); --chart-1: var(--ink); }

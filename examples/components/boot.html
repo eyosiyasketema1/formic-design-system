@@ -2,7 +2,7 @@
 <html lang="en">
 <head><meta charset="utf-8"><title>Loading check</title>
 <style>body{margin:12px;font:14px/1.5 system-ui}iframe{width:1200px;height:640px;border:1px solid #ccc}</style></head>
-<body><h1>Loading</h1><main></main><script>
+<body><h1>Loading</h1><main aria-hidden="true"></main><script>
 // Does the gallery keep its styling however it arrives? Feeds preview.html to a frame in two
 // pieces with a pause between them, the way a browser reads a cached page, and says whether
 // the page came out styled. Serve the repo and open this page.
@@ -25,7 +25,7 @@ async function classes() {
 }
 (async () => {
   if (location.hash === "#classes") return classes();
-  const base = new URL(page, location.href), html = (await (await fetch(base)).text()).replace("<head>", `<head><base href="${base}">`);
+  const base = location.origin + "/" + new URL(page, location.href).pathname.replace(/^\/+/, ""), html = (await (await fetch(base)).text()).replace("<head>", `<head><base href="${base}">`);
   const f = document.createElement("iframe"); document.querySelector("main").append(f);
   const d = f.contentDocument; d.open(); d.write(html.slice(0, at)); await wait(3000); d.write(html.slice(at)); d.close();
   for (let i = 0; i < 200; i++) { await wait(100); const r = d.getElementById("root"); if (r && r.childElementCount && d.documentElement.classList.contains("tw-ready")) break; }

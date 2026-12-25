@@ -123,7 +123,7 @@ export default function CodeBlock({
         {/* keyboard-scrollable like FilterTable's region — long lines
             must be reachable without a pointer */}
         <div className="overflow-x-auto" role="region" aria-label={`Code: ${filename ?? language}`} tabIndex={0}>
-          <pre className="w-fit min-w-full px-3.5 py-3 font-mono text-caption leading-relaxed">
+          <pre className="w-fit min-w-full px-3.5 edge-x py-3 font-mono text-caption leading-relaxed">
             {lines.map((tokens, index) => (
               /* min-h-[1lh] keeps empty lines tall without placeholder
                  characters that would pollute manual text selection */

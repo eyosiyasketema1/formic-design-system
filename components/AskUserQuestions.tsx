@@ -179,20 +179,20 @@ export default function AskUserQuestions({
     <Card className={`w-full max-w-130 ${className}`} onKeyDown={onKeyDown}>
       {/* progress: one hairline segment per question */}
       {total > 1 && (
-        <div className="flex gap-1 px-5 pt-4" aria-hidden>
+        <div className="flex gap-1 px-5 edge-x pt-4" aria-hidden>
           {questions.map((x, i) => (
             <span key={x.id} className={`h-0.5 flex-1 rounded-full transition-colors duration-300 ${i <= index ? "bg-ink" : "bg-line"}`} />
           ))}
         </div>
       )}
-      <div className="flex flex-col gap-1 px-5 pt-4">
+      <div className="flex flex-col gap-1 px-5 edge-x pt-4">
         {total > 1 && <p className="font-medium text-caption text-ink-3">Question {index + 1} of {total}</p>}
         <h3 ref={titleRef} id={`${id}-title`} tabIndex={-1} className="text-title font-semibold tracking-tight text-ink outline-none">{q.title}</h3>
         {q.description && <p className="text-body text-ink-2">{q.description}</p>}
       </div>
 
       {q.freeText ? (
-        <div className="px-5 pt-4">
+        <div className="px-5 edge-x pt-4">
           <textarea
             ref={textRef}
             value={other}
@@ -205,7 +205,7 @@ export default function AskUserQuestions({
           <p className="mt-1.5 text-caption text-ink-3">⌘ Enter to continue</p>
         </div>
       ) : (
-        <div role={q.multiSelect ? "group" : "radiogroup"} aria-labelledby={`${id}-title`} className="flex flex-col gap-1 px-3 pt-4">
+        <div role={q.multiSelect ? "group" : "radiogroup"} aria-labelledby={`${id}-title`} className="flex flex-col gap-1 px-3 edge-rows pt-4">
           {rows.map((o, i) => {
             const on = picked.includes(o.id);
             const isOther = o.id === OTHER;
@@ -216,7 +216,7 @@ export default function AskUserQuestions({
                   role={q.multiSelect ? "checkbox" : "radio"}
                   aria-checked={on}
                   onClick={() => choose(o.id)}
-                  className={`corner-smooth flex w-full items-center gap-3 rounded-control px-2 py-2 text-left transition-colors duration-150 ${on ? "bg-hover-2" : "hover:bg-hover"}`}
+                  className={`corner-smooth flex w-full items-center gap-3 rounded-control px-2 edge-md py-2 text-left transition-colors duration-150 ${on ? "bg-hover-2" : "hover:bg-hover"}`}
                 >
                   <RadioCheck type={q.multiSelect ? "check" : "radio"} on={on} />
                   <span className="min-w-0 flex-1">
@@ -228,7 +228,7 @@ export default function AskUserQuestions({
                   )}
                 </button>
                 {isOther && otherOn && (
-                  <div className="pt-1 pr-2 pl-9">
+                  <div className="pt-1 pr-2 pl-9 edge-under">
                     <input
                       ref={otherRef}
                       value={other}

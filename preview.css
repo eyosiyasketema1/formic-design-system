@@ -32,8 +32,8 @@
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     --default-font-family: var(--font-sans);
     --default-mono-font-family: var(--font-mono);
-    --radius-chip: var(--radius-chip);
-    --radius-control: var(--radius-control);
+    --radius-chip: min(var(--radius-chip), var(--pill-cap, 9999px));
+    --radius-control: min(var(--radius-control), var(--pill-cap, 9999px));
     --radius-card: var(--radius-card);
     --radius-capsule: var(--radius-capsule);
     --radius-avatar: var(--radius-avatar);
@@ -1760,10 +1760,10 @@
     border-radius: var(--radius-card);
   }
   .rounded-chip {
-    border-radius: var(--radius-chip);
+    border-radius: min(var(--radius-chip), var(--pill-cap, 9999px));
   }
   .rounded-control {
-    border-radius: var(--radius-control);
+    border-radius: min(var(--radius-control), var(--pill-cap, 9999px));
   }
   .rounded-full {
     border-radius: calc(infinity * 1px);
@@ -1782,16 +1782,16 @@
     border-top-right-radius: calc(infinity * 1px);
   }
   .rounded-l-control {
-    border-top-left-radius: var(--radius-control);
-    border-bottom-left-radius: var(--radius-control);
+    border-top-left-radius: min(var(--radius-control), var(--pill-cap, 9999px));
+    border-bottom-left-radius: min(var(--radius-control), var(--pill-cap, 9999px));
   }
   .rounded-l-none {
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
   }
   .rounded-r-control {
-    border-top-right-radius: var(--radius-control);
-    border-bottom-right-radius: var(--radius-control);
+    border-top-right-radius: min(var(--radius-control), var(--pill-cap, 9999px));
+    border-bottom-right-radius: min(var(--radius-control), var(--pill-cap, 9999px));
   }
   .rounded-r-none {
     border-top-right-radius: 0;
@@ -3147,6 +3147,11 @@
       height: 52dvh;
     }
   }
+  @media (width < 48rem) {
+    .max-md\:hidden {
+      display: none;
+    }
+  }
   @media (width < 40rem) {
     .max-sm\:hidden {
       display: none;
@@ -3167,9 +3172,6 @@
     }
     .sm\:block {
       display: block;
-    }
-    .sm\:hidden {
-      display: none;
     }
     .sm\:w-28 {
       width: calc(var(--spacing) * 28);
@@ -3260,6 +3262,9 @@
     }
     .md\:flex {
       display: flex;
+    }
+    .md\:hidden {
+      display: none;
     }
     .md\:h-105 {
       height: calc(var(--spacing) * 105);
@@ -5661,6 +5666,55 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   --on-cta: var(--on-bright);
   --nav-on: var(--ink);
   --on-nav: var(--canvas);
+  --edge: max(var(--spacing) * 4, var(--radius-card) * var(--density, 1) * 5 / 6);
+  --edge-md: max(var(--spacing) * 3, var(--radius-md) * var(--density, 1) * 8 / 9);
+  --edge-sm: max(var(--spacing) * 2.5, var(--radius-md) * var(--density, 1) * 2 / 3);
+  --pill-cap: calc(var(--spacing) * 6);
+}
+:root[data-look="bold"] .primitive-card-pad {
+  padding: var(--edge);
+}
+:root[data-look="bold"] .primitive-card-bar {
+  padding: calc(var(--spacing) * 2.5) var(--edge);
+}
+:root[data-look="bold"] .primitive-card-footer {
+  padding: var(--edge-sm) var(--edge);
+}
+:root[data-look="bold"] .edge-pad {
+  padding: var(--edge-md);
+}
+:root[data-look="bold"] .edge-x {
+  padding-inline: var(--edge);
+}
+:root[data-look="bold"] .edge-md {
+  padding-inline: var(--edge-md);
+}
+:root[data-look="bold"] .edge-sm {
+  padding-inline: var(--edge-sm);
+}
+:root[data-look="bold"] .edge-r {
+  padding-right: var(--edge);
+}
+:root[data-look="bold"] .edge-b {
+  padding-bottom: var(--edge-sm);
+}
+:root[data-look="bold"] .edge-rows {
+  padding-inline: calc(var(--edge) - var(--edge-md));
+}
+:root[data-look="bold"] .edge-under {
+  padding-inline: calc(var(--edge-md) + var(--spacing) * 7) var(--edge-md);
+}
+:root[data-look="bold"] :is(.primitive-table-cell, .edge-cells tr > :not([colspan])):first-child {
+  padding-left: var(--edge);
+}
+:root[data-look="bold"] :is(.primitive-table-cell, .edge-cells tr > :not([colspan])):last-child {
+  padding-right: var(--edge);
+}
+:root[data-look="bold"] .records-cell:first-child, :root[data-look="bold"] .records-company-header {
+  padding-left: var(--edge);
+}
+:root[data-look="bold"] .records-cell:last-child {
+  padding-right: var(--edge);
 }
 :root[data-look="bold"]:not([data-theme="dark"]) {
   --control-on: var(--ink);

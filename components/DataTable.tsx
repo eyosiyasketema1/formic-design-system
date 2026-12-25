@@ -110,9 +110,9 @@ export function DataTable<T extends { id: string }>({
 
   return (
     <div className={`flex w-full flex-col rounded-card bg-surface shadow-card ${className}`}>
-      {toolbar && <div className="flex flex-wrap items-center gap-2 border-b border-line p-4">{toolbar}</div>}
+      {toolbar && <div className="flex flex-wrap items-center gap-2 border-b border-line p-4 edge-x">{toolbar}</div>}
       <div role="region" aria-label={`${label}, scrollable`} tabIndex={0} className="overflow-x-auto rounded-b-card">
-        <table className="w-full border-collapse text-body">
+        <table className="edge-cells w-full border-collapse text-body">
           <thead>
             <tr className="border-b border-line">
               {selectable && <th scope="col" className="w-10 px-4 py-3">{box(allOn, someOn, toggleAll, allOn ? "Deselect all rows" : "Select all rows")}</th>}
@@ -149,7 +149,7 @@ export function DataTable<T extends { id: string }>({
         </table>
       </div>
       {pageSize && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 edge-x py-3">
           <span className="text-body text-ink-2 tabular-nums">Showing {from} to {to} of {count} entries</span>
           {pageCount > 1 && <div className="ml-auto flex"><Pagination pageCount={pageCount} page={current} onChange={setPage} /></div>}
         </div>
