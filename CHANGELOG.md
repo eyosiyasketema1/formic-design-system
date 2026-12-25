@@ -4,6 +4,20 @@ Formic is vendored, so a version is the state of `main` you copied. `src/formic/
 
 ## Unreleased
 
+## 0.6.1 · 2026-12-25
+
+### Changed
+
+- **Lighter rules for AI tools.** An AI used to read about 14,200 words before it built a screen, because the skill repeated most of `AGENTS.md`. It now reads about 3,900. The rules are the same ones, each said once. To get them in an existing app, run `npx formicai@latest update`; a file you edited is shown as a diff and kept unless you say otherwise.
+- Detail an AI needs only sometimes is in three guides, installed at `src/formic/guides/`: `components.md` (props), `config.md` (colour, font, corners and the other choices) and `migrating.md` (moving an existing app to Formic).
+- The Formic notes that `formicai init` writes for Claude Code, Cursor and Copilot are shorter and point to `AGENTS.md`. Notes already in your app stay as they are.
+- The skill works without a project: the downloadable `.skill` file and `npx skills add` now carry `AGENTS.md` and the guides.
+
+### Fixed
+
+- The rules disagreed in a few places, and now say one thing: a brand colour is a change to `formic.config.json` (setting it with `set_accent.py` alone was undone by the next update), a button's icon goes in the `icon` prop, and a page that stands alone has no sidebar.
+- `AGENTS.md` says which file holds which component, so `npx formicai add` and `docs` are asked for `charts` or `stat-card` instead of a name they do not know.
+
 ### Site
 
 - Quick Setup has the video tutorial, played in the page, under Install and run; a button beside the Components title leads to it. YouTube loads only when play is pressed; Privacy and Cookies say so.
