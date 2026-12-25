@@ -237,6 +237,11 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 60%, rgb(0 0 0 / 0.86) 68%, rgb(0 0 0 / 0.5) 80%, rgb(0 0 0 / 0.16) 91%, transparent);
   mask-image: linear-gradient(to bottom, #000 60%, rgb(0 0 0 / 0.86) 68%, rgb(0 0 0 / 0.5) 80%, rgb(0 0 0 / 0.16) 91%, transparent);
 }
+/* guides/motion.md, dashboard stagger, for a whole grid: its cards arrive one
+   after another. On the grid of the first load only, never after a filter. */
+.motion-cards > * { animation: motion-enter var(--duration-base) var(--ease-out-quint) calc(min(var(--at, 0), 5) * var(--stagger)) backwards; }
+.motion-cards > :nth-child(2) { --at: 1; } .motion-cards > :nth-child(3) { --at: 2; } .motion-cards > :nth-child(4) { --at: 3; } .motion-cards > :nth-child(n + 5) { --at: 4; }
+
 /* a share bar is a row of capsules, and a gauge is painted in the bright shade */
 :root[data-look="bold"] .share-bar { gap: 4px; overflow: visible; }
 :root[data-look="bold"] .share-bar > button { border-radius: 999px; }

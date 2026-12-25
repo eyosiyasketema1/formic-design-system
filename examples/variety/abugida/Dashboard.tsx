@@ -34,7 +34,7 @@ export default function Dashboard({ chosen, onChoose, catchUps, onBook, onPupils
   return (
     /* one grid of twelve: 5 and 7, then 4, 3 and 5; the painted card moves to
        the top while the page is a single column */
-    <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
+    <div className="motion-cards grid grid-cols-1 gap-3.5 lg:grid-cols-12">
       <div className="min-w-0 lg:col-span-5">
         <Panel title="Help first" onOpen={() => onPupils("Behind")} openLabel="Open every pupil who is behind">
           <PickList

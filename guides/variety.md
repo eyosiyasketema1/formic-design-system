@@ -51,6 +51,7 @@ The rows of the first screen, top to bottom. "Shape" is a card from section 3; u
 - **Large light numbers, small units.** 32px or 48px for the number, `text-title` for `ETB`, `kWh`, `min`.
 - **Few words.** A card title is one to three words with no caption, a fact is a `Badge`, and no card holds a sentence. A page title needs no caption either.
 - **No table on the first screen.** It lives on its list page, which a card opens with `onOpen`, the round arrow.
+- **Arrival:** `motion-cards` on each grid of the first screen brings its cards in one after another; the charts draw by themselves. The rest is in `guides/motion.md`.
 - **Even spacing:** `gap-3.5` everywhere, cards in a row end on one line (`fill` on the chart, `flex-1 justify-between` on a list), and none is a quarter empty.
 
 ## 4. In every look

@@ -107,10 +107,15 @@
   --shadow-field: none;
 
   /* Motion */
-  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1); /* the house easing */
-  --duration-fast: 150ms;
-  --duration-base: 300ms;
-  --duration-slow: 500ms;
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1); /* the house easing: anything arriving */
+  --ease-move: cubic-bezier(0.4, 0, 0.1, 1);        /* already on screen, changing place or size */
+  --duration-fast: 150ms;  /* hover, press, an exit */
+  --duration-quick: 220ms; /* a menu, dialog or toast opens; a small morph */
+  --duration-base: 300ms;  /* a drawer, a panel, one staggered item */
+  --duration-slow: 500ms;  /* card to detail, chart zoom */
+  --duration-draw: 900ms;  /* a landing headline */
+  --stagger: 40ms;         /* the gap between neighbours */
+  --shift: 8px;            /* how far a thing travels as it fades in */
 }
 
 /* ── Dark theme ────────────────────────────────────────── */
@@ -592,11 +597,78 @@ a:hover .animated-underline,
   animation: rainbow-sweep 650ms var(--ease-out-quint) both;
 }
 
-/* ── Reduced motion ────────────────────────────────────── */
+/* Motion: the classes behind guides/motion.md. This block is mirrored whole in preview.html. */
+@keyframes motion-fade-out { to { opacity: 0; } }
+@keyframes motion-pop-out { to { opacity: 0; transform: scale(0.98); } }
+@keyframes motion-exit-right { to { transform: translateX(100%); } }
+@keyframes motion-exit-left { to { transform: translateX(-100%); } }
+@keyframes motion-swap { from { opacity: 0; transform: scale(0.8); } }
+@keyframes motion-enter { from { opacity: 0; transform: translateY(var(--shift)); } }
+@keyframes motion-from-right { from { opacity: 0; transform: translateX(calc(var(--shift) * 2)); } }
+/* UI: a small morph. Give the new icon or word a new `key` and this class. */
+.motion-swap { display: inline-flex; animation: motion-swap var(--duration-quick) var(--ease-out-quint) backwards; }
+/* Dashboard: arrival, once. style={{ "--i": index }}; the sixth neighbour is the last to wait. */
+.motion-enter, .motion-from-right { animation: motion-enter var(--duration-base) var(--ease-out-quint) calc(min(var(--i, 0), 5) * var(--stagger)) backwards; }
+.motion-from-right { animation-name: motion-from-right; }
+/* Dashboard: card to detail and chart zoom, driven by useMorph() in hooks.ts.
+   The page stays live; only the named piece travels, over the fill of a card. */
+html[data-morph] { view-transition-name: none; }
+::view-transition { pointer-events: none; }
+::view-transition-group(motion-piece) { overflow: clip; background: var(--fill-card); border-radius: var(--radius-card); animation-duration: var(--duration-slow); animation-timing-function: var(--ease-move); }
+::view-transition-image-pair(motion-piece) { overflow: clip; border-radius: inherit; }
+/* text is never stretched: both pictures keep their size and the box uncovers them */
+::view-transition-old(motion-piece), ::view-transition-new(motion-piece) { width: 100%; height: 100%; object-fit: none; object-position: left top; }
+::view-transition-old(motion-piece) { animation-duration: var(--duration-fast); }
+::view-transition-new(motion-piece) { animation-duration: var(--duration-base); }
+/* what sits below makes room at the same pace */
+::view-transition-group(motion-follow) { animation-duration: var(--duration-slow); animation-timing-function: var(--ease-move); }
+::view-transition-old(motion-follow) { display: none; }
+::view-transition-new(motion-follow) { animation: none; }
+@keyframes motion-zoom-past { to { opacity: 0; transform: scale(2.4); } }
+@keyframes motion-zoom-near { from { opacity: 0; transform: scale(0.4); } }
+@keyframes motion-zoom-back { to { opacity: 0; transform: scale(0.4); } }
+@keyframes motion-zoom-far { from { opacity: 0; transform: scale(2.4); } }
+html[data-morph^="zoom"]::view-transition-old(motion-piece), html[data-morph^="zoom"]::view-transition-new(motion-piece) { mix-blend-mode: normal; transform-origin: var(--zoom-x, 50%) 80%; animation: motion-zoom-past var(--duration-slow) var(--ease-move) both; }
+html[data-morph="zoom-in"]::view-transition-new(motion-piece) { animation-name: motion-zoom-near; }
+html[data-morph="zoom-out"]::view-transition-old(motion-piece) { animation-name: motion-zoom-back; }
+html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name: motion-zoom-far; }
+/* Landing: masking. <span className="motion-line" style={{ "--i": 0 }}><span>First line</span></span> */
+@keyframes motion-line-up { from { transform: translateY(120%); } }
+.motion-line { display: block; overflow: clip; padding-block: 0.12em; margin-block: -0.12em; }
+.motion-line > span { display: block; animation: motion-line-up var(--duration-draw) var(--ease-out-quint) calc(var(--i, 0) * var(--stagger) * 2) backwards; }
+/* Landing: tied to the scroll. Only for people who have not asked for less: a
+   scroll timeline ignores durations, so the reduced-motion rule below would not
+   stop these. Without scroll timelines everything shows in its final place. */
+@keyframes motion-reveal { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }
+@keyframes motion-uncover { from { clip-path: inset(0 0 100% 0 round var(--radius-card)); } to { clip-path: inset(0 round var(--radius-card)); } }
+@keyframes motion-parallax { from { transform: translateY(calc(var(--depth, 1) * 40px)); } to { transform: translateY(calc(var(--depth, 1) * -40px)); } }
+@keyframes motion-tilt { from { transform: perspective(1000px) rotateX(12deg) scale(0.94); } to { transform: perspective(1000px) rotateX(0deg) scale(1); } }
+@keyframes motion-zoom { from { transform: scale(0.72); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* the scroll sets the pace; some browsers skip a zero duration. Each ends once the
+       element is fully in view, which the last one on a page reaches too. */
+    .motion-reveal, .motion-uncover, .motion-parallax, .motion-tilt, .motion-zoom { animation-duration: 1ms; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); }
+    .motion-reveal { animation-name: motion-reveal; animation-range: entry 0% entry 80%; }
+    .motion-uncover { animation-name: motion-uncover; animation-range: entry 20% entry 100%; }
+    .motion-parallax { animation-name: motion-parallax; animation-range: cover; }
+    .motion-tilt { animation-name: motion-tilt; animation-range: entry 0% entry 100%; transform-origin: 50% 0; }
+    .motion-zoom { animation-name: motion-zoom; animation-range: entry 0% entry 100%; }
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  * {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+/* end motion */
+
+/* ── Reduced motion ────────────────────────────────────── */
+/* delays go too, or staggered items would still pop in one by one */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }

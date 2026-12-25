@@ -30,7 +30,7 @@ These are the system's spine, and changes to them are a judgement call rather th
 - **Design tokens** — colors, the type ramp, radii, spacing, easing
 - **The rules in `CLAUDE.md`** themselves
 - **Control metrics** — the 24/32/40/44 height scale and its padding relationship
-- **Elevation and motion philosophy** — soft fills instead of borders, one easing curve
+- **Elevation and motion philosophy** — soft fills instead of borders, motion by place (UI, dashboard, landing page)
 - **Adding a dependency.** The answer is almost certainly no. Two peer dependencies is a feature.
 
 A PR that changes these without a prior issue will likely be asked to become an issue first. That is not a rejection of the idea, just of the order.

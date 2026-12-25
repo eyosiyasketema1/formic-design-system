@@ -815,6 +815,11 @@
           "type": "registry:file"
         },
         {
+          "path": "guides/motion.md",
+          "target": "~/src/formic/guides/motion.md",
+          "type": "registry:file"
+        },
+        {
           "path": "guides/variety.md",
           "target": "~/src/formic/guides/variety.md",
           "type": "registry:file"

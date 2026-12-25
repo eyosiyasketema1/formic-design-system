@@ -89,4 +89,5 @@
 
   /* Motion */
   --ease-out-quint: var(--ease-out-quint);
+  --ease-move: var(--ease-move);
 }

@@ -51,7 +51,7 @@ export default function Dashboard({ orders, onOpenOrder, onMove, onServe, onLate
 
   return (
     <div className="flex min-w-0 flex-col gap-3.5">
-      <div className="grid gap-3.5 lg:grid-cols-2 xl:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_minmax(16rem,3fr)]">
+      <div className="motion-cards grid gap-3.5 lg:grid-cols-2 xl:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_minmax(16rem,3fr)]">
         <Panel title="Running late" tone="bright" onOpen={onLate} openLabel="Open late orders" className="lg:col-span-2 xl:col-span-1" bodyClassName="gap-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <p className="flex items-baseline gap-2 whitespace-nowrap text-ink">

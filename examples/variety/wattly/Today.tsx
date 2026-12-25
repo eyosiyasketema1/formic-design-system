@@ -27,7 +27,7 @@ export default function Today({ charging, onCharging, onOpen }: {
 
   return (
     <div className="flex flex-col gap-3.5">
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="motion-cards grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <Panel title="Extra power today" tone="bright" padding="lg" className="sm:col-span-2 lg:row-span-2">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <span className="text-display-xl leading-none font-medium whitespace-nowrap text-ink tabular-nums">
@@ -85,7 +85,7 @@ export default function Today({ charging, onCharging, onOpen }: {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2 xl:grid-cols-[6fr_5fr_4fr]">
+      <div className="motion-cards grid grid-cols-1 gap-3.5 lg:grid-cols-2 xl:grid-cols-[6fr_5fr_4fr]">
         <Panel title="Last 7 days" actions={<Badge>{signed(extraWeek)} kWh</Badge>} onOpen={() => onOpen("days")}>
           <BarChart
             fill

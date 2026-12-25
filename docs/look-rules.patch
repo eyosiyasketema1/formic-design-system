@@ -1,14 +1,14 @@
 --- AGENTS.md
 +++ AGENTS.md
-@@ -10,6 +10,7 @@
- |---|---|
+@@ -11,6 +11,7 @@
  | You need a component's props | its line in `src/formic/guides/components.md`, then `npx formicai docs <name>` for the types |
  | The person wants a colour, font, corners, rail, density or starting theme, or pastes a block from formicai.dev/customize | `src/formic/guides/config.md` |
+ | You are about to animate something, or the person wants a screen to feel alive or smooth | `src/formic/guides/motion.md` |
 +| You build an app's first screen, or any dashboard | `src/formic/guides/variety.md`, so it does not look like the last one |
  | The app has pages that are not on Formic | `src/formic/guides/migrating.md` |
  
  Everything else you need is in `src/formic`. The gallery at formicai.dev is for people; never fetch it.
-@@ -60,7 +61,7 @@
+@@ -61,7 +62,7 @@
  
  ## Composition intelligence
  
@@ -17,7 +17,7 @@
  
  ### Pick one register and stay in it
  
-@@ -68,7 +69,7 @@
+@@ -69,7 +70,7 @@
  |---|---|---|---|---|---|
  | **Text** | to understand (settings, a document, an answer, onboarding) | prose, `Field`s, `Steps`, `Accordion` | 0 | 0 | tiles, icons per row |
  | **Balanced** | to see one thing's state and act (a client, a project, an account) | name, status `Badge` and the one action, then facts as `MetricRow`s and a `DataTable` for its children | 0 to 1 | 0 to 1, only for a real trend | a row of StatCards, decorative sparklines |
@@ -26,7 +26,7 @@
  | **Visual** | to browse and pick (templates, people, integrations, files) | a `CardGroup` with `CardMedia`, plus a `FilterBar` | 0 | 0 | a hero number |
  
  A page can mix registers by section; each section keeps to its own. A chat's answers are Text, unless the answer is numbers: then `InsightCards`, never a dashboard inside a bubble.
-@@ -114,7 +115,7 @@
+@@ -115,7 +116,7 @@
  
  Every page is an `<AppShell>`. It mounts the rail, the page header, `.page-content` and the theme switch, so a page writes no `<h1>`, no rail and no theme switch of its own. The page's kind picks the rail:
  
@@ -35,7 +35,7 @@
  - **A chat or agent page** (anything with a `PromptBar`) takes `rail="chat"` with `chat={{ recents, onNewChat, onPick }}` and `padding={false}`. The dashboard rail on a chat page is a defect, whatever the config says.
  - **A piece, or a page that stands alone** (sign-in, onboarding, a public form) takes `rail="none"`.
  
-@@ -129,16 +130,16 @@
+@@ -130,16 +131,16 @@
  1. **Tokens only.** No hardcoded colours, sizes, radii, shadows or easings. Text: `text-ink`, `text-ink-2`, `text-ink-3`, `text-ink-title` (page titles), `text-accent`, `text-green`, `text-red`, `text-orange`. Fills: `bg-canvas`, `bg-surface`, `bg-field`, `bg-inset`, `bg-hover`, `bg-hover-2`, `bg-sidebar`, and `bg-accent-tint`, `bg-green-tint`, `bg-red-tint`, `bg-orange-tint`. Lines: `border-line`, `border-line-strong` (dividers), `border-line-soft` (a container with no fill), `border-line-control` (a checkbox). If no token fits, add the token first.
  2. **Type.** 13px is the floor. `text-caption` 13 (hints, tags, counts, axis labels), `text-body` 14 (the base), `text-lead` 16, `text-title` 18, `text-heading` 20, `text-display` 24, `text-display-lg` 32, `text-display-xl` 48. Never `text-[Npx]`, Tailwind's `text-sm` family, or the retired `text-small` / `tiny` / `micro` / `nano`. Labels are sentence case, never tiny capitals. `font-medium` is the default, `font-semibold` the maximum, `font-bold` never. Tracking is only `tracking-wide` or `tracking-tight`.
  3. **Readable.** Copy is `text-ink` or `text-ink-2`; `text-ink-3` goes only with `text-caption`. Never fade text with `opacity-*`. On a coloured fill use `text-canvas`, never `text-white`.
@@ -55,7 +55,7 @@
  
  ## Motion
  
-@@ -164,9 +165,10 @@
+@@ -166,9 +167,10 @@
  
  A pair installs with its first name: RangeSlider with `slider`, InputField with `input-group`, MessageBubble with `chat-thread`, InlineCitation with `sources`, ToolCalls with `tool-call`, ImageResults with `image-result`, `ToastProvider` with `toast`. `primitives`, `hooks` and `brand` come with the base: Card, Badge, IconButton, Checkbox, Switch, Progress, Rating, Popover, Tooltip, Skeleton and the small parts are already there.
  

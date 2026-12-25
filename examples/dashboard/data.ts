@@ -9,6 +9,15 @@ export const PERIODS = {
 };
 export type PeriodKey = keyof typeof PERIODS;
 
+/* one month, week by week; the four add up to the month */
+export const WEEKS = ["Week 1", "Week 2", "Week 3", "Week 4"];
+export const MONTH_NAMES = ["July", "August", "September", "October", "November", "December"];
+const SHARES = [[0.21, 0.32, 0.18, 0.29], [0.26, 0.17, 0.35, 0.22], [0.19, 0.24, 0.21, 0.36]];
+export const weeksOf = (total: number) => {
+  const first = SHARES[Math.round(total / 1000) % 3].slice(0, 3).map((s) => Math.round((total * s) / 1000) * 1000);
+  return [...first, total - first.reduce((a, b) => a + b, 0)];
+};
+
 export const SOURCES = [
   { name: "Websites", value: 198_000 },
   { name: "Brand identity", value: 121_000 },

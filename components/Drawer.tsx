@@ -1,8 +1,8 @@
 "use client";
 import { useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useModalLayer } from "./hooks";
-import { Icon, IconButton } from "./primitives";
+import { LayerClosing, useModalLayer, usePresence } from "./hooks";
+import { Icon, IconButton, inertWhen } from "./primitives";
 /* ─────────────────────────────────────────────────────────
  * DRAWER
  * Side panel on the system scrim — same machinery as Modal
@@ -30,12 +30,16 @@ export default function Drawer({
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
-  useModalLayer(panelRef, open, { onClose, closeOnEscape: dismissible });
-  if (!open || typeof document === "undefined") return null;
+  /* stays for its exit; focus and scroll are already back with the page */
+  const { active, mounted, closing, shown } = usePresence(open, { title, footer, children });
+  useModalLayer(panelRef, active, { onClose, closeOnEscape: dismissible });
+  if (!mounted || typeof document === "undefined") return null;
   return createPortal(
+    <LayerClosing.Provider value={closing}>
     <div
       className="fixed inset-0 z-50"
-      style={{ background: "var(--scrim)", animation: "fade-in 150ms ease-out both" }}
+      {...inertWhen(closing)}
+      style={{ background: "var(--scrim)", animation: `${closing ? "motion-fade-out" : "fade-in"} var(--duration-fast) ease-out both` }}
       onMouseDown={(event) => {
         if (dismissible && event.target === event.currentTarget) onClose();
       }}
@@ -50,12 +54,14 @@ export default function Drawer({
           side === "right" ? "right-0" : "left-0"
         }`}
         style={{
-          animation: `${side === "right" ? "drawer-in-right" : "drawer-in-left"} 280ms var(--ease-out-quint) both`,
+          animation: closing
+          ? `motion-exit-${side} var(--duration-fast) ease-out both`
+          : `drawer-in-${side} var(--duration-base) var(--ease-out-quint) both`,
         }}
       >
         <div className="flex items-center justify-between gap-3 border-b border-line py-3 pr-3 pl-4">
           <h2 id={titleId} className="min-w-0 truncate text-title font-semibold text-ink">
-            {title}
+            {shown.title}
           </h2>
           {dismissible && (
             <IconButton
@@ -68,15 +74,16 @@ export default function Drawer({
           )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3.5 text-body leading-relaxed text-ink-2">
-          {children}
+          {shown.children}
         </div>
-        {footer && (
+        {shown.footer && (
           <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-3">
-            {footer}
+            {shown.footer}
           </div>
         )}
       </div>
-    </div>,
+    </div>
+    </LayerClosing.Provider>,
     document.body,
   );
 }

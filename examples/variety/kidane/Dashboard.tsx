@@ -24,7 +24,7 @@ export default function Dashboard({ talks, onTalk, onPupils }: { talks: string[]
   const picked = BEHIND.find((pupil) => pupil.id === pickedId) ?? BEHIND[0];
   return (
     <div className="flex flex-col gap-3.5">
-      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+      <div className="motion-cards grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         <Panel tone="bright" title="Falling behind" className="col-span-2 lg:row-span-2" bodyClassName="gap-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <p className="text-display-xl leading-none text-ink tabular-nums">
@@ -58,7 +58,7 @@ export default function Dashboard({ talks, onTalk, onPupils }: { talks: string[]
           />
         ))}
       </div>
-      <div className="grid gap-3.5 lg:grid-cols-2 xl:grid-cols-[4fr_4fr_3fr]">
+      <div className="motion-cards grid gap-3.5 lg:grid-cols-2 xl:grid-cols-[4fr_4fr_3fr]">
         <Panel title="Needs help" actions={<Badge>4-week average</Badge>} onOpen={() => onPupils({ status: "behind" })} openLabel={`Open all ${BEHIND.length} pupils who are behind`}>
           <PickList
             tone="ink"
