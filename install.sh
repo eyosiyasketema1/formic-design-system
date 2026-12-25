@@ -245,10 +245,19 @@ git clone --quiet --depth 1 --branch "${FORMIC_BRANCH:-main}" "$REPO" "$TMP/form
 SHA="$(git -C "$TMP/formic" rev-parse --short HEAD)"
 VER="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$TMP/formic/package.json" | head -1)"
 
+# Rewrite the default path if the caller chose another folder.
+localise() { # file
+  if [ "$DEST" != "src/formic" ]; then
+    sed "s#src/formic#$DEST#g" "$1" > "$1.tmp" && mv "$1.tmp" "$1"
+  fi
+}
+
 # ── 1. The system itself ───────────────────────────────────
 mkdir -p "$DEST"
-rm -rf "$DEST/styles" "$DEST/components" "$DEST/scripts"
+rm -rf "$DEST/styles" "$DEST/components" "$DEST/scripts" "$DEST/guides"
 cp -R "$TMP/formic/styles" "$DEST/styles"
+cp -R "$TMP/formic/guides" "$DEST/guides"
+for f in "$DEST"/guides/*.md; do localise "$f"; done
 cp -R "$TMP/formic/components" "$DEST/components"
 mkdir -p "$DEST/scripts"
 cp "$TMP/formic/scripts/set_accent.py" "$DEST/scripts/set_accent.py"
@@ -257,7 +266,7 @@ cp "$TMP/formic/scripts/palette.py" "$DEST/scripts/palette.py"
 cp "$TMP/formic/scripts/compose_check.py" "$DEST/scripts/compose_check.py"
 cp "$TMP/formic/scripts/formic_check.py" "$DEST/scripts/formic_check.py"
 printf 'formic-design-system %s (%s)\nhttps://github.com/eyosiyasketema1/formic-design-system\nre-run install.sh to update\n' "$VER" "$SHA" > "$DEST/VERSION"
-say "$DEST/styles, $DEST/components and $DEST/scripts (Formic $VER, commit $SHA)"
+say "$DEST/styles, $DEST/components, $DEST/scripts and $DEST/guides (Formic $VER, commit $SHA)"
 
 # ── 1b. formic.config.json — the app's choices, kept across updates ──
 # styles/ and components/ were just replaced, so the accent and the
@@ -298,13 +307,6 @@ PY
   fi
 fi
 
-# Rewrite the default path if the caller chose another folder.
-localise() { # file
-  if [ "$DEST" != "src/formic" ]; then
-    sed "s#src/formic#$DEST#g" "$1" > "$1.tmp" && mv "$1.tmp" "$1"
-  fi
-}
-
 # ── 1b. `npm run formic` — the two gates, one command ──────
 if [ -f package.json ] && ! grep -q '"formic"' package.json && command -v node >/dev/null 2>&1; then
   node -e '
@@ -337,7 +339,12 @@ if [ ! -f CLAUDE.md ] || ! grep -q "Formic" CLAUDE.md; then
 
 ## UI: Formic AI Design System
 
-All UI in this project is built with Formic, vendored at \`$DEST/\`. Before writing or changing any UI, read \`AGENTS.md\` at the project root and follow its procedure. Build only what was asked: one chart, table or form (or options for one) is that thing on a plain page, \`AppShell rail="none"\`, with no sidebar, tiles or extra panels; import components from \`$DEST/components\` (never a raw <button>, <input>, <table> or <svg>; when a component you need is not in \`$DEST/components\` run \`npx formicai add <name>\` (\`npx formicai add --list\` names them), never a stand-in; only when no Formic component exists at all, build one in \`$DEST/components\` from primitives and say so), use only the token utilities (\`text-ink\`, \`bg-surface\`, \`text-body\`, ...), never hardcode colours, font sizes, radii, shadows, or easings, and finish by running \`python3 $DEST/scripts/formic_check.py $SRC_DIR\` and \`python3 $DEST/scripts/compose_check.py $SRC_DIR\` until both pass.
+All UI in this project is built with the Formic AI Design System, vendored at \`$DEST/\`. Before writing or changing any UI, read \`AGENTS.md\` at the project root and follow it. In short:
+
+- Build only what was asked. One chart, table or form is that thing on a plain page, \`<AppShell rail="none">\`, with no sidebar, tiles or extra panels.
+- Import components from \`$DEST/components\`; a raw <button>, <input>, <table> or <svg> in a page is a defect. When one is missing run \`npx formicai add <name>\` (\`npx formicai add --list\` names them), never a stand-in.
+- Use only the token utilities (\`text-ink\`, \`bg-surface\`, \`text-body\`), never hardcoded colours, font sizes, radii, shadows or easings.
+- Finish with \`npm run formic\` until both gates pass.
 EOF
   say "CLAUDE.md (Formic section)"
 else
@@ -352,9 +359,12 @@ description: Formic AI Design System — how UI is built in this project
 alwaysApply: true
 ---
 
-All UI in this project is built with the Formic AI Design System, vendored at \`$DEST/\`.
+All UI in this project is built with the Formic AI Design System, vendored at \`$DEST/\`. Before writing or changing any UI, read @AGENTS.md and follow it. In short:
 
-Before writing or changing any UI, read @AGENTS.md and follow its procedure in order. Build only what was asked: one chart, table or form (or options for one) is that thing on a plain page, \`AppShell rail="none"\`, with no sidebar, tiles or extra panels; confirm \`$DEST/styles/tokens.css\` exists, read it, list \`$DEST/components/\`, import existing components instead of re-creating them, compose new patterns from \`$DEST/components/primitives.tsx\`, build only from its components (a raw <button>, <input>, <table> or <svg> in a page is a defect; when a component you need is not in \`$DEST/components\` run \`npx formicai add <name>\` (\`npx formicai add --list\` names them), never a stand-in; only when no Formic component exists at all, build one in \`$DEST/components\` from primitives and say so), and finish by running \`python3 $DEST/scripts/formic_check.py $SRC_DIR\` and \`python3 $DEST/scripts/compose_check.py $SRC_DIR\` until both pass.
+- Build only what was asked. One chart, table or form is that thing on a plain page, \`<AppShell rail="none">\`, with no sidebar, tiles or extra panels.
+- Import components from \`$DEST/components\`; a raw <button>, <input>, <table> or <svg> in a page is a defect. When one is missing run \`npx formicai add <name>\` (\`npx formicai add --list\` names them), never a stand-in.
+- Use only the token utilities (\`text-ink\`, \`bg-surface\`, \`text-body\`), never hardcoded colours, font sizes, radii, shadows or easings.
+- Finish with \`npm run formic\` until both gates pass.
 EOF
 say ".cursor/rules/formic-design-system.mdc"
 
@@ -365,7 +375,12 @@ if [ ! -f .github/copilot-instructions.md ] || ! grep -q "Formic" .github/copilo
 
 ## UI: Formic AI Design System
 
-All UI in this project is built with the Formic AI Design System, vendored at \`$DEST/\`. Before writing or changing any UI, read \`AGENTS.md\` at the project root and follow its procedure. Build only what was asked: one chart, table or form (or options for one) is that thing on a plain page, \`AppShell rail="none"\`, with no sidebar, tiles or extra panels; import components from \`$DEST/components\` (never a raw <button>, <input>, <table> or <svg>; when a component you need is not in \`$DEST/components\` run \`npx formicai add <name>\` (\`npx formicai add --list\` names them), never a stand-in; only when no Formic component exists at all, build one in \`$DEST/components\` from primitives and say so), use only the token utilities (\`text-ink\`, \`bg-surface\`, \`text-body\`, ...), never hardcode colours, font sizes, radii, shadows, or easings, and finish by running \`python3 $DEST/scripts/formic_check.py $SRC_DIR\` and \`python3 $DEST/scripts/compose_check.py $SRC_DIR\` until both pass.
+All UI in this project is built with the Formic AI Design System, vendored at \`$DEST/\`. Before writing or changing any UI, read \`AGENTS.md\` at the project root and follow it. In short:
+
+- Build only what was asked. One chart, table or form is that thing on a plain page, \`<AppShell rail="none">\`, with no sidebar, tiles or extra panels.
+- Import components from \`$DEST/components\`; a raw <button>, <input>, <table> or <svg> in a page is a defect. When one is missing run \`npx formicai add <name>\` (\`npx formicai add --list\` names them), never a stand-in.
+- Use only the token utilities (\`text-ink\`, \`bg-surface\`, \`text-body\`), never hardcoded colours, font sizes, radii, shadows or easings.
+- Finish with \`npm run formic\` until both gates pass.
 EOF
   say ".github/copilot-instructions.md (Formic section)"
 else

@@ -2,7 +2,7 @@
 
 This folder is the Formic AI Design System in the [shadcn registry format](https://ui.shadcn.com/docs/registry): one `registry.json` catalogue and one `<name>.json` per item, each a complete [`registry-item.json`](https://ui.shadcn.com/docs/registry/registry-item-json) with the file contents inlined. The standard shadcn CLI installs from it; no Formic-specific tooling is needed on the consumer's side.
 
-**Every file here is generated.** `scripts/build_registry.py` writes the whole folder from `components/`, `styles/`, `scripts/`, `formic.config.json`, `AGENTS.md` and `package.json`; the QA gate (`scripts/qa_check.py`, step 4f) fails when the folder is stale or when a component imports a relative file no item covers. Edit the sources, run the script, commit both.
+**Every file here is generated.** `scripts/build_registry.py` writes the whole folder from `components/`, `styles/`, `scripts/`, `formic.config.json`, `AGENTS.md`, `guides/`, `skill/SKILL.md` and `package.json`; the QA gate (`scripts/qa_check.py`, step 4f) fails when the folder is stale or when a component imports a relative file no item covers. Edit the sources, run the script, commit both.
 
 ```
 python3 scripts/build_registry.py           # rebuild registry/
@@ -82,7 +82,7 @@ Item names are the kebab-case of the source file's stem; the title is its displa
 | (base) | `formic` | Formic |
 | (everything) | `formic-all` | Formic, every component |
 
-Every component item declares `formic` in its `registryDependencies`, so tokens, styles, scripts, `AGENTS.md` and the shared modules always come along; `formic-all` has no files of its own and depends on every item, which is what `install.sh` copies (`components/`, `styles/`, the five scripts, `formic.config.json`, `VERSION`, `AGENTS.md`). Each item's `meta.formic` records the source file and the Formic version it was built from.
+Every component item declares `formic` in its `registryDependencies`, so tokens, styles, scripts, `AGENTS.md` and the shared modules always come along; `formic-all` has no files of its own and depends on every item, which is what `install.sh` copies (`components/`, `styles/`, the five scripts, `guides/`, `formic.config.json`, `VERSION`, `AGENTS.md`). Each item's `meta.formic` records the source file and the Formic version it was built from.
 
 ## What is in the base item
 
@@ -90,6 +90,7 @@ Every component item declares `formic` in its `registryDependencies`, so tokens,
 
 - `styles/` — all eight sheets (`tokens.css`, `themes.css`, `tailwind-theme.css`, `fonts.css`, `brands.css`, `sidebar.css`, `records.css`, `formic.css`)
 - `scripts/` — `set_accent.py`, `apply_config.py`, `palette.py`, `compose_check.py`, `formic_check.py` (the two gates and the config tools install.sh ships)
+- `guides/` — `components.md`, `config.md`, `migrating.md`: what `AGENTS.md` points to and an agent reads only when it needs it
 - `formic.config.json` (stock choices), `VERSION` (from `package.json`), `AGENTS.md` (project root), `.claude/skills/formic-design-system/SKILL.md` (the Claude Code skill install.sh writes, so one source for both paths)
 - the shared modules: `primitives.tsx`, `hooks.ts`, `config.ts`, `brand.tsx`, `theme.ts`, `doodle.ts` — these are also items of their own, and the CLI skips the duplicate because the content is identical
 - `dependencies`: `@phosphor-icons/react`, `@dicebear/core@^9.2.2`, `@dicebear/notionists@^9.2.2`
