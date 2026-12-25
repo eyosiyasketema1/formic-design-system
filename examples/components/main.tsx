@@ -130,7 +130,7 @@ function Page() {
   return (
     <div className="min-h-dvh bg-canvas p-6">
       <nav aria-label="What to show" className="mb-6 flex flex-wrap gap-1">{GROUPS.map((g) => link(g, g === group, () => go(g, theme, look)))}<span className="w-4" />{LOOKS.map((l) => link(l, l === look, () => go(group, theme, l)))}<span className="w-4" />{["light", "dark"].map((t) => link(t, t === theme, () => go(group, t, look)))}</nav>
-      <div key={group} className="grid gap-x-6 gap-y-8 lg:grid-cols-2">{(VIEWS[group as (typeof GROUPS)[number]] ?? VIEWS.controls)()}</div>
+      <div key={group} className="grid gap-x-6 gap-y-8 lg:grid-cols-2">{VIEWS[GROUPS.find((g) => g === group) ?? "controls"]()}</div>
     </div>
   );
 }

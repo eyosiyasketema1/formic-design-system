@@ -40,9 +40,10 @@ iframe { position: absolute; top: 0; left: 50%; border: 0; transform-origin: 0 0
     frame.style.transform = `translateX(${-width * scale / 2}px) scale(${scale})`;
   };
   const show = () => {
-    document.documentElement.dataset.theme = view.theme;
+    document.documentElement.dataset.theme = view.theme === "dark" ? "dark" : "light";
     for (const b of document.querySelectorAll("button")) b.setAttribute("aria-pressed", view[b.parentElement.id] === b.value);
-    frame.src = `dashboard.html#${view.look}-${view.theme}`;
+    const look = view.look === "before" ? "before" : "after", theme = view.theme === "dark" ? "dark" : "light";
+    frame.src = `dashboard.html#${look}-${theme}`;
     fit();
   };
   document.querySelector("nav").addEventListener("click", (e) => {
