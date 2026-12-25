@@ -108,14 +108,17 @@ function anchorOf(event: React.MouseEvent | React.FocusEvent): [number, number] 
 function ChartTip({ tip }: { tip: Tip }) {
   const here = useRef<HTMLSpanElement>(null);
   /* before paint: which fill the chart sits on, so the label is its opposite
-     (look.css), and a nudge back in when it would leave the window */
+     (look.css), and a nudge back in when it would leave the card or the window */
   const place = (el: HTMLDivElement | null) => {
     if (!el || !tip) return;
     const fill = here.current?.closest(".fill-ink, .fill-bright");
     if (fill) el.dataset.on = fill.classList.contains("fill-ink") ? "ink" : "bright";
     else delete el.dataset.on;
     const half = el.offsetWidth / 2 + 8;
-    el.style.left = `${Math.max(half, Math.min(tip.x, window.innerWidth - half))}px`;
+    const card = here.current?.closest(".rounded-card")?.getBoundingClientRect();
+    const fits = card && card.width >= half * 2;
+    const from = Math.max(0, fits ? card.left : 0), to = Math.min(window.innerWidth, fits ? card.right : window.innerWidth);
+    el.style.left = `${Math.max(from + half, Math.min(tip.x, to - half))}px`;
     el.style.top = `${Math.max(tip.y - 8, el.offsetHeight + 8)}px`;
   };
   const anchor = <span ref={here} hidden />;
