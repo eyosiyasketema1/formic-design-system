@@ -61,14 +61,18 @@ def build_into(css_out: Path, js_out: Path) -> None:
     page = PAGE.read_text(encoding="utf-8")
     css = re.search(r'<style type="text/tailwindcss">\n(.*?)</style>', page, re.S).group(1)
     jsx = re.search(r'<script type="text/babel"[^>]*>(.*?)</script>', page, re.S).group(1)
-    # Tailwind resolves its own import from the CSS file's folder upward, so the
-    # source is compiled inside the tools folder. No --minify: the customizer
-    # re-reads the :root rules, so they must come out as they were written.
-    (TOOLS / "preview.source.jsx").write_text(jsx, encoding="utf-8")
-    (TOOLS / "preview.source.css").write_text('@import "tailwindcss" source(none);\n@source "./preview.source.jsx";\n' + css, encoding="utf-8")
-    subprocess.run([str(node_bin("tailwindcss")), "-i", "preview.source.css", "-o", str(css_out)],
+    # Tailwind resolves its own import from the CSS file's folder upward, so that
+    # file goes in the tools folder. The JSX goes beside the output: the landing
+    # page's build scans the tools folder and would pick its class names up.
+    # No --minify: the customizer re-reads the :root rules, so they must come
+    # out as they were written.
+    src = js_out.parent / "preview.source.jsx"
+    src.write_text(jsx, encoding="utf-8")
+    tmp_css = TOOLS / "preview.source.css"
+    tmp_css.write_text(f'@import "tailwindcss" source(none);\n@source "{src.as_posix()}";\n' + css, encoding="utf-8")
+    subprocess.run([str(node_bin("tailwindcss")), "-i", str(tmp_css), "-o", str(css_out)],
                    check=True, cwd=TOOLS, capture_output=True, text=True)
-    subprocess.run([str(node_bin("esbuild")), "preview.source.jsx", "--loader:.jsx=jsx", "--jsx=transform", "--minify-whitespace", "--minify-syntax",
+    subprocess.run([str(node_bin("esbuild")), str(src), "--loader:.jsx=jsx", "--jsx=transform", "--minify-whitespace", "--minify-syntax",
                     "--charset=utf8", "--target=es2020", "--log-level=warning", f"--outfile={js_out}"],
                    check=True, cwd=TOOLS, capture_output=True, text=True)
 
