@@ -86,7 +86,8 @@ def main():
     if not a.name:
         raise SystemExit("--name is needed: it is what makes this app's look its own")
     cat, d, cfg = pick(data, a.category, a.name, a.other, a.direction)
-    print(f"{cat['name']}, direction \"{d['name']}\"\n  others   {', '.join(f"{x['name']} ({x['opening']})" for x in cat['directions'] if x is not d)}\n  asks     {cat['asks']}\n  opening  {d['opening']} (guides/variety.md)\n  lead     {d['lead']}")
+    others = ", ".join(x["name"] + " (" + x["opening"] + ")" for x in cat["directions"] if x is not d)
+    print(f"{cat['name']}, direction \"{d['name']}\"\n  others   {others}\n  asks     {cat['asks']}\n  opening  {d['opening']} (guides/variety.md)\n  lead     {d['lead']}")
     print("  config   " + json.dumps(cfg))
     if a.write:
         path = Path(a.config)

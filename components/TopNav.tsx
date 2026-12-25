@@ -68,8 +68,8 @@ export default function TopNav({
             const on = item.key === current || Boolean(item.children?.some((c) => c.key === current));
             if (item.children?.length) {
               return (
-                <DropdownMenu key={item.key} menuWidth={200} items={item.children.map((c) => ({ key: c.key, label: c.label }))} onSelect={(key) => onSelect?.(key)}>
-                  <button type="button" className={pill(on)}>{item.label}<Icon name="chevron" size={12} strokeWidth={2} /></button>
+                <DropdownMenu key={item.key} menuWidth={200} items={item.children.map((c) => ({ key: c.key, label: c.label, icon: c.key === current ? "check" : undefined }))} onSelect={(key) => onSelect?.(key)}>
+                  <button type="button" aria-current={on ? "true" : undefined} className={pill(on)}>{item.label}<Icon name="chevron" size={12} strokeWidth={2} /></button>
                 </DropdownMenu>
               );
             }

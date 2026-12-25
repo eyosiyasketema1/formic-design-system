@@ -291,8 +291,8 @@
    room for it at the foot. */
 @media (max-width: 639px) {
   :root[data-look="bold"] .page-title { font-size: var(--text-display); }
-  /* a project or chat rail slides over the page instead of squeezing it */
-  :root[data-look="bold"] aside[data-rail] { position: fixed; z-index: 40; inset: 0 auto 0 0; background-color: var(--sidebar); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); }
+  /* a project rail slides over the page instead of squeezing it */
+  :root[data-look="bold"] aside[data-rail]:not([data-rail="chat"]) { position: fixed; z-index: 40; inset: 0 auto 0 0; background-color: var(--sidebar); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); }
   :root[data-look="bold"] .rail-scrim { display: block; position: fixed; inset: 0; z-index: 35; background: var(--scrim); }
   :root[data-look="bold"] .page-content.p-6 { padding: 16px 16px 96px; }
   :root[data-look="bold"] .page-content.p-6 > .sticky:first-child { margin: -16px -16px -8px; }
@@ -316,8 +316,8 @@
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
   /* the page you are on also shows its name */
-  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row][aria-current] { width: auto; padding: 0 14px; gap: 8px; }
-  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row][aria-current] > span:first-of-type { position: static; width: auto; height: auto; clip-path: none; }
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row]:is([aria-current], [data-on]) { width: auto; padding: 0 14px; gap: 8px; }
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row]:is([aria-current], [data-on]) > span:first-of-type { position: static; width: auto; height: auto; clip-path: none; }
   :root[data-look="bold"] aside[data-variant] nav button[data-menu-row] > svg:not(:first-child) { display: none; }
   :root[data-look="bold"] aside[data-variant] nav [data-menu-row] ~ *, :root[data-look="bold"] aside[data-variant] nav [inert] { display: none; }
   :root[data-look="bold"] aside[data-variant] > div:last-child { margin: 0; padding: 0 8px 0 0; border: 0; }

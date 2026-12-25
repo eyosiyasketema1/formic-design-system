@@ -178,7 +178,7 @@ export function StatCard({
   }
   if (layout === "figure") {
     return (
-      <Card className={`flex w-full min-w-0 flex-col justify-between gap-5 p-4 ${paint} ${className}`}>
+      <Card className={`@container flex w-full min-w-0 flex-col justify-between gap-5 p-4 ${paint} ${className}`}>
         <div className="flex min-h-8 items-center justify-between gap-3">
           <span className="min-w-0 truncate text-lead font-medium text-ink">{label}</span>
           {onOpen ? (
@@ -197,7 +197,8 @@ export function StatCard({
               </div>
             )}
           </div>
-          {chart && <div className="w-20 shrink-0">{chart}</div>}
+          {/* a narrow tile keeps the number and drops the drawing */}
+          {chart && <div className="hidden w-20 shrink-0 @min-[220px]:block">{chart}</div>}
         </div>
       </Card>
     );

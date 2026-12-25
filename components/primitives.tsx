@@ -986,7 +986,7 @@ export function Avatar({
 /* ── Tooltip ───────────────────────────────────────────── */
 /* The chip surface is shared with the chart tooltips in charts.tsx —
  * extracted on second use so the two can never drift apart. */
-export const TOOLTIP_CHIP = "primitive-tooltip tip-box text-caption font-medium whitespace-nowrap";
+export const TOOLTIP_CHIP = "primitive-tooltip tip-box px-3 py-2 text-caption font-medium whitespace-nowrap";
 export const TOOLTIP_CHIP_STYLE: CSSProperties = {
   background: "var(--tooltip-bg)",
   color: "var(--tooltip-fg)",

@@ -155,14 +155,14 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --color-bright: var(--bright);
-  --color-mark: var(--mark);
-  --color-on-bright: var(--on-bright);
-  --color-control-on: var(--control-on);
-  --color-cta: var(--cta);
-  --color-on-cta: var(--on-cta);
-  --color-nav-on: var(--nav-on);
-  --color-on-nav: var(--on-nav);
+  --color-bright: var(--bright, var(--accent));
+  --color-mark: var(--mark, var(--accent));
+  --color-on-bright: var(--on-bright, var(--canvas));
+  --color-control-on: var(--control-on, var(--accent));
+  --color-cta: var(--cta, var(--accent));
+  --color-on-cta: var(--on-cta, var(--canvas));
+  --color-nav-on: var(--nav-on, var(--hover-2));
+  --color-on-nav: var(--on-nav, var(--ink));
   --color-chart-track: var(--chart-track);
   --radius-sm: var(--radius-sm);
   --radius-chip: var(--radius-chip);
@@ -1440,8 +1440,8 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
    room for it at the foot. */
 @media (max-width: 639px) {
   :root[data-look="bold"] .page-title { font-size: var(--text-display); }
-  /* a project or chat rail slides over the page instead of squeezing it */
-  :root[data-look="bold"] aside[data-rail] { position: fixed; z-index: 40; inset: 0 auto 0 0; background-color: var(--sidebar); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); }
+  /* a project rail slides over the page instead of squeezing it */
+  :root[data-look="bold"] aside[data-rail]:not([data-rail="chat"]) { position: fixed; z-index: 40; inset: 0 auto 0 0; background-color: var(--sidebar); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); }
   :root[data-look="bold"] .rail-scrim { display: block; position: fixed; inset: 0; z-index: 35; background: var(--scrim); }
   :root[data-look="bold"] .page-content.p-6 { padding: 16px 16px 96px; }
   :root[data-look="bold"] .page-content.p-6 > .sticky:first-child { margin: -16px -16px -8px; }
@@ -1465,8 +1465,8 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
   /* the page you are on also shows its name */
-  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row][aria-current] { width: auto; padding: 0 14px; gap: 8px; }
-  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row][aria-current] > span:first-of-type { position: static; width: auto; height: auto; clip-path: none; }
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row]:is([aria-current], [data-on]) { width: auto; padding: 0 14px; gap: 8px; }
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row]:is([aria-current], [data-on]) > span:first-of-type { position: static; width: auto; height: auto; clip-path: none; }
   :root[data-look="bold"] aside[data-variant] nav button[data-menu-row] > svg:not(:first-child) { display: none; }
   :root[data-look="bold"] aside[data-variant] nav [data-menu-row] ~ *, :root[data-look="bold"] aside[data-variant] nav [inert] { display: none; }
   :root[data-look="bold"] aside[data-variant] > div:last-child { margin: 0; padding: 0 8px 0 0; border: 0; }
@@ -2346,7 +2346,7 @@ function Avatar({
 }
 /* The chip surface is shared with the chart tooltips below —
    extracted on second use so the two can never drift apart. */
-const TOOLTIP_CHIP = "primitive-tooltip tip-box text-caption font-medium whitespace-nowrap";
+const TOOLTIP_CHIP = "primitive-tooltip tip-box px-3 py-2 text-caption font-medium whitespace-nowrap";
 const TOOLTIP_CHIP_STYLE = { background: "var(--tooltip-bg)", color: "var(--tooltip-fg)" };
 function Tooltip({ label, delay = 250, children }) {
   const id = useId();
@@ -12255,7 +12255,7 @@ function StatCard({
   }
   if (layout === "figure") {
     return (
-      <Card className={`flex w-full min-w-0 flex-col justify-between gap-5 p-4 ${paint} ${className}`}>
+      <Card className={`@container flex w-full min-w-0 flex-col justify-between gap-5 p-4 ${paint} ${className}`}>
         <div className="flex min-h-8 items-center justify-between gap-3">
           <span className="min-w-0 truncate text-lead font-medium text-ink">{label}</span>
           {onOpen ? (
@@ -12274,7 +12274,8 @@ function StatCard({
               </div>
             )}
           </div>
-          {chart && <div className="w-20 shrink-0">{chart}</div>}
+          {/* a narrow tile keeps the number and drops the drawing */}
+          {chart && <div className="hidden w-20 shrink-0 @min-[220px]:block">{chart}</div>}
         </div>
       </Card>
     );
@@ -12572,7 +12573,8 @@ function AppSidebar({
     if (!flyout) return;
     const onDown = (event) => {
       const layer = document.getElementById(flyoutId);
-      if (layer && !layer.contains(event.target)) setFlyout(null);
+      /* its own button closes it by itself */
+      if (layer && !layer.contains(event.target) && !event.target.closest("aside [aria-expanded]")) setFlyout(null);
     };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
@@ -12600,11 +12602,18 @@ function AppSidebar({
     const expanded = Boolean(openGroups[item.key]);
     const onClick = (event) => {
       if (!group) return pick(item.key);
+      const aside = event.currentTarget.closest("aside");
+      /* the bold look's phone bar: the menu opens above the icon */
+      if (!rail && aside && getComputedStyle(aside).position === "fixed") {
+        const at = event.currentTarget.getBoundingClientRect();
+        const x = Math.max(8, Math.min(at.left, window.innerWidth - 216));
+        return setFlyout((f) => (f?.key === item.key ? null : { key: item.key, x, bottom: window.innerHeight - at.top + 14 }));
+      }
       if (!rail) return toggleGroup(item.key);
       /* Anchor x to the aside's edge, not the 36px button, so the flyout
          clears the rail instead of overlapping it. */
       const r = event.currentTarget.getBoundingClientRect();
-      const edge = event.currentTarget.closest("aside")?.getBoundingClientRect().right ?? r.right;
+      const edge = aside?.getBoundingClientRect().right ?? r.right;
       setFlyout((f) => (f?.key === item.key ? null : { key: item.key, x: edge + 6, top: r.top }));
     };
     const button = (
@@ -12612,7 +12621,8 @@ function AppSidebar({
         type="button"
         data-menu-row
         aria-current={!group && on ? "page" : undefined}
-        aria-expanded={group ? (rail ? flyout?.key === item.key : expanded) : undefined}
+        data-on={group && on ? "" : undefined}
+        aria-expanded={group ? (rail ? flyout?.key === item.key : expanded || flyout?.key === item.key) : undefined}
         aria-haspopup={group && rail ? "menu" : undefined}
         aria-controls={group && rail && flyout?.key === item.key ? flyoutId : undefined}
         aria-label={rail ? item.label : undefined}
@@ -12709,8 +12719,8 @@ function AppSidebar({
       </nav>
 
       {/* Rail flyout for a group: the sub-menu beside its icon */}
-      {rail && flyout && flyoutItem?.children && (
-        <Popover id={flyoutId} role="menu" x={flyout.x} top={flyout.top} className="w-52" onClose={() => setFlyout(null)}>
+      {flyout && flyoutItem?.children && (
+        <Popover id={flyoutId} role="menu" x={flyout.x} top={flyout.top} bottom={flyout.bottom} className="w-52" onClose={() => setFlyout(null)}>
           <div className="p-1.5">
             <p className="px-2 pb-1 pt-1 text-caption font-medium text-ink-3">{flyoutItem.label}</p>
             <GlideMenu className="flex flex-col gap-0.5" highlightClassName="inset-x-0 nested-corner [--nest-p:calc(var(--spacing)*1.5)] bg-hover">
@@ -15513,20 +15523,29 @@ function Board({ columns, defaultColumns = BD_COLUMNS, onMove, onOpen, className
   const [own, setOwn] = useState(defaultColumns);
   const [said, setSaid] = useState("");
   const cols = columns ?? own;
+  /* the card is drawn again in its new column, so the keyboard's place is put back on it */
+  const root = useRef(null);
+  const moved = useRef(null);
+  useEffect(() => {
+    if (!moved.current) return;
+    root.current?.querySelector(`[data-card="${CSS.escape(moved.current)}"] [aria-haspopup]`)?.focus();
+    moved.current = null;
+  }, [cols]);
   const move = (card, to) => {
     if (onMove?.(card.id, to) === false) return;
     if (!columns) setOwn((all) => all.map((c) => ({ ...c, cards: c.key === to ? [card, ...c.cards.filter((x) => x.id !== card.id)] : c.cards.filter((x) => x.id !== card.id) })));
+    moved.current = card.id;
     setSaid(`${card.title} moved to ${cols.find((c) => c.key === to)?.title}`);
   };
   return (
-    <div className={`w-full min-w-0 overflow-x-auto ${className}`}>
+    <div ref={root} className={`w-full min-w-0 overflow-x-auto ${className}`}>
       <div className="grid gap-3.5 pt-1.5" style={{ gridTemplateColumns: `repeat(${cols.length}, minmax(calc(var(--spacing) * 58), 1fr))` }}>
         {cols.map((col) => (
           <section key={col.key} aria-label={`${col.title}, ${col.count ?? col.cards.length}`} className="flex min-w-0 flex-col gap-2.5">
             <h3 className="flex items-center gap-2 px-1 text-body font-medium text-ink">{col.title}<span className="text-caption text-ink-3 tabular-nums">{col.count ?? col.cards.length}</span></h3>
             {col.cards.length === 0 && <p className="rounded-card border border-dashed border-line-strong px-4 py-6 text-center text-body text-ink-2">Nothing here</p>}
             {col.cards.map((card) => (
-              <article key={card.id} className={`flex min-w-0 flex-col gap-3 rounded-card bg-surface p-4 shadow-card ${card.lead ? "fill-bright" : ""}`}>
+              <article key={card.id} data-card={card.id} className={`flex min-w-0 flex-col gap-3 rounded-card bg-surface p-4 shadow-card ${card.lead ? "fill-bright" : ""}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     {onOpen
@@ -15600,6 +15619,9 @@ function LevelTile({ label = "Battery", value = 78, max = 100, display, caption,
   const bars = size === "lg" ? 16 : 8;
   const lit = share === 0 ? 0 : Math.max(1, Math.round(share * bars));
   const { drawing } = useEntrance(FORMIC_CONFIG.motion);
+  const spoken = `${label}: ${display ?? `${Math.round(share * 100)}%`}${caption ? `, ${caption}` : ""}`;
+  /* the row of capsules is the meter, not the whole tile: a button inside a meter is not read out */
+  const meter = onPress ? { "aria-hidden": true } : { role: "meter", "aria-label": label, "aria-valuenow": value, "aria-valuemin": 0, "aria-valuemax": max, "aria-valuetext": spoken };
   const body = (
     <>
       <span className="panel-head flex min-w-0 items-center justify-between gap-2">
@@ -15608,7 +15630,7 @@ function LevelTile({ label = "Battery", value = 78, max = 100, display, caption,
       </span>
       <span className={`block font-medium text-ink tabular-nums ${size === "lg" ? "mt-2 text-display-xl leading-none" : "mt-2 text-display-lg leading-none"}`}>{display ?? `${Math.round(share * 100)}%`}</span>
       <span className={`block min-h-5 truncate text-body text-ink-2 mt-2`}>{caption}</span>
-      <span aria-hidden className="mt-3 flex min-h-16 flex-1 items-stretch gap-1.5">
+      <span {...meter} className="mt-3 flex min-h-16 flex-1 items-stretch gap-1.5">
         {Array.from({ length: bars }, (_, i) => (
           <span
             key={i}
@@ -15620,10 +15642,9 @@ function LevelTile({ label = "Battery", value = 78, max = 100, display, caption,
     </>
   );
   const box = `corner-smooth flex min-w-0 flex-col rounded-card bg-surface p-4 text-left shadow-card ${className}`;
-  const spoken = `${label}: ${display ?? `${Math.round(share * 100)}%`}${caption ? `, ${caption}` : ""}`;
   return onPress
     ? <button type="button" onClick={onPress} aria-label={spoken} className={`${box} transition-colors duration-150 hover:bg-hover`}>{body}</button>
-    : <div role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} aria-valuetext={spoken} className={box}>{body}</div>;
+    : <div className={box}>{body}</div>;
 }
 const LT_ITEMS = [
   { key: "home", label: "Home battery", value: 78, caption: "Full by 2 pm", icon: "bolt", tone: "bright" },
@@ -15653,7 +15674,7 @@ function Funnel({
   animate = FORMIC_CONFIG.motion,
   className = "",
 }) {
-  const reduced = useReducedMotion();
+  const { drawing } = useEntrance(animate);
   const top = Math.max(1, steps[0]?.value ?? 1);
   const kept = steps.map((s, i) => (i === 0 ? 1 : s.value / Math.max(1, steps[i - 1].value)));
   const worst = kept.reduce((best, k, i) => (i > 0 && (best === 0 || k < kept[best]) ? i : best), 0);
@@ -15669,7 +15690,7 @@ function Funnel({
               {lost > 0 && <span className="fill-stripes w-full rounded-sm" style={{ height: `${lost}%` }} />}
               <span
                 className={`w-full origin-bottom rounded-sm ${i === mark ? "bg-bright edge-bright" : "bg-ink"}`}
-                style={{ height: `${Math.max(h, 2)}%`, animation: animate && !reduced ? `fade-up 500ms var(--ease-out-quint) ${i * 70}ms both` : undefined }}
+                style={{ height: `${Math.max(h, 2)}%`, animation: drawing ? `fade-up 500ms var(--ease-out-quint) ${i * 70}ms both` : undefined }}
               />
             </span>
             <span className="min-w-0">
@@ -18709,8 +18730,8 @@ function TopNav({
             const on = item.key === current || Boolean(item.children?.some((c) => c.key === current));
             if (item.children?.length) {
               return (
-                <DropdownMenu key={item.key} menuWidth={200} items={item.children.map((c) => ({ key: c.key, label: c.label }))} onSelect={(key) => onSelect?.(key)}>
-                  <button type="button" className={pill(on)}>{item.label}<Icon name="chevron" size={12} strokeWidth={2} /></button>
+                <DropdownMenu key={item.key} menuWidth={200} items={item.children.map((c) => ({ key: c.key, label: c.label, icon: c.key === current ? "check" : undefined }))} onSelect={(key) => onSelect?.(key)}>
+                  <button type="button" aria-current={on ? "true" : undefined} className={pill(on)}>{item.label}<Icon name="chevron" size={12} strokeWidth={2} /></button>
                 </DropdownMenu>
               );
             }

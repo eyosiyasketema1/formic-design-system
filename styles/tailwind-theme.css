@@ -11,6 +11,7 @@
  *   @import "./tokens.css";
  *   @import "./themes.css";      (optional, for the 5 palettes)
  *   @import "./tailwind-theme.css";
+ *   @import "./look.css";        (chart patterns, painted cards, the bold look)
  *
  * `inline` makes utilities reference var(--token) directly,
  * so light/dark and all palettes keep working at runtime.
@@ -46,14 +47,14 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --color-bright: var(--bright);
-  --color-mark: var(--mark);
-  --color-on-bright: var(--on-bright);
-  --color-control-on: var(--control-on);
-  --color-cta: var(--cta);
-  --color-on-cta: var(--on-cta);
-  --color-nav-on: var(--nav-on);
-  --color-on-nav: var(--on-nav);
+  --color-bright: var(--bright, var(--accent));
+  --color-mark: var(--mark, var(--accent));
+  --color-on-bright: var(--on-bright, var(--canvas));
+  --color-control-on: var(--control-on, var(--accent));
+  --color-cta: var(--cta, var(--accent));
+  --color-on-cta: var(--on-cta, var(--canvas));
+  --color-nav-on: var(--nav-on, var(--hover-2));
+  --color-on-nav: var(--on-nav, var(--ink));
   --color-chart-track: var(--chart-track);
 
   /* Typography */

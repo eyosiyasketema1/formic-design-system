@@ -26,6 +26,9 @@ export function LevelTile({ label = "Battery", value = 78, max = 100, display, c
   const bars = size === "lg" ? 16 : 8;
   const lit = share === 0 ? 0 : Math.max(1, Math.round(share * bars));
   const { drawing } = useEntrance(FORMIC_CONFIG.motion);
+  const spoken = `${label}: ${display ?? `${Math.round(share * 100)}%`}${caption ? `, ${caption}` : ""}`;
+  /* the row of capsules is the meter, not the whole tile: a button inside a meter is not read out */
+  const meter = onPress ? { "aria-hidden": true } : { role: "meter", "aria-label": label, "aria-valuenow": value, "aria-valuemin": 0, "aria-valuemax": max, "aria-valuetext": spoken };
   const body: ReactNode = (
     <>
       <span className="panel-head flex min-w-0 items-center justify-between gap-2">
@@ -34,7 +37,7 @@ export function LevelTile({ label = "Battery", value = 78, max = 100, display, c
       </span>
       <span className={`block font-medium text-ink tabular-nums ${size === "lg" ? "mt-2 text-display-xl leading-none" : "mt-2 text-display-lg leading-none"}`}>{display ?? `${Math.round(share * 100)}%`}</span>
       <span className={`block min-h-5 truncate text-body text-ink-2 mt-2`}>{caption}</span>
-      <span aria-hidden className="mt-3 flex min-h-16 flex-1 items-stretch gap-1.5">
+      <span {...meter} className="mt-3 flex min-h-16 flex-1 items-stretch gap-1.5">
         {Array.from({ length: bars }, (_, i) => (
           <span
             key={i}
@@ -46,10 +49,9 @@ export function LevelTile({ label = "Battery", value = 78, max = 100, display, c
     </>
   );
   const box = `corner-smooth flex min-w-0 flex-col rounded-card bg-surface p-4 text-left shadow-card ${className}`;
-  const spoken = `${label}: ${display ?? `${Math.round(share * 100)}%`}${caption ? `, ${caption}` : ""}`;
   return onPress
     ? <button type="button" onClick={onPress} aria-label={spoken} className={`${box} transition-colors duration-150 hover:bg-hover`}>{body}</button>
-    : <div role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} aria-valuetext={spoken} className={box}>{body}</div>;
+    : <div className={box}>{body}</div>;
 }
 
 const DEFAULT_ITEMS: LevelItem[] = [

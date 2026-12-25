@@ -982,8 +982,7 @@
       "registryDependencies": [
         "https://formicai.dev/r/charts.json",
         "https://formicai.dev/r/config.json",
-        "https://formicai.dev/r/formic.json",
-        "https://formicai.dev/r/hooks.json"
+        "https://formicai.dev/r/formic.json"
       ],
       "title": "Funnel",
       "type": "registry:item"

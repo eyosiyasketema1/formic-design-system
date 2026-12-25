@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import DropdownMenu from "./DropdownMenu";
 import { AvatarGroup, Badge, Icon, IconButton, Progress, type AvatarPerson, type BadgeTone } from "./primitives";
 /* ─────────────────────────────────────────────────────────
@@ -40,20 +40,29 @@ export default function Board({ columns, defaultColumns = DEFAULT_COLUMNS, onMov
   const [own, setOwn] = useState(defaultColumns);
   const [said, setSaid] = useState("");
   const cols = columns ?? own;
+  /* the card is drawn again in its new column, so the keyboard's place is put back on it */
+  const root = useRef<HTMLDivElement>(null);
+  const moved = useRef<string | null>(null);
+  useEffect(() => {
+    if (!moved.current) return;
+    root.current?.querySelector<HTMLElement>(`[data-card="${CSS.escape(moved.current)}"] [aria-haspopup]`)?.focus();
+    moved.current = null;
+  }, [cols]);
   const move = (card: BoardCard, to: string) => {
     if (onMove?.(card.id, to) === false) return;
     if (!columns) setOwn((all) => all.map((c) => ({ ...c, cards: c.key === to ? [card, ...c.cards.filter((x) => x.id !== card.id)] : c.cards.filter((x) => x.id !== card.id) })));
+    moved.current = card.id;
     setSaid(`${card.title} moved to ${cols.find((c) => c.key === to)?.title}`);
   };
   return (
-    <div className={`w-full min-w-0 overflow-x-auto ${className}`}>
+    <div ref={root} className={`w-full min-w-0 overflow-x-auto ${className}`}>
       <div className="grid gap-3.5 pt-1.5" style={{ gridTemplateColumns: `repeat(${cols.length}, minmax(calc(var(--spacing) * 58), 1fr))` }}>
         {cols.map((col) => (
           <section key={col.key} aria-label={`${col.title}, ${col.count ?? col.cards.length}`} className="flex min-w-0 flex-col gap-2.5">
             <h3 className="flex items-center gap-2 px-1 text-body font-medium text-ink">{col.title}<span className="text-caption text-ink-3 tabular-nums">{col.count ?? col.cards.length}</span></h3>
             {col.cards.length === 0 && <p className="rounded-card border border-dashed border-line-strong px-4 py-6 text-center text-body text-ink-2">Nothing here</p>}
             {col.cards.map((card) => (
-              <article key={card.id} className={`flex min-w-0 flex-col gap-3 rounded-card bg-surface p-4 shadow-card ${card.lead ? "fill-bright" : ""}`}>
+              <article key={card.id} data-card={card.id} className={`flex min-w-0 flex-col gap-3 rounded-card bg-surface p-4 shadow-card ${card.lead ? "fill-bright" : ""}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     {onOpen

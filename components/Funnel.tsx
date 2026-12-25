@@ -1,7 +1,6 @@
 "use client";
-import { compact } from "./charts";
+import { compact, useEntrance } from "./charts";
 import { FORMIC_CONFIG } from "./config";
-import { useReducedMotion } from "./hooks";
 /* ─────────────────────────────────────────────────────────
  * FUNNEL: how many are left after each step
  * One column per step, as tall as its share of the first step: the
@@ -41,7 +40,7 @@ export default function Funnel({
   animate?: boolean;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
+  const { drawing } = useEntrance(animate);
   const top = Math.max(1, steps[0]?.value ?? 1);
   const kept = steps.map((s, i) => (i === 0 ? 1 : s.value / Math.max(1, steps[i - 1].value)));
   const worst = kept.reduce((best, k, i) => (i > 0 && (best === 0 || k < kept[best]) ? i : best), 0);
@@ -57,7 +56,7 @@ export default function Funnel({
               {lost > 0 && <span className="fill-stripes w-full rounded-sm" style={{ height: `${lost}%` }} />}
               <span
                 className={`w-full origin-bottom rounded-sm ${i === mark ? "bg-bright edge-bright" : "bg-ink"}`}
-                style={{ height: `${Math.max(h, 2)}%`, animation: animate && !reduced ? `fade-up 500ms var(--ease-out-quint) ${i * 70}ms both` : undefined }}
+                style={{ height: `${Math.max(h, 2)}%`, animation: drawing ? `fade-up 500ms var(--ease-out-quint) ${i * 70}ms both` : undefined }}
               />
             </span>
             <span className="min-w-0">
