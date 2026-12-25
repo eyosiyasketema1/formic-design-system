@@ -8,19 +8,19 @@
 <link rel="icon" type="image/png" href="./assets/favicon.png" />
 <link rel="apple-touch-icon" href="./assets/formic-logomark-512.png" />
 <script>
+  /* theme and look, before the first paint; the same two choices the gallery stores */
   try {
     var _t = localStorage.getItem("ds-theme");
     var _sys = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     document.documentElement.dataset.theme = _t === "light" || _t === "dark" ? _t : _sys;
+    if (localStorage.getItem("ds-look") !== "classic") document.documentElement.dataset.look = "bold";
   } catch (e) { document.documentElement.dataset.theme = "light"; }
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js" integrity="sha512-QVs8Lo43F9lSuBykadDb0oSXDL/BbZ588urWVCRwSIoewQv/Ewg1f84mK3U790bZ0FfhFa1YSQUmIhG+pIRKeg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js" integrity="sha512-6a1107rTlA4gYpgHAqbwLAtxmWipBdJFcq8y5S/aTge3Bp+VAklABm2LO+Kg51vOWR9JMZq1Ovjl5tpluNpTeQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js" integrity="sha512-hX7KzoYtNHhNJsz8TAHyddcegokOwhmYiFWCDHqFkcoNVsYwCziO+NISSRlNKpfOYaqyQxm2+MTCJqSaHssJTA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="./assets/vendor/tailwindcss-browser-4.3.3.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=Urbanist:wght@300..800&display=swap" rel="stylesheet" />
+<!-- the font never holds the page back: it applies when it arrives -->
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=Urbanist:wght@300..800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<!-- the source of ready-ui.css: scripts/build_preview.py compiles this block and the text/babel one below; the browser skips both -->
 <style type="text/tailwindcss">
 /* ── Design tokens (mirrors styles/tokens.css & styles/themes.css) ── */
 :root {
@@ -123,8 +123,9 @@
   --color-chart-5: var(--chart-5);
   --color-chart-track: var(--chart-track);
   --radius-sm: var(--radius-sm);
-  --radius-chip: var(--radius-chip);
-  --radius-control: var(--radius-control);
+  /* the bold look caps a pill: above one line it gets a card's corner, not a curve through its text */
+  --radius-chip: min(var(--radius-chip), var(--pill-cap, 9999px));
+  --radius-control: min(var(--radius-control), var(--pill-cap, 9999px));
   --radius-md: var(--radius-md);
   --radius-card: var(--radius-card);
   --radius-capsule: var(--radius-capsule);
@@ -295,6 +296,11 @@ body {
 .frame { background: var(--frame); --hover: var(--frame-hover); }
 .frame-demo { background: var(--canvas); box-shadow: 0 0 0 1px var(--line-soft); }
 .frame { --hover-2: var(--frame-selected); }
+/* the bold look: the site's own rails are white cards too, and the page you are on is the ink pill */
+:root[data-look="bold"] .frame { --frame: var(--surface); --frame-hover: var(--fill-hover); --frame-selected: var(--fill-hover-2); }
+:root[data-look="bold"] .frame a[aria-current="page"] { background-color: var(--nav-on); color: var(--on-nav); }
+/* and a piece sits on a white card, which is the page it was drawn for */
+:root[data-look="bold"] .frame-demo { --canvas: var(--surface); --btn: var(--fill-btn-in); --btn-hover: var(--fill-btn-in-hover); box-shadow: none; }
 [data-theme="dark"] .shell-logo { filter: brightness(0) invert(1); }
 /* Mirrors the focus block in styles/tokens.css; copy it whole (qa_check.py compares) */
 :focus-visible {
@@ -305,13 +311,2096 @@ body {
 a:focus-visible { border-radius: var(--radius-sm); }
 .primitive-field { transition: border-color 150ms; corner-shape: squircle; }
 .primitive-field:focus-within { border-color: var(--ink); }
+/* look.css, copied whole by scripts/apply_config.py */
+/* ─────────────────────────────────────────────────────────
+ * LOOK — bright fills, stripes, glass, and the "bold" look
+ *
+ * Load LAST (formic.css does). Two layers:
+ *
+ * 1. Shared pieces any app can use, whatever its look:
+ *      .fill-bright    a container painted in the brand's bright colour
+ *      .fill-ink       a container painted in ink
+ *      .fill-stripes   diagonal stripes for "the rest" in a chart
+ *      .fill-glass     a see-through layer over a chart or a page
+ *    A fill re-points the ink ramp for everything inside it, so text,
+ *    icons and charts stay readable with no extra class (the way
+ *    .primitive-tooltip does).
+ *
+ * 2. <html data-look="bold">: softer, larger corners, capsule controls,
+ *    white cards on a grey page, a bright main button and an ink pill
+ *    for the current page. An app that does not set the attribute looks
+ *    exactly as it did before this file existed.
+ *    data-mood says how the colour is spread, with the same parts:
+ *      spark   (default) a neutral page and one bright card
+ *      wash    the page itself takes a tint of the brand
+ *      frame   the menu is a dark frame around the page
+ *      plain   a white page, grey cards, colour only in the marks
+ *    data-pattern says how "the rest" is drawn: stripes (default) | dots | lines | tint.
+ *    scripts/apply_config.py writes them from formic.config.json ("look",
+ *    "mood", "pattern"), and scripts/set_accent.py keeps --bright in step.
+ *
+ * --bright is the accent's dark-mode shade used as a FILL in both modes.
+ * It is fitted to 4.5:1 on the dark canvas, so --on-bright (that same
+ * canvas) always reads on it. It is never text and never a thin line on
+ * a light surface; where a bright mark must be seen against white it
+ * carries an --accent edge (.edge-bright).
+ * ───────────────────────────────────────────────────────── */
+:root {
+  --bright: #a5e12a; --nav-bright: #a5e12a; --on-nav-bright: #131312;
+  --on-bright: #131312;
+  --mark: var(--bright); /* a bright mark in a chart; ink on a tile that is itself bright */
+  /* what the main button and the current page in a rail are painted with */
+  --cta: var(--accent);
+  --on-cta: var(--canvas);
+  --nav-on: var(--hover-2);
+  --control-on: var(--accent); /* a switch that is on, a slider's range, progress */
+  --on-nav: var(--ink);
+  --ink-ground: var(--ink); /* what an ink piece is painted with: the palette's own ink, or a step up from its canvas in the dark */
+}
+:root[data-theme="dark"] { --ink-ground: color-mix(in srgb, var(--ink) 13%, var(--canvas)); }
+:root[data-palette="sage"] { --bright: #7fb08d; --nav-bright: #4f7f5d; --on-nav-bright: #ffffff; }
+:root[data-palette="twilight"] { --bright: #8b97ff; --nav-bright: #4e60ff; --on-nav-bright: #ffffff; }
+:root[data-palette="clay"] { --bright: #d98253; --nav-bright: #b75a28; --on-nav-bright: #ffffff; }
+:root[data-palette="ocean"] { --bright: #45a5c4; --nav-bright: #307e97; --on-nav-bright: #ffffff; }
+:root[data-palette="slate"] { --bright: #6985f7; --nav-bright: #4769f5; --on-nav-bright: #ffffff; }
+:root[data-palette="sand"] { --bright: #c48221; --nav-bright: #a16b1b; --on-nav-bright: #ffffff; }
+:root[data-palette="rose"] { --bright: #df628e; --nav-bright: #d63870; --on-nav-bright: #ffffff; }
+:root[data-palette="plum"] { --bright: #a477f3; --nav-bright: #8b52f0; --on-nav-bright: #ffffff; }
+:root[data-palette="forest"] { --bright: #30a246; --nav-bright: #28863a; --on-nav-bright: #ffffff; }
+:root[data-theme="dark"][data-theme="dark"] { --bright: var(--accent); }
+
+/* ── Fills ─────────────────────────────────────────────── */
+.fill-bright {
+  --control-on: var(--on-bright); --accent-tint: var(--inset); --orange: var(--on-bright); --orange-tint: var(--inset);
+  --field: var(--inset); --fill-card: var(--inset); --fill-field: var(--inset); --fill-hover: var(--hover-2); --fill-hover-2: var(--hover-2); --fill-inset: var(--hover-2); --fill-btn: var(--btn); --fill-btn-hover: var(--btn-hover); --fill-btn-in: var(--btn-hover); --fill-btn-in-hover: var(--hover-2); --box: var(--inset); --box-hover: var(--hover-2); --own-surface: var(--hover-2);
+  --surface: var(--bright); --canvas: var(--bright);
+  --ink: var(--on-bright); --ink-title: var(--on-bright);
+  --ink-2: color-mix(in srgb, var(--on-bright) 88%, var(--bright));
+  --ink-3: color-mix(in srgb, var(--on-bright) 84%, var(--bright));
+  --accent: var(--on-bright); --chart-1: var(--on-bright); --mark: var(--on-bright);
+  --chart-track: color-mix(in srgb, var(--on-bright) 24%, var(--bright));
+  --line: color-mix(in srgb, var(--on-bright) 22%, var(--bright));
+  --inset: color-mix(in srgb, #ffffff 30%, var(--bright));
+  --hover: color-mix(in srgb, #ffffff 30%, var(--bright));
+  --hover-2: color-mix(in srgb, #ffffff 42%, var(--bright));
+  --btn: color-mix(in srgb, #ffffff 30%, var(--bright));
+  --btn-hover: color-mix(in srgb, #ffffff 44%, var(--bright));
+  --green: var(--on-bright); --red: var(--on-bright);
+  --green-tint: color-mix(in srgb, #ffffff 30%, var(--bright));
+  --red-tint: color-mix(in srgb, #ffffff 30%, var(--bright));
+  --stripe: color-mix(in srgb, var(--on-bright) 62%, var(--bright));
+  background-color: var(--bright);
+  color: var(--on-bright);
+}
+/* a dark piece: a painted card, or the menu when the mood is "frame" */
+:root[data-look="bold"][data-mood="frame"] :is(aside[aria-label], .top-nav),
+.fill-ink {
+  --fill-ink-bg: var(--ink-ground); --fill-ink-fg: #f5f4f1;
+  --surface: var(--fill-ink-bg); --canvas: var(--fill-ink-bg);
+  --ink: var(--fill-ink-fg); --ink-title: var(--fill-ink-fg);
+  --ink-2: #cfcdc8; --ink-3: #b3b1ab;
+  --accent: var(--bright); --chart-1: var(--bright);
+  --cta: var(--bright); --on-cta: var(--on-bright); --control-on: var(--bright); --mark: var(--bright);
+  --green: #4ade80; --green-tint: #1d3626; --red: #fda4a4; --red-tint: #45211f; --orange: #f5b05c; --orange-tint: #402b12;
+  --accent-tint: color-mix(in srgb, var(--bright) 9%, #131312);
+  --line-control: #8d8b85; --line-soft: #3a3935;
+  --field: var(--inset); --fill-card: var(--inset); --fill-field: var(--inset); --fill-hover: var(--hover-2); --fill-hover-2: var(--hover-2); --fill-inset: var(--hover-2); --fill-btn: var(--btn); --fill-btn-hover: var(--btn-hover); --fill-btn-in: var(--btn-hover); --fill-btn-in-hover: var(--hover-2); --box: var(--inset); --box-hover: var(--hover-2); --own-surface: var(--hover-2);
+  --nav-on: var(--nav-bright); --on-nav: var(--on-nav-bright); --sidebar: var(--fill-ink-bg); --sidebar-line: #3a3935;
+  --chart-track: #45443f; --line: #3a3935;
+  --inset: color-mix(in srgb, #ffffff 8%, var(--ink-ground)); --hover: var(--inset); --hover-2: color-mix(in srgb, #ffffff 13%, var(--ink-ground));
+  --btn: var(--inset); --btn-hover: color-mix(in srgb, #ffffff 14%, var(--ink-ground)); --stripe: #8d8b85;
+  background-color: var(--fill-ink-bg);
+  color: var(--fill-ink-fg);
+}
+:root[data-look="bold"][data-mood="frame"][data-theme="dark"] :is(aside[aria-label], .top-nav),
+:root[data-theme="dark"] .fill-ink { --inset: color-mix(in srgb, #ffffff 9%, var(--ink-ground)); --hover: var(--inset); --hover-2: color-mix(in srgb, #ffffff 13%, var(--ink-ground)); --btn: var(--inset); --btn-hover: var(--hover-2); --ink-3: #c6c4be; --chart-track: #55534e; --line: #4c4a46; }
+
+/* The rest of a chart: stripes with an edge, both at 3:1, so a bar reads as a
+   shape without its colour. --stripe is --line-control, already checked on
+   every surface; a text-* class recolours the stripes for a second series. */
+:root { --stripe: var(--line-control); }
+.fill-stripes {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(135deg, var(--stripe-own, var(--stripe)) 0 1.25px, transparent 1.25px 6px);
+  box-shadow: inset 0 0 0 1.25px var(--stripe-own, var(--stripe));
+}
+/* data-pattern: the same "rest" drawn another way, so two apps do not share
+   their hatching. The edge stays in all three and is what holds 3:1. */
+:root[data-pattern="dots"] .fill-stripes { background-image: radial-gradient(circle, var(--stripe-own, var(--stripe)) 1px, transparent 1.4px); background-size: 6px 6px; background-position: 3px 3px; }
+:root[data-pattern="lines"] .fill-stripes { background-image: repeating-linear-gradient(90deg, transparent 0 4px, var(--stripe-own, var(--stripe)) 4px 5px); }
+:root[data-pattern="tint"] .fill-stripes { background-image: none; background-color: color-mix(in srgb, var(--stripe-own, var(--stripe)) 20%, transparent); }
+.rest-dot, .rest-tint { opacity: 0; }
+:root[data-pattern="dots"] .rest-dot { opacity: 1; }
+:root[data-pattern="tint"] .rest-tint { opacity: 0.2; }
+:root:is([data-pattern="dots"], [data-pattern="tint"]) .rest-line { opacity: 0; }
+.fill-stripes.is-series { --stripe-own: currentColor; }
+/* a quieter hatch with no edge, for a track that is only the empty part */
+.fill-stripes-quiet { background-image: repeating-linear-gradient(135deg, var(--chart-track) 0 2px, transparent 2px 7px); }
+/* a bright mark on a light surface: the accent's own dark shade as its edge */
+.edge-bright { box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+/* the hover label: rounded, never a capsule, since it can hold two lines. It
+   is the opposite of what it floats over, so it is never grey on grey: dark on
+   a light page or a bright card, light on a dark page or an ink card. */
+.tip-box { border-radius: min(var(--radius-control), 12px); padding: 8px 12px; }
+:root[data-look="bold"][data-theme="dark"] .primitive-tooltip:not([data-on="bright"]),
+.primitive-tooltip[data-on="ink"] {
+  --tooltip-bg: #f5f4f1; --tooltip-fg: #131312; --tooltip-muted: #55534e;
+  --accent: color-mix(in srgb, var(--bright) 55%, #131312); --chart-1: #131312;
+}
+.primitive-tooltip[data-on="bright"] { --tooltip-bg: #131312; --tooltip-fg: #f5f4f1; --tooltip-muted: #b3b1ab; }
+
+/* the first of a ranking */
+.mark-lead { background-color: var(--accent); }
+:root[data-look="bold"] .mark-lead { background-color: var(--mark); box-shadow: inset 0 0 0 1.5px var(--accent); }
+/* a control-shaped box with more than one line in it: it keeps the control's
+   corner until that would be a capsule, then stays a rounded box */
+.radius-box { border-radius: min(var(--radius-control), 18px); }
+
+.fill-glass {
+  background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .fill-glass { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ── The bold look ─────────────────────────────────────── */
+/* Corners: only when the app has not chosen its own radius or controls. */
+:root[data-look="bold"]:not([data-radius]) {
+  --radius-sm: 10px; --radius-chip: 999px; --radius-control: 999px;
+  --radius-md: 18px; --radius-card: 24px; --radius-capsule: 32px; --radius-avatar: 999px;
+}
+:root[data-look="bold"] {
+  --cta: var(--bright); --on-cta: var(--on-bright);
+  --nav-on: var(--ink); --on-nav: var(--canvas);
+}
+/* Room at the corners. They are larger here, so what sits in one moves in with
+   it: text and icons keep about half the corner's size to the curve, measured
+   on the diagonal (examples/components/curve.html measures every page). Put
+   edge-x on a row or block that runs to the sides of a rounded-card, edge-md in
+   a rounded-md box, edge-sm where the box around it has padding of its own,
+   edge-cells on a table. The room follows the app's own corners, and --pill-cap
+   gives a control taller than one line the corner of a card. In the classic look these classes do nothing. */
+:root[data-look="bold"] {
+  --edge: max(var(--spacing) * 4, var(--radius-card) * var(--density, 1) * 5 / 6);
+  --edge-md: max(var(--spacing) * 3, var(--radius-md) * var(--density, 1) * 8 / 9);
+  --edge-sm: max(var(--spacing) * 2.5, var(--radius-md) * var(--density, 1) * 2 / 3);
+  --pill-cap: calc(var(--spacing) * 6);
+}
+:root[data-look="bold"] .primitive-card-pad { padding: var(--edge); }
+:root[data-look="bold"] .primitive-card-bar { padding: calc(var(--spacing) * 2.5) var(--edge); }
+:root[data-look="bold"] .primitive-card-footer { padding: var(--edge-sm) var(--edge); }
+:root[data-look="bold"] .edge-pad { padding: var(--edge-md); }
+:root[data-look="bold"] .edge-x { padding-inline: var(--edge); }
+:root[data-look="bold"] .edge-md { padding-inline: var(--edge-md); }
+:root[data-look="bold"] .edge-sm { padding-inline: var(--edge-sm); }
+:root[data-look="bold"] .edge-r { padding-right: var(--edge); }
+:root[data-look="bold"] .edge-b { padding-bottom: var(--edge-sm); }
+/* a list of edge-md rows whose text lines up with an edge-x title above it, and a field under a row's text */
+:root[data-look="bold"] .edge-rows { padding-inline: calc(var(--edge) - var(--edge-md)); }
+:root[data-look="bold"] .edge-under { padding-inline: calc(var(--edge-md) + var(--spacing) * 7) var(--edge-md); }
+:root[data-look="bold"] :is(.primitive-table-cell, .edge-cells tr > :not([colspan])):first-child { padding-left: var(--edge); }
+:root[data-look="bold"] :is(.primitive-table-cell, .edge-cells tr > :not([colspan])):last-child { padding-right: var(--edge); }
+:root[data-look="bold"] .records-cell:first-child, :root[data-look="bold"] .records-company-header { padding-left: var(--edge); }
+:root[data-look="bold"] .records-cell:last-child { padding-right: var(--edge); }
+/* light: what is on, and the first series, are ink; the bright shade is kept
+   for the one thing a view points at */
+:root[data-look="bold"]:not([data-theme="dark"]) { --control-on: var(--ink); --chart-1: var(--ink); }
+/* Light: white cards on a soft grey page, grey pieces inside a card. Every
+   grey is mixed from the palette's own --inset and --surface, so all ten
+   palettes follow and the text checks on --inset cover them. */
+:root[data-look="bold"]:not([data-theme="dark"]) {
+  --canvas: color-mix(in srgb, var(--inset) 72%, var(--surface));
+  --sidebar: var(--surface);
+  --fill-card: var(--surface);
+  --own-surface: color-mix(in srgb, var(--inset) 52%, var(--surface));
+  --fill-hover: color-mix(in srgb, var(--inset) 44%, var(--surface));
+  --fill-hover-2: color-mix(in srgb, var(--inset) 70%, var(--surface));
+  --fill-inset: color-mix(in srgb, var(--inset) 66%, var(--surface));
+  --fill-field: var(--surface);
+  --fill-btn: var(--surface);
+  --fill-btn-hover: color-mix(in srgb, var(--inset) 40%, var(--surface));
+  --fill-btn-in: color-mix(in srgb, var(--inset) 60%, var(--surface));
+  --fill-btn-in-hover: var(--inset);
+}
+/* wash: light, the page is tinted and the cards stay white; dark, the page
+   stays black and the cards take the tint */
+:root[data-look="bold"][data-mood="wash"]:not([data-theme="dark"]) {
+  --canvas: color-mix(in srgb, var(--bright) 20%, var(--surface));
+  --sidebar: var(--canvas);
+  /* quiet text, edges and small marks go a step darker, so they hold on the tint */
+  --ink-3: var(--ink-2);
+  --line-control: color-mix(in srgb, var(--ink-2) 80%, var(--surface));
+  --edge-accent: color-mix(in srgb, var(--accent) 80%, var(--ink));
+}
+:root[data-look="bold"][data-mood="wash"][data-theme="dark"] {
+  --fill-card: color-mix(in srgb, var(--bright) 7%, var(--surface));
+  --chart-3: #a852ea; /* the violet, a step lighter for the tinted card */
+  --sidebar: var(--canvas);
+}
+:root[data-look="bold"][data-mood="wash"]:not([data-theme="dark"]) body { --accent: var(--edge-accent); }
+/* frame: whatever surrounds the page is ink, the menu on it reads as one piece */
+:root[data-look="bold"][data-mood="frame"] { --sidebar: var(--ink-ground); }
+/* plain: the page is the paper, cards are a step of grey on it */
+:root[data-look="bold"][data-mood="plain"]:not([data-theme="dark"]) {
+  --canvas: var(--surface); --sidebar: var(--surface);
+  --fill-card: color-mix(in srgb, var(--inset) 58%, var(--surface));
+  --own-surface: var(--surface);
+  --fill-hover: color-mix(in srgb, var(--inset) 92%, var(--surface));
+  --fill-hover-2: var(--inset);
+  --fill-inset: var(--surface);
+  --fill-field: color-mix(in srgb, var(--inset) 58%, var(--surface));
+  --fill-btn: color-mix(in srgb, var(--inset) 72%, var(--surface));
+  --fill-btn-hover: var(--inset);
+  --fill-btn-in: var(--surface);
+  --fill-btn-in-hover: var(--inset);
+}
+/* capsules and circles are plain arcs: a squircle at full radius reads as a square */
+:root[data-look="bold"] :is(.corner-smooth, .primitive-field) { corner-shape: round; }
+/* The bar that stays while the page scrolls is the page itself: its own
+   colour, no line and no edge. Below the title it fades out, so a card
+   dissolves as it slides under instead of being cut. */
+/* The bar and the page's own header sit on one line with the name at the top
+   of the menu: the menu starts 12px down and its first row is 56px, so that
+   line is 40px from the top. A page title, the buttons beside it, a top bar
+   and the button that hides the menu are centred on it too; examples/
+   components/align.html measures all of them. The page keeps the same 20px on its left, its
+   right and above, and the title does not jump when the bar takes over. */
+:root[data-look="bold"] .page-content.p-6 { padding: 20px; }
+:root[data-look="bold"] .page-content.p-6 > .sticky:first-child { margin: -20px -20px -4px; }
+:root[data-look="bold"] .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-inline: 20px; }
+:root[data-look="bold"] aside[data-variant="rail"] > div:first-child:not(.h-14) { padding-top: 14px; }
+:root[data-look="bold"] aside[data-variant] > div:first-child { border-bottom: 0; }
+/* a title of one line and the buttons beside it share that line; a caption hangs below */
+:root[data-look="bold"] .page-head:has(.page-title) { align-items: flex-start; }
+/* the bar across the top: on the same line, as wide as the cards, and no edge.
+   It lies over the first 16px of the page, where it fades out. */
+:root[data-look="bold"] .top-bar { position: relative; z-index: 20; isolation: isolate; height: 80px; padding-inline: 20px; border-bottom: 0; background-color: transparent; }
+:root[data-look="bold"] .top-bar:has(~ * .page-content) { margin-bottom: -16px; pointer-events: none; }
+:root[data-look="bold"] .top-bar > * { pointer-events: auto; }
+/* where scrollbars take up room, the bar leaves the same room as the page below it */
+:root[data-look="bold"] :is(.top-bar, .top-nav):has(~ * .page-content) { overflow: hidden; scrollbar-gutter: stable; }
+:root[data-look="bold"] :is(.top-bar, .top-nav) ~ *:has(> .page-content) { scrollbar-gutter: stable; }
+:root[data-look="bold"][data-mood="frame"] .top-nav:has(~ * .page-content) { scrollbar-gutter: auto; }
+:root[data-look="bold"] .top-bar::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background-color: var(--canvas);
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, rgb(0 0 0 / 0.5) 90%, transparent);
+  mask-image: linear-gradient(to bottom, #000 78%, rgb(0 0 0 / 0.5) 90%, transparent);
+}
+:root[data-look="bold"] .top-bar ~ * .page-content.p-6 { padding-top: 16px; }
+:root[data-look="bold"] .top-bar ~ * .page-content.p-6 > p:first-child { margin-top: 0; }
+/* the button that hides a project rail joins the title's line and stays there */
+:root[data-look="bold"] .rail-trigger:has(+ .page-content > .page-head) { position: sticky; top: 0; z-index: 21; height: 0; margin: 0; padding: 0; }
+:root[data-look="bold"] .rail-trigger:has(+ .page-content > .page-head) > * { position: absolute; top: 26px; left: 14px; }
+:root[data-look="bold"] .rail-trigger + .page-content > :is(.page-head, .sticky) { --title-indent: 32px; }
+:root[data-look="bold"] .rail-trigger + .page-content > .page-head { padding-left: var(--title-indent); }
+:root[data-look="bold"] .rail-trigger + .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-left: calc(20px + var(--title-indent)); }
+:root[data-look="bold"] aside[data-rail="edge"] { padding-top: 12px; }
+/* an inset page starts 8px down, so its line is at 48px */
+:root[data-look="bold"] aside[data-rail="inset"] { padding-top: 32px; }
+:root[data-look="bold"] aside[data-rail="chat"]:has(+ * > .page-strip) > div:first-child { padding-top: 8px; }
+:root[data-look="bold"] .page-strip { height: 80px; padding-inline: 20px; border-bottom: 0; background-color: transparent; }
+:root[data-look="bold"] .page-strip + main > .page-content.p-6 { padding-top: 0; }
+:root[data-look="bold"] .sticky-strip { isolation: isolate; height: 80px; border-bottom: 0; background-color: transparent; }
+:root[data-look="bold"] .sticky-strip::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 -24px; pointer-events: none; background-color: var(--canvas);
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, rgb(0 0 0 / 0.86) 68%, rgb(0 0 0 / 0.5) 80%, rgb(0 0 0 / 0.16) 91%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, rgb(0 0 0 / 0.86) 68%, rgb(0 0 0 / 0.5) 80%, rgb(0 0 0 / 0.16) 91%, transparent);
+}
+/* guides/motion.md, dashboard stagger, for a whole grid: its cards arrive one
+   after another. On the grid of the first load only, never after a filter. */
+.motion-cards > * { animation: motion-enter var(--duration-base) var(--ease-out-quint) calc(min(var(--at, 0), 5) * var(--stagger)) backwards; }
+.motion-cards > :nth-child(2) { --at: 1; } .motion-cards > :nth-child(3) { --at: 2; } .motion-cards > :nth-child(4) { --at: 3; } .motion-cards > :nth-child(n + 5) { --at: 4; }
+
+/* a share bar is a row of capsules, and a gauge is painted in the bright shade */
+:root[data-look="bold"] .share-bar { gap: 4px; overflow: visible; }
+:root[data-look="bold"] .share-bar > button { border-radius: 999px; }
+.gauge-edge { display: none; }
+:root[data-look="bold"] .gauge-edge { display: inline; stroke: var(--accent); stroke-width: 7.5; }
+:root[data-look="bold"] .gauge-on { stroke: var(--mark); }
+:root[data-look="bold"] .gauge-on, :root[data-look="bold"] .gauge-edge ~ line { stroke-width: 6; }
+/* type: large figures are light, whatever the face. Urbanist is thin by
+   nature and keeps 500; the other faces would look heavy at that weight. */
+:root { --figure-weight: 500; }
+:root[data-look="bold"] :is(.text-display, .text-display-lg, .text-display-xl, .page-title) { font-weight: var(--figure-weight); }
+:root[data-look="bold"] :is(.text-display-lg, .text-display-xl) { font-variant-numeric: normal; } /* fixed-width digits leave holes in an 11 this large */
+/* the page title and the panel titles go up one step */
+:root[data-look="bold"] .page-title { font-size: var(--text-display-lg); line-height: 40px; }
+:root[data-look="bold"] .panel-title { font-size: var(--text-lead); }
+/* a title sits on the same line whether or not its card has a button */
+:root[data-look="bold"] .panel-head { min-height: calc(var(--spacing) * 8); }
+/* the rail floats as a card of its own */
+:root[data-look="bold"] :is(aside[data-variant], aside[data-rail="edge"], aside[data-rail="chat"]) {
+  margin: 12px 0 12px 12px; height: calc(100% - 24px);
+  border-right: 0; border-radius: var(--radius-card); overflow: hidden;
+}
+
+/* a project rail lies over the page on a phone: the page behind it is dimmed
+   and a tap there closes it */
+.rail-scrim { display: none; }
+
+/* the names in a menu: a step larger than body copy, in a taller row. A rail
+   collapsed to icons has no .nav-row and keeps its squares. */
+:root[data-look="bold"] .nav-row { height: calc(var(--spacing) * 10); font-size: var(--text-lead); }
+:root[data-look="bold"] .nav-row .text-body { font-size: inherit; }
+:root[data-look="bold"] .nav-row .text-caption { font-size: var(--text-body); }
+
+/* and so does a menu across the top */
+:root[data-look="bold"][data-mood="frame"] .top-nav { margin: 12px 12px 0; width: calc(100% - 24px); padding-inline: 16px; border-radius: var(--radius-card); }
+/* the page under a top menu lines up with it: with the menu's own edges when
+   it is a card, with its name and its last button when it is not */
+:root[data-look="bold"]:not([data-mood="frame"]) .top-nav { padding-inline: 20px; }
+:root[data-look="bold"][data-mood="frame"] .top-nav ~ * .page-content.p-6 { padding-inline: 12px; }
+:root[data-look="bold"][data-mood="frame"] .top-nav ~ * .page-content.p-6 > .sticky:first-child { margin-inline: -12px; }
+:root[data-look="bold"][data-mood="frame"] .top-nav ~ * .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-inline: 12px; }
+
+/* On a phone the rail is a floating bar under the thumb: icons only, the
+   names kept for screen readers, the theme switch at its end. The page keeps
+   room for it at the foot. */
+@media (max-width: 639px) {
+  :root[data-look="bold"] .page-title { font-size: var(--text-display); }
+  :root[data-look="bold"] .top-bar { height: 72px; padding-inline: 16px; }
+  :root[data-look="bold"]:not([data-mood="frame"]) .top-nav { padding-inline: 16px; }
+  :root[data-look="bold"] .top-bar ~ * .page-content.p-6 { padding-top: 16px; }
+  :root[data-look="bold"] aside[data-rail="inset"] { padding-top: 12px; }
+  :root[data-look="bold"] .rail-trigger:has(+ .page-content > .page-head) > * { top: 22px; left: 10px; }
+  :root[data-look="bold"] .rail-trigger + .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-left: calc(16px + var(--title-indent)); }
+  /* a project rail slides over the page instead of squeezing it */
+  :root[data-look="bold"] aside[data-rail]:not([data-rail="chat"]) { position: fixed; z-index: 40; inset: 0 auto 0 0; background-color: var(--sidebar); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); }
+  :root[data-look="bold"] .rail-scrim { display: block; position: fixed; inset: 0; z-index: 35; background: var(--scrim); }
+  :root[data-look="bold"] .page-content.p-6 { padding: 16px 16px 96px; }
+  :root[data-look="bold"] .page-content.p-6 > .sticky:first-child { margin: -16px -16px -8px; }
+  :root[data-look="bold"] .page-content.p-6 > .sticky:first-child > .sticky-strip { padding-inline: 16px; }
+  :root[data-look="bold"] .page-strip { height: 72px; padding-inline: 16px; }
+  :root[data-look="bold"] .sticky-strip { height: 72px; }
+  :root[data-look="bold"] aside[data-variant] {
+    position: fixed; z-index: 30; inset: auto 12px 12px; margin: 0;
+    width: auto; height: 56px; flex-direction: row; align-items: center; border-radius: 999px;
+    background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  :root[data-look="bold"] aside[data-variant] > div:first-child { display: none; }
+  :root[data-look="bold"] aside[data-variant] nav { display: flex; min-width: 0; padding: 0 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  :root[data-look="bold"] aside[data-variant] nav > div { margin: 0; flex: 1; }
+  :root[data-look="bold"] aside[data-variant] nav p { display: none; }
+  :root[data-look="bold"] aside[data-variant] nav > div > div { flex-direction: row; justify-content: space-around; gap: 4px; }
+  /* the highlight that follows the pointer is made for a column */
+  :root[data-look="bold"] aside[data-variant] nav > div > div > span[aria-hidden] { display: none; }
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row] { width: 40px; height: 40px; padding: 0; justify-content: center; gap: 0; }
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row] > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  /* the page you are on also shows its name */
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row]:is([aria-current], [data-on]) { width: auto; padding: 0 14px; gap: 8px; }
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row]:is([aria-current], [data-on]) > span:first-of-type { position: static; width: auto; height: auto; clip-path: none; }
+  :root[data-look="bold"] aside[data-variant] nav button[data-menu-row] > svg:not(:first-child) { display: none; }
+  :root[data-look="bold"] aside[data-variant] nav [data-menu-row] ~ *, :root[data-look="bold"] aside[data-variant] nav [inert] { display: none; }
+  :root[data-look="bold"] aside[data-variant] > div:last-child { margin: 0; padding: 0 8px 0 0; border: 0; }
+  :root[data-look="bold"] aside[data-variant] > div:last-child button:has([role="img"]) { display: none; }
+}
+/* end look */
+/* the search window */
+@keyframes fade-in { from { opacity:0 } to { opacity:1 } }
+@keyframes pop-in { 0% { opacity:0; transform:scale(.95) } 100% { opacity:1; transform:scale(1) } }
 </style>
+<style>
+  /* Until ready-ui.css has applied and React has mounted, the page shows only
+     this: a spinner, or a message with a Reload button if a file did not
+     arrive. Raw, unstyled text is never shown. */
+  :root { --boot-bg: #ffffff; --boot-fg: #666666; --boot-ink: #1a1a1a; --boot-line: #e6e6e3; }
+  html[data-theme="dark"] { --boot-bg: #131312; --boot-fg: #a3a39d; --boot-ink: #ececea; --boot-line: #2a2a28; }
+  html { background: var(--boot-bg); }
+  #root { visibility: hidden; opacity: 0; }
+  html.tw-ready #root { visibility: visible; opacity: 1; transition: opacity 160ms ease-out; }
+  #boot {
+    position: fixed; inset: 0; z-index: 9999; box-sizing: border-box; padding: 24px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px; text-align: center;
+    background: var(--boot-bg); color: var(--boot-fg);
+    font: 500 14px/1.5 Urbanist, ui-sans-serif, system-ui, sans-serif;
+  }
+  #boot p { margin: 0; }
+  #boot i {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid var(--boot-line); border-top-color: var(--boot-fg);
+    animation: boot-spin 620ms linear infinite;
+  }
+  #boot button { display: none; height: 40px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--boot-ink); color: var(--boot-bg); font: inherit; cursor: pointer; }
+  #boot.late button { display: block; }
+  #boot.failed i { display: none; }
+  @keyframes boot-spin { to { transform: rotate(360deg); } }
+  html.tw-ready #boot { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    #boot i { animation: none; }
+    html.tw-ready #root { transition: none; }
+  }
+</style>
+<script>function bootFailed() { window.__bootFailed = true; }</script>
+<link rel="stylesheet" href="./ready-ui.css" onerror="bootFailed()" />
+<script defer src="./assets/vendor/react-18.3.1.min.js" onerror="bootFailed()"></script>
+<script defer src="./assets/vendor/react-dom-18.3.1.min.js" onerror="bootFailed()"></script>
+<!-- the pieces on this page run from the same source people copy, so Babel stays -->
+<script defer src="./assets/vendor/babel-standalone-7.26.4.min.js" onerror="bootFailed()"></script>
+<script defer src="./ready-ui.js" onerror="bootFailed()"></script>
 </head>
 <body>
+<div id="boot"><i></i><p role="status">Loading Ready UI…</p><button type="button" onclick="location.reload()">Reload</button></div>
 <div id="root"></div>
+<script>
+  /* Show the page only when both are true: a token resolves (ready-ui.css has
+     applied) and #root has children (React has mounted). If a file is refused,
+     or 12 seconds pass, say so; it keeps looking, so a late file still opens
+     the page. */
+  (function () {
+    var html = document.documentElement, boot = document.getElementById("boot"), start = Date.now(), said = "";
+    function say(kind, text) {
+      if (said === kind) return;
+      said = kind;
+      boot.className = kind === "failed" ? "late failed" : "late";
+      boot.querySelector("p").textContent = text;
+    }
+    (function poll() {
+      var styled = getComputedStyle(html).getPropertyValue("--ink").trim();
+      if (styled && document.getElementById("root").childElementCount > 0) return html.classList.add("tw-ready");
+      if (window.__bootFailed) say("failed", "Ready UI did not load. Please reload the page.");
+      else if (Date.now() - start > 12000) say("slow", "This is taking longer than usual.");
+      setTimeout(poll, 50);
+    })();
+  })();
+</script>
+
+
+<!-- VoiceRoom: the source people copy, and what the preview runs. The styles are written once and placed in both. -->
+<script type="text/plain" id="voice-room-css">
+/* Colours, radii and easing read Formic tokens; the value after each comma is used without Formic. */
+.vr {
+  --vr-bg: var(--canvas, #ffffff);
+  --vr-ink: var(--ink, #1a1a1a);
+  --vr-ink-2: var(--ink-2, #525252);
+  --vr-fill: var(--field, #f5f5f5);
+  --vr-fill-2: var(--inset, #e9e9e9);
+  --vr-edge: var(--line-soft, #eaeaea);
+  /* the brand colour in Formic. Other kits use --accent for a pale grey, so without
+     Formic's --ink-2 these two are not valid and the button falls back to dark. */
+  --vr-brand: color-mix(in srgb, var(--accent) 100%, var(--ink-2));
+  --vr-brand-hover: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  --vr-accent: var(--vr-brand, var(--vr-ink));
+  --vr-accent-hover: var(--vr-brand-hover, color-mix(in srgb, var(--vr-ink) 86%, var(--vr-bg)));
+  --vr-ease: var(--ease-out-quint, cubic-bezier(0.23, 1, 0.32, 1));
+  --vr-move: 480ms;
+  position: relative;
+  width: var(--w0);
+  height: var(--h0);
+  color: var(--vr-ink);
+  font-size: var(--text-body, 14px);
+  line-height: 1.3;
+}
+.vr[data-open] { z-index: 20; }
+.vr [hidden] { display: none; }
+
+/* the one box: a pill that becomes the card. Width, height and corner move together. */
+.vr-shell {
+  position: absolute; left: 50%; top: 50%;
+  width: var(--w0); height: var(--h0);
+  transform: translate(-50%, -50%);
+  translate: 0 0;
+  border-radius: calc(var(--h0) / 2);
+  background: var(--vr-bg);
+  box-shadow: 0 0 0 1px var(--vr-edge);
+  transition: box-shadow 150ms, width var(--vr-move) var(--vr-ease), height var(--vr-move) var(--vr-ease), border-radius var(--vr-move) var(--vr-ease), translate var(--vr-move) var(--vr-ease), scale 150ms var(--vr-ease);
+}
+.vr[data-open] .vr-shell { box-shadow: 0 0 0 1px var(--line, #dcdcdc); width: var(--w1); height: min(var(--h1), 100dvh - 16px); border-radius: var(--radius-card, 14px); translate: var(--dx, 0) var(--dy, 0); /* moved back inside the window */ }
+.vr[data-grow="down"] .vr-shell { top: 0; transform: translate(-50%, 0); }
+.vr[data-grow="up"] .vr-shell { top: auto; bottom: 0; transform: translate(-50%, 0); }
+.vr-shell:has(.vr-pill:active) { scale: 0.98; }
+.vr-clip { position: absolute; inset: 0; overflow: hidden; overflow: clip; border-radius: inherit; }
+/* more people than the window has room for: the card scrolls under its header */
+.vr[data-open][data-tall] .vr-clip { overflow: hidden auto; scrollbar-width: none; }
+.vr[data-open][data-tall] .vr-head { z-index: 1; }
+.vr-layer { position: absolute; top: 0; left: 50%; width: var(--w1); height: var(--h1); margin-left: calc(var(--w1) / -2); }
+
+.vr button { appearance: none; border: 0; margin: 0; padding: 0; font: inherit; color: inherit; background: none; cursor: pointer; }
+.vr button:focus-visible { outline: 2px solid var(--vr-accent); outline-offset: 2px; }
+.vr .vr-pill { position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
+.vr[data-open] .vr-pill { visibility: hidden; }
+
+/* things that belong to one state only: quick out, a beat later in */
+.vr-head, .vr-name, .vr-talk, .vr-foot { opacity: 0; transition: opacity 140ms ease-out; }
+.vr[data-open] :is(.vr-head, .vr-name, .vr-talk, .vr-foot) { opacity: 1; transition: opacity 240ms ease-out 80ms; }
+
+.vr-head { position: sticky; top: 0; height: 44px; box-sizing: border-box; padding: 0 44px; display: flex; align-items: center; justify-content: center; background: var(--vr-fill); font-weight: 500; }
+.vr-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vr .vr-close { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-control, 8px); color: var(--vr-ink-2); transition: background-color 150ms, color 150ms; }
+.vr .vr-close:hover { background: var(--vr-fill-2); color: var(--vr-ink); }
+
+/* each person keeps one element in both states and only slides */
+.vr-list { list-style: none; margin: 0; padding: 0; }
+.vr-face { position: absolute; top: 0; left: 0; width: 68px; text-align: center; transform: translate(var(--x0), var(--y0)); transition: transform var(--vr-move) var(--vr-ease), opacity 140ms ease-out; }
+.vr[data-open] .vr-face { transform: translate(var(--x1), var(--y1)); }
+.vr-face[data-extra] { opacity: 0; }
+.vr[data-open] .vr-face[data-extra] { opacity: 1; transition: transform var(--vr-move) var(--vr-ease), opacity 240ms ease-out 60ms; }
+.vr-photo { position: relative; display: grid; place-items: center; width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; background: var(--vr-fill-2); color: var(--vr-ink-2); font-weight: 500; box-shadow: 0 0 0 3px var(--vr-bg); }
+.vr-photo img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.vr-you .vr-photo { animation: vr-in 320ms var(--vr-ease); }
+.vr-name { display: block; margin-top: 6px; padding: 0 2px; height: 18px; line-height: 18px; font-size: var(--text-caption, 13px); color: var(--vr-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vr-talk { position: absolute; top: -5px; right: -7px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--vr-bg); color: var(--vr-ink); box-shadow: 0 0 0 1px var(--vr-edge); }
+
+.vr-more { position: absolute; top: 0; left: var(--more); height: var(--h0); display: flex; align-items: center; gap: 4px; color: var(--vr-ink-2); font-weight: 500; font-variant-numeric: tabular-nums; transition: transform var(--vr-move) var(--vr-ease), opacity 240ms ease-out 60ms; }
+.vr[data-open] .vr-more { opacity: 0; transform: translate(64px, 56px); transition: transform var(--vr-move) var(--vr-ease), opacity 140ms ease-out; }
+
+.vr-foot { position: absolute; left: 16px; right: 16px; top: var(--foot); text-align: center; }
+.vr .vr-join { display: block; width: 100%; height: 40px; border-radius: var(--radius-control, 8px); background: var(--vr-accent); color: var(--vr-bg); font-weight: 500; transition: background-color 150ms, transform 150ms; }
+.vr .vr-join:hover { background: var(--vr-accent-hover); }
+.vr .vr-join:active { transform: scale(0.98); }
+.vr .vr-join[data-joined] { background: var(--vr-fill-2); color: var(--vr-ink); }
+.vr-note { margin: 10px 0 0; height: 18px; line-height: 18px; font-size: var(--text-caption, 13px); color: var(--vr-ink-2); }
+
+/* someone is talking: on the pill's corner while closed, on each speaker while open */
+.vr-live { position: absolute; top: -5px; left: -5px; z-index: 3; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--vr-ink); color: var(--vr-bg); pointer-events: none; transition: opacity 240ms ease-out 100ms, scale var(--vr-move) var(--vr-ease); }
+.vr[data-open] .vr-live { opacity: 0; scale: 0.8; transition: opacity 200ms ease-out, scale var(--vr-move) var(--vr-ease); }
+.vr-wave { display: flex; align-items: center; gap: 2px; height: 12px; }
+.vr-wave i { width: 2px; height: 100%; border-radius: 1px; background: currentColor; animation: vr-wave 620ms ease-in-out infinite alternate; }
+.vr-wave i:nth-child(2) { animation-duration: 440ms; animation-delay: -300ms; }
+.vr-wave i:nth-child(3) { animation-duration: 540ms; animation-delay: -140ms; }
+.vr-wave i:nth-child(4) { animation-duration: 700ms; animation-delay: -480ms; }
+.vr-talk .vr-wave { height: 10px; gap: 1.5px; }
+.vr-talk .vr-wave i { width: 1.5px; }
+.vr-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes vr-wave { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+@keyframes vr-in { from { opacity: 0; scale: 0.7; } }
+@media (prefers-reduced-motion: reduce) {
+  .vr, .vr *, .vr[data-open] * { transition-duration: 0ms !important; transition-delay: 0ms !important; animation: none !important; }
+  .vr-wave i:nth-child(odd) { transform: scaleY(0.5); }
+}
+</script>
+<script type="text/plain" id="voice-room-tsx">
+"use client";
+// No packages to install. Works with or without Formic and Tailwind.
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+
+export interface VoicePerson {
+  name: string;
+  /** a photo; without one the first letter shows */
+  photo?: string;
+  /** shows the moving sound bars */
+  speaking?: boolean;
+}
+
+export interface VoiceRoomProps {
+  people?: VoicePerson[];
+  title?: string;
+  /** photos on the closed pill; the rest become "+N" */
+  max?: number;
+  /** where the card opens from: over the pill, below it or above it */
+  grow?: "center" | "down" | "up";
+  joinLabel?: string;
+  leaveLabel?: string;
+  note?: string;
+  joinedNote?: string;
+  /** moves the open card back when it would leave the window */
+  keepInView?: boolean;
+  /** leave out and the pill opens and closes itself */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** leave out and the button switches by itself */
+  joined?: boolean;
+  onJoinedChange?: (joined: boolean) => void;
+}
+
+const DEFAULT_PEOPLE: VoicePerson[] = [
+  { name: "Selam", photo: "https://i.pravatar.cc/128?img=47", speaking: true },
+  { name: "Yonas", photo: "https://i.pravatar.cc/128?img=12" },
+  { name: "Hana", photo: "https://i.pravatar.cc/128?img=32" },
+  { name: "Dawit", photo: "https://i.pravatar.cc/128?img=68" },
+  { name: "Amina", photo: "https://i.pravatar.cc/128?img=44" },
+  { name: "Natnael", photo: "https://i.pravatar.cc/128?img=53", speaking: true },
+  { name: "Sara", photo: "https://i.pravatar.cc/128?img=5" },
+];
+
+const PHOTO = 48, STEP = 36, PAD = 8, PILL = PHOTO + PAD * 2;         // closed: photos overlap by 12px
+const CARD = 304, COLS = 4, CELL = 68, ROW = 84, TOP = 60, SIDE = 16; // open: four to a row
+
+/** Every position, worked out once from the number of people. */
+function layout(total: number, max: number) {
+  const shown = Math.min(max, total), rest = total - shown;
+  const more = PAD + PHOTO + STEP * (shown - 1) + 10;
+  const pill = more + (rest > 0 ? 24 + String(rest).length * 8 : 14) + 16;
+  const foot = TOP + Math.ceil(total / COLS) * ROW + 4;
+  const place = (i: number) => {
+    const x1 = SIDE + (i % COLS) * CELL, y1 = TOP + Math.floor(i / COLS) * ROW;
+    const middle = (CARD - CELL) / 2;
+    return i < shown
+      ? { x0: (CARD - pill) / 2 + PAD + i * STEP - (CELL - PHOTO) / 2, y0: PAD, x1, y1 }
+      : { x0: middle + (x1 - middle) * 0.85, y0: y1 - 28, x1, y1 };  // waits close to its place, unseen
+  };
+  return { shown, rest, more: (CARD - pill) / 2 + more, pill, foot, height: foot + 82, place };
+}
+/** Keeps the open card inside the window: moves it back when the pill sits near an edge. */
+function keepInside(root: HTMLElement, height: number) {
+  const pill = root.getBoundingClientRect(), k = pill.width / root.offsetWidth || 1, gap = 8;
+  const w = CARD * k, tall = height + gap * 2 > window.innerHeight, h = Math.min(height * k, window.innerHeight - gap * 2);
+  const left = pill.left + (pill.width - w) / 2, grow = root.dataset.grow;
+  const top = grow === "down" ? pill.top : grow === "up" ? pill.bottom - h : pill.top + (pill.height - h) / 2;
+  const inside = (at: number, size: number, room: number) => (Math.max(gap, Math.min(at, room - size - gap)) - at) / k;
+  root.style.setProperty("--dx", inside(left, w, window.innerWidth) + "px");
+  root.style.setProperty("--dy", inside(top, h, window.innerHeight) + "px");
+  root.toggleAttribute("data-tall", tall);
+}
+const px = (n: number) => n + "px";
+
+function Wave() {
+  return <span className="vr-wave" aria-hidden="true"><i /><i /><i /><i /></span>;
+}
+function Glyph({ d, size = 14 }: { d: string; size?: number }) {
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 256 256" fill="currentColor"><path d={d} /></svg>;
+}
+const CARET = "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z";
+const CROSS = "M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z";
+const MIC_OFF = "M213.92,218.62l-160-176A8,8,0,0,0,42.08,53.38L80,95.09V128a48,48,0,0,0,69.11,43.12l11.1,12.2A63.41,63.41,0,0,1,128,192a64.07,64.07,0,0,1-64-64,8,8,0,0,0-16,0,80.11,80.11,0,0,0,72,79.6V240a8,8,0,0,0,16,0V207.59a78.83,78.83,0,0,0,35.16-12.22l30.92,34a8,8,0,1,0,11.84-10.76ZM128,160a32,32,0,0,1-32-32V112.69l41.66,45.82A32,32,0,0,1,128,160Zm57.52-3.91A63.32,63.32,0,0,0,192,128a8,8,0,0,1,16,0,79.16,79.16,0,0,1-8.11,35.12,8,8,0,0,1-7.19,4.49,7.88,7.88,0,0,1-3.51-.82A8,8,0,0,1,185.52,156.09ZM84,44.87A48,48,0,0,1,176,64v64a49.19,49.19,0,0,1-.26,5,8,8,0,0,1-8,7.17,8.13,8.13,0,0,1-.84,0,8,8,0,0,1-7.12-8.79c.11-1.1.17-2.24.17-3.36V64A32,32,0,0,0,98.64,51.25,8,8,0,1,1,84,44.87Z";
+
+export default function VoiceRoom({
+  people = DEFAULT_PEOPLE,
+  title = "Studio call",
+  max = 4,
+  grow = "center",
+  joinLabel = "Join call",
+  leaveLabel = "Leave call",
+  note = "Your mic starts off.",
+  joinedNote = "You are in. Your mic is off.",
+  keepInView = true,
+  open: openProp,
+  onOpenChange,
+  joined: joinedProp,
+  onJoinedChange,
+}: VoiceRoomProps) {
+  const [openState, setOpenState] = useState(false);
+  const [joinedState, setJoinedState] = useState(false);
+  const open = openProp ?? openState;
+  const joined = joinedProp ?? joinedState;
+  const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const pill = useRef<HTMLButtonElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+
+  const toggle = useCallback((next: boolean) => {
+    setOpenState(next);
+    onOpenChange?.(next);
+  }, [onOpenChange]);
+
+  // the closed card can't be reached by keyboard; focus moves only if it was on the part that went away
+  useEffect(() => {
+    if (!panel.current) return;
+    const inside = panel.current.contains(document.activeElement), onPill = document.activeElement === pill.current;
+    panel.current.inert = !open;
+    if (open && onPill) close.current?.focus({ preventScroll: true });
+    if (!open && inside) pill.current?.focus({ preventScroll: true });
+    if (!open) panel.current.parentElement!.scrollTop = 0;
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") toggle(false); };
+    const onAway = (e: Event) => { if (!e.composedPath().includes(root.current!)) toggle(false); };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onAway);
+    document.addEventListener("focusin", onAway);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onAway);
+      document.removeEventListener("focusin", onAway);
+    };
+  }, [open, toggle]);
+
+  const total = people.length + (joined ? 1 : 0);
+  const at = layout(total, max);
+  useEffect(() => {
+    if (!open || !keepInView) return;
+    const fit = () => { if (root.current) keepInside(root.current, at.height); };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [open, keepInView, at.height, grow]);
+  const talking = people.filter((p) => p.speaking).map((p) => p.name);
+  const spot = (i: number) => {
+    const p = at.place(i);
+    return { "--x0": px(p.x0), "--y0": px(p.y0), "--x1": px(p.x1), "--y1": px(p.y1) } as CSSProperties;
+  };
+
+  return (
+    <div ref={root} className="vr" data-open={open ? "" : undefined} data-grow={grow}
+      style={{ "--w0": px(at.pill), "--h0": px(PILL), "--w1": px(CARD), "--h1": px(at.height), "--more": px(at.more), "--foot": px(at.foot) } as CSSProperties}>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <div className="vr-shell">
+        <div className="vr-clip">
+          <div ref={panel} id={id} className="vr-layer" role="dialog" aria-label={title}>
+            <div className="vr-head">
+              <span className="vr-title">{title}</span>
+              <button ref={close} type="button" className="vr-close" aria-label="Close" onClick={() => toggle(false)}><Glyph d={CROSS} /></button>
+            </div>
+            <ul className="vr-list" aria-label="People in the call">
+              {people.map((person, i) => (
+                <li key={person.name + i} className="vr-face" data-extra={i >= at.shown ? "" : undefined} style={spot(i)}>
+                  <span className="vr-photo">
+                    <span aria-hidden="true">{Array.from(person.name)[0]}</span>
+                    {person.photo && <img key={person.photo} src={person.photo} alt="" draggable={false} onError={(e) => { e.currentTarget.style.display = "none"; }} />}
+                    {person.speaking && <span className="vr-talk"><Wave /></span>}
+                  </span>
+                  <span className="vr-name">{person.name}</span>
+                  {person.speaking && <span className="vr-hide">, speaking</span>}
+                </li>
+              ))}
+              {joined && (
+                <li className="vr-face vr-you" data-extra={people.length >= at.shown ? "" : undefined} style={spot(people.length)}>
+                  <span className="vr-photo"><Glyph d={MIC_OFF} size={18} /></span>
+                  <span className="vr-name">You</span>
+                </li>
+              )}
+            </ul>
+            <span className="vr-more" aria-hidden="true">{at.rest > 0 && <span>+{at.rest}</span>}<Glyph d={CARET} /></span>
+            <div className="vr-foot">
+              <button type="button" className="vr-join" data-joined={joined ? "" : undefined}
+                onClick={() => { setJoinedState(!joined); onJoinedChange?.(!joined); }}>{joined ? leaveLabel : joinLabel}</button>
+              <p className="vr-note" aria-live="polite">{joined ? joinedNote : note}</p>
+            </div>
+          </div>
+        </div>
+        <button ref={pill} type="button" className="vr-pill" aria-expanded={open} aria-controls={id} aria-haspopup="dialog" onClick={(e) => { e.currentTarget.focus({ preventScroll: true }); toggle(true); }}
+          aria-label={title + ", " + total + (total === 1 ? " person" : " people") + (talking.length ? ", " + talking.join(" and ") + " speaking" : "")} />
+        {talking.length > 0 && <span className="vr-live"><Wave /></span>}
+      </div>
+    </div>
+  );
+}
+
+const CSS = `
+/*VOICE_ROOM_CSS*/
+`;
+</script>
+<script type="text/plain" id="voice-room-html">
+<!-- Works in plain HTML, Vue, Svelte, Astro, WordPress or React. No packages.
+     label, max, grow (center, down, up), join-label, leave-label, note and joined-note are optional.
+     Add or change the photos inside at any time. It sends "open", "close", "join" and "leave" events. -->
+<voice-room label="Studio call">
+  <img src="https://i.pravatar.cc/128?img=47" alt="Selam" data-speaking>
+  <img src="https://i.pravatar.cc/128?img=12" alt="Yonas">
+  <img src="https://i.pravatar.cc/128?img=32" alt="Hana">
+  <img src="https://i.pravatar.cc/128?img=68" alt="Dawit">
+  <img src="https://i.pravatar.cc/128?img=44" alt="Amina">
+  <img src="https://i.pravatar.cc/128?img=53" alt="Natnael" data-speaking>
+  <img src="https://i.pravatar.cc/128?img=5" alt="Sara">
+</voice-room>
+
+<script type="module">
+  const CSS = `
+:host { display: inline-block; }
+/*VOICE_ROOM_CSS*/
+`;
+  const PHOTO = 48, STEP = 36, PAD = 8, PILL = PHOTO + PAD * 2;         // closed: photos overlap by 12px
+  const CARD = 304, COLS = 4, CELL = 68, ROW = 84, TOP = 60, SIDE = 16; // open: four to a row
+  /* Keeps the open card inside the window: moves it back when the pill sits near an edge. */
+  function keepInside(root, height) {
+    const pill = root.getBoundingClientRect(), k = pill.width / root.offsetWidth || 1, gap = 8;
+    const w = CARD * k, tall = height + gap * 2 > window.innerHeight, h = Math.min(height * k, window.innerHeight - gap * 2);
+    const left = pill.left + (pill.width - w) / 2, grow = root.dataset.grow;
+    const top = grow === "down" ? pill.top : grow === "up" ? pill.bottom - h : pill.top + (pill.height - h) / 2;
+    const inside = (at, size, room) => (Math.max(gap, Math.min(at, room - size - gap)) - at) / k;
+    root.style.setProperty("--dx", inside(left, w, window.innerWidth) + "px");
+    root.style.setProperty("--dy", inside(top, h, window.innerHeight) + "px");
+    root.toggleAttribute("data-tall", tall);
+  }
+  const CARET = "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z";
+  const CROSS = "M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z";
+  const MIC_OFF = "M213.92,218.62l-160-176A8,8,0,0,0,42.08,53.38L80,95.09V128a48,48,0,0,0,69.11,43.12l11.1,12.2A63.41,63.41,0,0,1,128,192a64.07,64.07,0,0,1-64-64,8,8,0,0,0-16,0,80.11,80.11,0,0,0,72,79.6V240a8,8,0,0,0,16,0V207.59a78.83,78.83,0,0,0,35.16-12.22l30.92,34a8,8,0,1,0,11.84-10.76ZM128,160a32,32,0,0,1-32-32V112.69l41.66,45.82A32,32,0,0,1,128,160Zm57.52-3.91A63.32,63.32,0,0,0,192,128a8,8,0,0,1,16,0,79.16,79.16,0,0,1-8.11,35.12,8,8,0,0,1-7.19,4.49,7.88,7.88,0,0,1-3.51-.82A8,8,0,0,1,185.52,156.09ZM84,44.87A48,48,0,0,1,176,64v64a49.19,49.19,0,0,1-.26,5,8,8,0,0,1-8,7.17,8.13,8.13,0,0,1-.84,0,8,8,0,0,1-7.12-8.79c.11-1.1.17-2.24.17-3.36V64A32,32,0,0,0,98.64,51.25,8,8,0,1,1,84,44.87Z";
+  const glyph = (d, size = 14) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 256 256" fill="currentColor"><path d="${d}"/></svg>`;
+  const wave = '<span class="vr-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  const safe = (text) => String(text).replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+
+  class VoiceRoom extends HTMLElement {
+    connectedCallback() {
+      if (!this.shadowRoot) this.build();
+      this.onOutside = (e) => { if (this.open && !e.composedPath().includes(this)) this.toggle(false, false); };
+      this.onResize = () => { if (this.open) keepInside(this.$(".vr"), this.height); };
+      this.onEscape = (e) => { if (this.open && e.key === "Escape") this.toggle(false); };
+      document.addEventListener("pointerdown", this.onOutside);
+      document.addEventListener("focusin", this.onOutside);
+      window.addEventListener("resize", this.onResize);
+      document.addEventListener("keydown", this.onEscape);
+      this.watch = new MutationObserver(() => this.draw());
+      this.watch.observe(this, { childList: true, subtree: true, attributes: true });
+      this.draw();
+    }
+    disconnectedCallback() {
+      document.removeEventListener("pointerdown", this.onOutside);
+      document.removeEventListener("focusin", this.onOutside);
+      window.removeEventListener("resize", this.onResize);
+      document.removeEventListener("keydown", this.onEscape);
+      this.watch.disconnect();
+    }
+    text(name, fallback) { return this.getAttribute(name) ?? fallback; }
+
+    build() {
+      this.open = false;
+      this.joined = false;
+      const root = this.attachShadow({ mode: "open" });
+      root.innerHTML = `<style>${CSS}</style>
+        <div class="vr"><div class="vr-shell">
+          <div class="vr-clip"><div class="vr-layer" id="panel" role="dialog">
+            <div class="vr-head"><span class="vr-title"></span><button type="button" class="vr-close" aria-label="Close">${glyph(CROSS)}</button></div>
+            <ul class="vr-list" aria-label="People in the call"></ul>
+            <span class="vr-more" aria-hidden="true"><span class="rest"></span>${glyph(CARET)}</span>
+            <div class="vr-foot"><button type="button" class="vr-join"></button><p class="vr-note" aria-live="polite"></p></div>
+          </div></div>
+          <button type="button" class="vr-pill" aria-controls="panel" aria-haspopup="dialog"></button>
+          <span class="vr-live">${wave}</span>
+        </div></div>`;
+      this.$ = (selector) => root.querySelector(selector);
+      this.$(".vr-pill").onclick = () => this.toggle(true);
+      this.$(".vr-close").onclick = () => this.toggle(false);
+      this.$(".vr-join").onclick = () => {
+        this.joined = !this.joined;
+        this.draw();
+        this.dispatchEvent(new CustomEvent(this.joined ? "join" : "leave", { bubbles: true }));
+      };
+    }
+
+    toggle(next, focus = true) {
+      this.open = next;
+      this.state();
+      if (focus) this.$(next ? ".vr-close" : ".vr-pill").focus({ preventScroll: true });
+      this.dispatchEvent(new CustomEvent(next ? "open" : "close"));
+    }
+    state() {
+      this.$(".vr").toggleAttribute("data-open", this.open);
+      if (this.open) keepInside(this.$(".vr"), this.height); else this.$(".vr-clip").scrollTop = 0;
+      this.$(".vr-layer").inert = !this.open;
+      this.$(".vr-pill").setAttribute("aria-expanded", this.open);
+    }
+
+    /* every position, worked out from the number of people */
+    draw() {
+      const people = [...this.querySelectorAll("img")].map((img) => ({ name: img.alt, photo: img.src, speaking: img.hasAttribute("data-speaking") }));
+      const faces = this.joined ? [...people, { name: "You", you: true }] : people;
+      const total = faces.length, shown = Math.min(Math.max(1, parseInt(this.text("max", 4)) || 4), total), rest = total - shown;
+      const more = PAD + PHOTO + STEP * (shown - 1) + 10;
+      const pill = more + (rest > 0 ? 24 + String(rest).length * 8 : 14) + 16;
+      const foot = TOP + Math.ceil(total / COLS) * ROW + 4, middle = (CARD - CELL) / 2;
+      this.height = foot + 82;
+      const box = this.$(".vr"), title = this.text("label", "Studio call");
+      const size = { w0: pill, h0: PILL, w1: CARD, h1: this.height, more: (CARD - pill) / 2 + more, foot };
+      for (const key in size) box.style.setProperty("--" + key, size[key] + "px");
+      box.dataset.grow = this.text("grow", "center");
+
+      /* people keep their element, so a change halfway through a move doesn't jump */
+      const list = this.$(".vr-list");
+      while (list.children.length > total) list.lastElementChild.remove();
+      faces.forEach((p, i) => {
+        const x1 = SIDE + (i % COLS) * CELL, y1 = TOP + Math.floor(i / COLS) * ROW, hidden = i >= shown;
+        const x0 = hidden ? middle + (x1 - middle) * 0.85 : (CARD - pill) / 2 + PAD + i * STEP - (CELL - PHOTO) / 2;
+        const y0 = hidden ? y1 - 28 : PAD;
+        const face = list.children[i] ?? list.appendChild(document.createElement("li")), spot = { x0, y0, x1, y1 };
+        face.className = p.you ? "vr-face vr-you" : "vr-face";
+        face.toggleAttribute("data-extra", hidden);
+        for (const key in spot) face.style.setProperty("--" + key, spot[key] + "px");
+        const inside = `<span class="vr-photo">${p.you ? glyph(MIC_OFF, 18) : `<span aria-hidden="true">${safe([...p.name][0] ?? "")}</span>`}${p.photo ? `<img src="${safe(p.photo)}" alt="" draggable="false">` : ""}${p.speaking ? `<span class="vr-talk">${wave}</span>` : ""}</span>
+          <span class="vr-name">${safe(p.name)}</span>${p.speaking ? '<span class="vr-hide">, speaking</span>' : ""}`;
+        if (face.inside === inside) return;
+        face.innerHTML = face.inside = inside;
+        const photo = face.querySelector("img");
+        if (photo) photo.onerror = () => photo.remove();
+      });
+
+      const talking = people.filter((p) => p.speaking).map((p) => p.name);
+      this.$(".vr-title").textContent = title;
+      this.$(".vr-layer").setAttribute("aria-label", title);
+      this.$(".vr-pill").setAttribute("aria-label", title + ", " + total + (total === 1 ? " person" : " people") + (talking.length ? ", " + talking.join(" and ") + " speaking" : ""));
+      this.$(".rest").textContent = rest > 0 ? "+" + rest : "";
+      this.$(".rest").hidden = rest === 0;
+      this.$(".vr-live").hidden = talking.length === 0;
+      const join = this.$(".vr-join");
+      join.textContent = this.joined ? this.text("leave-label", "Leave call") : this.text("join-label", "Join call");
+      join.toggleAttribute("data-joined", this.joined);
+      const note = this.joined ? this.text("joined-note", "You are in. Your mic is off.") : this.text("note", "Your mic starts off.");
+      if (this.$(".vr-note").textContent !== note) this.$(".vr-note").textContent = note;
+      this.state();
+    }
+  }
+  if (!customElements.get("voice-room")) customElements.define("voice-room", VoiceRoom);
+<\/script>
+</script>
+<script type="text/plain" id="voice-room-prompt">
+Build a VoiceRoom component in my project's stack: a small pill of overlapping photos that opens into a call card, and closes back into the pill. If the project has a design system, use its colours, corners, button and easing instead of the values below. No animation package is needed.
+
+1. Closed (the pill)
+   - 64px tall, fully rounded, 8px padding, page background, 1px light ring, no drop shadow.
+   - Up to 4 round photos, 48px each, overlapping by 12px. Each has a 3px ring in the pill's background; the next photo sits on top of the last.
+   - Then "+3" (everyone else) and a small down arrow, 14px, secondary text colour.
+   - If someone is talking, a 28px dark circle hangs 5px outside the top left corner, with four moving sound bars.
+
+2. Open (the card)
+   - 304px wide, 14px corners. The height follows the number of people.
+   - A 44px header with a soft fill: the title in the centre, a 32px close button on the right.
+   - A grid, four to a row: the same 48px photos with a 13px name below each. People who are talking get a 22px badge with sound bars at the top right of their photo.
+   - A full-width 40px button, "Join call", and a 13px line below it: "Your mic starts off."
+   - After joining, "You" appears in the next free place with a mic-off icon, the button becomes a quiet "Leave call", and the line says "You are in. Your mic is off."
+
+3. The movement (this is what matters)
+   - It is ONE box. Animate its width, height and corner radius together from the pill to the card, 480ms, cubic-bezier(0.23, 1, 0.32, 1). It grows from the pill's centre. Never fade one box out and another in.
+   - The 4 photos on the pill are the same elements in the grid. Move them with transform on the same time and easing, and never change their size.
+   - The others wait close to their place in the grid (28px higher, slightly nearer the middle), unseen, and fade in as they slide.
+   - The card's content is fixed to the top of the box and cut off by its edge, so the button is revealed as the box grows.
+   - Title, names, badges and button fade in over 240ms after an 80ms wait, and fade out in 140ms.
+   - "+3" and its arrow slide 64px right and 56px down as they fade out. The dark circle fades and shrinks to 80%.
+   - Closing is the same in reverse, and it can be turned around at any moment without a jump.
+   - Sound bars: four 2px bars scaling between 25% and 100% of their height, each with its own time (440 to 700ms), so they never move together.
+
+4. Behaviour
+   - The whole pill is one button with aria-expanded and a label such as "Studio call, 7 people, Selam and Natnael speaking".
+   - Opening moves focus to the close button. The close button, Escape or a click or focus outside closes it. Close and Escape return focus to the pill.
+   - While closed, nothing inside the card can be reached with the keyboard.
+   - The card floats over what is around it; opening it never pushes the page. Near the edge of the window it slides back inside, 8px from the edge. With more people than fit, the card scrolls under its header.
+   - With prefers-reduced-motion, it switches at once and the bars stand still.
+   - If a photo fails to load, show the person's first letter.
+</script>
+
+<!-- Shared by CardDeck and SpotlightRow: dragging, dots, keys, pause and the timer, written once. -->
+<script type="text/plain" id="carousel-core">
+type Turn = {
+  /** the card to start on, and how long each stays (0: only by hand) */
+  start?: number; autoPlay?: number;
+  /** true when the pause button was pressed before the cards changed */
+  stopped?: boolean;
+  onChange?: (index: number) => void;
+  /** places every card for the current moment; "away" is how many places a card is from the middle, under 0 is left */
+  draw: (cards: HTMLElement[], away: (i: number) => number, stage: HTMLElement) => void;
+  /** pixels the finger travels for one card */
+  stride: (width: number) => number;
+  /** seconds for one turn that starts as softly as it lands; without it the turn starts at once */
+  soft?: number;
+  /** anything else that moves; answers true when it is at rest */
+  also?: (seconds: number) => boolean;
+  /** false while the cards may not be turned yet */
+  ready?: () => boolean;
+};
+
+/** Turns a row of cards. One number, "at", says which card is in the middle (1.5 is halfway between the
+ *  second and the third), and every card works out its own place from it. Buttons, dragging and the timer
+ *  only change where "at" is going, so any turn can be caught or reversed halfway.
+ *  There may be more cards than dots: a short row is repeated to fill the width. */
+function createCarousel(root: HTMLElement, name: string, { start = 0, autoPlay = 0, stopped = false, onChange, draw, stride, soft = 0, also, ready = () => true }: Turn) {
+  const all = (part: string) => Array.from(root.querySelectorAll<HTMLElement>(`.${name}-${part}`));
+  const stage = all("stage")[0], cards = all("card"), dots = all("dot"), button = all("play")[0];
+  const total = cards.length, count = dots.length || 1, loop = total > 2;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const SPEED = 9;                                     // higher is faster; it never overshoots
+  let at = Math.min(start, count - 1), speed = 0, target = at;
+  let glide: { from: number; to: number; speed: number; push: number; time: number } | null = null, push = 0;
+  let frame = 0, last = 0, shown = -1, wait = 0, every = 0, hover = false, focus = false;
+  let drag: { x: number; at: number; id: number; time: number; pull: number; moved: boolean } | null = null, dragged = false;
+  const wrap = (value: number, size: number) => ((value % size) + size) % size;
+  const front = () => wrap(Math.round(target), count);
+  const from = (point: number) => (i: number) => { const away = i - point; return loop ? away - Math.round(away / total) * total : away; };
+  const paint = () => draw(cards, from(at), stage);
+
+  /** Ease in and out. The curve starts from the place, speed and push the row has now, so a turn caught halfway bends instead of jumping. */
+  function ease(seconds: number) {
+    if (!glide || glide.to !== target) glide = { from: at, to: target, speed: speed * soft, push: push * soft * soft, time: 0 };
+    const t = (glide.time = Math.min(1, glide.time + seconds / soft)), gap = glide.to - glide.from, v = glide.speed, p = glide.push;
+    const a = 10 * gap - 6 * v - 1.5 * p, b = -15 * gap + 8 * v + 1.5 * p, c = 6 * gap - 3 * v - 0.5 * p;
+    at = glide.from + t * (v + t * (p / 2 + t * (a + t * (b + t * c))));
+    speed = (v + t * (p + t * (3 * a + t * (4 * b + t * 5 * c)))) / soft;
+    push = (p + t * (6 * a + t * (12 * b + t * 20 * c))) / (soft * soft);
+    return t === 1;
+  }
+  function tick(now: number) {
+    let left = Math.min(0.05, (now - last) / 1000 || 0.016), rest = true;
+    last = now;
+    if (soft && !drag?.moved) rest = ease(left);
+    for (; left > 0; left -= 0.004) {                  // small steps, so it feels the same on every screen
+      const step = Math.min(0.004, left);
+      if (!soft && !drag?.moved) {
+        speed += (SPEED * SPEED * (target - at) - 2 * SPEED * speed) * step;
+        at += speed * step;
+      }
+      if (also) rest = also(step);
+    }
+    const still = rest && !drag?.moved && Math.abs(target - at) + Math.abs(speed) < 0.001;
+    if (still) { at = target; speed = push = 0; glide = null; }
+    paint();
+    frame = still ? 0 : requestAnimationFrame(tick);
+  }
+  function move() {
+    if (calm) { at = target; also?.(9); paint(); return; }
+    if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+  }
+
+  function sync() {
+    const middle = loop ? wrap(Math.round(target), total) : target;
+    cards.forEach((card, i) => card.setAttribute("aria-hidden", String(i !== middle)));
+    const now = front(), begun = shown >= 0;
+    if (now === shown) return;
+    shown = now;
+    dots.forEach((dot, i) => dot.setAttribute("aria-current", String(i === now)));
+    if (begun) onChange?.(now);
+  }
+  function rest() {                                    // the timer starts again after every change
+    window.clearTimeout(wait);
+    const run = every > 0 && !stopped && !calm;
+    const over = hover || focus;
+    root.toggleAttribute("data-auto", every > 0 && !calm);
+    root.toggleAttribute("data-stopped", stopped);
+    root.toggleAttribute("data-paused", stopped || over);
+    button?.setAttribute("aria-label", stopped ? "Play" : "Pause");
+    stage.setAttribute("aria-live", run ? "off" : "polite");
+    if (run && !over && !drag && ready()) wait = window.setTimeout(() => (document.hidden ? rest() : step(1)), every);
+  }
+  function by(places: number) {
+    target = Math.round(target) + places;
+    if (!loop) target = Math.max(0, Math.min(count - 1, target));
+    sync(); move(); rest();
+  }
+  function go(index: number) { const gap = index - front(); by(loop ? gap - Math.round(gap / count) * count : gap); }
+  function step(places: number) { by(!loop && places > 0 && front() === count - 1 ? 1 - count : places); }
+  function play(ms: number) { every = ms; rest(); }
+
+  /* hands */
+  const onDown = (e: PointerEvent) => {
+    if (!ready() || e.button !== 0) return;
+    drag = { x: e.clientX, at, id: e.pointerId, time: e.timeStamp, pull: 0, moved: false };
+    rest();
+  };
+  const onMove = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!e.buttons) { onUp(e); return; }               // let go outside the row
+    if (!drag.moved) {
+      if (Math.abs(e.clientX - drag.x) < 6) return;
+      drag.moved = dragged = true;
+      glide = null; push = 0;
+      drag.x = e.clientX; drag.at = at; drag.time = e.timeStamp; // no jump, even halfway through a turn
+      stage.setPointerCapture(e.pointerId);
+      root.toggleAttribute("data-dragging", true);
+      move();
+      return;
+    }
+    const pull = -(e.clientX - drag.x) / stride(cards[0].offsetWidth), time = Math.max(1, e.timeStamp - drag.time);
+    speed = ((pull - drag.pull) / time) * 1000;
+    drag.time = e.timeStamp; drag.pull = pull;
+    at = drag.at + pull;
+    if (!loop) at = Math.max(-0.25, Math.min(count - 0.75, at));
+    if (calm) paint();
+  };
+  const onUp = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { moved, at: began, time } = drag;
+    drag = null;
+    root.toggleAttribute("data-dragging", false);
+    if (moved) {
+      if (e.timeStamp - time > 80) speed = 0;          // held still before letting go
+      const nearest = Math.round(at + speed * 0.12), origin = Math.round(began);
+      target = Math.max(origin - 1, Math.min(origin + 1, nearest));
+      const gap = target - at;                         // keep the finger's speed, but never swing past the card
+      if (soft) speed = gap * speed > 0 ? Math.sign(gap) * Math.min(Math.abs(speed), (2.5 * Math.abs(gap)) / soft) : 0;
+      by(0);
+    }
+    rest();
+  };
+  const onClick = (e: MouseEvent) => {
+    const hit = e.target as Element;
+    if (dragged && e.detail) { dragged = false; e.preventDefault(); return; } // the end of a drag, not a click; keys count as 0
+    if (button && hit.closest(`.${name}-play`) === button) { stopped = !stopped; if (!stopped) hover = focus = false; rest(); return; }
+    const dot = dots.indexOf(hit.closest(`.${name}-dot`) as HTMLElement);
+    if (dot >= 0) { go(dot); return; }
+    const card = cards.indexOf(hit.closest(`.${name}-card`) as HTMLElement);
+    if (card >= 0 && ready()) { const places = from(Math.round(target))(card); if (places) by(places); }
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    const onDot = dots.some((dot) => dot.matches(":focus"));
+    step(e.key === "ArrowRight" ? 1 : -1);
+    if (onDot) dots[front()].focus();
+  };
+  const onEnter = (e: PointerEvent) => { if (e.pointerType === "mouse") { hover = true; rest(); } };
+  const onLeave = () => { hover = false; rest(); };
+  const onFocus = (e: FocusEvent) => { if ((e.target as Element).matches(":focus-visible")) { focus = true; rest(); } };
+  const onBlur = (e: FocusEvent) => { if (!root.contains(e.relatedTarget as Node | null)) { focus = false; rest(); } };
+  const onAny = () => { dragged = false; };
+  const listen: [EventTarget, string, (e: never) => void][] = [
+    [stage, "pointerdown", onDown], [stage, "pointermove", onMove], [window, "pointerup", onUp], [window, "pointercancel", onUp],
+    [root, "pointerdown", onAny], [root, "click", onClick], [root, "keydown", onKey], [root, "pointerenter", onEnter], [root, "pointerleave", onLeave],
+    [root, "focusin", onFocus], [root, "focusout", onBlur],
+  ];
+  listen.forEach(([on, type, run]) => on.addEventListener(type, run as EventListener));
+  const size = new ResizeObserver(() => { if (!frame) paint(); });
+  size.observe(stage);
+  sync(); paint(); play(autoPlay);
+  root.toggleAttribute("data-ready", true);
+
+  return {
+    go, step, play, front, stopped: () => stopped, move, rest, stage, calm,
+    destroy() {
+      cancelAnimationFrame(frame); window.clearTimeout(wait); size.disconnect();
+      listen.forEach(([on, type, run]) => on.removeEventListener(type, run as EventListener));
+    },
+  };
+}
+</script>
+<script type="text/plain" id="carousel-bar">
+/* the dots and, when it turns by itself, a pause button */
+.NAME-bar { position: absolute; left: 50%; bottom: 4px; z-index: 200; display: flex; align-items: center; height: 32px; padding: 0 4px; border-radius: 16px; background: color-mix(in srgb, currentColor 6%, transparent); transform: translate(-50%, 0); transition: opacity 320ms ease-out 120ms, transform 560ms var(--NAME-ease) 60ms; cursor: default; direction: ltr; }
+.NAME-bar button { appearance: none; min-width: 0; min-height: 0; border: 0; box-shadow: none; margin: 0; padding: 0; background: none; color: inherit; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 12px; cursor: pointer; }
+.NAME-bar button:focus-visible { outline: 2px solid currentColor; outline-offset: 0; }
+.NAME-dot::before { content: ""; width: 6px; height: 6px; border-radius: 3px; background: currentColor; opacity: 0.7; transition: width 320ms var(--NAME-ease), opacity 150ms; }
+.NAME-dot:hover::before { opacity: 0.85; }
+.NAME-dot[aria-current="true"]::before { width: 16px; opacity: 1; }
+.NAME:not([data-auto]) .NAME-play { display: none; }
+.NAME-play .play, .NAME[data-stopped] .NAME-play .pause { display: none; }
+.NAME[data-stopped] .NAME-play .play { display: block; }
+.NAME { isolation: isolate; }                /* its layers stay inside it, under a sticky header */
+@media (prefers-reduced-motion: reduce) {
+  .NAME *, .NAME *::before { transition-duration: 0ms !important; transition-delay: 0ms !important; animation: none !important; }
+}
+</script>
+<!-- CardDeck: the styles and the movement are written once and placed in both the React and the HTML version. -->
+<script type="text/plain" id="card-deck-css">
+/* Colours and easing read Formic tokens; the value after each comma is used without Formic. */
+.cd {
+  --cd-w: min(280px, 62cqi);              /* the front card; everything else follows from it */
+  --cd-round: 0.23;                       /* corner, as a share of the card's width */
+  --cd-ease: var(--ease-out-quint, cubic-bezier(0.23, 1, 0.32, 1));
+  position: relative; container-type: inline-size;
+  width: 100%;
+  font-size: var(--text-body, 14px);
+  color: var(--ink, inherit);
+}
+@supports (corner-shape: squircle) { .cd { --cd-round: 0.32; } } /* the smooth corner needs a larger number to look as round */
+.cd-stage {
+  position: relative; height: calc(var(--cd-w) * 1.287 + 104px);
+  perspective: 1400px; overflow: hidden; overflow: clip; overflow-clip-margin: 24px;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.cd[data-phase="deck"] .cd-stage { cursor: grab; }
+.cd[data-dragging] .cd-stage { cursor: grabbing; }
+
+.cd-card {
+  position: absolute; left: 50%; top: 50%; margin: 0;
+  width: var(--cd-w); height: calc(var(--cd-w) * 1.287);
+  transform: translate(-50%, -50%);
+  overflow: hidden; border-radius: calc(var(--cd-w) * var(--cd-round)); corner-shape: squircle;
+  background: #a3a39e; color: #1a1a1a; text-align: center;
+  container-type: size;
+}
+.cd:not([data-phase="deck"]) .cd-card:not(:first-child) { visibility: hidden; }
+
+/* the draft: a grey card tries three heights, then the picture comes in */
+.cd-card { transition: height 640ms var(--cd-ease); }
+.cd[data-phase="square"] :is(.cd-card:first-child, .cd-guides) { height: var(--cd-w); }
+.cd[data-phase="tall"] :is(.cd-card:first-child, .cd-guides) { height: calc(var(--cd-w) * 1.54); }
+.cd-art { position: absolute; inset: 0; transition: opacity 560ms ease-out; }
+.cd:not([data-phase="deck"]) .cd-card:first-child .cd-art { opacity: 0; }
+.cd-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cd-art[data-photo]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(12, 12, 10, 0.68), rgba(12, 12, 10, 0.6) 45%); }
+.cd[data-phase="deck"] .cd-card[data-light] { color: #ffffff; }
+/* two soft lights over a flat grey; they drift slowly */
+.cd-glow { position: absolute; inset: -30%; background:
+  radial-gradient(42% 40% at 66% 62%, var(--cd-c2, #b4e236) 0%, transparent 100%),
+  radial-gradient(46% 44% at 40% 76%, var(--cd-c3, #e6f5bd) 0%, transparent 100%),
+  var(--cd-c1, #a3a39e);
+  animation: cd-drift 9s ease-in-out infinite alternate; }
+.cd[data-paused] .cd-glow, .cd:not([data-phase="deck"]) .cd-glow { animation-play-state: paused; }
+@keyframes cd-drift { from { transform: rotate(-14deg); } to { transform: rotate(16deg) translate(-4%, -3%); } }
+
+.cd-card:first-child { z-index: 1; }
+.cd-title, .cd-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: inherit; }
+.cd-title { position: absolute; left: 13%; right: 13%; top: 50%; margin: 0; transform: translateY(-72%); font-size: clamp(16px, 8.6cqi, 24px); font-weight: 600; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+.cd-note { position: absolute; left: 14%; right: 14%; bottom: 24px; margin: 0; font-size: var(--text-caption, 13px); line-height: 1.35; text-wrap: balance; }
+
+/* dashed guide lines that follow the draft's edges, inner margin and rows */
+.cd-guides { position: absolute; left: 50%; top: 50%; width: var(--cd-w); height: calc(var(--cd-w) * 1.287); transform: translate(-50%, -50%); pointer-events: none; opacity: 0; transition: height 640ms var(--cd-ease), opacity 400ms ease-out; }
+.cd:not([data-phase="deck"]) .cd-guides { opacity: 0.32; }
+.cd-guides i { position: absolute; --line: repeating-linear-gradient(var(--to), currentColor 0 2px, transparent 2px 4px); background: var(--line); }
+.cd-guides .v { --to: 180deg; width: 1px; top: -70%; bottom: -70%; mask-image: linear-gradient(transparent, #000 35% 65%, transparent); }
+.cd-guides .h { --to: 90deg; height: 1px; left: -62%; right: -62%; mask-image: linear-gradient(90deg, transparent, #000 35% 65%, transparent); }
+
+/*CAROUSEL_BAR*/
+.cd:not([data-phase="deck"]) .cd-bar { opacity: 0; visibility: hidden; transform: translate(-50%, 12px); }
+</script>
+<script type="text/plain" id="card-deck-engine">
+type DeckOptions = { intro?: boolean; start?: number; stopped?: boolean; autoPlay?: number; onChange?: (index: number) => void };
+
+/** The deck: where each card stands, and the entrance from grey draft to open fan. */
+function createDeck(root: HTMLElement, { intro = true, start = 0, stopped, autoPlay = 0, onChange }: DeckOptions = {}) {
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches, draft = intro && !calm;
+  const SPEED = 9;
+  let fan = draft ? 0 : 1, fanSpeed = 0, fanTarget = fan; // 0: side cards behind the front one, 1: spread out
+  const timers: number[] = [];
+  root.dataset.phase = draft ? "square" : "deck";
+
+  const turn = createCarousel(root, "cd", {
+    start, stopped, autoPlay, onChange,
+    ready: () => root.dataset.phase === "deck",
+    stride: (width) => width * 0.9,
+    also(seconds) {
+      fanSpeed += (SPEED * SPEED * (fanTarget - fan) - 2 * SPEED * fanSpeed) * seconds;
+      fan += fanSpeed * seconds;
+      const still = Math.abs(fanTarget - fan) + Math.abs(fanSpeed) < 0.001;
+      if (still) { fan = fanTarget; fanSpeed = 0; }
+      return still;
+    },
+    draw(cards, away, stage) {
+      const width = cards[0].offsetWidth, reach = Math.min(width * 0.673, (stage.clientWidth - width * 0.65) / 2);
+      const depth = cards.length > 2 ? Math.min(cards.length / 2, 2) - 1 : 1;
+      cards.forEach((card, i) => {
+        const places = away(i), far = Math.abs(places), side = Math.sign(places);
+        const out = Math.sin((Math.min(far, 1) * Math.PI) / 2) ** 1.15;     // front to side
+        const back = Math.max(0, Math.min(1, (far - 1) / depth));           // side to behind
+        const x = side * reach * out * (1 - back) * fan, tilt = -side * 14 * out * (1 - back) * fan;
+        card.style.transform = `translate(-50%, -50%) translateX(${x.toFixed(2)}px) rotateY(${tilt.toFixed(2)}deg) scale(${(1 - 0.35 * out - 0.12 * back).toFixed(4)})`;
+        card.style.opacity = String(Math.max(0, Math.min(1, 2.4 - back * 3)));
+        card.style.zIndex = String(Math.round(100 - far * 20));
+      });
+    },
+  });
+
+  const seen = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    seen.disconnect();
+    const phases: [number, string][] = [[500, "tall"], [1450, "fit"], [2350, "deck"]];
+    phases.forEach(([ms, phase]) => timers.push(window.setTimeout(() => {
+      root.dataset.phase = phase;
+      if (phase === "deck") { fanTarget = 1; turn.move(); turn.rest(); }
+    }, ms)));
+  }, { threshold: 0.4 });
+  if (draft) seen.observe(turn.stage);
+
+  return { ...turn, destroy() { timers.forEach((timer) => window.clearTimeout(timer)); seen.disconnect(); turn.destroy(); } };
+}
+</script>
+<script type="text/plain" id="card-deck-tsx">
+"use client";
+// No packages to install. Works with or without Formic and Tailwind.
+import { useEffect, useRef, type CSSProperties } from "react";
+
+export interface DeckCard {
+  title: string;
+  note?: string;
+  /** a photo; without one the card gets a soft moving gradient */
+  image?: string;
+  /** the gradient's three colours: base, light, glow. Keep them pale: the text on them is dark */
+  colors?: [string, string, string];
+}
+
+export interface CardDeckProps {
+  /** three or more go round in a loop */
+  cards?: DeckCard[];
+  /** what the deck is, for screen readers */
+  label?: string;
+  /** start as a grey draft that finds its size, then open */
+  intro?: boolean;
+  /** milliseconds each card stays in front; 0 turns only by hand */
+  autoPlay?: number;
+  onChange?: (index: number) => void;
+}
+
+const DEFAULT_CARDS: DeckCard[] = [
+  { title: "Places carved by hand", note: "Caves, courts and churches worth the long road." },
+  { title: "Sof Omar", image: "https://formicai.dev/assets/plates/sof-omar.jpg" },
+  { title: "Ura Kidane", image: "https://formicai.dev/assets/plates/ura-kidane.jpg" },
+];
+const ROWS = [0, 4, 18.5, 33, 48, 62.5, 77, 92, 100];
+
+export default function CardDeck({ cards = DEFAULT_CARDS, label = "Places to visit", intro = true, autoPlay = 3200, onChange }: CardDeckProps) {
+  const root = useRef<HTMLElement>(null);
+  const deck = useRef<ReturnType<typeof createDeck> | null>(null);
+  const change = useRef(onChange);
+  const opened = useRef(false);
+  useEffect(() => { change.current = onChange; });
+
+  useEffect(() => {
+    if (!root.current || !cards.length) return;
+    const made = createDeck(root.current, {
+      intro: intro && !opened.current,                 // cards added later don't replay the draft
+      start: opened.current ? deck.current?.front() : 0,
+      stopped: deck.current?.stopped(),
+      onChange: (index) => change.current?.(index),
+    });
+    deck.current = made;
+    const timer = window.setTimeout(() => { opened.current = true; }, 100);
+    return () => { window.clearTimeout(timer); made.destroy(); };
+  }, [cards.length, intro]);
+  useEffect(() => { deck.current?.play(autoPlay); }, [autoPlay, cards.length, intro]);
+
+  return (
+    <section ref={root} className="cd" data-phase={intro ? "square" : "deck"} role="region" aria-roledescription="carousel" aria-label={label}>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <div className="cd-stage">
+        <div className="cd-list">
+          {cards.map((card, i) => (
+            <div key={i} className="cd-card" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${cards.length}`} data-light={card.image ? "" : undefined}
+              style={card.colors && ({ "--cd-c1": card.colors[0], "--cd-c2": card.colors[1], "--cd-c3": card.colors[2] } as CSSProperties)}>
+              <div className="cd-art" data-photo={card.image ? "" : undefined} aria-hidden="true">
+                {card.image ? <img src={card.image} alt="" draggable={false} /> : <div className="cd-glow" />}
+              </div>
+              <h3 className="cd-title">{card.title}</h3>
+              {card.note && <p className="cd-note">{card.note}</p>}
+            </div>
+          ))}
+        </div>
+        <div className="cd-guides" aria-hidden="true">
+          {[0, 4, 96, 100].map((x) => <i key={"v" + x} className="v" style={{ left: x + "%" }} />)}
+          {ROWS.map((y) => <i key={"h" + y} className="h" style={{ top: y + "%" }} />)}
+        </div>
+      </div>
+      {cards.length > 1 && (
+        <div className="cd-bar">
+          <button type="button" className="cd-play" aria-label="Pause">
+            <svg className="pause" aria-hidden="true" width="12" height="12" viewBox="0 0 256 256" fill="currentColor"><path d={PAUSE} /></svg>
+            <svg className="play" aria-hidden="true" width="12" height="12" viewBox="0 0 256 256" fill="currentColor"><path d={PLAY} /></svg>
+          </button>
+          {cards.map((card, i) => <button key={i} type="button" className="cd-dot" aria-label={card.title} />)}
+        </div>
+      )}
+    </section>
+  );
+}
+
+const PAUSE = "M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z";
+const PLAY = "M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z";
+
+/*CAROUSEL_CORE*/
+
+/*CARD_DECK_ENGINE*/
+
+const CSS = `
+/*CARD_DECK_CSS*/
+`;
+</script>
+<script type="text/plain" id="card-deck-html">
+<!-- Works in plain HTML, Vue, Svelte, Astro, WordPress or React. No packages.
+     autoplay is how long each card stays in front, in milliseconds (0 turns only by hand).
+     Add no-intro to skip the grey draft at the start. It sends a "change" event with the card's number.
+     A card without a photo gets a soft gradient; set its colours with colors="base, light, glow". -->
+<card-deck label="Places to visit" autoplay="3200">
+  <article><h3>Places carved by hand</h3><p>Caves, courts and churches worth the long road.</p></article>
+  <article><img src="https://formicai.dev/assets/plates/sof-omar.jpg" alt=""><h3>Sof Omar</h3></article>
+  <article><img src="https://formicai.dev/assets/plates/ura-kidane.jpg" alt=""><h3>Ura Kidane</h3></article>
+</card-deck>
+
+<script type="module">
+  const CSS = `
+:host { display: block; }
+:host([hidden]) { display: none; }
+/*CARD_DECK_CSS*/
+`;
+  const PAUSE = "M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z";
+  const PLAY = "M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z";
+  const icon = (name, d) => `<svg class="${name}" aria-hidden="true" width="12" height="12" viewBox="0 0 256 256" fill="currentColor"><path d="${d}"/></svg>`;
+  const safe = (text) => String(text).replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+
+  class CardDeck extends HTMLElement {
+    connectedCallback() {
+      if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+      this.build();
+      this.watch = new MutationObserver((changes) => {
+        if (changes.some((c) => c.target !== this || c.type !== "attributes" || ["label", "autoplay", "no-intro"].includes(c.attributeName))) this.build();
+      });
+      this.watch.observe(this, { childList: true, subtree: true, attributes: true, characterData: true });
+    }
+    disconnectedCallback() { this.watch.disconnect(); this.stop(); }
+    stop() {                                     // remembers its place and the pause button
+      if (this.deck) this.was = { start: this.deck.front(), stopped: this.deck.stopped() };
+      this.deck?.destroy();
+      this.deck = null;
+    }
+
+    build() {
+      const cards = [...this.querySelectorAll("article")].map((el) => ({
+        title: el.querySelector("h1, h2, h3, h4")?.textContent ?? "", note: el.querySelector("p")?.textContent,
+        image: el.querySelector("img")?.src, colors: el.getAttribute("colors")?.split(/,(?![^(]*\))/),
+      }));
+      const now = JSON.stringify([cards, this.getAttribute("label"), this.getAttribute("autoplay")]);
+      if (this.deck && now === this.now) return;       // nothing that shows has changed
+      this.now = now;
+      this.stop();
+      const focus = [...this.shadowRoot.querySelectorAll("button")].indexOf(this.shadowRoot.activeElement);
+      this.shadowRoot.innerHTML = `<style>${CSS}</style>
+        <section class="cd" role="region" aria-roledescription="carousel" aria-label="${safe(this.getAttribute("label") ?? "Cards")}">
+          <div class="cd-stage">
+            <div class="cd-list">${cards.map((card, i) => `
+              <div class="cd-card" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${cards.length}"${card.image ? " data-light" : ""}${card.colors ? ` style="${card.colors.map((c, n) => `--cd-c${n + 1}:${safe(c.trim())}`).join(";")}"` : ""}>
+                <div class="cd-art" aria-hidden="true"${card.image ? " data-photo" : ""}>${card.image ? `<img src="${safe(card.image)}" alt="" draggable="false">` : '<div class="cd-glow"></div>'}</div>
+                <h3 class="cd-title">${safe(card.title)}</h3>${card.note ? `<p class="cd-note">${safe(card.note)}</p>` : ""}
+              </div>`).join("")}</div>
+            <div class="cd-guides" aria-hidden="true">${[0, 4, 96, 100].map((x) => `<i class="v" style="left:${x}%"></i>`).join("")}${[0, 4, 18.5, 33, 48, 62.5, 77, 92, 100].map((y) => `<i class="h" style="top:${y}%"></i>`).join("")}</div>
+          </div>
+          ${cards.length > 1 ? `<div class="cd-bar"><button type="button" class="cd-play">${icon("pause", PAUSE)}${icon("play", PLAY)}</button>${cards.map((card) => `<button type="button" class="cd-dot" aria-label="${safe(card.title)}"></button>`).join("")}</div>` : ""}
+        </section>`;
+      if (!cards.length) return;
+      this.deck = createDeck(this.shadowRoot.querySelector(".cd"), {
+        ...this.was,
+        intro: !this.was && !this.hasAttribute("no-intro"), // the draft plays once
+        autoPlay: Number(this.getAttribute("autoplay")) || 0,
+        onChange: (index) => this.dispatchEvent(new CustomEvent("change", { detail: index })),
+      });
+      this.shadowRoot.querySelectorAll("button")[focus]?.focus();
+    }
+  }
+
+/*CAROUSEL_CORE*/
+
+/*CARD_DECK_ENGINE*/
+
+  if (!customElements.get("card-deck")) customElements.define("card-deck", CardDeck);
+<\/script>
+</script>
+<script type="text/plain" id="card-deck-prompt">
+Build a CardDeck component in my project's stack: a fan of three cards that turns like a carousel seen from the front, with an entrance where one grey draft card finds its size and then opens into the deck. If the project has a design system, use its font, colours and easing instead of the values below. No animation package is needed.
+
+1. Layout
+   - The front card is 280px wide and 1.287 times as tall, with very round, smooth corners (radius 23% of its width, or 32% with corner-shape: squircle). On narrow screens it is 62% of the available width.
+   - The two side cards are the same cards at 65% size, behind the front one, their centres 67% of a card width to each side and turned 14 degrees around their upright axis, outer edge towards the viewer. On narrow screens they move closer so nothing is cut off.
+   - Title in the centre, slightly above the middle, 24px semibold. An optional 13px note near the bottom. No borders, no shadows.
+   - A card is a photo with a dark veil and white text, or a soft gradient with dark text: flat grey with two drifting lights, lime and pale lime.
+   - Below: a 32px rounded bar with a pause button and one dot per card. The current dot is wider.
+
+2. Entrance, once, when 40% of it is on screen
+   - Start with one grey card, square, title and note already on it, and faint dashed guide lines along its edges, inner margin and rows. The lines run past the card and fade out.
+   - At 0.5s it grows tall (1.54 times its width), at 1.45s it settles at its final height. Each change takes 640ms, cubic-bezier(0.23, 1, 0.32, 1), and grows from the centre: the title stays still, the note follows the bottom edge, the lines follow the card.
+   - At 2.35s the colour fades in over 560ms, the lines fade out, the side cards slide out from behind, and the bar rises 12px into place.
+
+3. The turn (this is what matters)
+   - Keep one number, "at": the card in front, where 1.5 is halfway between two cards. Every card works out its place from its distance to "at", wrapped so the deck loops.
+   - From front to side, use a sine curve for position, size and tilt, not a straight line. Halfway, the two cards pass side by side without covering each other.
+   - From side to back, the card moves to the centre behind the others, shrinks a little more and fades out, then comes out on the other side.
+   - Move "at" with a spring that does not overshoot (stiffness 81, damping 18): about 0.7 seconds, with a soft landing.
+   - Everything only changes where "at" is going, so any turn can be caught or reversed halfway.
+
+4. Behaviour
+   - Drag or swipe sideways and the cards follow the finger; let go and it settles on the nearest card, one step at most. Up and down still scrolls the page.
+   - Click a side card or a dot to bring it to the front. Left and right arrow keys work when a button in the bar has focus.
+   - It turns by itself every 3.2 seconds. It waits while the pointer or keyboard focus is on it, and the pause button stops it, including the gradient.
+   - Screen readers get a carousel with a name, slides "1 of 3", and only the front card is read.
+   - With prefers-reduced-motion there is no entrance, no turning by itself, and changes are instant.
+   - With one or two cards it does not loop.
+</script>
+<!-- SpotlightRow -->
+<script type="text/plain" id="spotlight-row-css">
+/* Colours and easing read Formic tokens; the value after each comma is used without Formic. */
+.sl {
+  --sl-w: min(260px, 68cqi);              /* the middle card; its neighbours are 82.5% of it */
+  --sl-lift: 58px;                        /* how far the panel reaches below the photo */
+  --sl-ease: var(--ease-out-quint, cubic-bezier(0.23, 1, 0.32, 1));
+  /* the panel uses Formic's colours only when the whole set is there, so its text is always readable */
+  --sl-fill: color-mix(in srgb, var(--canvas) 95%, var(--ink));
+  --sl-text: color-mix(in srgb, var(--ink) 100%, var(--canvas));
+  --sl-soft: color-mix(in srgb, var(--ink-2) 100%, var(--canvas));
+  position: relative; container-type: inline-size; box-sizing: border-box; padding: 0;
+  width: 100%; overflow: hidden;
+  color: var(--sl-text, inherit);
+  font-size: var(--text-body, 14px);
+}
+.sl-stage { position: relative; height: calc(var(--sl-w) + var(--sl-lift) + 76px); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.sl[data-dragging] .sl-stage { cursor: grabbing; }
+.sl-card {
+  position: absolute; left: 50%; top: calc(16px + (var(--sl-w) + var(--sl-lift)) / 2); margin: 0;
+  width: var(--sl-w); height: var(--sl-w);
+  transform: translateX(-50%); transform-origin: 50% 0;
+}
+.sl-photo { width: 100%; height: 100%; border-radius: var(--radius-card, 14px); max-width: none; margin: 0; border: 0; object-fit: cover; display: block; background: var(--sl-fill, #f3f3f1); }
+.sl-panel {
+  position: absolute; inset: auto 0 calc(var(--sl-lift) * -1); box-sizing: border-box; height: 136px; padding: 16px;
+  display: grid; grid-template: 1fr auto / 1fr minmax(0, 140px); gap: 12px;
+  border-radius: 0 0 var(--radius-card, 14px) var(--radius-card, 14px);
+  background: var(--sl-fill, #f3f3f1); color: var(--sl-text, #1a1a1a);
+}
+.sl-title { grid-column: 1 / -1; margin: 0; padding: 0; padding-inline-end: 36px; text-transform: none; font-size: 18px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; color: inherit; max-width: 11em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.sl-icon { position: absolute; top: 16px; inset-inline-end: 16px; }
+.sl-count, .sl-note { margin: 0; padding: 0; max-width: none; font-size: var(--text-caption, 13px); line-height: 1.35; color: var(--sl-soft, color-mix(in srgb, currentColor 76%, transparent)); }
+.sl-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sl-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; text-wrap: pretty; }
+
+/* before the script runs: the first card and its neighbours already in place */
+.sl:not([data-ready]) .sl-card { visibility: hidden; transform: translate(-50%, calc(var(--sl-w) * -0.4125)) translateX(calc(var(--sl-side) * (var(--sl-w) * 0.9125 + 16px))) scale(0.825); }
+.sl:not([data-ready]) .sl-card:is(:nth-child(2), :last-child) { --sl-side: 1; visibility: visible; }
+.sl:not([data-ready]) .sl-card:last-child { --sl-side: -1; }
+.sl:not([data-ready]) .sl-card .sl-panel { opacity: 0; }
+.sl:not([data-ready]) .sl-card:first-child { visibility: visible; transform: translate(-50%, calc((var(--sl-w) + var(--sl-lift)) / -2)); }
+.sl:not([data-ready]) .sl-card:first-child .sl-panel { opacity: 1; }
+
+/*CAROUSEL_BAR*/
+</script>
+<script type="text/plain" id="spotlight-row-engine">
+type RowOptions = { start?: number; stopped?: boolean; autoPlay?: number; onChange?: (index: number) => void };
+
+/** The row: the gap never changes; only the middle card grows, and its panel slides out from under the photo. */
+function createRow(root: HTMLElement, { start = 0, stopped, autoPlay = 0, onChange }: RowOptions = {}) {
+  const SMALL = 0.825, GAP = 16, LIFT = 58;            // LIFT is --sl-lift in the styles
+  const first = (width: number) => (width + width * SMALL) / 2 + GAP; // middle to neighbour
+  return createCarousel(root, "sl", {
+    start, stopped, autoPlay, onChange, soft: 1,
+    stride: first,
+    draw(cards, away) {
+      const width = cards[0].offsetWidth;
+      cards.forEach((card, i) => {
+        const places = away(i), far = Math.abs(places), open = Math.max(0, 1 - far);
+        const scale = SMALL + (1 - SMALL) * open, height = (width + LIFT * open) * scale;
+        const x = Math.sign(places) * (Math.min(far, 1) * first(width) + Math.max(0, far - 1) * (width * SMALL + GAP));
+        card.style.transform = `translate(-50%, 0) translate(${x.toFixed(2)}px, ${(-height / 2).toFixed(2)}px) scale(${scale.toFixed(4)})`;
+        const panel = card.lastElementChild as HTMLElement;
+        panel.style.transform = `translateY(${((open - 1) * LIFT).toFixed(2)}px)`;
+        panel.style.opacity = open.toFixed(3);
+      });
+    },
+  });
+}
+</script>
+<script type="text/plain" id="spotlight-row-tsx">
+"use client";
+// No packages to install. Works with or without Formic and Tailwind.
+import { useEffect, useRef, type ReactNode } from "react";
+
+export interface SpotlightCard {
+  title: string;
+  /** one short sentence, up to three lines */
+  note?: string;
+  image: string;
+  /** any 20px icon */
+  icon?: ReactNode;
+}
+
+export interface SpotlightRowProps {
+  /** two or more; a short row repeats itself to fill the width */
+  cards?: SpotlightCard[];
+  /** what the row is, for screen readers */
+  label?: string;
+  /** milliseconds each card stays in the middle; 0 turns only by hand */
+  autoPlay?: number;
+  onChange?: (index: number) => void;
+}
+
+const Icon = ({ d }: { d: string }) => <svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d={d} /></svg>;
+const DEFAULT_CARDS: SpotlightCard[] = [
+  { title: "Gheralta cliffs", note: "Climb early, while the light is soft.", image: "https://formicai.dev/assets/plates/gheralta.jpg", icon: <Icon d="M164,80a28,28,0,1,0-28-28A28,28,0,0,0,164,80Zm0-40a12,12,0,1,1-12,12A12,12,0,0,1,164,40Zm90.88,155.92-54.56-92.08A15.87,15.87,0,0,0,186.55,96h0a15.85,15.85,0,0,0-13.76,7.84L146.63,148l-44.84-76.1a16,16,0,0,0-27.58,0L1.11,195.94A8,8,0,0,0,8,208H248a8,8,0,0,0,6.88-12.08ZM88,80l23.57,40H64.43ZM22,192l33-56h66l18.74,31.8,0,0L154,192Zm150.57,0-16.66-28.28L186.55,112,234,192Z" /> },
+  { title: "Harar old town", note: "Walk in through the gate and let the lanes lead.", image: "https://formicai.dev/assets/plates/harar.jpg", icon: <Icon d="M216,216H200V115.31L211.31,104A15.86,15.86,0,0,0,216,92.69V48a16,16,0,0,0-16-16H176a8,8,0,0,0-8,8V64H152V40a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8V64H88V40a8,8,0,0,0-8-8H56A16,16,0,0,0,40,48V92.69A15.86,15.86,0,0,0,44.69,104L56,115.31V216H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM69.66,106.34,56,92.69V48H72V72a8,8,0,0,0,8,8h32a8,8,0,0,0,8-8V48h16V72a8,8,0,0,0,8,8h32a8,8,0,0,0,8-8V48h16V92.69l-13.66,13.65A8,8,0,0,0,184,112V216H160V168a32,32,0,0,0-64,0v48H72V112A8,8,0,0,0,69.66,106.34ZM144,216H112V168a16,16,0,0,1,32,0Z" /> },
+  { title: "Konso terraces", note: "Stone steps, farmed for centuries.", image: "https://formicai.dev/assets/plates/konso.jpg", icon: <Icon d="M198.1,62.59a76,76,0,0,0-140.2,0A71.71,71.71,0,0,0,16,127.8C15.9,166,48,199,86.14,200A72.09,72.09,0,0,0,120,192.47V232a8,8,0,0,0,16,0V192.47A72.17,72.17,0,0,0,168,200l1.82,0C208,199,240.11,166,240,127.8A71.71,71.71,0,0,0,198.1,62.59ZM169.45,184a56.08,56.08,0,0,1-33.45-10v-41l43.58-21.78a8,8,0,1,0-7.16-14.32L136,115.06V88a8,8,0,0,0-16,0v51.06L83.58,120.84a8,8,0,1,0-7.16,14.32L120,156.94v17a56,56,0,0,1-33.45,10C56.9,183.23,31.92,157.52,32,127.84A55.77,55.77,0,0,1,67.11,76a8,8,0,0,0,4.53-4.67,60,60,0,0,1,112.72,0A8,8,0,0,0,188.89,76,55.79,55.79,0,0,1,224,127.84C224.08,157.52,199.1,183.23,169.45,184Z" /> },
+  { title: "The temple at Yeha", note: "Walls of fitted stone, older than Aksum.", image: "https://formicai.dev/assets/plates/yeha.jpg", icon: <Icon d="M24,104H48v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16H208V104h24a8,8,0,0,0,4.19-14.81l-104-64a8,8,0,0,0-8.38,0l-104,64A8,8,0,0,0,24,104Zm40,0H96v64H64Zm80,0v64H112V104Zm48,64H160V104h32ZM128,41.39,203.74,88H52.26ZM248,208a8,8,0,0,1-8,8H16a8,8,0,0,1,0-16H240A8,8,0,0,1,248,208Z" /> },
+  { title: "The stones of Tiya", note: "Tall stones, many carved with swords.", image: "https://formicai.dev/assets/plates/tiya.jpg", icon: <Icon d="M216,32H152a8,8,0,0,0-6.34,3.12l-64,83.21L72,108.69a16,16,0,0,0-22.64,0l-12.69,12.7a16,16,0,0,0,0,22.63l20,20-28,28a16,16,0,0,0,0,22.63l12.69,12.68a16,16,0,0,0,22.62,0l28-28,20,20a16,16,0,0,0,22.64,0l12.69-12.7a16,16,0,0,0,0-22.63l-9.64-9.64,83.21-64A8,8,0,0,0,224,104V40A8,8,0,0,0,216,32ZM52.69,216,40,203.32l28-28L80.68,188Zm70.61-8L48,132.71,60.7,120,136,195.31ZM208,100.06l-81.74,62.88L115.32,152l50.34-50.34a8,8,0,0,0-11.32-11.31L104,140.68,93.07,129.74,155.94,48H208Z" /> },
+  { title: "The castle at Gondar", note: "Built by a king, with a tower at each corner.", image: "https://formicai.dev/assets/plates/gondar.jpg", icon: <Icon d="M248,80a28,28,0,1,0-51.12,15.77l-26.79,33L146,73.4a28,28,0,1,0-36.06,0L85.91,128.74l-26.79-33a28,28,0,1,0-26.6,12L47,194.63A16,16,0,0,0,62.78,208H193.22A16,16,0,0,0,209,194.63l14.47-86.85A28,28,0,0,0,248,80ZM128,40a12,12,0,1,1-12,12A12,12,0,0,1,128,40ZM24,80A12,12,0,1,1,36,92,12,12,0,0,1,24,80ZM193.22,192H62.78L48.86,108.52,81.79,149A8,8,0,0,0,88,152a7.83,7.83,0,0,0,1.08-.07,8,8,0,0,0,6.26-4.74l29.3-67.4a27,27,0,0,0,6.72,0l29.3,67.4a8,8,0,0,0,6.26,4.74A7.83,7.83,0,0,0,168,152a8,8,0,0,0,6.21-3l32.93-40.52ZM220,92a12,12,0,1,1,12-12A12,12,0,0,1,220,92Z" /> },
+  { title: "Debre Damo", note: "The way up is a rope and a steady hand.", image: "https://formicai.dev/assets/plates/debre-damo.jpg", icon: <Icon d="M200,168a32.06,32.06,0,0,0-31,24H72a32,32,0,0,1,0-64h96a40,40,0,0,0,0-80H72a8,8,0,0,0,0,16h96a24,24,0,0,1,0,48H72a48,48,0,0,0,0,96h97a32,32,0,1,0,31-40Zm0,48a16,16,0,1,1,16-16A16,16,0,0,1,200,216Z" /> },
+];
+
+export default function SpotlightRow({ cards = DEFAULT_CARDS, label = "Places to visit", autoPlay = 3000, onChange }: SpotlightRowProps) {
+  const root = useRef<HTMLElement>(null);
+  const row = useRef<ReturnType<typeof createRow> | null>(null);
+  const change = useRef(onChange);
+  useEffect(() => { change.current = onChange; });
+
+  useEffect(() => {
+    if (!root.current || !cards.length) return;
+    const made = createRow(root.current, { start: row.current?.front(), stopped: row.current?.stopped(), onChange: (index) => change.current?.(index) });
+    row.current = made;
+    return () => made.destroy();
+  }, [cards.length]);
+  useEffect(() => { row.current?.play(autoPlay); }, [autoPlay, cards.length]);
+
+  // at least thirteen places, enough for a row 2,800px wide, so the same photo can leave on one side while it arrives on the other
+  const places = cards.length > 1 ? Array.from({ length: Math.ceil(13 / cards.length) }, () => cards).flat() : cards;
+  return (
+    <section ref={root} className="sl" role="region" aria-roledescription="carousel" aria-label={label}>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <div className="sl-stage">
+        {places.map((card, i) => (
+          <div key={i} className="sl-card" role="group" aria-roledescription="slide" aria-label={`${(i % cards.length) + 1} of ${cards.length}`} aria-hidden={i > 0}>
+            <img className="sl-photo" src={card.image} alt="" draggable={false} />
+            <div className="sl-panel">
+              <h3 className="sl-title">{card.title}</h3>
+              {card.icon && <span className="sl-icon" aria-hidden="true">{card.icon}</span>}
+              <p className="sl-count" aria-hidden="true">{(i % cards.length) + 1} / {cards.length}</p>
+              <p className="sl-note">{card.note}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      {cards.length > 1 && (
+        <div className="sl-bar">
+          <button type="button" className="sl-play" aria-label="Pause">
+            <svg className="pause" aria-hidden="true" width="12" height="12" viewBox="0 0 256 256" fill="currentColor"><path d={PAUSE} /></svg>
+            <svg className="play" aria-hidden="true" width="12" height="12" viewBox="0 0 256 256" fill="currentColor"><path d={PLAY} /></svg>
+          </button>
+          {cards.map((card, i) => <button key={i} type="button" className="sl-dot" aria-label={card.title} />)}
+        </div>
+      )}
+    </section>
+  );
+}
+
+const PAUSE = "M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z";
+const PLAY = "M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z";
+
+/*CAROUSEL_CORE*/
+
+/*SPOTLIGHT_ROW_ENGINE*/
+
+const CSS = `
+/*SPOTLIGHT_ROW_CSS*/
+`;
+</script>
+<script type="text/plain" id="spotlight-row-html">
+<!-- Works in plain HTML, Vue, Svelte, Astro, WordPress or React. No packages.
+     autoplay is how long each card stays in the middle, in milliseconds (0 turns only by hand).
+     It sends a "change" event with the card's number.
+     The svg in a card is optional. -->
+<spotlight-row label="Places to visit" autoplay="3000">
+  <article><img src="https://formicai.dev/assets/plates/gheralta.jpg" alt=""><h3>Gheralta cliffs</h3><p>Climb early, while the light is soft.</p>
+    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M164,80a28,28,0,1,0-28-28A28,28,0,0,0,164,80Zm0-40a12,12,0,1,1-12,12A12,12,0,0,1,164,40Zm90.88,155.92-54.56-92.08A15.87,15.87,0,0,0,186.55,96h0a15.85,15.85,0,0,0-13.76,7.84L146.63,148l-44.84-76.1a16,16,0,0,0-27.58,0L1.11,195.94A8,8,0,0,0,8,208H248a8,8,0,0,0,6.88-12.08ZM88,80l23.57,40H64.43ZM22,192l33-56h66l18.74,31.8,0,0L154,192Zm150.57,0-16.66-28.28L186.55,112,234,192Z"/></svg></article>
+  <article><img src="https://formicai.dev/assets/plates/harar.jpg" alt=""><h3>Harar old town</h3><p>Walk in through the gate and let the lanes lead.</p>
+    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M216,216H200V115.31L211.31,104A15.86,15.86,0,0,0,216,92.69V48a16,16,0,0,0-16-16H176a8,8,0,0,0-8,8V64H152V40a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8V64H88V40a8,8,0,0,0-8-8H56A16,16,0,0,0,40,48V92.69A15.86,15.86,0,0,0,44.69,104L56,115.31V216H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM69.66,106.34,56,92.69V48H72V72a8,8,0,0,0,8,8h32a8,8,0,0,0,8-8V48h16V72a8,8,0,0,0,8,8h32a8,8,0,0,0,8-8V48h16V92.69l-13.66,13.65A8,8,0,0,0,184,112V216H160V168a32,32,0,0,0-64,0v48H72V112A8,8,0,0,0,69.66,106.34ZM144,216H112V168a16,16,0,0,1,32,0Z"/></svg></article>
+  <article><img src="https://formicai.dev/assets/plates/konso.jpg" alt=""><h3>Konso terraces</h3><p>Stone steps, farmed for centuries.</p>
+    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M198.1,62.59a76,76,0,0,0-140.2,0A71.71,71.71,0,0,0,16,127.8C15.9,166,48,199,86.14,200A72.09,72.09,0,0,0,120,192.47V232a8,8,0,0,0,16,0V192.47A72.17,72.17,0,0,0,168,200l1.82,0C208,199,240.11,166,240,127.8A71.71,71.71,0,0,0,198.1,62.59ZM169.45,184a56.08,56.08,0,0,1-33.45-10v-41l43.58-21.78a8,8,0,1,0-7.16-14.32L136,115.06V88a8,8,0,0,0-16,0v51.06L83.58,120.84a8,8,0,1,0-7.16,14.32L120,156.94v17a56,56,0,0,1-33.45,10C56.9,183.23,31.92,157.52,32,127.84A55.77,55.77,0,0,1,67.11,76a8,8,0,0,0,4.53-4.67,60,60,0,0,1,112.72,0A8,8,0,0,0,188.89,76,55.79,55.79,0,0,1,224,127.84C224.08,157.52,199.1,183.23,169.45,184Z"/></svg></article>
+  <article><img src="https://formicai.dev/assets/plates/yeha.jpg" alt=""><h3>The temple at Yeha</h3><p>Walls of fitted stone, older than Aksum.</p>
+    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M24,104H48v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16H208V104h24a8,8,0,0,0,4.19-14.81l-104-64a8,8,0,0,0-8.38,0l-104,64A8,8,0,0,0,24,104Zm40,0H96v64H64Zm80,0v64H112V104Zm48,64H160V104h32ZM128,41.39,203.74,88H52.26ZM248,208a8,8,0,0,1-8,8H16a8,8,0,0,1,0-16H240A8,8,0,0,1,248,208Z"/></svg></article>
+  <article><img src="https://formicai.dev/assets/plates/tiya.jpg" alt=""><h3>The stones of Tiya</h3><p>Tall stones, many carved with swords.</p>
+    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M216,32H152a8,8,0,0,0-6.34,3.12l-64,83.21L72,108.69a16,16,0,0,0-22.64,0l-12.69,12.7a16,16,0,0,0,0,22.63l20,20-28,28a16,16,0,0,0,0,22.63l12.69,12.68a16,16,0,0,0,22.62,0l28-28,20,20a16,16,0,0,0,22.64,0l12.69-12.7a16,16,0,0,0,0-22.63l-9.64-9.64,83.21-64A8,8,0,0,0,224,104V40A8,8,0,0,0,216,32ZM52.69,216,40,203.32l28-28L80.68,188Zm70.61-8L48,132.71,60.7,120,136,195.31ZM208,100.06l-81.74,62.88L115.32,152l50.34-50.34a8,8,0,0,0-11.32-11.31L104,140.68,93.07,129.74,155.94,48H208Z"/></svg></article>
+  <article><img src="https://formicai.dev/assets/plates/gondar.jpg" alt=""><h3>The castle at Gondar</h3><p>Built by a king, with a tower at each corner.</p>
+    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M248,80a28,28,0,1,0-51.12,15.77l-26.79,33L146,73.4a28,28,0,1,0-36.06,0L85.91,128.74l-26.79-33a28,28,0,1,0-26.6,12L47,194.63A16,16,0,0,0,62.78,208H193.22A16,16,0,0,0,209,194.63l14.47-86.85A28,28,0,0,0,248,80ZM128,40a12,12,0,1,1-12,12A12,12,0,0,1,128,40ZM24,80A12,12,0,1,1,36,92,12,12,0,0,1,24,80ZM193.22,192H62.78L48.86,108.52,81.79,149A8,8,0,0,0,88,152a7.83,7.83,0,0,0,1.08-.07,8,8,0,0,0,6.26-4.74l29.3-67.4a27,27,0,0,0,6.72,0l29.3,67.4a8,8,0,0,0,6.26,4.74A7.83,7.83,0,0,0,168,152a8,8,0,0,0,6.21-3l32.93-40.52ZM220,92a12,12,0,1,1,12-12A12,12,0,0,1,220,92Z"/></svg></article>
+  <article><img src="https://formicai.dev/assets/plates/debre-damo.jpg" alt=""><h3>Debre Damo</h3><p>The way up is a rope and a steady hand.</p>
+    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M200,168a32.06,32.06,0,0,0-31,24H72a32,32,0,0,1,0-64h96a40,40,0,0,0,0-80H72a8,8,0,0,0,0,16h96a24,24,0,0,1,0,48H72a48,48,0,0,0,0,96h97a32,32,0,1,0,31-40Zm0,48a16,16,0,1,1,16-16A16,16,0,0,1,200,216Z"/></svg></article>
+</spotlight-row>
+
+<script type="module">
+  const CSS = `
+:host { display: block; }
+:host([hidden]) { display: none; }
+/*SPOTLIGHT_ROW_CSS*/
+`;
+  const PAUSE = "M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z";
+  const PLAY = "M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z";
+  const icon = (name, d) => `<svg class="${name}" aria-hidden="true" width="12" height="12" viewBox="0 0 256 256" fill="currentColor"><path d="${d}"/></svg>`;
+  const safe = (text) => String(text).replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+
+  class SpotlightRow extends HTMLElement {
+    connectedCallback() {
+      if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+      this.build();
+      this.watch = new MutationObserver((changes) => {
+        if (changes.some((c) => c.target !== this || c.type !== "attributes" || ["label", "autoplay"].includes(c.attributeName))) this.build();
+      });
+      this.watch.observe(this, { childList: true, subtree: true, attributes: true, characterData: true });
+    }
+    disconnectedCallback() { this.watch.disconnect(); this.stop(); }
+    stop() {                                     // remembers its place and the pause button
+      if (this.row) this.was = { start: this.row.front(), stopped: this.row.stopped() };
+      this.row?.destroy();
+      this.row = null;
+    }
+
+    build() {
+      const cards = [...this.querySelectorAll("article")].map((el) => ({
+        title: el.querySelector("h1, h2, h3, h4")?.textContent ?? "", note: el.querySelector("p")?.textContent ?? "",
+        image: el.querySelector("img")?.src ?? "", icon: el.querySelector("svg")?.outerHTML,
+      }));
+      const now = JSON.stringify([cards, this.getAttribute("label"), this.getAttribute("autoplay")]);
+      if (this.row && now === this.now) return;        // nothing that shows has changed
+      this.now = now;
+      this.stop();
+      const focus = [...this.shadowRoot.querySelectorAll("button")].indexOf(this.shadowRoot.activeElement);
+      // at least thirteen places, enough for a row 2,800px wide, so the same photo can leave on one side while it arrives on the other
+      const places = cards.length > 1 ? Array.from({ length: Math.ceil(13 / cards.length) }, () => cards).flat() : cards;
+      this.shadowRoot.innerHTML = `<style>${CSS}</style>
+        <section class="sl" role="region" aria-roledescription="carousel" aria-label="${safe(this.getAttribute("label") ?? "Cards")}">
+          <div class="sl-stage">${places.map((card, i) => `
+            <div class="sl-card" role="group" aria-roledescription="slide" aria-label="${(i % cards.length) + 1} of ${cards.length}">
+              <img class="sl-photo" src="${safe(card.image)}" alt="" draggable="false">
+              <div class="sl-panel">
+                <h3 class="sl-title">${safe(card.title)}</h3>${card.icon ? `<span class="sl-icon" aria-hidden="true">${card.icon}</span>` : ""}
+                <p class="sl-count" aria-hidden="true">${(i % cards.length) + 1} / ${cards.length}</p><p class="sl-note">${safe(card.note)}</p>
+              </div>
+            </div>`).join("")}</div>
+          ${cards.length > 1 ? `<div class="sl-bar"><button type="button" class="sl-play">${icon("pause", PAUSE)}${icon("play", PLAY)}</button>${cards.map((card) => `<button type="button" class="sl-dot" aria-label="${safe(card.title)}"></button>`).join("")}</div>` : ""}
+        </section>`;
+      if (!cards.length) return;
+      this.row = createRow(this.shadowRoot.querySelector(".sl"), {
+        ...this.was, autoPlay: Number(this.getAttribute("autoplay")) || 0,
+        onChange: (index) => this.dispatchEvent(new CustomEvent("change", { detail: index })),
+      });
+      this.shadowRoot.querySelectorAll("button")[focus]?.focus();
+    }
+  }
+
+/*CAROUSEL_CORE*/
+
+/*SPOTLIGHT_ROW_ENGINE*/
+
+  if (!customElements.get("spotlight-row")) customElements.define("spotlight-row", SpotlightRow);
+<\/script>
+</script>
+<script type="text/plain" id="spotlight-row-prompt">
+Build a SpotlightRow component in my project's stack: a row of square photos where the middle one grows into a full card with a title and a note, and the row slides on by one. If the project has a design system, use its font, colours, corners and easing instead of the values below. No animation package is needed.
+
+1. Layout
+   - No background of its own. The row is clipped at both sides.
+   - The middle card: a square photo, 260px, with a 136px very light grey (#f3f3f1) panel at its foot. The panel covers the lower part of the photo and reaches 58px below it. Card corners 14px. No borders, no shadows.
+   - The panel: an 18px title at the top left, a 20px icon at the top right, "1 / 7" at the bottom left and a 13px note at the bottom right.
+   - Its neighbours are only their photos, 82.5% of the size, centred on the same line, cut off by the edge of the row. The gap between cards is always 16px.
+   - On narrow screens the middle card is 68% of the width.
+   - Below the cards: a pause button and one dot per card. The current dot is wider.
+
+2. The movement (this is what matters)
+   - Keep one number, "at": the card in the middle, where 1.5 is halfway between two cards. For each card, "far" is its distance from "at", and "open" is 1 - far, never under 0.
+   - Size: 82.5% + 17.5% x open, scaling the whole card, text included.
+   - The panel slides up by 58px x (1 - open) until it is hidden inside the photo, and its opacity is "open". So halfway, both cards show a half-clear panel over their photo.
+   - The card stays centred on the row's line while its height changes.
+   - Position: work it out from the sizes so that the 16px gap never changes during the move.
+   - Move "at" with a true ease in and out over 1 second: it starts as slowly as it lands and is fastest in the middle. Use the curve 10t^3 - 15t^4 + 6t^5. If the target changes during a move, start a new curve of the same kind from the current position, speed and acceleration, so any move can be caught or reversed halfway without a jump.
+   - Repeat the cards until there are enough places to fill the widest screen (thirteen fill 2,800px), wrapped in a loop, so even with three photos the same one can leave on the left while it arrives on the right.
+
+3. Behaviour
+   - Drag or swipe sideways and the row follows the finger exactly; let go and it settles on the nearest card, one step at most. Up and down still scrolls the page.
+   - Click a neighbour or a dot to bring it to the middle. Left and right arrow keys work when a button in the bar has focus.
+   - It moves on by itself every 3 seconds. It waits while the pointer or keyboard focus is on it, and the pause button stops it.
+   - Screen readers get a carousel with a name and slides "1 of 7". Only the middle card is read; the repeats are hidden.
+   - Before the script runs, the first card and its two neighbours are already in place.
+   - With prefers-reduced-motion it does not move by itself, and changes are instant.
+</script>
+
+<!-- ScatterHero -->
+<script type="text/plain" id="scatter-hero-css">
+/* Colours read Formic tokens as one set; without Formic the values after the commas are used. */
+.sh {
+  --sh-dark: color-mix(in srgb, var(--ink) 100%, var(--canvas));
+  --sh-light: color-mix(in srgb, var(--canvas) 100%, var(--ink));
+  --sh-soft: color-mix(in srgb, var(--ink-2) 100%, var(--canvas));
+  --sh-tall: var(--sh-height, 100svh);     /* one screen; the scroll lasts one more */
+  position: relative; box-sizing: border-box; width: 100%; max-width: none; height: calc(var(--sh-tall) * 2); margin: 0; padding: 0;
+  color: var(--sh-dark, inherit);
+}
+.sh-stage { position: sticky; top: 0; height: var(--sh-tall); overflow: hidden; overflow: clip; container-type: size; }
+.sh-list {
+  --u: min(1cqw, 1.588cqh);                /* every size is counted in this: 1% of a 16:10 screen's width */
+  position: absolute; inset: 0; isolation: isolate;
+}
+.sh-text { position: absolute; left: 50%; top: 50%; width: max-content; max-width: 35cqw; transform: translate(-50%, -50%); text-align: center; }
+.sh-title { margin: 0; padding: 0; --size: max(34px, calc(var(--u) * 4.9)); font-size: calc(var(--size) * var(--fit, 1)); font-weight: 300; line-height: 1.02; letter-spacing: -0.03em; color: inherit; text-wrap: balance; }
+.sh-note { margin: 1em auto 0; max-width: 21.5em; font-size: max(14px, calc(var(--u) * 0.95)); line-height: 1.45; color: var(--sh-soft, color-mix(in srgb, currentColor 76%, transparent)); text-wrap: balance; }
+
+/* --k is 1 in the pile and 0 at home; the script only changes that number */
+.sh-card {
+  --home-x: var(--x); --home-y: var(--y);
+  position: absolute; left: 50%; top: 50%; margin: 0; box-sizing: border-box;
+  width: calc(var(--w) * var(--u) / 0.62); height: calc(var(--h) * var(--u) / 0.62);
+  transform: translate(-50%, -50%)
+    translate(calc((var(--home-x) - 50) * 1cqw * (1 - var(--k, 1)) + var(--px) * var(--u) * var(--k, 1)), calc((var(--home-y) - 50) * 1cqh * (1 - var(--k, 1)) + var(--py) * var(--u) * var(--k, 1)))
+    rotate(calc(var(--r) * var(--k, 1))) scale(calc(0.62 + 0.38 * var(--k, 1)));
+  overflow: hidden; transition: none; border-radius: max(16px, calc(var(--u) * 1.4)); will-change: transform;
+  background: var(--sh-dark, #141414); color: var(--sh-light, #ffffff);
+}
+.sh-card img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; border: 0; border-radius: 0; opacity: 1; transition: none; object-fit: cover; }
+.sh-card:has(> img) { background: color-mix(in srgb, var(--sh-dark, #141414) 10%, var(--sh-light, #ffffff)); } /* while the photo loads */
+/* words on a card are written large, because the card ends at 62% of its size */
+.sh-fact { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: max(10px, calc(var(--u) * 1.9)); }
+.sh-fact p { margin: 0; padding: 0; max-width: none; font-size: max(21px, calc(var(--u) * 1.46)); line-height: 1.2; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh-fact .sh-value { font-size: max(21px, min(var(--u) * 5.6, var(--u) * 22 / var(--n, 1))); font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+.sh-fact .sh-small { opacity: 0.72; }
+.sh-line { display: block; width: 100%; height: 48%; overflow: visible; }
+
+@container (max-width: 1200px) or (max-height: 750px) { .sh-fact .sh-small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@container (max-height: 480px) { .sh-title { --size: max(26px, calc(var(--u) * 4.9)); } .sh-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+/* upright screens: the cards stand above and below the words */
+@container (max-aspect-ratio: 1/1) {
+  .sh-list { --u: min(1.9cqw, 1.07cqh); }
+  .sh-text { max-width: calc(100% - 32px); }
+  .sh-title { --size: clamp(32px, 9.6cqw, 72px); }
+  .sh-card { --home-x: var(--mx); --home-y: var(--my); }
+}
+/* nothing to scroll through: the cards are already home */
+.sh[data-open], .sh:not(:has(.sh-card)) { height: var(--sh-tall); }
+.sh[data-open] .sh-card { --k: 0 !important; }
+@media (prefers-reduced-motion: reduce), (scripting: none), print {
+  .sh { height: var(--sh-tall); }
+  .sh-card { --k: 0 !important; }
+}
+</script>
+<script type="text/plain" id="scatter-hero-engine">
+/** Seven places, from the bottom of the pile to the top. Sizes and pile offsets are in % of the screen's width,
+ *  homes in % of the screen; "end" is how far you have scrolled when that card is home (1 is all the way). */
+const PLACES = [
+  { w: 13.95, h: 17.66, x: 23.4, y: 46.0, px: -1.52, py: -0.27, r: -14.8, end: 1.0, mx: 21, my: 26.5 },
+  { w: 11.31, h: 11.32, x: 59.4, y: 23.8, px: 4.11, py: -4.0, r: 11.3, end: 0.778, mx: 71, my: 10 },
+  { w: 10.21, h: 12.69, x: 74.6, y: 49.6, px: 8.35, py: -0.17, r: 16.0, end: 0.807, mx: 80, my: 28 },
+  { w: 16.43, h: 11.18, x: 26.8, y: 75.4, px: -6.66, py: 2.1, r: -8.2, end: 0.943, mx: 24, my: 72 },
+  { w: 15.52, h: 8.77, x: 49.9, y: 73.7, px: -0.07, py: 4.29, r: 9.5, end: 0.739, mx: 49, my: 86 },
+  { w: 11.17, h: 9.03, x: 41.1, y: 25.4, px: -4.08, py: -3.86, r: -12.5, end: 0.778, mx: 32, my: 9.5 },
+  { w: 12.38, h: 8.21, x: 71.1, y: 73.3, px: 6.58, py: 2.39, r: 13.1, end: 0.96, mx: 78, my: 71.5 },
+];
+function placeOf(i: number): Record<string, string> {
+  const p = PLACES[i];
+  return { "--w": `${p.w}`, "--h": `${p.h}`, "--x": `${p.x}`, "--y": `${p.y}`, "--px": `${p.px}`, "--py": `${p.py}`, "--r": `${p.r}deg`, "--mx": `${p.mx}`, "--my": `${p.my}` };
+}
+
+/** Opens the pile as the page scrolls. Works in the page and inside any box that scrolls. */
+function createScatter(root: HTMLElement) {
+  const LAG = 0.086;                                   // seconds the cards trail behind the scroll
+  const stage = root.querySelector<HTMLElement>(".sh-stage")!, cards = Array.from(root.querySelectorAll<HTMLElement>(".sh-card"));
+  let at = -1, frame = 0, last = 0;
+  const text = root.querySelector<HTMLElement>(".sh-text")!;
+
+  /* The box the hero scrolls in, through web components too. A box with overflow: hidden that does not scroll
+     itself keeps the hero from staying in place; then the cards are simply shown open. */
+  const roots: EventTarget[] = [window], html = document.documentElement;
+  let blocked: Element | null = null;
+  for (let el: Element | null = root; el && el !== html; ) {
+    const within = el.getRootNode(), up: Element | null = el.assignedSlot ?? el.parentElement ?? (within instanceof ShadowRoot ? within.host : null);
+    if (within instanceof ShadowRoot && !roots.includes(within)) roots.push(within);
+    el = up;
+    if (!el || el === html || (el === document.body && getComputedStyle(html).overflowY === "visible")) continue;
+    if (!/auto|scroll|hidden/.test(getComputedStyle(el).overflowY)) continue;
+    if (el.scrollHeight <= el.clientHeight + 1) blocked = el;
+    break;                                             // the first such box is the one that counts
+  }
+  root.toggleAttribute("data-open", Boolean(blocked));
+  if (blocked) console.warn("ScatterHero cannot stay in place inside this element. Change its overflow: hidden to overflow: clip.", blocked);
+
+  /** a long title is set smaller until it fits between the cards */
+  const fit = () => {
+    const room = stage.clientHeight * (stage.clientWidth > stage.clientHeight ? 0.3 : 0.25);
+    let size = 1;
+    root.style.setProperty("--fit", "1");
+    while (size > 0.4 && text.offsetHeight > room) root.style.setProperty("--fit", (size -= 0.05).toFixed(2));
+  };
+  const read = () => {
+    const travel = root.offsetHeight - stage.offsetHeight, box = root.getBoundingClientRect(), size = box.height / root.offsetHeight || 1;
+    return travel < 1 ? 1 : Math.max(0, Math.min(1, (stage.getBoundingClientRect().top - box.top) / size / travel));
+  };
+  const paint = () => cards.forEach((card, i) => card.style.setProperty("--k", Math.max(0, 1 - at / PLACES[i].end).toFixed(4)));
+  function tick(now: number) {
+    const goal = read(), seconds = Math.min(0.05, (now - last) / 1000 || 0.016);
+    last = now;
+    at += (goal - at) * (1 - Math.exp(-seconds / LAG));
+    const still = Math.abs(goal - at) < 0.0004;
+    if (still) at = goal;
+    paint();
+    frame = still ? 0 : requestAnimationFrame(tick);
+  }
+  const wake = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+  fit(); at = read(); paint();                                // a page opened halfway down starts there
+  roots.forEach((on) => on.addEventListener("scroll", wake, { capture: true, passive: true }));
+  const size = new ResizeObserver(() => { fit(); wake(); });
+  size.observe(stage); size.observe(text);
+  return { destroy() { cancelAnimationFrame(frame); roots.forEach((on) => on.removeEventListener("scroll", wake, { capture: true })); size.disconnect(); } };
+}
+/** 0 to 100 across, 0 to 50 down, so the line fills its card. */
+function linePoints(values: number[]) {
+  const low = Math.min(...values), range = Math.max(...values) - low || 1;
+  return values.map((v, i) => [(i / Math.max(1, values.length - 1)) * 96 + 2, 46 - ((v - low) / range) * 42]);
+}
+</script>
+<script type="text/plain" id="scatter-hero-tsx">
+"use client";
+// No packages to install. Works with or without Formic and Tailwind.
+// The hero stays in place while the page scrolls one more screen. For that, nothing around it may have overflow: hidden,
+// and html and body may not have overflow-x: hidden. Use overflow: clip and overflow-x: clip.
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+
+/** a photo, a number, or a small line */
+export type ScatterCard =
+  | { image: string; alt?: string }
+  /** short values look best: up to 8 characters */
+  | { label: string; value: string; note?: string }
+  | { label: string; line: number[] };
+
+export interface ScatterHeroProps {
+  title?: ReactNode;
+  /** the page's main title is h1; use h2 when the page already has one */
+  heading?: "h1" | "h2";
+  note?: ReactNode;
+  /** up to seven, from the bottom of the pile to the top */
+  cards?: ScatterCard[];
+  /** how tall the hero is while it stays in place: 600, "80svh"; one full screen without it */
+  height?: number | string;
+}
+
+const PHOTO = "https://formicai.dev/assets/plates/";
+const DEFAULT_CARDS: ScatterCard[] = [
+  { image: PHOTO + "gheralta.jpg" },
+  { image: PHOTO + "debre-berhan.jpg" },
+  { image: PHOTO + "konso.jpg" },
+  { image: PHOTO + "lalibela.jpg" },
+  { image: PHOTO + "sof-omar.jpg" },
+  { label: "Days out", value: "12", note: "by road and on foot" },
+  { label: "Daily climb", line: [12, 15, 14, 21, 19, 26, 28] },
+];
+
+export default function ScatterHero({
+  title = <>One country.<br />Every century.</>,
+  note = "Churches, cliffs and castles. One journey through the places people keep coming back to.",
+  heading: Title = "h1", cards = DEFAULT_CARDS, height,
+}: ScatterHeroProps) {
+  const root = useRef<HTMLElement>(null);
+  const shown = cards.slice(0, PLACES.length);
+  useEffect(() => {
+    if (!root.current) return;
+    const scatter = createScatter(root.current);
+    return () => scatter.destroy();
+  }, [shown.length]);
+
+  return (
+    <section ref={root} className="sh" style={height ? ({ "--sh-height": Number(height) ? `${Number(height)}px` : height } as CSSProperties) : undefined}>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <div className="sh-stage">
+        <div className="sh-list">
+          <div className="sh-text">
+            <Title className="sh-title">{title}</Title>
+            {note && <p className="sh-note">{note}</p>}
+          </div>
+          {shown.map((card, i) => (
+            <div key={i} className="sh-card" style={placeOf(i) as CSSProperties}>
+              {"image" in card ? <img src={card.image} alt={card.alt ?? ""} draggable={false} /> : (
+                <div className="sh-fact">
+                  <p>{card.label}</p>
+                  {"line" in card ? <Line values={card.line} label={card.label} /> : (
+                    <>
+                      <p className="sh-value" style={{ "--n": card.value.length } as CSSProperties}>{card.value}</p>
+                      {card.note && <p className="sh-small">{card.note}</p>}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Line({ values, label }: { values: number[]; label: string }) {
+  const points = linePoints(values), end = points[points.length - 1];
+  return (
+    <svg className="sh-line" viewBox="0 0 100 50" preserveAspectRatio="none" role="img" aria-label={`${label}: ${values.join(", ")}`}>
+      <polyline points={points.map((p) => p.join()).join(" ")} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      {end && <path d={`M${end[0]} ${end[1]}h0`} stroke="currentColor" strokeWidth="7" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
+    </svg>
+  );
+}
+
+/*SCATTER_HERO_ENGINE*/
+
+const CSS = `
+/*SCATTER_HERO_CSS*/
+`;
+</script>
+<script type="text/plain" id="scatter-hero-html">
+<!-- Works in plain HTML, Vue, Svelte, Astro, WordPress or React. No packages.
+     Up to seven cards, from the bottom of the pile to the top: a photo, a number, or a line of numbers.
+     The hero stays in place while the page scrolls one more screen. For that, nothing around it may have
+     overflow: hidden, and html and body may not have overflow-x: hidden. Use overflow: clip and overflow-x: clip.
+     height is optional (600, 80svh); it is one full screen without it. Use h2 if the page already has an h1. -->
+<scatter-hero>
+  <h1>One country.<br>Every century.</h1>
+  <p>Churches, cliffs and castles. One journey through the places people keep coming back to.</p>
+  <article><img src="https://formicai.dev/assets/plates/gheralta.jpg" alt=""></article>
+  <article><img src="https://formicai.dev/assets/plates/debre-berhan.jpg" alt=""></article>
+  <article><img src="https://formicai.dev/assets/plates/konso.jpg" alt=""></article>
+  <article><img src="https://formicai.dev/assets/plates/lalibela.jpg" alt=""></article>
+  <article><img src="https://formicai.dev/assets/plates/sof-omar.jpg" alt=""></article>
+  <article><h3>Days out</h3><strong>12</strong><p>by road and on foot</p></article>
+  <article line="12, 15, 14, 21, 19, 26, 28"><h3>Daily climb</h3></article>
+</scatter-hero>
+
+<script type="module">
+  const CSS = `
+:host { display: block; }
+:host([hidden]) { display: none; }
+/*SCATTER_HERO_CSS*/
+`;
+  const safe = (text) => String(text).replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const line = (values, label) => {
+    const points = linePoints(values), end = points[points.length - 1];
+    return `<svg class="sh-line" viewBox="0 0 100 50" preserveAspectRatio="none" role="img" aria-label="${safe(label)}: ${values.join(", ")}">
+      <polyline points="${points.map((p) => p.join()).join(" ")}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <path d="M${end[0]} ${end[1]}h0" stroke="currentColor" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+  };
+
+  class ScatterHero extends HTMLElement {
+    connectedCallback() {
+      if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+      this.build();
+      this.watch = new MutationObserver((changes) => {
+        if (changes.some((c) => c.target !== this || c.type !== "attributes" || c.attributeName === "height")) this.build();
+      });
+      this.watch.observe(this, { childList: true, subtree: true, attributes: true, characterData: true });
+    }
+    disconnectedCallback() { this.watch.disconnect(); this.scatter?.destroy(); this.scatter = null; }
+
+    build() {
+      this.scatter?.destroy();
+      const given = this.getAttribute("height"), height = Number(given) ? `${Number(given)}px` : given, text = (el, tag) => el.querySelector(tag)?.textContent.trim() ?? "";
+      const title = this.querySelector(":scope > h1, :scope > h2"), tag = title?.localName ?? "h1";
+      const lines = (title?.innerHTML ?? "").split(/<br[^>]*>/i).map((part) => {
+        const el = document.createElement("template"); el.innerHTML = part; return safe(el.content.textContent.trim());
+      });
+      const note = [...this.children].find((el) => el.matches("p"))?.textContent.trim();
+      const cards = [...this.querySelectorAll(":scope > article")].slice(0, PLACES.length).map((el) => {
+        const img = el.querySelector("img"), label = text(el, "h1, h2, h3, h4"), values = (el.getAttribute("line") ?? "").split(",").map(parseFloat).filter(Number.isFinite);
+        if (img) return `<img src="${safe(img.src)}" alt="${safe(img.alt)}" draggable="false">`;
+        return `<div class="sh-fact"><p>${safe(label)}</p>${values.length ? line(values, label) : `<p class="sh-value" style="--n:${text(el, "strong").length || 1}">${safe(text(el, "strong"))}</p>${text(el, "p") ? `<p class="sh-small">${safe(text(el, "p"))}</p>` : ""}`}</div>`;
+      });
+      this.shadowRoot.innerHTML = `<style>${CSS}</style>
+        <section class="sh"${height ? ` style="--sh-height:${safe(height)}"` : ""}>
+          <div class="sh-stage"><div class="sh-list">
+            <div class="sh-text"><${tag} class="sh-title">${lines.join("<br>")}</${tag}>${note ? `<p class="sh-note">${safe(note)}</p>` : ""}</div>
+            ${cards.map((card, i) => `<div class="sh-card" style="${Object.entries(placeOf(i)).map(([k, v]) => `${k}:${v}`).join(";")}">${card}</div>`).join("")}
+          </div></div>
+        </section>`;
+      this.scatter = createScatter(this.shadowRoot.querySelector(".sh"));
+    }
+  }
+
+/*SCATTER_HERO_ENGINE*/
+
+  if (!customElements.get("scatter-hero")) customElements.define("scatter-hero", ScatterHero);
+<\/script>
+</script>
+<script type="text/plain" id="scatter-hero-prompt">
+Build a ScatterHero component in my project's stack: a full-screen hero that opens as a pile of seven cards and, as I scroll, spreads them out to uncover the headline in the middle. Scrolling back gathers the pile again. If the project has a design system, use its font, colours and corners instead of the values below. No animation package is needed.
+
+1. Layout
+   - The hero is one screen tall and stays in place (position: sticky) while the page scrolls one more screen. That one screen of scrolling is the whole animation, from 0 to 1.
+   - Count sizes in u: 1% of the width of a 16:10 screen, u = min(1% of width, 1.588% of height).
+   - Centre: a light (300) headline on two lines, 4.9u, line height 1.02, tracking -0.03em, and under it a short 14px note. They never move; the pile simply covers them. The words stay inside the space between cards 1 and 3 (35% of the width); a longer headline wraps there and is set smaller until it fits.
+   - Seven cards, listed from the bottom of the pile to the top. "Home" is the card's centre in % of the screen's width and height. "Pile" is its centre measured from the middle of the screen, in u. Width and height are the final size, in u.
+
+     card            size            home           pile            angle    home at
+     1 photo         13.95 x 17.66   23.4, 46.0     -1.52, -0.27    -14.8    1.00
+     2 photo         11.31 x 11.32   59.4, 23.8      4.11, -4.00     11.3    0.778
+     3 photo         10.21 x 12.69   74.6, 49.6      8.35, -0.17     16.0    0.807
+     4 photo         16.43 x 11.18   26.8, 75.4     -6.66,  2.10     -8.2    0.943
+     5 photo         15.52 x 8.77    49.9, 73.7     -0.07,  4.29      9.5    0.739
+     6 number        11.17 x 9.03    41.1, 25.4     -4.08, -3.86    -12.5    0.778
+     7 small line    12.38 x 8.21    71.1, 73.3      6.58,  2.39     13.1    0.960
+
+   - Cards 6 and 7 are dark with light text: a label with a big light number, and a label with a thin line that ends in a dot. Corners about 0.9u at the final size. No borders, no shadows.
+
+2. The movement (this is what matters)
+   - In the pile a card is turned by its angle and is 1 / 0.62 times its final size. At home it is straight and at its final size.
+   - All cards start together. Each one moves in a straight line at a steady speed, and its position, angle and size change together. "Home at" is the scroll position, 0 to 1, where that card arrives and stops: 1 - scroll / home at, never under 0, is how much of the pile is left in it.
+   - Do not add easing to the cards. The softness comes from a lag: the value used for drawing follows the real scroll with at += (scroll - at) * (1 - exp(-seconds / 0.086)).
+   - It works the same in both directions, and a page opened halfway down starts there without playing.
+
+3. Behaviour
+   - Draw each card at its large size and scale it down, so photos and text stay sharp. Text on a card is at least 13px at the final size.
+   - On upright screens (phones) use u = min(1.9% of width, 1.07% of height), a headline of 9.6% of the width, and these homes: 21,26.5 / 71,10 / 80,28 / 24,72 / 49,86 / 32,9.5 / 78,71.5. The words stay clear in the middle. On very short screens (under 480px tall) hide the note from sight but keep it for screen readers, and do the same with the small text on card 6 when it does not fit.
+   - It must also work inside a box that scrolls, not only in the page. Nothing around it may have overflow: hidden, and html and body may not have overflow-x: hidden, or it will not stay in place: use overflow: clip. If it finds such a box around it, it shows the cards already open.
+   - With prefers-reduced-motion the hero is one screen tall, the cards are already home and nothing moves. The same without JavaScript and in print.
+   - The headline is a real h1 (h2 if the page already has one), first in the reading order. Photos are decoration unless they are given alt text.
+</script>
 
 <script type="text/babel">
-const { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } = React;
+const { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, useId } = React;
 
 /* ── Icons (Phosphor paths) ── */
 const ICONS = {
@@ -351,7 +2440,7 @@ function Button({ variant = "secondary", icon, className = "", children, ...rest
   );
 }
 function Badge({ children }) {
-  return <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-inset px-2 text-caption font-medium text-ink-2">{children}</span>;
+  return <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-inset px-2.5 text-caption font-medium text-ink-2">{children}</span>;
 }
 /* the one copy button on this page; Quick Setup uses the same look */
 function CopyButton({ value, label = "Copy", className = "" }) {
@@ -385,7 +2474,7 @@ function Tabs({ tabs, value, onChange, variant = "subtle", label, className = ""
     };
     measure();
     const observer = new ResizeObserver(measure);
-    /* border-box: this page compiles its CSS in the browser, so padding lands after the first measure */
+    /* border-box: the font can land after the first measure */
     for (const el of [list, ...list.querySelectorAll('[role="tab"]')]) observer.observe(el, { box: "border-box" });
     return () => observer.disconnect();
   }, [value, tabs.length]);
@@ -797,23 +2886,103 @@ function PreviewTravelingWaveSlider() {
    shows the whole piece. The box around it is the only one: previews bring no
    background or padding of their own. */
 const FIT_WIDTH = 860;
-function FitPreview({ children }) {
+function FitPreview({ width = FIT_WIDTH, children }) {
   const boxRef = useRef(null), innerRef = useRef(null);
   const [fit, setFit] = useState({ scale: 0.45, height: 220 });
   useLayoutEffect(() => {
     const box = boxRef.current, inner = innerRef.current;
     inner.inert = true;   // a picture inside a link, not a second set of controls
-    const measure = () => { const scale = box.clientWidth / FIT_WIDTH; setFit({ scale, height: inner.offsetHeight * scale }); };
+    const measure = () => { const scale = box.clientWidth / width; setFit({ scale, height: inner.offsetHeight * scale }); };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(box); ro.observe(inner);
     return () => ro.disconnect();
-  }, []);
+  }, [width]);
   return (
     <div ref={boxRef} aria-hidden="true" className="relative w-full overflow-hidden" style={{ height: fit.height }}>
-      <div ref={innerRef} className="absolute top-0 left-0 origin-top-left select-none" style={{ width: FIT_WIDTH, transform: `scale(${fit.scale})` }}>{children}</div>
+      <div ref={innerRef} className="absolute top-0 left-0 origin-top-left select-none" style={{ width, transform: `scale(${fit.scale})` }}>{children}</div>
     </div>
   );
+}
+
+/* ── Items written as source ──
+   The code sits in the page as text (<script type="text/plain">). The tabs copy
+   that text and the preview compiles and runs the same text, so what people
+   see is what they get. */
+function sourceText(id) { return document.getElementById(id).textContent.trim().replaceAll("<\\/script>", "</scr" + "ipt>"); }
+function runSource(tsx) {
+  const { code } = Babel.transform(tsx, { filename: "item.tsx", presets: ["react", "typescript"], plugins: ["transform-modules-commonjs"] });
+  const module = { exports: {} };
+  new Function("module", "exports", "require", "React", code)(module, module.exports, () => React, React);
+  return module.exports.default;
+}
+
+/* ── VoiceRoom ── */
+const VOICE_CSS = sourceText("voice-room-css");
+const VOICE_REACT_CODE = sourceText("voice-room-tsx").replace("/*VOICE_ROOM_CSS*/", VOICE_CSS);
+const VOICE_HTML_CODE = sourceText("voice-room-html").replace("/*VOICE_ROOM_CSS*/", VOICE_CSS);
+const VoiceRoom = runSource(VOICE_REACT_CODE);
+/* active: the thumbnail opens while its card is pointed at; a touch screen shows it open */
+function PreviewVoiceRoom({ thumb = false, active = false }) {
+  const [hovers] = useState(() => window.matchMedia("(hover: hover)").matches);
+  return (
+    <div className={`flex items-center justify-center ${thumb ? "h-[342px]" : "h-[380px]"}`}>
+      {thumb ? <VoiceRoom open={active || !hovers} keepInView={false} /> : <VoiceRoom />}
+    </div>
+  );
+}
+
+/* ── CardDeck, SpotlightRow and ScatterHero ──
+   Each is put together from its own source; the first two share one carousel.
+   The HTML version gets the same movement with its types taken out. */
+function withoutTypes(ts) { return Babel.transform(ts, { filename: "engine.ts", presets: ["typescript"], retainLines: true, generatorOpts: { retainFunctionParens: true } }).code.trim().replace(/^(?=.)/gm, "  "); }
+function buildItem(id, name) {
+  const css = sourceText(`${id}-css`).replace("/*CAROUSEL_BAR*/", () => sourceText("carousel-bar").replaceAll("NAME", name));
+  const key = id.toUpperCase().replaceAll("-", "_"), core = sourceText("carousel-core"), engine = sourceText(`${id}-engine`);
+  const fill = (kind, change) => sourceText(`${id}-${kind}`).replace(`/*${key}_CSS*/`, () => css).replace("/*CAROUSEL_CORE*/", () => change(core)).replace(`/*${key}_ENGINE*/`, () => change(engine));
+  return { code: fill("tsx", (ts) => ts), htmlCode: fill("html", withoutTypes), prompt: sourceText(`${id}-prompt`) };
+}
+const DECK = buildItem("card-deck", "cd"), ROW = buildItem("spotlight-row", "sl"), HERO = buildItem("scatter-hero", "sh");
+const CardDeck = runSource(DECK.code), SpotlightRow = runSource(ROW.code), ScatterHero = runSource(HERO.code);
+function PreviewCardDeck({ thumb = false, active = false }) {
+  return thumb
+    ? <div className="flex h-[386px] items-center overflow-hidden"><CardDeck intro={false} autoPlay={active ? 1300 : 0} /></div>
+    : <CardDeck />;
+}
+/* a small page of its own, so the hero has something to scroll; it opens and closes by itself until you scroll it */
+function PreviewScatterHero({ thumb = false, active = false }) {
+  const box = useRef(null), begun = useRef(false);
+  useEffect(() => {
+    const el = box.current, end = el.scrollHeight - el.clientHeight;
+    if (thumb && !begun.current && !active) { el.scrollTop = end; return; } // the picture shows it open
+    if (thumb && !active) return;
+    begun.current = true;
+    let frame = 0, first = 0, wait = 0, down = true;
+    el.scrollTop = 0;
+    const stop = () => { cancelAnimationFrame(frame); window.clearTimeout(wait); };
+    const next = (ms) => { wait = window.setTimeout(() => { first = 0; frame = requestAnimationFrame(roll); }, ms); };
+    const roll = (now) => {
+      first ||= now;
+      const t = Math.min(1, (now - first) / 1100);
+      const eased = t * t * (3 - 2 * t);
+      el.scrollTop = end * (down ? eased : 1 - eased);
+      if (t < 1) { frame = requestAnimationFrame(roll); return; }
+      down = !down;
+      next(down ? 1000 : 2600);
+    };
+    next(thumb ? 350 : 900);
+    const hands = ["wheel", "touchstart", "pointerdown", "keydown"];
+    hands.forEach((type) => el.addEventListener(type, stop, { passive: true }));
+    return () => { stop(); hands.forEach((type) => el.removeEventListener(type, stop)); if (thumb) el.scrollTop = end; };
+  }, [thumb, active]);
+  return (
+    <div ref={box} tabIndex={thumb ? -1 : 0} role="group" aria-label="ScatterHero, scroll to open" className="relative w-full" style={{ overflowY: "auto", outlineOffset: -2, containerType: "size", height: thumb ? 560 : 564 }}>
+      <ScatterHero heading="h2" height="100cqh" />
+    </div>
+  );
+}
+function PreviewSpotlightRow({ thumb = false, active = false }) {
+  return <SpotlightRow autoPlay={thumb ? (active ? 1600 : 0) : 3000} />;
 }
 
 /* ── Ready UI Catalog Data ─────────────────────────────── */
@@ -1331,6 +3500,54 @@ const ITEMS = [
     code: WAVE_REACT_CODE,
     htmlCode: WAVE_HTML_CODE,
   },
+  {
+    id: "voice-room",
+    kind: "Components",
+    badge: "Component",
+    title: "VoiceRoom",
+    description: "A pill of people that opens into a call card.",
+    components: ["CSS transitions", "No packages"],
+    fit: 600,
+    Preview: PreviewVoiceRoom,
+    prompt: sourceText("voice-room-prompt"),
+    code: VOICE_REACT_CODE,
+    htmlCode: VOICE_HTML_CODE,
+  },
+  {
+    id: "card-deck",
+    kind: "Components",
+    badge: "Component",
+    title: "CardDeck",
+    description: "A fan of cards that turns, swipes and draws itself in.",
+    components: ["Swipe and keys", "No packages"],
+    fit: 680,
+    Preview: PreviewCardDeck,
+    ...DECK,
+  },
+  {
+    id: "spotlight-row",
+    kind: "Components",
+    badge: "Component",
+    title: "SpotlightRow",
+    description: "A row of photos where the middle one grows into a card.",
+    components: ["Swipe and keys", "No packages"],
+    fit: 736,
+    bleed: true,
+    Preview: PreviewSpotlightRow,
+    ...ROW,
+  },
+  {
+    id: "scatter-hero",
+    kind: "Heroes",
+    badge: "Hero",
+    title: "ScatterHero",
+    description: "A pile of cards that opens around the headline as you scroll.",
+    components: ["Follows the scroll", "No packages"],
+    fit: 896,
+    bleed: "full",
+    Preview: PreviewScatterHero,
+    ...HERO,
+  },
 ];
 
 function routeFromHash() {
@@ -1549,14 +3766,222 @@ function DocsShell({ section, theme, onTheme, onSearch, searchLabel, meta, rail,
   );
 }
 
+/* ── Search: the same CommandPalette as the Components page (preview.html) ── */
+function Shortcut({ keys, quiet = false, className = "" }) {
+  return (
+    <span
+      aria-label={`Shortcut ${keys.join(" ")}`}
+      className={`inline-flex shrink-0 items-center gap-1 ${quiet ? "pointer-events-none opacity-0 transition-opacity duration-150 group-hover/row:opacity-100 group-focus-within/row:opacity-100 [@media(hover:none)]:opacity-100" : ""} ${className}`}
+    >
+      {keys.map((k, i) => (
+        <kbd key={i} className="flex h-5 min-w-5 items-center justify-center rounded-[4px] bg-inset px-1 font-sans text-caption font-medium text-ink-3 shadow-hairline">{k}</kbd>
+      ))}
+    </span>
+  );
+}
+const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+let scrollLocks = 0;
+let previousOverflow = "";
+const lockScroll = () => {
+  if (scrollLocks === 0) {
+    previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+  }
+  scrollLocks += 1;
+};
+const unlockScroll = () => {
+  scrollLocks = Math.max(0, scrollLocks - 1);
+  if (scrollLocks === 0) document.body.style.overflow = previousOverflow;
+};
+function useModalLayer(ref, open, { onClose, closeOnEscape = true }) {
+  useEffect(() => {
+    if (!open) return;
+    const container = ref.current;
+    const restore = document.activeElement;
+    const focusables = () => Array.from(container?.querySelectorAll(FOCUSABLE) ?? []);
+    (focusables()[0] ?? container)?.focus();
+    const onKey = (event) => {
+      if (event.key === "Escape" && closeOnEscape) {
+        if (event.defaultPrevented || document.querySelector("[data-popover-layer]")) return;
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const list = focusables();
+      if (list.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = list[0];
+      const last = list[list.length - 1];
+      const activeElement = document.activeElement;
+      if (!container?.contains(activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && (activeElement === first || activeElement === container)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    lockScroll();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      unlockScroll();
+      restore?.focus();
+    };
+  }, [open, closeOnEscape]);
+}
+const cpMatches = (item, query) => {
+  const hay = `${item.label} ${item.hint ?? ""}`.toLowerCase();
+  return query.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+};
+
+function CommandPalette({
+  open,
+  onClose,
+  groups = [],
+  placeholder = "Search pages, clients and actions…",
+  emptyLabel = "Nothing matches",
+  onSelect,
+  search,
+  footer = true,
+}) {
+  const [query, setQuery] = useState("");
+  const [cursor, setCursor] = useState(0);
+  const dialogRef = useRef(null);
+  const inputRef = useRef(null);
+  const listId = useId();
+  const labelId = useId();
+  useModalLayer(dialogRef, open, { onClose });
+  useEffect(() => {
+    if (!open) return;
+    setQuery(""); setCursor(0);
+    const t = window.setTimeout(() => inputRef.current?.focus(), 40);
+    return () => window.clearTimeout(t);
+  }, [open]);
+  const rows = useMemo(() => {
+    const q = query.trim();
+    if (search) return search(q).flatMap((g) => g.items.map((i) => ({ item: i, group: g })));
+    const visible = q ? groups.filter((g) => g.key !== "recent") : groups;
+    return visible.flatMap((g) => g.items.filter((i) => !q || cpMatches(i, q)).map((i) => ({ item: i, group: g })));
+  }, [groups, query, search]);
+  useEffect(() => { setCursor(0); }, [query]);
+  useEffect(() => {
+    document.getElementById(`${listId}-${cursor}`)?.scrollIntoView({ block: "nearest" });
+  }, [cursor, listId]);
+  const pick = (index) => {
+    const row = rows[index];
+    if (!row) return;
+    onClose();
+    onSelect?.(row.item, row.group);
+  };
+  const onKey = (event) => {
+    if (event.key === "ArrowDown") { event.preventDefault(); setCursor((c) => Math.min(rows.length - 1, c + 1)); }
+    else if (event.key === "ArrowUp") { event.preventDefault(); setCursor((c) => Math.max(0, c - 1)); }
+    else if (event.key === "Enter") { event.preventDefault(); pick(cursor); }
+  };
+  if (!open || typeof document === "undefined") return null;
+  return ReactDOM.createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh] pb-4"
+      style={{ background: "var(--scrim)", animation: "fade-in 150ms ease-out both" }}
+      onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={labelId}
+        tabIndex={-1}
+        className="flex max-h-full w-full max-w-130 flex-col overflow-hidden rounded-card bg-surface shadow-overlay outline-none"
+        style={{ animation: "pop-in 220ms var(--ease-out-quint) both" }}
+      >
+        <label htmlFor={`${listId}-input`} id={labelId} className="flex h-12 shrink-0 items-center gap-3 border-b border-line px-4">
+          <Icon name="search" size={16} strokeWidth={2} className="shrink-0 text-ink-3" />
+          <input
+            ref={inputRef}
+            id={`${listId}-input`}
+            type="text"
+            role="combobox"
+            aria-expanded
+            aria-controls={listId}
+            aria-activedescendant={rows.length ? `${listId}-${cursor}` : undefined}
+            aria-autocomplete="list"
+            autoComplete="off"
+            spellCheck={false}
+            value={query}
+            placeholder={placeholder}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={onKey}
+            className="min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-3"
+          />
+          <Shortcut keys={["Esc"]} />
+        </label>
+        <ul id={listId} role="listbox" aria-labelledby={labelId} className="min-h-0 flex-1 overflow-y-auto p-2">
+          {rows.length === 0 && (
+            <li className="px-3 py-8 text-center text-body text-ink-2">{emptyLabel}{query.trim() ? <> &ldquo;{query.trim()}&rdquo;</> : null}</li>
+          )}
+          {rows.map((row, i) => {
+            const first = i === 0 || rows[i - 1].group.key !== row.group.key;
+            return (
+              <li key={`${row.group.key}-${row.item.key}`} role="presentation">
+                {first && <p className={`px-3 pb-1 text-caption font-medium text-ink-3 ${i === 0 ? "pt-1" : "pt-3"}`}>{row.group.label}</p>}
+                <div
+                  id={`${listId}-${i}`}
+                  role="option"
+                  aria-selected={i === cursor}
+                  onMouseEnter={() => setCursor(i)}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => pick(i)}
+                  className={`corner-smooth flex h-10 cursor-pointer items-center gap-3 rounded-control px-3 transition-colors duration-150 ${i === cursor ? "bg-hover-2 text-ink" : "text-ink-2"}`}
+                >
+                  <Icon name={row.item.icon ?? "chevron-right"} size={15} strokeWidth={2} className={`shrink-0 ${i === cursor ? "text-ink" : "text-ink-3"}`} />
+                  <span className="min-w-0 flex-1 truncate text-body font-medium text-ink">{row.item.label}</span>
+                  {row.item.hint && <span className="min-w-0 max-w-[40%] truncate text-caption text-ink-3">{row.item.hint}</span>}
+                  {row.item.keys ? <Shortcut keys={row.item.keys} /> : i === cursor ? <Shortcut keys={["↵"]} /> : null}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        {footer && (
+          <div className="flex shrink-0 items-center gap-5 border-t border-line px-4 py-2.5 text-caption text-ink-3">
+            <span className="flex items-center gap-2"><Shortcut keys={["↑", "↓"]} /> move</span>
+            <span className="flex items-center gap-2"><Shortcut keys={["↵"]} /> open</span>
+            <span className="flex items-center gap-2"><Shortcut keys={["Esc"]} /> close</span>
+          </div>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+function useSearchKey() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen(true); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return [open, setOpen];
+}
+function SearchModal({ open, onClose, onOpen }) {
+  const groups = useMemo(() => [{ key: "items", label: "Ready UI", items: ITEMS.map((i) => ({ key: i.id, label: i.title, hint: i.badge, icon: "layers" })) }], []);
+  return <CommandPalette open={open} onClose={onClose} groups={groups} placeholder="Search Ready UI…" onSelect={(item) => onOpen(item.key)} />;
+}
+
 /* ── Main Ready UI Application ──────────────────────────── */
 function ReadyUIApp() {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "light");
   const [category, setCategory] = useState("All");
-  const [query, setQuery] = useState("");
   const [activeId, setActiveId] = useState(routeFromHash);
   const [detailTab, setDetailTab] = useState("code");
   const [viewport, setViewport] = useState("desktop");
+  const [pointed, setPointed] = useState(null);   // the thumbnail under the pointer or the keyboard
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -1576,13 +4001,7 @@ function ReadyUIApp() {
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  /* the bar's search and ⌘K go to the list's own field, from an item's page too */
-  const toSearch = () => { goIndex(); setTimeout(() => document.getElementById("ready-search")?.focus(), 60); };
-  useEffect(() => {
-    const onKey = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); toSearch(); } };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  const [searchOpen, setSearchOpen] = useSearchKey();
 
   const goIndex = () => {
     if (location.hash) location.hash = "";
@@ -1591,19 +4010,12 @@ function ReadyUIApp() {
   };
 
   const categories = useMemo(() => ["All", ...new Set(ITEMS.map((i) => i.kind))], []);
-  const filtered = useMemo(() => {
-    return ITEMS.filter((item) => {
-      const matchCat = category === "All" || item.kind === category;
-      const q = query.trim().toLowerCase();
-      const matchQ = !q || item.title.toLowerCase().includes(q) || item.description.toLowerCase().includes(q) || item.components.some((c) => c.toLowerCase().includes(q));
-      return matchCat && matchQ;
-    });
-  }, [category, query]);
+  const filtered = ITEMS.filter((item) => category === "All" || item.kind === category);
 
   const activeItem = useMemo(() => ITEMS.find((i) => i.id === activeId) || null, [activeId]);
 
   const sources = activeItem ? [
-    { key: "code", label: "React TSX", copy: "Copy TSX", value: activeItem.code, note: "Install the packages, then paste the component." },
+    { key: "code", label: "React TSX", copy: "Copy TSX", value: activeItem.code, note: activeItem.cli ? "Install the packages, then paste the component." : "Nothing to install. Paste the component and use it." },
     ...(activeItem.htmlCode ? [{ key: "html", label: "HTML / Any Stack", copy: "Copy HTML", value: activeItem.htmlCode, note: "A web component with no dependencies. Works in HTML, Vue, Svelte, Astro or React." }] : []),
     { key: "prompt", label: "AI Prompt", copy: "Copy prompt", value: activeItem.prompt, note: "Paste into Claude Code, Cursor, Codex or Antigravity." },
   ] : [];
@@ -1611,13 +4023,13 @@ function ReadyUIApp() {
 
   return (
     <>
-    <DocsShell section="ready" theme={theme} onTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))} onSearch={toSearch} searchLabel="Search Ready UI"
+    <DocsShell section="ready" theme={theme} onTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))} onSearch={() => setSearchOpen(true)} searchLabel="Search Ready UI"
       activeKey={activeId || "all"}
       rail={
-        <ShellGroup label="Ready UI" count={ITEMS.length}>
+        <div className="flex flex-col gap-px pb-3">
           <ShellLink href="./ready-ui.html" onClick={(e) => { e.preventDefault(); goIndex(); }} active={!activeItem}>Browse all</ShellLink>
           {ITEMS.map((item) => <ShellLink key={item.id} href={`#/${item.id}`} onClick={(e) => { e.preventDefault(); openItem(item.id); }} active={activeId === item.id}>{item.title}</ShellLink>)}
-        </ShellGroup>
+        </div>
       }
       controlsDisplay="hidden sm:flex"
       controls={activeItem ? (
@@ -1632,42 +4044,30 @@ function ReadyUIApp() {
         <>
           {/* Title & Filter Bar */}
           <ShellTitle title="Ready UI" note="Finished pages and blocks, ready to copy." />
-          <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+          <div className="mb-7">
             <Tabs label="Ready UI categories" value={category} onChange={setCategory}
               tabs={categories.map((c) => ({ key: c, label: c, count: c === "All" ? ITEMS.length : ITEMS.filter((i) => i.kind === c).length }))} />
-            <label className="primitive-field corner-smooth flex h-10 w-full cursor-text items-center gap-2 rounded-control border border-transparent bg-surface px-3 text-body text-ink sm:w-64">
-              <span className="text-ink-3"><ShellIcon name="search" /></span>
-              <input id="ready-search" type="text" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search Ready UI" placeholder="Search Ready UI…"
-                className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-3" />
-            </label>
           </div>
 
           {/* Two-Sided Editorial Grid */}
-          {filtered.length > 0 ? (
             <section aria-label="Ready UI index">
               <div className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2">
                 {filtered.map((item) => {
                   const PreviewComp = item.Preview;
                   return (
-                    <a key={item.id} href={`#/${item.id}`} onClick={(e) => { e.preventDefault(); openItem(item.id); }}
+                    <a key={item.id} href={`#/${item.id}`} onClick={(e) => { e.preventDefault(); setPointed(null); openItem(item.id); }}
+                      onPointerEnter={() => setPointed(item.id)} onPointerLeave={() => setPointed(null)} onFocus={() => setPointed(item.id)} onBlur={() => setPointed(null)}
                       className="group flex min-w-0 flex-col">
                       {/* Live Component Thumbnail */}
-                      <div className="rounded-card frame-demo corner-apart p-4 sm:p-7"><FitPreview><PreviewComp /></FitPreview></div>
+                      <div className={`rounded-card frame-demo corner-apart ${item.bleed ? `overflow-hidden ${item.bleed === "full" ? "" : "py-5"}` : "p-4 sm:p-7"}`}><FitPreview width={item.fit}><PreviewComp thumb active={pointed === item.id} /></FitPreview></div>
 
                       {/* Name Only */}
-                      <h2 className="mt-4 text-title font-semibold text-ink transition-colors duration-150 group-hover:text-accent">{item.title}</h2>
+                      <h2 className="mt-3 text-body font-medium text-ink">{item.title}</h2>
                     </a>
                   );
                 })}
               </div>
             </section>
-          ) : (
-            <div className="rounded-card frame py-14 text-center">
-              <p className="text-title font-semibold text-ink">No matching Ready UI templates</p>
-              <p className="mt-1 text-body text-ink-2">Try another keyword or clear your search filter.</p>
-              <Button className="mt-4" onClick={() => { setQuery(""); setCategory("All"); }}>Show all templates</Button>
-            </div>
-          )}
         </>
       ) : (
         /* ── Inside / Detail View ── */
@@ -1680,9 +4080,9 @@ function ReadyUIApp() {
           </ShellTitle>
 
           {/* the live piece first */}
-          <section aria-label="Preview" className="rounded-card frame-demo corner-apart p-3 sm:p-7">
+          <section aria-label="Preview" className={`rounded-card frame-demo corner-apart ${activeItem.bleed ? `overflow-hidden ${activeItem.bleed === "full" ? "" : "py-6 sm:py-10"}` : "p-3 sm:p-7"}`}>
             <div className={`mx-auto transition-all duration-200 ${viewport === "mobile" ? "max-w-[390px]" : viewport === "tablet" ? "max-w-[640px]" : "max-w-full"}`}>
-              <activeItem.Preview />
+              <activeItem.Preview key={activeItem.id} />
             </div>
           </section>
 
@@ -1693,8 +4093,8 @@ function ReadyUIApp() {
               <CopyButton key={source.key} value={source.value} label={source.copy} />
             </div>
             <p className="mt-4 text-body text-ink-2">{source.note}</p>
-            {source.key === "code" && (
-              <div className="mt-3 flex items-center gap-3 rounded-card frame p-3">
+            {source.key === "code" && activeItem.cli && (
+              <div className="mt-3 flex items-center gap-3 rounded-card frame p-3 edge-md">
                 <code className="min-w-0 flex-1 truncate font-mono text-caption text-ink" title={activeItem.cli}>{activeItem.cli}</code>
                 <CopyButton value={activeItem.cli} />
               </div>
@@ -1705,6 +4105,7 @@ function ReadyUIApp() {
       )}
 
     </DocsShell>
+    <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} onOpen={openItem} />
     </>
   );
 }
