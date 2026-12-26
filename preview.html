@@ -16445,7 +16445,7 @@ const GLA_TICKS = [{ index: 6, label: "Nov" }, { index: 28, label: "Dec" }];
 function Page_glowarea() {
   return (
     <>
-      <GalleryCard label="On a deep card, with last year" full><Panel tone="deep" padding="lg" icon="building" title="In the bank" bodyClassName="gap-4"><Money value={1032000} size="xl" cents={false} /><GlowArea ticks={GLA_TICKS} format={(n) => `${Math.round(n)}K`} legend={["Now", "Before"]} rise /></Panel></GalleryCard>
+      <GalleryCard label="On a deep card, with last year" full><Panel tone="deep" padding="lg" icon="building" title="In the bank" bodyClassName="gap-4"><Money value={979000} size="xl" cents={false} /><GlowArea ticks={GLA_TICKS} format={(n) => `${Math.round(n)}K`} legend={["Now", "Before"]} rise /></Panel></GalleryCard>
       <GalleryCard label="One line on an ink card" full><Panel tone="ink" title="Visits this month"><GlowArea ticks={GLA_TICKS} points={GLA_POINTS.map(({ before, ...p }) => p)} format={(n) => String(Math.round(n))} label="Visits by day" height={180} /></Panel></GalleryCard>
     </>
   );
@@ -16461,7 +16461,7 @@ function Page_bandchart() {
 function Page_blockbars() {
   return (
     <>
-      <GalleryCard label="Where the money came from" wide><Panel title="Income by client"><BlockBars axis height={210} format={(n) => `${n}K`} /></Panel></GalleryCard>
+      <GalleryCard label="Where the money came from" wide><Panel title="Income by service"><BlockBars axis height={210} format={(n) => `${n}K`} /></Panel></GalleryCard>
       <GalleryCard label="No scale, amounts on the blocks" wide><Panel title="Hours by person"><BlockBars height={200} label="Hours by person" bars={[{ name: "Hana", value: 38 }, { name: "Yonas", value: 31 }, { name: "Liya", value: 24 }, { name: "Samuel", value: 12 }]} format={(n) => `${n}h`} /></Panel></GalleryCard>
     </>
   );
@@ -16521,7 +16521,7 @@ function DepthDemo() {
   useEffect(() => { const mo = new MutationObserver(() => setTheme(read())); mo.observe(document.documentElement, { attributeFilter: ["data-theme"] }); return () => mo.disconnect(); }, []);
   return (
     <CzReady.Provider value={ready}>
-      <CzScope cfg={{ ...CZ_DEFAULTS, look: "bold", depth: "layered", accent: "#5b8cff" }} mode={theme} className="app-shell w-full rounded-card p-5">
+      <CzScope cfg={{ ...CZ_DEFAULTS, look: "bold", depth: "layered", accent: "#5b8cff" }} mode={theme} className="app-shell corner-apart w-full rounded-card p-5">
         <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[7fr_5fr]">
           <Panel tone="deep" padding="lg" icon="building" title="In the bank" bodyClassName="justify-between gap-6">
             <Money value={1284300} size="xl" cents={false} />
