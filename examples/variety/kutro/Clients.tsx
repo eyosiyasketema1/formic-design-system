@@ -26,7 +26,7 @@ export default function Clients() {
     <div className="motion-cards grid grid-cols-1 gap-3.5 lg:grid-cols-12">
       <Panel title="Income this year" icon="chart-line" tone="deep" padding="lg" className="lg:col-span-12" bodyClassName="gap-6 lg:flex-row! lg:items-end">
         <div className="shrink-0 lg:w-72"><Money value={year} size="xl" cents={false} /></div>
-        <ul aria-label="Income this year by client" className="flex h-36 min-w-0 flex-1 items-end gap-2 overflow-x-auto">{PEOPLE.map((c) => <li key={c.id} className="fill-pane flex min-w-24 flex-col justify-between rounded-md p-3" style={{ flexGrow: c.year, flexBasis: 0, height: `${45 + (c.year / PEOPLE[0].year) * 55}%` }}><span className="truncate text-body font-medium">{c.name}</span><span className="truncate text-caption tabular-nums text-ink-2">{compact(c.year)}</span></li>)}</ul>
+        <ul aria-label="Income this year by client" className="flex h-36 min-w-0 flex-1 items-end gap-2 overflow-x-auto max-sm:h-44">{PEOPLE.map((c) => <li key={c.id} className="fill-pane flex min-w-24 flex-col justify-between rounded-md p-3" style={{ flexGrow: c.year, flexBasis: 0, height: `${45 + (c.year / PEOPLE[0].year) * 55}%` }}><span className="truncate text-body font-medium">{c.name}</span><span className="truncate text-caption tabular-nums text-ink-2">{compact(c.year)}</span></li>)}</ul>
       </Panel>
       <Panel title="Clients" icon="users" className="lg:col-span-5" actions={<Badge>Days to pay</Badge>}>
         <PickList className="flex-1" label="Clients" tone="ink" active={open} onPick={setOpen} items={PEOPLE.map((c) => ({ key: c.id, title: c.name, detail: c.what, leading: <Mark name={c.name} />, value: c.wait }))} />
