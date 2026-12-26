@@ -1,0 +1,75 @@
+Photo credits
+
+The photos in this folder are demo content. They are not covered by Formic's MIT
+license: each keeps the license named below. Put your own photos in your app.
+If you keep one that is CC BY, keep its credit too.
+
+lalibela.jpg
+  Bete Giyorgis, Lalibela, Ethiopia
+  Photo: Aldo Bordoni, "Rock-Hewn Church of Lalibela Aerial View in Ethiopia"
+  License: Pexels License, https://www.pexels.com/license/
+  Source: https://www.pexels.com/photo/rock-hewn-church-of-lalibela-aerial-view-in-ethiopia-39129274/
+  Changes: made smaller
+
+gondar.jpg
+  Fasil Ghebbi, Gondar, Ethiopia
+  Photo: Abenezer Muluken, "Fasil Ghebbi Castle in Ethiopia"
+  License: Pexels License, https://www.pexels.com/license/
+  Source: https://www.pexels.com/photo/fasil-ghebbi-castle-in-ethiopia-17853346/
+  Changes: made smaller
+
+gheralta.jpg
+  Gheralta cliffs, Tigray, Ethiopia
+  Photo: Sailko, "Massiccio di gheralta e strada per dugum, 03.jpg"
+  License: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Massiccio_di_gheralta_e_strada_per_dugum,_03.jpg
+  Changes: made smaller
+
+harar.jpg
+  A lane in the old town of Harar, Ethiopia
+  Photo: Sailko, "Harar, vicolo nella zona nord con case dipinte 03.jpg"
+  License: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Harar,_vicolo_nella_zona_nord_con_case_dipinte_03.jpg
+  Changes: made smaller
+
+simien.jpg
+  Simien Mountains, Ethiopia
+  Photo: A. Davey from Where I Live Now: Pacific Northwest, "Simien Mountains Landscape, Ethiopia (2462794039).jpg"
+  License: CC BY 2.0, https://creativecommons.org/licenses/by/2.0/
+  Source: https://commons.wikimedia.org/wiki/File:Simien_Mountains_Landscape,_Ethiopia_(2462794039).jpg
+  Changes: made smaller
+
+blue-nile-falls.jpg
+  Blue Nile Falls, near Bahir Dar, Ethiopia
+  Photo: E D (@dbekele), "Blue Nile Falls in a forest"
+  License: Unsplash License, https://unsplash.com/license
+  Source: https://unsplash.com/photos/blue-nile-falls-in-a-forest-Ra-R3rpRhVg
+  Changes: made smaller
+
+debre-berhan-selassie.jpg
+  Ceiling of Debre Berhan Selassie, Gondar, Ethiopia
+  Photo: Sailko, "Gondar, chiesa di debre berhan selassie, interno, affreschi del 1790 circa, soffitto con cherubini e serafini 00,0.jpg"
+  License: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+  Source: https://commons.wikimedia.org/wiki/File:Gondar,_chiesa_di_debre_berhan_selassie,_interno,_affreschi_del_1790_circa,_soffitto_con_cherubini_e_serafini_00,0.jpg
+  Changes: made smaller
+
+addis-ababa-sunset.jpg
+  Addis Ababa at sunset, Ethiopia
+  Photo: Christian Alemu, "Addis Ababa Skyline at Sunset"
+  License: Pexels License, https://www.pexels.com/license/
+  Source: https://www.pexels.com/photo/addis-ababa-skyline-at-sunset-30177512/
+  Changes: made smaller
+
+addis-ababa-day.jpg
+  Addis Ababa by day, Ethiopia
+  Photo: Abenezer Muluken, "Aerial View of Addis Ababa Skyline"
+  License: Pexels License, https://www.pexels.com/license/
+  Source: https://www.pexels.com/photo/aerial-view-of-addis-ababa-skyline-35368884/
+  Changes: made smaller
+
+addis-ababa-dusk.jpg
+  Addis Ababa at dusk, Ethiopia
+  Photo: Bemnet Mesfin, "Vibrant Addis Ababa Cityscape at Dusk"
+  License: Pexels License, https://www.pexels.com/license/
+  Source: https://www.pexels.com/photo/vibrant-addis-ababa-cityscape-at-dusk-36224353/
+  Changes: made smaller, sides cropped

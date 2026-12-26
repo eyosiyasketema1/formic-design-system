@@ -298,6 +298,7 @@ body {
 .frame { --hover-2: var(--frame-selected); }
 /* the bold look: the site's own rails are white cards too, and the page you are on is the ink pill */
 :root[data-look="bold"] .frame { --frame: var(--surface); --frame-hover: var(--fill-hover); --frame-selected: var(--fill-hover-2); }
+:root[data-look="bold"] .frame .tab-on:not([aria-current="page"]) { background-color: var(--hover-2); }
 :root[data-look="bold"] .frame a[aria-current="page"] { background-color: var(--nav-on); color: var(--on-nav); }
 /* and a piece sits on a white card, which is the page it was drawn for */
 :root[data-look="bold"] .frame-demo { --canvas: var(--surface); --btn: var(--fill-btn-in); --btn-hover: var(--fill-btn-in-hover); box-shadow: none; }
@@ -1609,10 +1610,11 @@ export interface CardDeckProps {
   onChange?: (index: number) => void;
 }
 
+// demo photos: use your own, or keep their credit (https://formicai.dev/assets/places/CREDITS.txt)
 const DEFAULT_CARDS: DeckCard[] = [
-  { title: "Places carved by hand", note: "Caves, courts and churches worth the long road." },
-  { title: "Sof Omar", image: "https://formicai.dev/assets/plates/sof-omar.jpg" },
-  { title: "Ura Kidane", image: "https://formicai.dev/assets/plates/ura-kidane.jpg" },
+  { title: "Carved in rock, built in glass", note: "Old churches and a new skyline, in one country." },
+  { title: "Addis Ababa", image: "https://formicai.dev/assets/places/addis-ababa-day.jpg" },
+  { title: "Lalibela", image: "https://formicai.dev/assets/places/lalibela.jpg" },
 ];
 const ROWS = [0, 4, 18.5, 33, 48, 62.5, 77, 92, 100];
 
@@ -1686,11 +1688,12 @@ const CSS = `
 <!-- Works in plain HTML, Vue, Svelte, Astro, WordPress or React. No packages.
      autoplay is how long each card stays in front, in milliseconds (0 turns only by hand).
      Add no-intro to skip the grey draft at the start. It sends a "change" event with the card's number.
-     A card without a photo gets a soft gradient; set its colours with colors="base, light, glow". -->
+     A card without a photo gets a soft gradient; set its colours with colors="base, light, glow".
+     The photos are for the demo: use your own, or keep their credit (https://formicai.dev/assets/places/CREDITS.txt). -->
 <card-deck label="Places to visit" autoplay="3200">
-  <article><h3>Places carved by hand</h3><p>Caves, courts and churches worth the long road.</p></article>
-  <article><img src="https://formicai.dev/assets/plates/sof-omar.jpg" alt=""><h3>Sof Omar</h3></article>
-  <article><img src="https://formicai.dev/assets/plates/ura-kidane.jpg" alt=""><h3>Ura Kidane</h3></article>
+  <article><h3>Carved in rock, built in glass</h3><p>Old churches and a new skyline, in one country.</p></article>
+  <article><img src="https://formicai.dev/assets/places/addis-ababa-day.jpg" alt=""><h3>Addis Ababa</h3></article>
+  <article><img src="https://formicai.dev/assets/places/lalibela.jpg" alt=""><h3>Lalibela</h3></article>
 </card-deck>
 
 <script type="module">
@@ -1886,14 +1889,15 @@ export interface SpotlightRowProps {
 }
 
 const Icon = ({ d }: { d: string }) => <svg aria-hidden="true" width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d={d} /></svg>;
+// demo photos: use your own, or keep their credit (https://formicai.dev/assets/places/CREDITS.txt)
 const DEFAULT_CARDS: SpotlightCard[] = [
-  { title: "Gheralta cliffs", note: "Climb early, while the light is soft.", image: "https://formicai.dev/assets/plates/gheralta.jpg", icon: <Icon d="M164,80a28,28,0,1,0-28-28A28,28,0,0,0,164,80Zm0-40a12,12,0,1,1-12,12A12,12,0,0,1,164,40Zm90.88,155.92-54.56-92.08A15.87,15.87,0,0,0,186.55,96h0a15.85,15.85,0,0,0-13.76,7.84L146.63,148l-44.84-76.1a16,16,0,0,0-27.58,0L1.11,195.94A8,8,0,0,0,8,208H248a8,8,0,0,0,6.88-12.08ZM88,80l23.57,40H64.43ZM22,192l33-56h66l18.74,31.8,0,0L154,192Zm150.57,0-16.66-28.28L186.55,112,234,192Z" /> },
-  { title: "Harar old town", note: "Walk in through the gate and let the lanes lead.", image: "https://formicai.dev/assets/plates/harar.jpg", icon: <Icon d="M216,216H200V115.31L211.31,104A15.86,15.86,0,0,0,216,92.69V48a16,16,0,0,0-16-16H176a8,8,0,0,0-8,8V64H152V40a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8V64H88V40a8,8,0,0,0-8-8H56A16,16,0,0,0,40,48V92.69A15.86,15.86,0,0,0,44.69,104L56,115.31V216H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM69.66,106.34,56,92.69V48H72V72a8,8,0,0,0,8,8h32a8,8,0,0,0,8-8V48h16V72a8,8,0,0,0,8,8h32a8,8,0,0,0,8-8V48h16V92.69l-13.66,13.65A8,8,0,0,0,184,112V216H160V168a32,32,0,0,0-64,0v48H72V112A8,8,0,0,0,69.66,106.34ZM144,216H112V168a16,16,0,0,1,32,0Z" /> },
-  { title: "Konso terraces", note: "Stone steps, farmed for centuries.", image: "https://formicai.dev/assets/plates/konso.jpg", icon: <Icon d="M198.1,62.59a76,76,0,0,0-140.2,0A71.71,71.71,0,0,0,16,127.8C15.9,166,48,199,86.14,200A72.09,72.09,0,0,0,120,192.47V232a8,8,0,0,0,16,0V192.47A72.17,72.17,0,0,0,168,200l1.82,0C208,199,240.11,166,240,127.8A71.71,71.71,0,0,0,198.1,62.59ZM169.45,184a56.08,56.08,0,0,1-33.45-10v-41l43.58-21.78a8,8,0,1,0-7.16-14.32L136,115.06V88a8,8,0,0,0-16,0v51.06L83.58,120.84a8,8,0,1,0-7.16,14.32L120,156.94v17a56,56,0,0,1-33.45,10C56.9,183.23,31.92,157.52,32,127.84A55.77,55.77,0,0,1,67.11,76a8,8,0,0,0,4.53-4.67,60,60,0,0,1,112.72,0A8,8,0,0,0,188.89,76,55.79,55.79,0,0,1,224,127.84C224.08,157.52,199.1,183.23,169.45,184Z" /> },
-  { title: "The temple at Yeha", note: "Walls of fitted stone, older than Aksum.", image: "https://formicai.dev/assets/plates/yeha.jpg", icon: <Icon d="M24,104H48v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16H208V104h24a8,8,0,0,0,4.19-14.81l-104-64a8,8,0,0,0-8.38,0l-104,64A8,8,0,0,0,24,104Zm40,0H96v64H64Zm80,0v64H112V104Zm48,64H160V104h32ZM128,41.39,203.74,88H52.26ZM248,208a8,8,0,0,1-8,8H16a8,8,0,0,1,0-16H240A8,8,0,0,1,248,208Z" /> },
-  { title: "The stones of Tiya", note: "Tall stones, many carved with swords.", image: "https://formicai.dev/assets/plates/tiya.jpg", icon: <Icon d="M216,32H152a8,8,0,0,0-6.34,3.12l-64,83.21L72,108.69a16,16,0,0,0-22.64,0l-12.69,12.7a16,16,0,0,0,0,22.63l20,20-28,28a16,16,0,0,0,0,22.63l12.69,12.68a16,16,0,0,0,22.62,0l28-28,20,20a16,16,0,0,0,22.64,0l12.69-12.7a16,16,0,0,0,0-22.63l-9.64-9.64,83.21-64A8,8,0,0,0,224,104V40A8,8,0,0,0,216,32ZM52.69,216,40,203.32l28-28L80.68,188Zm70.61-8L48,132.71,60.7,120,136,195.31ZM208,100.06l-81.74,62.88L115.32,152l50.34-50.34a8,8,0,0,0-11.32-11.31L104,140.68,93.07,129.74,155.94,48H208Z" /> },
-  { title: "The castle at Gondar", note: "Built by a king, with a tower at each corner.", image: "https://formicai.dev/assets/plates/gondar.jpg", icon: <Icon d="M248,80a28,28,0,1,0-51.12,15.77l-26.79,33L146,73.4a28,28,0,1,0-36.06,0L85.91,128.74l-26.79-33a28,28,0,1,0-26.6,12L47,194.63A16,16,0,0,0,62.78,208H193.22A16,16,0,0,0,209,194.63l14.47-86.85A28,28,0,0,0,248,80ZM128,40a12,12,0,1,1-12,12A12,12,0,0,1,128,40ZM24,80A12,12,0,1,1,36,92,12,12,0,0,1,24,80ZM193.22,192H62.78L48.86,108.52,81.79,149A8,8,0,0,0,88,152a7.83,7.83,0,0,0,1.08-.07,8,8,0,0,0,6.26-4.74l29.3-67.4a27,27,0,0,0,6.72,0l29.3,67.4a8,8,0,0,0,6.26,4.74A7.83,7.83,0,0,0,168,152a8,8,0,0,0,6.21-3l32.93-40.52ZM220,92a12,12,0,1,1,12-12A12,12,0,0,1,220,92Z" /> },
-  { title: "Debre Damo", note: "The way up is a rope and a steady hand.", image: "https://formicai.dev/assets/plates/debre-damo.jpg", icon: <Icon d="M200,168a32.06,32.06,0,0,0-31,24H72a32,32,0,0,1,0-64h96a40,40,0,0,0,0-80H72a8,8,0,0,0,0,16h96a24,24,0,0,1,0,48H72a48,48,0,0,0,0,96h97a32,32,0,1,0,31-40Zm0,48a16,16,0,1,1,16-16A16,16,0,0,1,200,216Z" /> },
+  { title: "Gheralta cliffs", note: "Climb early, while the light is soft.", image: "https://formicai.dev/assets/places/gheralta.jpg", icon: <Icon d="M164,80a28,28,0,1,0-28-28A28,28,0,0,0,164,80Zm0-40a12,12,0,1,1-12,12A12,12,0,0,1,164,40Zm90.88,155.92-54.56-92.08A15.87,15.87,0,0,0,186.55,96h0a15.85,15.85,0,0,0-13.76,7.84L146.63,148l-44.84-76.1a16,16,0,0,0-27.58,0L1.11,195.94A8,8,0,0,0,8,208H248a8,8,0,0,0,6.88-12.08ZM88,80l23.57,40H64.43ZM22,192l33-56h66l18.74,31.8,0,0L154,192Zm150.57,0-16.66-28.28L186.55,112,234,192Z" /> },
+  { title: "Addis Ababa", note: "Stay for dusk, when the towers light up.", image: "https://formicai.dev/assets/places/addis-ababa-dusk.jpg", icon: <Icon d="M240,208H224V96a16,16,0,0,0-16-16H144V32a16,16,0,0,0-24.88-13.32L39.12,72A16,16,0,0,0,32,85.34V208H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM208,96V208H144V96ZM48,85.34,128,32V208H48ZM112,112v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm-32,0v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm0,56v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Zm32,0v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Z" /> },
+  { title: "Simien Mountains", note: "Home of the gelada, high above the valleys.", image: "https://formicai.dev/assets/places/simien.jpg", icon: <Icon d="M198.1,62.59a76,76,0,0,0-140.2,0A71.71,71.71,0,0,0,16,127.8C15.9,166,48,199,86.14,200A72.09,72.09,0,0,0,120,192.47V232a8,8,0,0,0,16,0V192.47A72.17,72.17,0,0,0,168,200l1.82,0C208,199,240.11,166,240,127.8A71.71,71.71,0,0,0,198.1,62.59ZM169.45,184a56.08,56.08,0,0,1-33.45-10v-41l43.58-21.78a8,8,0,1,0-7.16-14.32L136,115.06V88a8,8,0,0,0-16,0v51.06L83.58,120.84a8,8,0,1,0-7.16,14.32L120,156.94v17a56,56,0,0,1-33.45,10C56.9,183.23,31.92,157.52,32,127.84A55.77,55.77,0,0,1,67.11,76a8,8,0,0,0,4.53-4.67,60,60,0,0,1,112.72,0A8,8,0,0,0,188.89,76,55.79,55.79,0,0,1,224,127.84C224.08,157.52,199.1,183.23,169.45,184Z" /> },
+  { title: "Harar old town", note: "Walk in through the gate and let the lanes lead.", image: "https://formicai.dev/assets/places/harar.jpg", icon: <Icon d="M216,216H200V115.31L211.31,104A15.86,15.86,0,0,0,216,92.69V48a16,16,0,0,0-16-16H176a8,8,0,0,0-8,8V64H152V40a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8V64H88V40a8,8,0,0,0-8-8H56A16,16,0,0,0,40,48V92.69A15.86,15.86,0,0,0,44.69,104L56,115.31V216H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM69.66,106.34,56,92.69V48H72V72a8,8,0,0,0,8,8h32a8,8,0,0,0,8-8V48h16V72a8,8,0,0,0,8,8h32a8,8,0,0,0,8-8V48h16V92.69l-13.66,13.65A8,8,0,0,0,184,112V216H160V168a32,32,0,0,0-64,0v48H72V112A8,8,0,0,0,69.66,106.34ZM144,216H112V168a16,16,0,0,1,32,0Z" /> },
+  { title: "Blue Nile Falls", note: "Go after the rains, when the river is full.", image: "https://formicai.dev/assets/places/blue-nile-falls.jpg", icon: <Icon d="M222.16,177.25a8,8,0,0,1-1,11.25c-17.36,14.39-32.86,19.5-47,19.5-18.58,0-34.82-8.82-49.93-17-25.35-13.76-47.24-25.64-79.07.74a8,8,0,1,1-10.22-12.31c40.17-33.28,70.32-16.92,96.93-2.48,25.35,13.75,47.24,25.63,79.07-.74A8,8,0,0,1,222.16,177.25Zm-11.27-57c-31.83,26.38-53.72,14.5-79.07.74-26.61-14.43-56.76-30.79-96.93,2.49a8,8,0,0,0,10.22,12.31c31.83-26.38,53.72-14.5,79.07-.74,15.11,8.19,31.35,17,49.93,17,14.14,0,29.64-5.11,47-19.5a8,8,0,1,0-10.22-12.31ZM45.11,79.8c31.83-26.37,53.72-14.49,79.07-.74,15.11,8.2,31.35,17,49.93,17,14.14,0,29.64-5.12,47-19.5a8,8,0,1,0-10.22-12.31c-31.83,26.38-53.72,14.5-79.07.74C105.21,50.58,75.06,34.22,34.89,67.5A8,8,0,1,0,45.11,79.8Z" /> },
+  { title: "The castle at Gondar", note: "Built by a king, with a tower at each corner.", image: "https://formicai.dev/assets/places/gondar.jpg", icon: <Icon d="M248,80a28,28,0,1,0-51.12,15.77l-26.79,33L146,73.4a28,28,0,1,0-36.06,0L85.91,128.74l-26.79-33a28,28,0,1,0-26.6,12L47,194.63A16,16,0,0,0,62.78,208H193.22A16,16,0,0,0,209,194.63l14.47-86.85A28,28,0,0,0,248,80ZM128,40a12,12,0,1,1-12,12A12,12,0,0,1,128,40ZM24,80A12,12,0,1,1,36,92,12,12,0,0,1,24,80ZM193.22,192H62.78L48.86,108.52,81.79,149A8,8,0,0,0,88,152a7.83,7.83,0,0,0,1.08-.07,8,8,0,0,0,6.26-4.74l29.3-67.4a27,27,0,0,0,6.72,0l29.3,67.4a8,8,0,0,0,6.26,4.74A7.83,7.83,0,0,0,168,152a8,8,0,0,0,6.21-3l32.93-40.52ZM220,92a12,12,0,1,1,12-12A12,12,0,0,1,220,92Z" /> },
+  { title: "Bete Giyorgis", note: "A church cut down into the rock, shaped like a cross.", image: "https://formicai.dev/assets/places/lalibela.jpg", icon: <Icon d="M228.12,145.14,192,123.47V104a8,8,0,0,0-4-7L136,67.36V48h16a8,8,0,0,0,0-16H136V16a8,8,0,0,0-16,0V32H104a8,8,0,0,0,0,16h16V67.36L68,97.05a8,8,0,0,0-4,7v19.47L27.88,145.14A8,8,0,0,0,24,152v64a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V168a8,8,0,0,1,16,0v48a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V152A8,8,0,0,0,228.12,145.14ZM40,156.53l24-14.4V208H40ZM128,144a24,24,0,0,0-24,24v40H80V108.64l48-27.43,48,27.43V208H152V168A24,24,0,0,0,128,144Zm88,64H192V142.13l24,14.4Z" /> },
 ];
 
 export default function SpotlightRow({ cards = DEFAULT_CARDS, label = "Places to visit", autoPlay = 3000, onChange }: SpotlightRowProps) {
@@ -1956,22 +1960,23 @@ const CSS = `
 <!-- Works in plain HTML, Vue, Svelte, Astro, WordPress or React. No packages.
      autoplay is how long each card stays in the middle, in milliseconds (0 turns only by hand).
      It sends a "change" event with the card's number.
-     The svg in a card is optional. -->
+     The svg in a card is optional.
+     The photos are for the demo: use your own, or keep their credit (https://formicai.dev/assets/places/CREDITS.txt). -->
 <spotlight-row label="Places to visit" autoplay="3000">
-  <article><img src="https://formicai.dev/assets/plates/gheralta.jpg" alt=""><h3>Gheralta cliffs</h3><p>Climb early, while the light is soft.</p>
-    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M164,80a28,28,0,1,0-28-28A28,28,0,0,0,164,80Zm0-40a12,12,0,1,1-12,12A12,12,0,0,1,164,40Zm90.88,155.92-54.56-92.08A15.87,15.87,0,0,0,186.55,96h0a15.85,15.85,0,0,0-13.76,7.84L146.63,148l-44.84-76.1a16,16,0,0,0-27.58,0L1.11,195.94A8,8,0,0,0,8,208H248a8,8,0,0,0,6.88-12.08ZM88,80l23.57,40H64.43ZM22,192l33-56h66l18.74,31.8,0,0L154,192Zm150.57,0-16.66-28.28L186.55,112,234,192Z"/></svg></article>
-  <article><img src="https://formicai.dev/assets/plates/harar.jpg" alt=""><h3>Harar old town</h3><p>Walk in through the gate and let the lanes lead.</p>
-    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M216,216H200V115.31L211.31,104A15.86,15.86,0,0,0,216,92.69V48a16,16,0,0,0-16-16H176a8,8,0,0,0-8,8V64H152V40a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8V64H88V40a8,8,0,0,0-8-8H56A16,16,0,0,0,40,48V92.69A15.86,15.86,0,0,0,44.69,104L56,115.31V216H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM69.66,106.34,56,92.69V48H72V72a8,8,0,0,0,8,8h32a8,8,0,0,0,8-8V48h16V72a8,8,0,0,0,8,8h32a8,8,0,0,0,8-8V48h16V92.69l-13.66,13.65A8,8,0,0,0,184,112V216H160V168a32,32,0,0,0-64,0v48H72V112A8,8,0,0,0,69.66,106.34ZM144,216H112V168a16,16,0,0,1,32,0Z"/></svg></article>
-  <article><img src="https://formicai.dev/assets/plates/konso.jpg" alt=""><h3>Konso terraces</h3><p>Stone steps, farmed for centuries.</p>
-    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M198.1,62.59a76,76,0,0,0-140.2,0A71.71,71.71,0,0,0,16,127.8C15.9,166,48,199,86.14,200A72.09,72.09,0,0,0,120,192.47V232a8,8,0,0,0,16,0V192.47A72.17,72.17,0,0,0,168,200l1.82,0C208,199,240.11,166,240,127.8A71.71,71.71,0,0,0,198.1,62.59ZM169.45,184a56.08,56.08,0,0,1-33.45-10v-41l43.58-21.78a8,8,0,1,0-7.16-14.32L136,115.06V88a8,8,0,0,0-16,0v51.06L83.58,120.84a8,8,0,1,0-7.16,14.32L120,156.94v17a56,56,0,0,1-33.45,10C56.9,183.23,31.92,157.52,32,127.84A55.77,55.77,0,0,1,67.11,76a8,8,0,0,0,4.53-4.67,60,60,0,0,1,112.72,0A8,8,0,0,0,188.89,76,55.79,55.79,0,0,1,224,127.84C224.08,157.52,199.1,183.23,169.45,184Z"/></svg></article>
-  <article><img src="https://formicai.dev/assets/plates/yeha.jpg" alt=""><h3>The temple at Yeha</h3><p>Walls of fitted stone, older than Aksum.</p>
-    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M24,104H48v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16H208V104h24a8,8,0,0,0,4.19-14.81l-104-64a8,8,0,0,0-8.38,0l-104,64A8,8,0,0,0,24,104Zm40,0H96v64H64Zm80,0v64H112V104Zm48,64H160V104h32ZM128,41.39,203.74,88H52.26ZM248,208a8,8,0,0,1-8,8H16a8,8,0,0,1,0-16H240A8,8,0,0,1,248,208Z"/></svg></article>
-  <article><img src="https://formicai.dev/assets/plates/tiya.jpg" alt=""><h3>The stones of Tiya</h3><p>Tall stones, many carved with swords.</p>
-    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M216,32H152a8,8,0,0,0-6.34,3.12l-64,83.21L72,108.69a16,16,0,0,0-22.64,0l-12.69,12.7a16,16,0,0,0,0,22.63l20,20-28,28a16,16,0,0,0,0,22.63l12.69,12.68a16,16,0,0,0,22.62,0l28-28,20,20a16,16,0,0,0,22.64,0l12.69-12.7a16,16,0,0,0,0-22.63l-9.64-9.64,83.21-64A8,8,0,0,0,224,104V40A8,8,0,0,0,216,32ZM52.69,216,40,203.32l28-28L80.68,188Zm70.61-8L48,132.71,60.7,120,136,195.31ZM208,100.06l-81.74,62.88L115.32,152l50.34-50.34a8,8,0,0,0-11.32-11.31L104,140.68,93.07,129.74,155.94,48H208Z"/></svg></article>
-  <article><img src="https://formicai.dev/assets/plates/gondar.jpg" alt=""><h3>The castle at Gondar</h3><p>Built by a king, with a tower at each corner.</p>
-    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M248,80a28,28,0,1,0-51.12,15.77l-26.79,33L146,73.4a28,28,0,1,0-36.06,0L85.91,128.74l-26.79-33a28,28,0,1,0-26.6,12L47,194.63A16,16,0,0,0,62.78,208H193.22A16,16,0,0,0,209,194.63l14.47-86.85A28,28,0,0,0,248,80ZM128,40a12,12,0,1,1-12,12A12,12,0,0,1,128,40ZM24,80A12,12,0,1,1,36,92,12,12,0,0,1,24,80ZM193.22,192H62.78L48.86,108.52,81.79,149A8,8,0,0,0,88,152a7.83,7.83,0,0,0,1.08-.07,8,8,0,0,0,6.26-4.74l29.3-67.4a27,27,0,0,0,6.72,0l29.3,67.4a8,8,0,0,0,6.26,4.74A7.83,7.83,0,0,0,168,152a8,8,0,0,0,6.21-3l32.93-40.52ZM220,92a12,12,0,1,1,12-12A12,12,0,0,1,220,92Z"/></svg></article>
-  <article><img src="https://formicai.dev/assets/plates/debre-damo.jpg" alt=""><h3>Debre Damo</h3><p>The way up is a rope and a steady hand.</p>
-    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M200,168a32.06,32.06,0,0,0-31,24H72a32,32,0,0,1,0-64h96a40,40,0,0,0,0-80H72a8,8,0,0,0,0,16h96a24,24,0,0,1,0,48H72a48,48,0,0,0,0,96h97a32,32,0,1,0,31-40Zm0,48a16,16,0,1,1,16-16A16,16,0,0,1,200,216Z"/></svg></article>
+  <article><img src="https://formicai.dev/assets/places/gheralta.jpg" alt=""><h3>Gheralta cliffs</h3><p>Climb early, while the light is soft.</p>
+    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M164,80a28,28,0,1,0-28-28A28,28,0,0,0,164,80Zm0-40a12,12,0,1,1-12,12A12,12,0,0,1,164,40Zm90.88,155.92-54.56-92.08A15.87,15.87,0,0,0,186.55,96h0a15.85,15.85,0,0,0-13.76,7.84L146.63,148l-44.84-76.1a16,16,0,0,0-27.58,0L1.11,195.94A8,8,0,0,0,8,208H248a8,8,0,0,0,6.88-12.08ZM88,80l23.57,40H64.43ZM22,192l33-56h66l18.74,31.8,0,0L154,192Zm150.57,0-16.66-28.28L186.55,112,234,192Z" /></svg></article>
+  <article><img src="https://formicai.dev/assets/places/addis-ababa-dusk.jpg" alt=""><h3>Addis Ababa</h3><p>Stay for dusk, when the towers light up.</p>
+    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M240,208H224V96a16,16,0,0,0-16-16H144V32a16,16,0,0,0-24.88-13.32L39.12,72A16,16,0,0,0,32,85.34V208H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM208,96V208H144V96ZM48,85.34,128,32V208H48ZM112,112v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm-32,0v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm0,56v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Zm32,0v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Z" /></svg></article>
+  <article><img src="https://formicai.dev/assets/places/simien.jpg" alt=""><h3>Simien Mountains</h3><p>Home of the gelada, high above the valleys.</p>
+    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M198.1,62.59a76,76,0,0,0-140.2,0A71.71,71.71,0,0,0,16,127.8C15.9,166,48,199,86.14,200A72.09,72.09,0,0,0,120,192.47V232a8,8,0,0,0,16,0V192.47A72.17,72.17,0,0,0,168,200l1.82,0C208,199,240.11,166,240,127.8A71.71,71.71,0,0,0,198.1,62.59ZM169.45,184a56.08,56.08,0,0,1-33.45-10v-41l43.58-21.78a8,8,0,1,0-7.16-14.32L136,115.06V88a8,8,0,0,0-16,0v51.06L83.58,120.84a8,8,0,1,0-7.16,14.32L120,156.94v17a56,56,0,0,1-33.45,10C56.9,183.23,31.92,157.52,32,127.84A55.77,55.77,0,0,1,67.11,76a8,8,0,0,0,4.53-4.67,60,60,0,0,1,112.72,0A8,8,0,0,0,188.89,76,55.79,55.79,0,0,1,224,127.84C224.08,157.52,199.1,183.23,169.45,184Z" /></svg></article>
+  <article><img src="https://formicai.dev/assets/places/harar.jpg" alt=""><h3>Harar old town</h3><p>Walk in through the gate and let the lanes lead.</p>
+    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M216,216H200V115.31L211.31,104A15.86,15.86,0,0,0,216,92.69V48a16,16,0,0,0-16-16H176a8,8,0,0,0-8,8V64H152V40a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8V64H88V40a8,8,0,0,0-8-8H56A16,16,0,0,0,40,48V92.69A15.86,15.86,0,0,0,44.69,104L56,115.31V216H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM69.66,106.34,56,92.69V48H72V72a8,8,0,0,0,8,8h32a8,8,0,0,0,8-8V48h16V72a8,8,0,0,0,8,8h32a8,8,0,0,0,8-8V48h16V92.69l-13.66,13.65A8,8,0,0,0,184,112V216H160V168a32,32,0,0,0-64,0v48H72V112A8,8,0,0,0,69.66,106.34ZM144,216H112V168a16,16,0,0,1,32,0Z" /></svg></article>
+  <article><img src="https://formicai.dev/assets/places/blue-nile-falls.jpg" alt=""><h3>Blue Nile Falls</h3><p>Go after the rains, when the river is full.</p>
+    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M222.16,177.25a8,8,0,0,1-1,11.25c-17.36,14.39-32.86,19.5-47,19.5-18.58,0-34.82-8.82-49.93-17-25.35-13.76-47.24-25.64-79.07.74a8,8,0,1,1-10.22-12.31c40.17-33.28,70.32-16.92,96.93-2.48,25.35,13.75,47.24,25.63,79.07-.74A8,8,0,0,1,222.16,177.25Zm-11.27-57c-31.83,26.38-53.72,14.5-79.07.74-26.61-14.43-56.76-30.79-96.93,2.49a8,8,0,0,0,10.22,12.31c31.83-26.38,53.72-14.5,79.07-.74,15.11,8.19,31.35,17,49.93,17,14.14,0,29.64-5.11,47-19.5a8,8,0,1,0-10.22-12.31ZM45.11,79.8c31.83-26.37,53.72-14.49,79.07-.74,15.11,8.2,31.35,17,49.93,17,14.14,0,29.64-5.12,47-19.5a8,8,0,1,0-10.22-12.31c-31.83,26.38-53.72,14.5-79.07.74C105.21,50.58,75.06,34.22,34.89,67.5A8,8,0,1,0,45.11,79.8Z" /></svg></article>
+  <article><img src="https://formicai.dev/assets/places/gondar.jpg" alt=""><h3>The castle at Gondar</h3><p>Built by a king, with a tower at each corner.</p>
+    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M248,80a28,28,0,1,0-51.12,15.77l-26.79,33L146,73.4a28,28,0,1,0-36.06,0L85.91,128.74l-26.79-33a28,28,0,1,0-26.6,12L47,194.63A16,16,0,0,0,62.78,208H193.22A16,16,0,0,0,209,194.63l14.47-86.85A28,28,0,0,0,248,80ZM128,40a12,12,0,1,1-12,12A12,12,0,0,1,128,40ZM24,80A12,12,0,1,1,36,92,12,12,0,0,1,24,80ZM193.22,192H62.78L48.86,108.52,81.79,149A8,8,0,0,0,88,152a7.83,7.83,0,0,0,1.08-.07,8,8,0,0,0,6.26-4.74l29.3-67.4a27,27,0,0,0,6.72,0l29.3,67.4a8,8,0,0,0,6.26,4.74A7.83,7.83,0,0,0,168,152a8,8,0,0,0,6.21-3l32.93-40.52ZM220,92a12,12,0,1,1,12-12A12,12,0,0,1,220,92Z" /></svg></article>
+  <article><img src="https://formicai.dev/assets/places/lalibela.jpg" alt=""><h3>Bete Giyorgis</h3><p>A church cut down into the rock, shaped like a cross.</p>
+    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor"><path d="M228.12,145.14,192,123.47V104a8,8,0,0,0-4-7L136,67.36V48h16a8,8,0,0,0,0-16H136V16a8,8,0,0,0-16,0V32H104a8,8,0,0,0,0,16h16V67.36L68,97.05a8,8,0,0,0-4,7v19.47L27.88,145.14A8,8,0,0,0,24,152v64a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V168a8,8,0,0,1,16,0v48a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V152A8,8,0,0,0,228.12,145.14ZM40,156.53l24-14.4V208H40ZM128,144a24,24,0,0,0-24,24v40H80V108.64l48-27.43,48,27.43V208H152V168A24,24,0,0,0,128,144Zm88,64H192V142.13l24,14.4Z" /></svg></article>
 </spotlight-row>
 
 <script type="module">
@@ -2226,20 +2231,21 @@ export interface ScatterHeroProps {
   height?: number | string;
 }
 
-const PHOTO = "https://formicai.dev/assets/plates/";
+// demo photos: use your own, or keep their credit (https://formicai.dev/assets/places/CREDITS.txt)
+const PHOTO = "https://formicai.dev/assets/places/";
 const DEFAULT_CARDS: ScatterCard[] = [
   { image: PHOTO + "gheralta.jpg" },
-  { image: PHOTO + "debre-berhan.jpg" },
-  { image: PHOTO + "konso.jpg" },
+  { image: PHOTO + "debre-berhan-selassie.jpg" },
+  { image: PHOTO + "simien.jpg" },
   { image: PHOTO + "lalibela.jpg" },
-  { image: PHOTO + "sof-omar.jpg" },
+  { image: PHOTO + "addis-ababa-sunset.jpg" },
   { label: "Days out", value: "12", note: "by road and on foot" },
   { label: "Daily climb", line: [12, 15, 14, 21, 19, 26, 28] },
 ];
 
 export default function ScatterHero({
   title = <>One country.<br />Every century.</>,
-  note = "Churches, cliffs and castles. One journey through the places people keep coming back to.",
+  note = "Churches, cliffs and a city of lights. One journey through the places people keep coming back to.",
   heading: Title = "h1", cards = DEFAULT_CARDS, height,
 }: ScatterHeroProps) {
   const root = useRef<HTMLElement>(null);
@@ -2301,15 +2307,16 @@ const CSS = `
      Up to seven cards, from the bottom of the pile to the top: a photo, a number, or a line of numbers.
      The hero stays in place while the page scrolls one more screen. For that, nothing around it may have
      overflow: hidden, and html and body may not have overflow-x: hidden. Use overflow: clip and overflow-x: clip.
-     height is optional (600, 80svh); it is one full screen without it. Use h2 if the page already has an h1. -->
+     height is optional (600, 80svh); it is one full screen without it. Use h2 if the page already has an h1.
+     The photos are for the demo: use your own, or keep their credit (https://formicai.dev/assets/places/CREDITS.txt). -->
 <scatter-hero>
   <h1>One country.<br>Every century.</h1>
-  <p>Churches, cliffs and castles. One journey through the places people keep coming back to.</p>
-  <article><img src="https://formicai.dev/assets/plates/gheralta.jpg" alt=""></article>
-  <article><img src="https://formicai.dev/assets/plates/debre-berhan.jpg" alt=""></article>
-  <article><img src="https://formicai.dev/assets/plates/konso.jpg" alt=""></article>
-  <article><img src="https://formicai.dev/assets/plates/lalibela.jpg" alt=""></article>
-  <article><img src="https://formicai.dev/assets/plates/sof-omar.jpg" alt=""></article>
+  <p>Churches, cliffs and a city of lights. One journey through the places people keep coming back to.</p>
+  <article><img src="https://formicai.dev/assets/places/gheralta.jpg" alt=""></article>
+  <article><img src="https://formicai.dev/assets/places/debre-berhan-selassie.jpg" alt=""></article>
+  <article><img src="https://formicai.dev/assets/places/simien.jpg" alt=""></article>
+  <article><img src="https://formicai.dev/assets/places/lalibela.jpg" alt=""></article>
+  <article><img src="https://formicai.dev/assets/places/addis-ababa-sunset.jpg" alt=""></article>
   <article><h3>Days out</h3><strong>12</strong><p>by road and on foot</p></article>
   <article line="12, 15, 14, 21, 19, 26, 28"><h3>Daily climb</h3></article>
 </scatter-hero>
@@ -2515,12 +2522,12 @@ function Tabs({ tabs, value, onChange, variant = "subtle", label, className = ""
 /* ── Live Interactive Previews ──────────────────────────── */
 
 const WAVE_SLIDES = [
-  { id: "lalibela", titleLines: ["Bete", "Giyorgis"], localTitle: "Bete Giyorgis", plateSrc: "./assets/plates/lalibela.jpg", fallbackSrc: "./assets/hero-bg-1280.webp" },
-  { id: "gondar", titleLines: ["Fasil", "Ghebbi"], localTitle: "Fasil Ghebbi", plateSrc: "./assets/plates/gondar.jpg", fallbackSrc: "./assets/live-bg-1280.webp" },
-  { id: "aksum", titleLines: ["Hawlt", "Aksum"], localTitle: "Hawlt Aksum", plateSrc: "./assets/plates/aksum.jpg", fallbackSrc: "./assets/hero-bg-1280.webp" },
-  { id: "gheralta", titleLines: ["Abuna", "Yemata Guh"], localTitle: "Abuna Yemata Guh", plateSrc: "./assets/plates/gheralta.jpg", fallbackSrc: "./assets/live-bg-1280.webp" },
-  { id: "yeha", titleLines: ["Be'at", "Yeha"], localTitle: "Be'at Yeha", plateSrc: "./assets/plates/yeha.jpg", fallbackSrc: "./assets/hero-bg-1280.webp" },
-  { id: "harar", titleLines: ["Harar", "Jugol"], localTitle: "Harar Jugol", plateSrc: "./assets/plates/harar.jpg", fallbackSrc: "./assets/live-bg-1280.webp" },
+  { id: "lalibela", titleLines: ["Bete", "Giyorgis"], localTitle: "Bete Giyorgis", plateSrc: "./assets/places/lalibela.jpg", fallbackSrc: "./assets/hero-bg-1280.webp" },
+  { id: "addis", titleLines: ["Addis", "Ababa"], localTitle: "Addis Ababa", plateSrc: "./assets/places/addis-ababa-sunset.jpg", fallbackSrc: "./assets/live-bg-1280.webp" },
+  { id: "simien", titleLines: ["Simien", "Mountains"], localTitle: "Simien Mountains", plateSrc: "./assets/places/simien.jpg", fallbackSrc: "./assets/hero-bg-1280.webp" },
+  { id: "gondar", titleLines: ["Fasil", "Ghebbi"], localTitle: "Fasil Ghebbi", plateSrc: "./assets/places/gondar.jpg", fallbackSrc: "./assets/live-bg-1280.webp" },
+  { id: "gheralta", titleLines: ["Gheralta", "Cliffs"], localTitle: "Gheralta Cliffs", plateSrc: "./assets/places/gheralta.jpg", fallbackSrc: "./assets/hero-bg-1280.webp" },
+  { id: "harar", titleLines: ["Harar", "Jugol"], localTitle: "Harar Jugol", plateSrc: "./assets/places/harar.jpg", fallbackSrc: "./assets/live-bg-1280.webp" },
 ];
 
 function easeInOutCubic(t) {
@@ -2914,7 +2921,8 @@ function FitPreview({ width = FIT_WIDTH, children }) {
    see is what they get. */
 function sourceText(id) { return document.getElementById(id).textContent.trim().replaceAll("<\\/script>", "</scr" + "ipt>"); }
 function runSource(tsx) {
-  const { code } = Babel.transform(tsx, { filename: "item.tsx", presets: ["react", "typescript"], plugins: ["transform-modules-commonjs"] });
+  const own = tsx.replaceAll("https://formicai.dev/assets/", "./assets/"); // the page shows its own copy of the photos
+  const { code } = Babel.transform(own, { filename: "item.tsx", presets: ["react", "typescript"], plugins: ["transform-modules-commonjs"] });
   const module = { exports: {} };
   new Function("module", "exports", "require", "React", code)(module, module.exports, () => React, React);
   return module.exports.default;
@@ -3498,6 +3506,7 @@ const ITEMS = [
     description: "A sideways card slider you move with a wave.",
     components: ["TravelingWaveScrubber", "Embla Carousel", "Canvas 2D"],
     cli: "npm install embla-carousel-react lucide-react",
+    photos: true,
     Preview: PreviewTravelingWaveSlider,
     prompt: WAVE_AI_PROMPT,
     code: WAVE_REACT_CODE,
@@ -3523,6 +3532,7 @@ const ITEMS = [
     title: "CardDeck",
     description: "A fan of cards that turns, swipes and draws itself in.",
     components: ["Swipe and keys", "No packages"],
+    photos: true,
     fit: 680,
     Preview: PreviewCardDeck,
     ...DECK,
@@ -3534,6 +3544,7 @@ const ITEMS = [
     title: "SpotlightRow",
     description: "A row of photos where the middle one grows into a card.",
     components: ["Swipe and keys", "No packages"],
+    photos: true,
     fit: 736,
     bleed: true,
     Preview: PreviewSpotlightRow,
@@ -3546,6 +3557,7 @@ const ITEMS = [
     title: "ScatterHero",
     description: "A pile of cards that opens around the headline as you scroll.",
     components: ["Follows the scroll", "No packages"],
+    photos: true,
     fit: 896,
     bleed: "full",
     Preview: PreviewScatterHero,
@@ -3696,8 +3708,18 @@ function DocsShell({ section, theme, onTheme, onSearch, searchLabel, meta, rail,
     return () => SHELL_WIDE.removeEventListener("change", onNarrow);
   }, []);
   const asideRef = useRef(null), bodyRef = useRef(null), barRef = useRef(null), menuRef = useRef(null);
-  /* keep the rail's own scroll on the active link */
-  useEffect(() => { asideRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" }); }, [activeKey, menu]);
+  /* The current page keeps three rows of the list above and below it. Nearer to an edge than that, the list
+     brings it to the middle; otherwise the list stays still. It glides only from one page to the next. */
+  const lastMenu = useRef(null);
+  useEffect(() => {
+    const link = asideRef.current?.querySelector('[aria-current="page"]'), list = link?.closest("nav");
+    const glide = lastMenu.current === menu && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    lastMenu.current = menu;
+    if (!list?.clientHeight) return;
+    const row = link.offsetHeight, top = link.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    const middle = (list.clientHeight - row) / 2, room = Math.min(row * 3, middle);
+    if (top < room || top + row > list.clientHeight - room) list.scrollBy({ top: top - middle, behavior: glide ? "smooth" : "instant" });
+  }, [activeKey, menu]);
   /* the rail as a menu: the page behind is inert, Escape or a wide window closes it, focus goes back */
   useEffect(() => {
     if (!menu) return;
@@ -3729,7 +3751,7 @@ function DocsShell({ section, theme, onTheme, onSearch, searchLabel, meta, rail,
             <button type="button" aria-label="Close menu" onClick={() => setMenu(false)} className={`${SHELL_ICON_BUTTON} -mr-2`}><ShellIcon name="close" /></button>
           </div>
           {meta && <p className="shrink-0 px-5 pb-3 text-caption tabular-nums text-ink-3 lg:pt-4">{meta}</p>}
-          <nav aria-label="Pages" className={`min-h-0 flex-1 overflow-y-auto px-2.5 pb-1 ${meta ? "pt-1" : "pt-1 lg:pt-4"}`} onClick={(e) => { if (e.target.closest("a")) setMenu(false); }}>
+          <nav aria-label="Pages" className={`min-h-0 flex-1 overflow-y-auto px-2.5 pb-6 mask-b-from-[calc(100%-1.5rem)] ${meta ? "pt-1" : "pt-1 lg:pt-4"}`} onClick={(e) => { if (e.target.closest("a")) setMenu(false); }}>
             <div className="lg:hidden">
               <ShellGroup label="Explore">
                 {[...SHELL_SITE_LINKS, { key: "about", label: "About", href: "./preview.html#/about" }].map((l) => <ShellLink key={l.key} href={l.href} onClick={l.key === activeKey ? toTop : undefined} active={l.key === activeKey} section={l.key === section}>{l.label}</ShellLink>)}
@@ -4088,6 +4110,7 @@ function ReadyUIApp() {
               <activeItem.Preview key={activeItem.id} />
             </div>
           </section>
+          {activeItem.photos && <p className="mt-3 text-caption text-ink-2">Photos from Ethiopia, by several photographers. <a href="./assets/places/CREDITS.txt" className="text-ink underline underline-offset-2">Photo credits</a></p>}
 
           {/* then its code, one tab per way to take it, and one button that copies the open tab */}
           <section aria-label="Code" className="mt-10">

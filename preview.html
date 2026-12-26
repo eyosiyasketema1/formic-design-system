@@ -707,6 +707,7 @@ body { background: var(--canvas); color: var(--ink); font-family: "Urbanist", ui
 .frame { --hover-2: var(--frame-selected); }
 /* the bold look: the site's own rails are white cards too, and the page you are on is the ink pill */
 :root[data-look="bold"] .frame { --frame: var(--surface); --frame-hover: var(--fill-hover); --frame-selected: var(--fill-hover-2); }
+:root[data-look="bold"] .frame .tab-on:not([aria-current="page"]) { background-color: var(--hover-2); }
 :root[data-look="bold"] .frame a[aria-current="page"] { background-color: var(--nav-on); color: var(--on-nav); }
 [data-theme="dark"] .shell-logo { filter: brightness(0) invert(1); }
 /* Mirrors the focus block in styles/tokens.css; copy it whole (qa_check.py compares) */
@@ -20108,8 +20109,18 @@ function DocsShell({ section, theme, onTheme, onSearch, searchLabel, meta, rail,
     return () => SHELL_WIDE.removeEventListener("change", onNarrow);
   }, []);
   const asideRef = useRef(null), bodyRef = useRef(null), barRef = useRef(null), menuRef = useRef(null);
-  /* keep the rail's own scroll on the active link */
-  useEffect(() => { asideRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" }); }, [activeKey, menu]);
+  /* The current page keeps three rows of the list above and below it. Nearer to an edge than that, the list
+     brings it to the middle; otherwise the list stays still. It glides only from one page to the next. */
+  const lastMenu = useRef(null);
+  useEffect(() => {
+    const link = asideRef.current?.querySelector('[aria-current="page"]'), list = link?.closest("nav");
+    const glide = lastMenu.current === menu && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    lastMenu.current = menu;
+    if (!list?.clientHeight) return;
+    const row = link.offsetHeight, top = link.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    const middle = (list.clientHeight - row) / 2, room = Math.min(row * 3, middle);
+    if (top < room || top + row > list.clientHeight - room) list.scrollBy({ top: top - middle, behavior: glide ? "smooth" : "instant" });
+  }, [activeKey, menu]);
   /* the rail as a menu: the page behind is inert, Escape or a wide window closes it, focus goes back */
   useEffect(() => {
     if (!menu) return;
@@ -20141,7 +20152,7 @@ function DocsShell({ section, theme, onTheme, onSearch, searchLabel, meta, rail,
             <button type="button" aria-label="Close menu" onClick={() => setMenu(false)} className={`${SHELL_ICON_BUTTON} -mr-2`}><ShellIcon name="close" /></button>
           </div>
           {meta && <p className="shrink-0 px-5 pb-3 text-caption tabular-nums text-ink-3 lg:pt-4">{meta}</p>}
-          <nav aria-label="Pages" className={`min-h-0 flex-1 overflow-y-auto px-2.5 pb-1 ${meta ? "pt-1" : "pt-1 lg:pt-4"}`} onClick={(e) => { if (e.target.closest("a")) setMenu(false); }}>
+          <nav aria-label="Pages" className={`min-h-0 flex-1 overflow-y-auto px-2.5 pb-6 mask-b-from-[calc(100%-1.5rem)] ${meta ? "pt-1" : "pt-1 lg:pt-4"}`} onClick={(e) => { if (e.target.closest("a")) setMenu(false); }}>
             <div className="lg:hidden">
               <ShellGroup label="Explore">
                 {[...SHELL_SITE_LINKS, { key: "about", label: "About", href: "./preview.html#/about" }].map((l) => <ShellLink key={l.key} href={l.href} onClick={l.key === activeKey ? toTop : undefined} active={l.key === activeKey} section={l.key === section}>{l.label}</ShellLink>)}
