@@ -42,9 +42,7 @@ export default function Dashboard({ onRemind, onOpen }: { onRemind: (id: string)
         title="In the bank" icon="building" tone="deep" padding="lg" className="md:col-span-2 xl:col-span-7" bodyClassName="gap-4"
         actions={<><Tabs variant="subtle" value={range} onChange={(k) => setRange(k as Range)} tabs={[{ key: "1m", label: "1 month" }, { key: "3m", label: "3 months" }, { key: "6m", label: "6 months" }]} /><IconButton size="md" label="Download" className="glass text-ink"><Icon name="download" size={16} strokeWidth={1.8} /></IconButton></>}
       >
-        <div className="flex flex-wrap items-end gap-3">
-          <Money value={CASH} size="xl" /><span className="glass mb-1 flex h-7 items-center gap-1.5 rounded-full px-3 text-caption font-medium"><Icon name="external" size={12} strokeWidth={2.2} />{compact(FLOWS[2].now)} this month</span>
-        </div>
+        <Money value={CASH} size="xl" />
         <GlowArea label="Bank balance by day" points={days} ticks={ticks} legend={["Now", "Before"]} height={236} full={(n) => n.toLocaleString("en-US")} />
         <div className="grid grid-cols-3 gap-2">
           {FLOWS.map((f) => (
