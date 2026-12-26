@@ -1,7 +1,7 @@
 "use client";
-import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import { FORMIC_CONFIG } from "./config";
 import { compact, useEntrance } from "./charts";
+import { useScrub } from "./scrub";
 /* ─────────────────────────────────────────────────────────
  * FLOW BARS: what came in and what went out, day by day
  * One thin bar a day: up from the middle for in, down for out.
@@ -25,30 +25,15 @@ export default function FlowBars({ days = DEFAULT_DAYS, from, ticks = [], names 
 }) {
   const { settled, drawing } = useEntrance(animate);
   const start = from ?? days.length - 7;
-  const [at, setAt] = useState<number | null>(null);
-  const shown = at ?? days.length - 1;
+  const read = (d: FlowDay) => `${d.label}: ${names[0]} ${format(d.in)}, ${names[1]} ${format(d.out)}`;
+  const { at, shown, place, props } = useScrub(days.length, days.length - 1, `${names[0]} and ${names[1].toLowerCase()} by day`, (i) => read(days[i]));
   const day = days[shown];
   const top = Math.max(1, ...days.map((d) => d.in)), low = Math.max(1, ...days.map((d) => d.out));
   const up = (top / (top + low)) * 100;
-  const read = (d: FlowDay) => `${d.label}: ${names[0]} ${format(d.in)}, ${names[1]} ${format(d.out)}`;
-  const point = (e: PointerEvent<HTMLDivElement>) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    setAt(Math.max(0, Math.min(days.length - 1, Math.floor(((e.clientX - box.left) / box.width) * days.length))));
-  };
-  const key = (e: KeyboardEvent) => {
-    const step = { ArrowLeft: -1, ArrowRight: 1, PageUp: -7, PageDown: 7 }[e.key];
-    if (e.key !== "Home" && e.key !== "End" && !step) return;
-    e.preventDefault();
-    setAt(e.key === "Home" ? 0 : e.key === "End" ? days.length - 1 : Math.max(0, Math.min(days.length - 1, shown + (step ?? 0))));
-  };
-  const place = ((shown + 0.5) / days.length) * 100;
   return (
     <div className={`flex w-full min-w-0 flex-1 flex-col ${className}`}>
       <div
-        role="slider" tabIndex={0}
-        aria-label={`${names[0]} and ${names[1].toLowerCase()} by day`}
-        aria-valuemin={1} aria-valuemax={days.length} aria-valuenow={shown + 1} aria-valuetext={read(day)}
-        onPointerMove={point} onPointerDown={point} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)}
+        {...props}
         className="relative w-full flex-1 touch-pan-y rounded-sm pt-9"
         style={{ minHeight: height }}
       >
