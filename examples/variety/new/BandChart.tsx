@@ -27,8 +27,8 @@ export default function BandChart({ points = DEFAULT_POINTS, names = ["In", "Out
   const { settled, drawing } = useEntrance(animate);
   const last = points.length - 1;
   const { shown, place, props } = useScrub(points.length, last, label, (i) => `${points[i].label}: ${names[0]} ${format(points[i].high)}, ${names[1]} ${format(points[i].low)}, ${names[2]} ${format(points[i].high - points[i].low)}`, 3);
-  const top = Math.max(...points.map((p) => p.high)) * 1.06, floor = Math.min(...points.map((p) => p.low)) * 0.8;
-  const x = (i: number) => ((i + 0.5) / points.length) * width, y = (n: number) => 8 + (1 - (n - floor) / (top - floor)) * (height - 16);
+  const top = Math.max(...points.map((p) => p.high)) , floor = Math.min(...points.map((p) => p.low)) * 0.9;
+  const x = (i: number) => ((i + 0.5) / points.length) * width, y = (n: number) => 60 + (1 - (n - floor) / (top - floor)) * (height - 80);
   /* one calm curve through the months, run level to both edges */
   const curve = (key: "high" | "low") => {
     const at = points.map((p, i) => [x(i), y(p[key])] as const);
@@ -56,7 +56,7 @@ export default function BandChart({ points = DEFAULT_POINTS, names = ["In", "Out
             <circle cx={x(shown)} cy={hi} r="5" style={{ fill: "var(--on-bright)" }} /><circle cx={x(shown)} cy={lo} r="5" style={{ fill: "var(--on-bright)" }} />
           </svg>
         )}
-        <span aria-hidden className="pointer-events-none absolute z-10 flex h-8 items-center gap-2 rounded-full bg-ink px-3 text-caption leading-none font-medium whitespace-nowrap text-canvas tabular-nums" style={{ left: `${place}%`, top: Math.max(-6, hi - 58), transform: `translateX(-${place}%)` }}>{names[2]}<span>{format(p.high - p.low)}</span></span>
+        <span aria-hidden className="pointer-events-none absolute z-10 flex h-8 items-center gap-2 rounded-full bg-ink px-3 text-caption leading-none font-medium whitespace-nowrap text-canvas tabular-nums" style={{ left: `${place}%`, top: Math.max(0, hi - 60), transform: `translateX(-${place}%)` }}>{names[2]}<span>{format(p.high - p.low)}</span></span>
       </div>
       <div aria-hidden className="mt-2 flex h-5">{points.map((q, i) => <span key={i} className={`flex min-w-0 flex-1 justify-center text-caption ${i === shown ? "font-medium text-ink" : "text-ink-3"}`}>{q.label}</span>)}</div>
     </div>
