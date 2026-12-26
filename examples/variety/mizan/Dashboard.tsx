@@ -49,7 +49,7 @@ export default function Dashboard({ onRemind, onOpen }: { onRemind: (id: string)
       <Panel title="Months covered" padding="lg" className="xl:col-span-4" bodyClassName="justify-center gap-3">
         <HalfGauge percent={(RUNWAY.months / RUNWAY.goal) * 100} label="of three months of spending" center={<><span className="text-display-lg leading-none text-ink">{RUNWAY.months.toFixed(1)}</span><span className="mt-1 text-caption text-ink-2">of {RUNWAY.goal} months</span></>} />
       </Panel>
-      <Panel title="Size and wait" padding="lg" className="xl:col-span-4"><ScatterChart points={PAID} xLabel="Days to pay" yLabel="Amount" yFormat={compact} fill /></Panel>
+      <Panel title="Size and wait" padding="lg" className="xl:col-span-4"><ScatterChart points={PAID} xLabel="Days to pay" yLabel="Amount" sizeLabel="Thousand" formatX={(n) => `${n}d`} formatY={compact} legend={false} height={210} /></Panel>
       <Panel title="Next in" padding="lg" className="md:col-span-2 xl:col-span-4" onOpen={() => onOpen("invoices")}>
         <MoneyList label="Invoices not yet due" cents={false} rows={INVOICES.filter((i) => i.days > 0).map((i) => ({ id: i.id, name: i.client, detail: i.due, amount: i.amount }))} />
       </Panel>
