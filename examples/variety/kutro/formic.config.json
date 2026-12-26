@@ -12,10 +12,11 @@
   "mood": "frame",
   "pattern": "stripes",
   "avatar": "initials",
-  "sidebar": "full",
+  "sidebar": "topbar",
   "sidebarState": "expanded",
   "sidebarLines": true,
   "font": "Albert Sans",
   "layout": "full",
-  "motion": true
+  "motion": true,
+  "depth": "layered"
 }

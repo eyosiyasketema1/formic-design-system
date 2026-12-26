@@ -33,3 +33,45 @@ export const CASH = 1284300, RUNWAY = { months: CASH / NOW.low, goal: 3 };
 /* the year's paid invoices: the larger, the longer the wait */
 const WHO = ["Lalo Foods", "Sunbird Clinic", "Tosca", "Kidane School", "Relay"];
 export const PAID = Array.from({ length: 30 }, (_, i) => { const size = 16000 + ((i * 53) % 30) * 6400; return { name: WHO[i % 5], x: Math.max(3, Math.round(6 + size / 6800 + (((i * 37) % 23) - 11))), y: size, color: 1 as const }; });
+
+/* the bank balance on every day since July: it ends on today's cash and grows by what each month kept */
+const PAYDAY = 5;
+const past = (n: number) => new Date(TODAY - n * DAY);
+const daily = (n: number) => { // money in arrives in lumps, pay leaves on Fridays
+  const d = past(n), into = ((d.getUTCDate() * 7) % 11) / 11;
+  return 58000 * Math.sin(d.getUTCDate() / 4.6) + 46000 * into - (d.getUTCDay() === PAYDAY ? 52000 : 0);
+};
+const kept = (n: number) => (331000 / 26) * Math.min(n, 26) + (n > 26 ? (n - 26) * 7900 : 0);
+const BALANCES = Array.from({ length: 366 }, (_, i) => Math.round(CASH - kept(i) * 0.62 + daily(i) - daily(0)));
+export const RANGES = { "1m": 30, "3m": 91, "6m": 182 } as const;
+export type Range = keyof typeof RANGES;
+export const cashFor = (range: Range) => {
+  const n = RANGES[range];
+  const days = Array.from({ length: n }, (_, i) => { const back = n - 1 - i, d = past(back); return { date: d, label: d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }), value: BALANCES[back], before: BALANCES[back + n] }; });
+  const every = range === "1m" ? 7 : 0;
+  const ticks = days.flatMap((d, i) => (every ? (i % every === 1 ? [{ index: i, label: d.date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) }] : []) : d.date.getUTCDate() === 1 ? [{ index: i, label: d.date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }) }] : []));
+  return { days, ticks };
+};
+/* what is owed, by when */
+const sumOf = (rows: Invoice[]) => rows.reduce((n, i) => n + i.amount, 0);
+export const AGES = [
+  { name: "Late", value: sumOf(late) },
+  { name: "This week", value: sumOf(INVOICES.filter((i) => i.days >= 0 && i.days < 7)) },
+  { name: "January", value: sumOf(INVOICES.filter((i) => i.days >= 7)) },
+];
+export type Entry = { id: string; name: string; what: string; number: string; kind: "in" | "out"; amount: number; state: "Paid" | "Late" | "No receipt"; date: string; icon: "receipt" | "users" | "adjustments" | "map-pin" | "home" };
+export const ENTRIES: Entry[] = [
+  { id: "e1", name: "Weekly pay", what: "9 people", number: "P-52", kind: "out", amount: -96500, state: "Paid", date: "Dec 25", icon: "users" },
+  { id: "e2", name: "Train to Adama", what: "Site visit", number: "T-31", kind: "out", amount: -7400, state: "No receipt", date: "Dec 25", icon: "map-pin" },
+  { id: "e3", name: "Lalo Foods", what: "Packaging, first part", number: "0417", kind: "in", amount: 206000, state: "Paid", date: "Dec 23", icon: "receipt" },
+  { id: "e4", name: "Sunbird Clinic", what: "Booking pages", number: "0421", kind: "in", amount: 133000, state: "Late", date: "Dec 21", icon: "receipt" },
+  { id: "e5", name: "Studio rent", what: "December", number: "R-12", kind: "out", amount: -64000, state: "Paid", date: "Dec 15", icon: "home" },
+];
+export const PEOPLE = [
+  { id: "c1", name: "Lalo Foods", what: "Food maker", year: 2140000, open: 206000, wait: 14 },
+  { id: "c2", name: "Sunbird Clinic", what: "Health", year: 1580000, open: 133000, wait: 29 },
+  { id: "c3", name: "Tosca", what: "Restaurant", year: 1120000, open: 84000, wait: 18 },
+  { id: "c4", name: "Kidane School", what: "Education", year: 760000, open: 47500, wait: 27 },
+  { id: "c5", name: "Relay", what: "Deliveries", year: 540000, open: 58000, wait: 24 },
+];
+export const TAX = { done: 5, steps: 8, due: "Jan 30", vat: 92400 };

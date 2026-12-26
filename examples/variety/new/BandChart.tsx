@@ -2,8 +2,7 @@
 import { useId } from "react";
 import { FORMIC_CONFIG } from "./config";
 import { compact, useEntrance } from "./charts";
-import { useWidth } from "./hooks";
-import { useScrub } from "./hooks";
+import { useScrub, useWidth } from "./hooks";
 /* ─────────────────────────────────────────────────────────
  * BAND CHART: the room between two lines
  * What came in above, what went out below, and the space they
@@ -12,13 +11,15 @@ import { useScrub } from "./hooks";
  * ───────────────────────────────────────────────────────── */
 export type BandPoint = { label: string; high: number; low: number };
 const DEFAULT_POINTS: BandPoint[] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map((label, i) => ({ label, high: 80 + ((i * 13) % 30), low: 34 + ((i * 11) % 20) }));
-export default function BandChart({ points = DEFAULT_POINTS, names = ["In", "Out", "Left"], label = "In and out by month", format = compact, height = 230, animate = FORMIC_CONFIG.motion, className = "" }: {
+export default function BandChart({ points = DEFAULT_POINTS, names = ["In", "Out", "Left"], label = "In and out by month", format = compact, height = 230, axis = false, animate = FORMIC_CONFIG.motion, className = "" }: {
   points?: BandPoint[];
   /** the upper line, the lower line, and what is between them */
   names?: [string, string, string];
   label?: string;
   format?: (n: number) => string;
   height?: number;
+  /** gridlines, with their values on the left */
+  axis?: boolean;
   animate?: boolean;
   className?: string;
 }) {
@@ -29,6 +30,8 @@ export default function BandChart({ points = DEFAULT_POINTS, names = ["In", "Out
   const { shown, place, props } = useScrub(points.length, last, label, (i) => `${points[i].label}: ${names[0]} ${format(points[i].high)}, ${names[1]} ${format(points[i].low)}, ${names[2]} ${format(points[i].high - points[i].low)}`, 3);
   const top = Math.max(...points.map((p) => p.high)) , floor = Math.min(...points.map((p) => p.low)) * 0.9;
   const x = (i: number) => ((i + 0.5) / points.length) * width, y = (n: number) => 60 + (1 - (n - floor) / (top - floor)) * (height - 80);
+  const step = [50, 100, 200, 250, 500].map((k) => k * 10 ** Math.max(0, Math.floor(Math.log10(top)) - 2)).find((k) => (top - floor) / k <= 4) ?? top;
+  const lines = axis ? Array.from({ length: 8 }, (_, i) => Math.ceil(floor / step) * step + i * step).filter((n) => n <= top * 1.02) : [];
   /* one calm curve through the months, run level to both edges */
   const curve = (key: "high" | "low") => {
     const at = points.map((p, i) => [x(i), y(p[key])] as const);
@@ -38,22 +41,26 @@ export default function BandChart({ points = DEFAULT_POINTS, names = ["In", "Out
   };
   const p = points[shown], hi = y(p.high), lo = y(p.low);
   return (
-    <div className={`flex w-full min-w-0 flex-1 flex-col ${className}`}>
+    <div className={`flex w-full min-w-0 flex-1 flex-col ${axis ? "pl-11" : ""} ${className}`}>
       <div ref={ref} {...props} className="relative w-full touch-pan-y rounded-sm" style={{ height }}>
         {width > 0 && (
           <svg aria-hidden="true" width={width} height={height} className="absolute inset-0 overflow-visible">
             <defs>
-              <pattern id={`${id}s`} width="7" height="10" patternUnits="userSpaceOnUse"><rect width="2.5" height="10" className="fill-accent" /></pattern>
+              <pattern id={`${id}s`} width="7" height="10" patternUnits="userSpaceOnUse"><rect width="2.5" height="10" fill={`url(#${id}g)`} /></pattern>
+              <linearGradient id={`${id}g`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={height}><stop offset="0.2" stopColor="var(--accent)" /><stop offset="1" stopColor="var(--bright-2)" /></linearGradient>
               <clipPath id={`${id}c`}><rect width={settled ? width : 0} height={height} style={{ transition: drawing ? "width 1000ms var(--ease-out-quint)" : undefined }} /></clipPath>
               <mask id={`${id}m`}><path d={`${curve("low")}L${width} -20L0 -20Z`} fill="white" /></mask>
             </defs>
+            {lines.map((n) => (
+              <g key={n}><line x1="0" x2={width} y1={y(n)} y2={y(n)} strokeDasharray="2 5" className="stroke-line" /><text x="-12" y={y(n) + 4} textAnchor="end" className="fill-ink-3 text-caption tabular-nums">{format(n)}</text></g>
+            ))}
             <g clipPath={`url(#${id}c)`}>
               <path mask={`url(#${id}m)`} d={`${curve("high")}L${width} ${height + 20}L0 ${height + 20}Z`} fill={`url(#${id}s)`} opacity="0.55" />
               <path d={curve("high")} fill="none" strokeWidth="2.5" className="stroke-accent" />
-              <path d={curve("low")} fill="none" strokeWidth="2" className="stroke-ink" />
+              <path d={curve("low")} fill="none" strokeWidth="2" stroke="var(--bright-2)" />
             </g>
-            <rect x={x(shown) - 17} y={hi - 17} width="34" height={lo - hi + 34} rx="17" strokeWidth="2" className="stroke-accent" style={{ fill: "var(--bright)", transition: "x 200ms var(--ease-move), y 200ms var(--ease-move), height 200ms var(--ease-move)" }} />
-            <circle cx={x(shown)} cy={hi} r="5" style={{ fill: "var(--on-bright)" }} /><circle cx={x(shown)} cy={lo} r="5" style={{ fill: "var(--on-bright)" }} />
+            <rect x={x(shown) - 17} y={hi - 17} width="34" height={lo - hi + 34} rx="17" strokeWidth="2" className="stroke-accent" style={{ fill: "color-mix(in oklab, var(--bright) 30%, transparent)", backdropFilter: "blur(4px)", transition: "x 200ms var(--ease-move), y 200ms var(--ease-move), height 200ms var(--ease-move)" }} />
+            {[hi, lo].map((cy, i) => <g key={i}><circle cx={x(shown)} cy={cy} r="7" fill="#ffffff" /><circle cx={x(shown)} cy={cy} r="4" style={{ fill: i ? "var(--bright-2)" : "var(--accent)" }} /></g>)}
           </svg>
         )}
         <span aria-hidden className="pointer-events-none absolute z-10 flex h-8 items-center gap-2 rounded-full bg-ink px-3 text-caption leading-none font-medium whitespace-nowrap text-canvas tabular-nums" style={{ left: `${place}%`, top: Math.max(0, hi - 60), transform: `translateX(-${place}%)` }}>{names[2]}<span>{format(p.high - p.low)}</span></span>
