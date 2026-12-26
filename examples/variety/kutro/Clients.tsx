@@ -36,7 +36,7 @@ export default function Clients() {
           <Money value={months[5].value} cents={false} />
           <span className="flex gap-2"><Badge>December</Badge><Badge tone={one.wait > 25 ? "orange" : "green"}>{one.wait} days to pay</Badge></span>
         </div>
-        <BarChart key={one.id} fill height={150} shape="capsule" rest="stripes" highlight={5} labels={months.map((m) => m.month)} series={[{ name: "Income", values: months.map((m) => m.value) }]} />
+        <BarChart key={one.id} fill height={150} valuePosition="bar" shape="capsule" rest="stripes" highlight={5} labels={months.map((m) => m.month)} series={[{ name: "Income", values: months.map((m) => m.value) }]} />
         <ul aria-label={`Work for ${one.name}`} className="flex flex-col gap-2">
           {work.map((i) => (
             <li key={i.id} className="flex min-h-12 items-center gap-3 rounded-md bg-inset px-4">

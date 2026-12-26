@@ -34,8 +34,8 @@ export default function Riders({ parcels, onAssign }: { parcels: Parcel[]; onAss
         ) : <EmptyState size="sm" title="Every rider is out" />}
       </Panel>
       <Panel title="Delivered today" icon="package" className="lg:col-span-5" actions={<Badge>{RIDERS.reduce((n, r) => n + r.done, 0)}</Badge>}><BarList fill items={[...RIDERS].sort((a, b) => b.done - a.done).map((r) => ({ label: r.name, value: r.done }))} /></Panel>
-      <Panel title="Every trip today" icon="map-pin" className="lg:col-span-12" actions={<Badge>{RIDERS.reduce((n, r) => n + r.km, 0)} km</Badge>}>
-        <DayPlan label="Trips today by rider" from={9} to={17} now={hour} rows={RIDERS.map((r) => ({ key: r.name, name: r.name.split(" ")[0], detail: holds(r.name).length ? `${r.km} km` : "Free", person: true, blocks: r.trips.map(([title, start, end], i) => ({ id: `${r.name}-${i}`, title, start, end, tone: end > hour ? "bright" as const : "plain" as const })) }))} />
+      <Panel title="Trips today" icon="map-pin" className="lg:col-span-12" actions={<Badge>{RIDERS.reduce((n, r) => n + r.km, 0)} km</Badge>}>
+        <DayPlan label="Trips today by rider" from={11} to={16} now={hour} rows={RIDERS.map((r) => ({ key: r.name, name: r.name.split(" ")[0], detail: holds(r.name).length ? `${r.km} km` : "Free", person: true, blocks: r.trips.filter((t) => t[2] > 11).map(([title, start, end], i) => ({ id: `${r.name}-${i}`, title, start, end, tone: end > hour ? "bright" as const : "plain" as const })) }))} />
       </Panel>
     </div>
   );

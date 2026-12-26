@@ -31,7 +31,7 @@ export default function Spending() {
       <Panel title="Left in the plan" icon="target" className="lg:col-span-4" bodyClassName="justify-between gap-4">
         {PLANS.map((k) => (
           <div key={k.name} className="flex flex-col gap-2">
-            <p className="flex items-baseline justify-between text-body"><span className="font-medium text-ink">{k.name}</span><span className="text-ink-2 tabular-nums">{k.plan > k.spent ? `${compact(k.plan - k.spent)} left` : `${compact(k.spent - k.plan)} over`}</span></p>
+            <p className="flex items-baseline justify-between text-body"><span className="font-medium text-ink">{k.name}</span><span className={`tabular-nums ${k.spent > k.plan ? "font-medium text-red" : "text-ink-2"}`}>{k.spent > k.plan ? `${compact(k.spent - k.plan)} over` : k.spent === k.plan ? "All paid" : `${compact(k.plan - k.spent)} left`}</span></p>
             <Progress label={`${k.name}, used of the plan`} value={k.spent} max={k.plan} size="lg" tone="bright" rest="stripes" />
           </div>
         ))}

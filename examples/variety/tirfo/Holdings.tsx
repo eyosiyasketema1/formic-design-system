@@ -32,9 +32,9 @@ export default function Holdings() {
         </dl>
       </Panel>
 
-      <Panel title="Change this year" className="lg:col-span-5"><BarChart fill height={220} shape="capsule" rest="stripes" highlight={0} labels={RANK.map((h) => h.name.split(" ")[0])} series={[{ name: "Change", values: RANK.map((h) => h.change) }]} format={(n) => `${String(n).replace("-", "−")}%`} /></Panel>
+      <Panel title="Change this year" className="lg:col-span-5"><BarChart fill height={220} valuePosition="bar" shape="capsule" rest="stripes" highlight={0} labels={RANK.map((h) => h.name.split(" ")[0])} series={[{ name: "Change", values: RANK.map((h) => h.change) }]} format={(n) => `${String(n).replace("-", "−")}%`} /></Panel>
       <Panel title="Kinds" className="lg:col-span-4" bodyClassName="justify-center"><DonutChart thick legend="list" size={150} label="Your money by kind" center={<><span className="text-heading font-medium text-ink">{compact(TOTAL)}</span><span className="text-caption text-ink-2">in all</span></>} segments={KINDS.map((k, i) => ({ ...k, color: COLORS[i] }))} /></Panel>
-      <Panel title="Paid out" className="lg:col-span-3" actions={<Badge>{compact(paidOut)}</Badge>}><BarChart fill height={200} rest="stripes" shape="capsule" highlight={1} labels={PAID_OUT.map((q) => q.label)} series={[{ name: "Paid out", values: PAID_OUT.map((q) => q.value) }]} /></Panel>
+      <Panel title="Paid out" className="lg:col-span-3" actions={<Badge>{compact(paidOut)}</Badge>}><BarChart fill height={200} valuePosition="bar" rest="stripes" shape="capsule" highlight={1} labels={PAID_OUT.map((q) => q.label)} series={[{ name: "Paid out", values: PAID_OUT.map((q) => q.value) }]} /></Panel>
     </div>
   );
 }

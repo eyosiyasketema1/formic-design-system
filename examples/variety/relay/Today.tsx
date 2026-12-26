@@ -25,7 +25,7 @@ export default function Today() {
         <dl className="grid grid-cols-2 gap-2">{[["On time", done - late], ["Late", late]].map(([name, n]) => <div key={name} className="rounded-md bg-inset px-4 py-3"><dt className="text-caption text-ink-2">{name}</dt><dd className="mt-0.5 text-title font-medium text-ink tabular-nums">{n}</dd></div>)}</dl>
       </Panel>
       <Panel title="Minutes to the door" icon="map-pin" className="lg:col-span-6"><BarList fill items={BY_AREA} format={(n) => `${n} min`} /></Panel>
-      <Panel title="On time this week" icon="chart-line" className="lg:col-span-6" actions={<Delta tone="down">{ON_TIME[3].value - ON_TIME[4].value}%</Delta>}><LineChart fill height={210} curve="smooth" floor={false} points="hover" labels={ON_TIME.map((d) => d.label)} series={[{ name: "On time", color: "bright", values: ON_TIME.map((d) => d.value) }]} format={(n) => `${Math.round(n)}%`} /></Panel>
+      <Panel title="On time this week" icon="chart-line" className="lg:col-span-6" actions={<Delta tone="down">{ON_TIME[3].value - ON_TIME[4].value}%</Delta>}><LineChart fill axis height={210} curve="smooth" floor={false} points="hover" labels={ON_TIME.map((d) => d.label)} series={[{ name: "On time", color: "bright", values: ON_TIME.map((d) => d.value) }]} format={(n) => `${Math.round(n)}%`} /></Panel>
     </div>
   );
 }

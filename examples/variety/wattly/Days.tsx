@@ -19,7 +19,7 @@ export default function Days() {
   return (
     <div className="motion-cards grid grid-cols-1 gap-3.5 lg:grid-cols-12">
       <Panel title="Made by day" tone="bright" padding="lg" className="lg:col-span-8" actions={<Badge>13 to 26 June</Badge>}>
-        <BarChart fill height={260} shape="capsule" rest="stripes" highlight={at} onSelect={setAt} labels={DATES} series={[{ name: "Made", values: DAYS.map((d) => d.made) }]} format={(n) => String(Math.round(n))} />
+        <BarChart fill height={260} valuePosition="bar" shape="capsule" rest="stripes" highlight={at} onSelect={setAt} labels={DATES} series={[{ name: "Made", values: DAYS.map((d) => d.made) }]} format={(n) => String(Math.round(n))} />
       </Panel>
       <Panel title={day.day} padding="lg" className="lg:col-span-4" actions={<Badge><Icon name={CLOUD[day.weather as keyof typeof CLOUD]} size={14} />{day.weather}</Badge>} bodyClassName="justify-between gap-4">
         <div className="flex items-end justify-between gap-3">
