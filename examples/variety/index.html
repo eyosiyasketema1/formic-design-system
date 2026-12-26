@@ -61,12 +61,7 @@ figcaption b { font-weight: 500; color: var(--ink); }
     const f = document.createElement("iframe");
     f.title = APPS[app][0];
     const theme = view.theme === "dark" ? "dark" : "light";
-    f.src = app === "lime" ? `../dashboard/dashboard.html#after-${theme}` : `${app}.html#${theme},${(view.app !== "all" && view.depth) || APPS[app][2]}`;
-    /* the app opens on its first page; the others open by pressing their name in its menu */
-    if (page && page !== APPS[app][3][0]) f.onload = () => {
-      const press = () => { const b = [...f.contentDocument.querySelectorAll("button")].find((x) => (x.textContent.trim() || x.getAttribute("aria-label") || "").startsWith(page)); if (b) b.click(); return b; };
-      setTimeout(() => { if (press()) return; const menu = f.contentDocument.querySelector("button"); if (menu) menu.click(); setTimeout(press, 350); }, 60);
-    };
+    f.src = app === "lime" ? `../dashboard/dashboard.html#after-${theme}` : `${app}.html#${theme},${(view.app !== "all" && view.depth) || APPS[app][2]}${page && page !== APPS[app][3][0] ? "," + encodeURIComponent(page) : ""}`;
     return f;
   };
   const fit = () => {
