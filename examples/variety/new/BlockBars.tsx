@@ -22,7 +22,7 @@ export default function BlockBars({ bars = DEFAULT_BARS, format = compact, label
           <span className="flex h-7 w-fit max-w-full items-center gap-1 rounded-full bg-surface px-2.5 text-caption leading-none font-medium text-ink tabular-nums" style={i < 2 ? { background: "var(--inset)" } : undefined}>
             {b.change !== undefined && <span aria-label={b.change < 0 ? "down" : "up"} className={`shrink-0 ${b.change < 0 ? "rotate-90" : ""}`}><Icon name="external" size={12} strokeWidth={2.2} /></span>}{format(b.value)}
           </span>
-          <span className="w-fit max-w-full truncate rounded-full text-body font-medium text-ink" style={i === 2 ? { background: "var(--fill-card, var(--surface))", padding: "2px 10px" } : { paddingInline: 4 }}>{b.name}</span>
+          <span className="line-clamp-2 w-fit max-w-full rounded-control text-body leading-tight font-medium break-words text-ink" style={i === 2 ? { background: "var(--fill-card, var(--surface))", padding: "4px 10px" } : { paddingInline: 4 }}>{b.name}</span>
         </li>
       ))}
     </ul>
