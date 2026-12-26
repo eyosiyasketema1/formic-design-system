@@ -284,6 +284,10 @@ for _p in _palettes:
                 _own["--accent"] = _own["--on-bright"]
             _jobs.append((_fill, _own, _FILL_PAIRS))
         for _what, _vars, _pairs in _jobs:
+            for _k in ("--canvas", "--surface", "--fill-card", *(["--well"] if _what.startswith("layered") else [])):
+                _c = _cc.rgba(f"var({_k})", _vars)
+                if not _c or _c[3] < 1:
+                    fails.append(f"look.css: {_p} {'dark' if _dark else 'light'}, {_what}: {_k} is see-through, and text is painted with it and lies on it")
             for _fg, _bg, _min in _pairs:
                 if _what.endswith("frame mood") and _bg == "--sidebar":
                     continue  # the menu there is a dark piece, checked as fill-ink

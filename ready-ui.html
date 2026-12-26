@@ -795,7 +795,7 @@ a:focus-visible { border-radius: var(--radius-sm); }
   --lift: 0 1px 2px color-mix(in srgb, var(--step) 7%, transparent);
   --lift-2: 0 1px 2px color-mix(in srgb, var(--step) 5%, transparent), 0 4px 12px -6px color-mix(in srgb, var(--step) 12%, transparent);
   --lift-3: 0 1px 2px rgb(0 0 0 / 0.2), 0 6px 18px -8px rgb(0 0 0 / 0.4);
-  --raise: var(--surface); --raise-edge: color-mix(in srgb, var(--step) 17%, transparent); --shadow-btn: inset 0 0 0 1px var(--raise-edge);
+  --raise: var(--surface); --raise-edge: color-mix(in srgb, var(--step) 17%, transparent);
   --tray: color-mix(in srgb, var(--surface) 56%, transparent); --tray-edge: color-mix(in srgb, #ffffff 95%, transparent); --well-edge: transparent; --on-tray: var(--well);
   --glow-1: oklch(from var(--bright) 0.86 0.09 h / 0.7); --glow-2: oklch(from var(--bright-2) 0.86 0.1 h / 0.85);
 }
@@ -816,6 +816,8 @@ a:focus-visible { border-radius: var(--radius-sm); }
   --fill-btn: var(--raise); --fill-btn-in: var(--raise); --fill-btn-hover: color-mix(in srgb, var(--step) 8%, var(--raise)); --fill-btn-in-hover: var(--fill-btn-hover);
 }
 :root[data-look="bold"][data-depth="layered"][data-theme="dark"][data-depth="layered"][data-depth="layered"][data-depth="layered"] { --ink-3: color-mix(in srgb, var(--ink) 74%, var(--canvas)); --hover: color-mix(in srgb, var(--step) 7%, transparent); --inset: color-mix(in srgb, var(--step) 10%, transparent); --hover-2: color-mix(in srgb, var(--step) 13%, transparent); --chart-track: color-mix(in srgb, var(--step) 22%, transparent); }
+/* the page is mixed from --inset elsewhere, which is see-through here */
+:root[data-look="bold"][data-depth="layered"]:not([data-theme="dark"]):not([data-mood="wash"]):not([data-mood="plain"]) { --canvas: color-mix(in srgb, var(--step) 5%, var(--surface)); }
 /* the default greys lean to the brand too; a background the app chose stays as it is */
 :root[data-look="bold"][data-depth="layered"]:not([data-palette]) { --line: color-mix(in srgb, var(--bright) 9%, #dddde0); --line-strong: color-mix(in srgb, var(--bright) 11%, #cfcfd3); }
 :root[data-look="bold"][data-depth="layered"][data-theme="dark"]:not([data-palette]) {
@@ -850,6 +852,8 @@ a:focus-visible { border-radius: var(--radius-sm); }
 :root[data-depth="layered"] .panel[data-tone="plain"] > .panel-body.panel-flush { padding: 0; overflow: hidden; }
 :root[data-depth="layered"] .panel-flush thead tr { background: color-mix(in srgb, var(--bright) 6%, transparent); }
 :root[data-depth="layered"] .panel[data-tone="plain"] > .panel-head :is(.panel-icon, .bg-inset, .bg-surface, [role="tablist"], .primitive-field) { background-color: var(--on-tray); box-shadow: inset 0 0 0 1px var(--raise-edge), var(--lift); }
+/* a button is a raised sheet with a light edge, so it shows on a slip as well as on a white card */
+:root[data-depth="layered"] .shadow-btn:not(.fill-bright, .fill-ink, .bg-ink) { box-shadow: inset 0 0 0 1px var(--raise-edge); }
 :root[data-depth="layered"] .panel[data-tone="plain"] > .panel-head .panel-icon { color: var(--accent); }
 :root[data-depth="layered"] .panel > .panel-head [role="tablist"] { border-radius: var(--radius-control); padding: 3px; }
 :root[data-depth="layered"] .panel > .panel-head [role="tablist"] > * { border-radius: max(var(--radius-control) - 3px, 3px); }

@@ -6513,7 +6513,6 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   @supports (color: color-mix(in lab, red, red)) {
     --raise-edge: color-mix(in srgb, var(--step) 17%, transparent);
   }
-  --shadow-btn: inset 0 0 0 1px var(--raise-edge);
   --tray: var(--surface);
   @supports (color: color-mix(in lab, red, red)) {
     --tray: color-mix(in srgb, var(--surface) 56%, transparent);
@@ -6605,6 +6604,12 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   --chart-track: var(--step);
   @supports (color: color-mix(in lab, red, red)) {
     --chart-track: color-mix(in srgb, var(--step) 22%, transparent);
+  }
+}
+:root[data-look="bold"][data-depth="layered"]:not([data-theme="dark"]):not([data-mood="wash"]):not([data-mood="plain"]) {
+  --canvas: var(--step);
+  @supports (color: color-mix(in lab, red, red)) {
+    --canvas: color-mix(in srgb, var(--step) 5%, var(--surface));
   }
 }
 :root[data-look="bold"][data-depth="layered"]:not([data-palette]) {
@@ -6718,6 +6723,9 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
 :root[data-depth="layered"] .panel[data-tone="plain"] > .panel-head :is(.panel-icon, .bg-inset, .bg-surface, [role="tablist"], .primitive-field) {
   background-color: var(--on-tray);
   box-shadow: inset 0 0 0 1px var(--raise-edge), var(--lift);
+}
+:root[data-depth="layered"] .shadow-btn:not(.fill-bright, .fill-ink, .bg-ink) {
+  box-shadow: inset 0 0 0 1px var(--raise-edge);
 }
 :root[data-depth="layered"] .panel[data-tone="plain"] > .panel-head .panel-icon {
   color: var(--accent);
