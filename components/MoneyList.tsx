@@ -7,7 +7,28 @@ import { Icon, IconButton, type IconName } from "./primitives";
  * carries its two round buttons and stands on its own fill.
  * ───────────────────────────────────────────────────────── */
 export type MoneyRow = { id: string; name: string; detail?: string; /** above zero came in, below went out */ amount: number; /** instead of the arrow */ icon?: IconName; waiting?: boolean };
-export default function MoneyList({ rows = [], onApprove, onSkip, cents = true, label = "Payments", className = "" }: { rows?: MoneyRow[]; onApprove?: (id: string) => void; onSkip?: (id: string) => void; cents?: boolean; label?: string; className?: string }) {
+const DEFAULT_ROWS: MoneyRow[] = [
+  { id: "rent", name: "Studio rent", detail: "Due Friday", amount: -52000, icon: "home", waiting: true },
+  { id: "tosca", name: "Tosca", detail: "Today, 9:15 AM", amount: 84000 },
+  { id: "print", name: "Print shop", detail: "Yesterday", amount: -6400 },
+  { id: "kidane", name: "Kidane School", detail: "Thursday", amount: 47500 },
+];
+export default function MoneyList({
+  rows = DEFAULT_ROWS,
+  onApprove,
+  onSkip,
+  cents = true,
+  label = "Payments",
+  className = "",
+}: {
+  rows?: MoneyRow[];
+  /** the yes on a waiting row; without it the row only waits */
+  onApprove?: (id: string) => void;
+  onSkip?: (id: string) => void;
+  cents?: boolean;
+  label?: string;
+  className?: string;
+}) {
   return (
     <ul aria-label={label} className={`flex min-h-0 flex-1 flex-col justify-between gap-1 ${className}`}>
       {rows.map((row) => {

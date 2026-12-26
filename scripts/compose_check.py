@@ -80,7 +80,8 @@ def array_len(src, start):
 
 
 SHAPES = {"figure": r"<StatCard\b[^>]*?(?:trend|chart|ring)=", "bars": r"<BarChart\b", "line": r"<LineChart\b", "ring": r"<DonutChart\b", "heat": r"<HeatGrid\b|<ActivityCalendar\b",
-          "level": r"<LevelTiles?\b", "progress": r"<Progress\b", "gauge": r"<Gauge\b", "share": r"<ShareBar\b", "ranking": r"<BarList\b", "list": r"<PickList\b|<Avatar\b", "day": r"<DayPlan\b", "board": r"<Board\b", "funnel": r"<Funnel\b", "radar": r"<RadarChart\b"}
+          "level": r"<LevelTiles?\b", "progress": r"<Progress\b", "gauge": r"<Gauge\b", "share": r"<ShareBar\b", "ranking": r"<BarList\b", "list": r"<PickList\b|<Avatar\b", "day": r"<DayPlan\b", "board": r"<Board\b", "funnel": r"<Funnel\b", "radar": r"<RadarChart\b",
+          "flow": r"<FlowBars\b", "ruler": r"<RulerBar\b", "cards": r"<BankCards\b", "money": r"<MoneyList\b", "scatter": r"<ScatterChart\b"}
 PAINTED = re.compile(r"""\btone=(?:"bright"|\{[^}]*"bright"[^}]*\})""")
 
 

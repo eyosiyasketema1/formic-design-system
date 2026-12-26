@@ -42,8 +42,9 @@ The rows of the first screen, top to bottom. "Shape" is a card from section 3; u
 | a curve | `<LineChart fill curve="smooth" callout={{ index, label }} … />`, the lead series `color: "bright"` |
 | when it is busy | `<HeatGrid fill … />` |
 | parts of a whole | `<DonutChart thick legend="list" … />` with `color` `"bright"`, `"ink"`, `3`, `"rest"`, and the total in `center`; the card is 270px or wider |
-| how full | `LevelTile`, `<Progress size="lg" tone="bright" rest="stripes" />` or `Gauge` |
+| how full | `LevelTile`, `<Progress size="lg" tone="bright" rest="stripes" />`, `RulerBar` or `Gauge` |
 | who or what next | `PickList`, or five rows: `Avatar`, name over one fact, a `Badge` |
+| money in and out | `FlowBars`, `MoneyList`; `BankCards` with `QuickActions` for a wallet |
 | hours of a day, stages, steps lost | `DayPlan`, `Board`, `Funnel` |
 
 - **One painted card:** `tone="bright"` holds the answer to the screen's question, its number and a small chart. Outside it, bright is only the one mark each chart points at and the main button. A second card may be `tone="ink"`. So `PickList` takes `tone="ink"` there, and `Board` no `lead`.

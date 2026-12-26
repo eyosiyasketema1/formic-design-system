@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type RefObject } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { flushSync } from "react-dom";
 /* ─────────────────────────────────────────────────────────
  * HOOKS — shared timing utilities
@@ -15,6 +15,7 @@ import { flushSync } from "react-dom";
  *                    motion (count-ups, staggers) that CSS can't gate
  *   usePresence      keep a closing layer rendered while it leaves
  *   useMorph         card to detail, and zooming into a chart
+ *   useScrub         read a long chart one column at a time
  * ───────────────────────────────────────────────────────── */
 
 /** Steps through 0..steps.length-1, waiting steps[i] ms at each stage.
@@ -361,4 +362,42 @@ export function useWidth<T extends HTMLElement>(): [RefObject<T | null>, number]
     return () => ro.disconnect();
   }, []);
   return [ref, width];
+}
+
+/* Reading a long chart one column at a time: point at it, or use the arrow
+ * keys. `shown` falls back to `rest` when nobody is pointing. Spread `props`
+ * on the plot: it is one tab stop, whatever the number of columns. */
+export function useScrub(count: number, rest: number, label: string, read: (i: number) => string, jump = 7) {
+  const [at, setAt] = useState<number | null>(null);
+  const clamp = (n: number) => Math.max(0, Math.min(count - 1, n));
+  const shown = clamp(at ?? rest);
+  const point = (e: ReactPointerEvent<HTMLElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    setAt(clamp(Math.floor(((e.clientX - box.left) / box.width) * count)));
+  };
+  return {
+    at,
+    shown,
+    /** where the column stands, in percent of the width */
+    place: ((shown + 0.5) / Math.max(1, count)) * 100,
+    props: {
+      role: "slider",
+      tabIndex: 0,
+      "aria-label": label,
+      "aria-valuemin": 1,
+      "aria-valuemax": count,
+      "aria-valuenow": shown + 1,
+      "aria-valuetext": count ? read(shown) : undefined,
+      onPointerMove: point,
+      onPointerDown: point,
+      onPointerLeave: () => setAt(null),
+      onBlur: () => setAt(null),
+      onKeyDown: (e: ReactKeyboardEvent) => {
+        const step = { ArrowLeft: -1, ArrowRight: 1, PageUp: -jump, PageDown: jump }[e.key];
+        if (e.key !== "Home" && e.key !== "End" && !step) return;
+        e.preventDefault();
+        setAt(e.key === "Home" ? 0 : e.key === "End" ? count - 1 : clamp(shown + (step ?? 0)));
+      },
+    } as const,
+  };
 }

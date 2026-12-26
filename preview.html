@@ -1274,6 +1274,26 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
 /* a bright mark on a light surface: the accent's own dark shade as its edge */
 .edge-bright { box-shadow: inset 0 0 0 1.5px var(--accent); }
 
+/* A bank card (BankCards.tsx) is an object in your hand: its paint, its gold and
+   its raised print are the same in light and dark. brand is made from your colour. */
+.bank-card {
+  --card-light: oklch(1 0 0 / 0.32); --card-edge: oklch(1 0 0 / 0.1); --card-glare: oklch(1 0 0 / 0.09);
+  --card-print: oklch(0.97 0.004 285); --card-raise: 0 1px 0 oklch(0 0 0 / 0.6), 0 -0.5px 0 oklch(1 0 0 / 0.4);
+  --gold-light: oklch(0.93 0.07 92); --gold: oklch(0.79 0.1 86); --gold-deep: oklch(0.66 0.1 78); --gold-cut: oklch(0.42 0.07 75);
+  color: var(--card-print); background: var(--card-paint);
+  /* the 3.18 mm corner of a real card; the top edge catches light, and each card rests on the one behind it */
+  border-radius: 3.7% / 5.9%;
+  box-shadow: inset 0 1px 0 var(--card-light), inset 0 0 0 1px var(--card-edge), 0 -1px 10px oklch(0 0 0 / 0.28);
+}
+.bank-card[data-finish="black"] { --card-paint: linear-gradient(118deg, oklch(0.31 0.012 285) 0%, oklch(0.2 0.01 285) 34%, oklch(0.25 0.012 285) 52%, oklch(0.16 0.008 285) 100%); }
+.bank-card[data-finish="brand"] { --card-paint: linear-gradient(118deg, color-mix(in oklab, var(--bright) 58%, black) 0%, color-mix(in oklab, var(--bright) 42%, black) 45%, color-mix(in oklab, var(--bright) 52%, black) 62%, color-mix(in oklab, var(--bright) 30%, black) 100%); }
+.bank-card[data-finish="silver"] {
+  --card-paint: linear-gradient(112deg, oklch(0.86 0.006 285) 0%, oklch(0.96 0.003 285) 26%, oklch(0.8 0.008 285) 50%, oklch(0.93 0.004 285) 72%, oklch(0.82 0.008 285) 100%);
+  --card-light: oklch(1 0 0 / 0.9); --card-edge: oklch(0 0 0 / 0.12); --card-glare: oklch(1 0 0 / 0.35);
+  --card-print: oklch(0.24 0.012 285); --card-raise: 0 1px 0 oklch(1 0 0 / 0.85), 0 -0.5px 0 oklch(0 0 0 / 0.25);
+}
+.bank-card[data-frozen] { filter: grayscale(1) brightness(0.85); }
+
 /* the hover label: rounded, never a capsule, since it can hold two lines. It
    is the opposite of what it floats over, so it is never grey on grey: dark on
    a light page or a bright card, light on a dark page or an ink card. */
@@ -2540,6 +2560,44 @@ function useSequence(steps) {
     return () => clearTimeout(t);
   }, [stage, steps]);
   return stage;
+}
+/* Reading a long chart one column at a time: point at it, or use the arrow
+ * keys. `shown` falls back to `rest` when nobody is pointing. Spread `props`
+ * on the plot: it is one tab stop, whatever the number of columns. */
+function useScrub(count, rest, label, read, jump = 7) {
+  const [at, setAt] = useState(null);
+  const clamp = (n) => Math.max(0, Math.min(count - 1, n));
+  const shown = clamp(at ?? rest);
+  const point = (e) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    setAt(clamp(Math.floor(((e.clientX - box.left) / box.width) * count)));
+  };
+  return {
+    at,
+    shown,
+    /** where the column stands, in percent of the width */
+    place: ((shown + 0.5) / Math.max(1, count)) * 100,
+    props: {
+      role: "slider",
+      tabIndex: 0,
+      "aria-label": label,
+      "aria-valuemin": 1,
+      "aria-valuemax": count,
+      "aria-valuenow": shown + 1,
+      "aria-valuetext": count ? read(shown) : undefined,
+      onPointerMove: point,
+      onPointerDown: point,
+      onPointerLeave: () => setAt(null),
+      onBlur: () => setAt(null),
+      onKeyDown: (e) => {
+        const step = { ArrowLeft: -1, ArrowRight: 1, PageUp: -jump, PageDown: jump }[e.key];
+        if (e.key !== "Home" && e.key !== "End" && !step)
+          return;
+        e.preventDefault();
+        setAt(e.key === "Home" ? 0 : e.key === "End" ? count - 1 : clamp(shown + (step ?? 0)));
+      },
+    },
+  };
 }
 function useWidth() {
   const ref = useRef(null);
@@ -12129,44 +12187,50 @@ function CountUp({
   return <span className="tabular-nums">{format(reduced ? value : shown)}</span>;
 }
 
-function Gauge({
-  percent = 64,
-  label = "of people become clients",
-  ticks = 36,
-  animate = FORMIC_CONFIG.motion,
-  className = "",
-}) {
+function Gauge({ percent = 64, label = "of people become clients", shape = "arc", ticks = shape === "half" ? 21 : 36, center, animate = FORMIC_CONFIG.motion, className = "", }) {
   const { drawing } = useEntrance(animate);
   const p = Math.max(0, Math.min(100, percent));
   /* Two ticks is the floor — a lone tick has no arc to sit on. */
   const n = Math.max(2, Math.round(ticks));
   const lit = Math.round((p / 100) * n);
-  const START = 150, SWEEP = 240, CX = 110, CY = 96, R1 = 74, R2 = 92;
-  return (
-    <div className={`relative mx-auto w-full max-w-55 ${className}`} role="img" aria-label={`${Math.round(p)} percent ${label}`}>
-      <svg viewBox="0 0 220 150" className="block w-full" aria-hidden="true">
-        {Array.from({ length: n }, (_, i) => {
-          const a = ((START + (i / (n - 1)) * SWEEP) * Math.PI) / 180;
-          const on = i < lit;
-          return (
-            <g key={i} style={on && drawing ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}>
-            {on && <line className="gauge-edge" x1={CX + R1 * Math.cos(a)} y1={CY + R1 * Math.sin(a)} x2={CX + R2 * Math.cos(a)} y2={CY + R2 * Math.sin(a)} strokeLinecap="round" />}
-            <line
-              x1={CX + R1 * Math.cos(a)} y1={CY + R1 * Math.sin(a)}
-              x2={CX + R2 * Math.cos(a)} y2={CY + R2 * Math.sin(a)}
-              strokeWidth="4" strokeLinecap="round"
-              className={on ? "gauge-on stroke-accent" : "stroke-chart-track"}
-            />
-            </g>
-          );
-        })}
-      </svg>
-      <div className="absolute inset-x-0 top-[38%] text-center">
-        <p className="text-display-lg font-semibold text-ink">{drawing ? <CountUp value={Math.round(p)} /> : Math.round(p)}%</p>
-        <p className="mx-auto mt-1 max-w-28 text-caption leading-snug text-pretty text-ink-3">{label}</p>
-      </div>
+  if (shape === "half") {
+    const X = 120, Y = 116, IN = 78, OUT = 108;
+    return (<div className={`relative mx-auto w-full max-w-64 ${className}`} role="img" aria-label={`${Math.round(p)} percent ${label}`}>
+    <svg viewBox="0 0 240 124" className="block w-full" aria-hidden="true">
+      {Array.from({ length: n }, (_, i) => {
+        const a = Math.PI + (i / (n - 1)) * Math.PI, on = i < lit;
+        const line = { x1: X + IN * Math.cos(a), y1: Y + IN * Math.sin(a), x2: X + OUT * Math.cos(a), y2: Y + OUT * Math.sin(a) };
+        return (<g key={i} strokeLinecap="round" style={on && drawing ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}>
+        {on && <line {...line} strokeWidth="10.5" className="stroke-accent"/>}
+        <line {...line} strokeWidth={on ? 8 : 9} className={on ? "stroke-mark" : "stroke-chart-track"}/>
+        </g>);
+      })}
+    </svg>
+    <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">
+      {center ?? (<>
+        <span className="text-display-lg leading-none text-ink">{drawing ? <CountUp value={Math.round(p)}/> : Math.round(p)}%</span>
+        <span className="mt-1 text-caption text-ink-3">{label}</span>
+      </>)}
     </div>
-  );
+    </div>);
+  }
+  const START = 150, SWEEP = 240, CX = 110, CY = 96, R1 = 74, R2 = 92;
+  return (<div className={`relative mx-auto w-full max-w-55 ${className}`} role="img" aria-label={`${Math.round(p)} percent ${label}`}>
+    <svg viewBox="0 0 220 150" className="block w-full" aria-hidden="true">
+    {Array.from({ length: n }, (_, i) => {
+      const a = ((START + (i / (n - 1)) * SWEEP) * Math.PI) / 180;
+      const on = i < lit;
+      return (<g key={i} style={on && drawing ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}>
+      {on && <line className="gauge-edge" x1={CX + R1 * Math.cos(a)} y1={CY + R1 * Math.sin(a)} x2={CX + R2 * Math.cos(a)} y2={CY + R2 * Math.sin(a)} strokeLinecap="round"/>}
+      <line x1={CX + R1 * Math.cos(a)} y1={CY + R1 * Math.sin(a)} x2={CX + R2 * Math.cos(a)} y2={CY + R2 * Math.sin(a)} strokeWidth="4" strokeLinecap="round" className={on ? "gauge-on stroke-accent" : "stroke-chart-track"}/>
+      </g>);
+    })}
+    </svg>
+    <div className="absolute inset-x-0 top-[38%] text-center">
+    <p className="text-display-lg font-semibold text-ink">{drawing ? <CountUp value={Math.round(p)}/> : Math.round(p)}%</p>
+    <p className="mx-auto mt-1 max-w-28 text-caption leading-snug text-pretty text-ink-3">{label}</p>
+    </div>
+  </div>);
 }
 
 const DEFAULT_BARS = [
@@ -15215,6 +15279,9 @@ function Page_charts() {
       <GalleryCard label="Gauge" wide>
         <Gauge percent={64} label="of people become clients" />
       </GalleryCard>
+      <GalleryCard label="Half gauge, for a goal" wide>
+        <Gauge shape="half" percent={72} label="of the goal" />
+      </GalleryCard>
       <GalleryCard label="Count up" wide>
         <p className="text-display-lg font-semibold text-ink"><CountUp value={1437500} format={(n) => `ETB ${n.toLocaleString()}`} /></p>
       </GalleryCard>
@@ -15762,6 +15829,275 @@ function Funnel({
   );
 }
 
+/* ── Money (Money.tsx) ── */
+const MNY_SIZES = {
+  row: { figure: "text-body font-medium", sign: "" },
+  md: { figure: "text-display leading-none", sign: "text-body" },
+  lg: { figure: "text-display-lg leading-none", sign: "text-lead" },
+  xl: { figure: "text-display-xl leading-none", sign: "text-heading" },
+};
+function Money({ value = 684250.4, currency = "ETB", size = "lg", cents = true, signed = false, className = "" }) {
+  const [whole, part] = Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 }).split(".");
+  const mark = value < 0 ? "−" : signed ? "+" : "";
+  const look = MNY_SIZES[size];
+  return (<span className={`inline-flex max-w-full items-baseline whitespace-nowrap text-ink tabular-nums ${look.figure} ${className}`}>
+    {currency && size !== "row" && <span className={`mr-1.5 font-medium text-ink-2 ${look.sign}`}>{currency}</span>}
+    <span>{mark}{whole}</span>
+    {part && <span className="text-ink-3">.{part}</span>}
+  </span>);
+}
+
+/* ── MoneyList (MoneyList.tsx) ── */
+const ML_ROWS = [
+  { id: "rent", name: "Studio rent", detail: "Due Friday", amount: -52000, icon: "home", waiting: true },
+  { id: "tosca", name: "Tosca", detail: "Today, 9:15 AM", amount: 84000 },
+  { id: "print", name: "Print shop", detail: "Yesterday", amount: -6400 },
+  { id: "kidane", name: "Kidane School", detail: "Thursday", amount: 47500 },
+];
+function MoneyList({ rows = ML_ROWS, onApprove, onSkip, cents = true, label = "Payments", className = "", }) {
+  return (<ul aria-label={label} className={`flex min-h-0 flex-1 flex-col justify-between gap-1 ${className}`}>
+    {rows.map((row) => {
+      const into = row.amount > 0;
+      return (<li key={row.id} className={`-mx-1.5 flex min-h-13 items-center gap-3 rounded-full py-1.5 pr-3 pl-1.5 ${row.waiting ? "bg-inset" : ""}`}>
+      <span aria-hidden className={`flex size-10 shrink-0 items-center justify-center rounded-full ${into ? "fill-bright" : row.waiting ? "bg-surface text-ink" : "bg-inset text-ink"}`}>
+        {row.icon ? <Icon name={row.icon} size={18} strokeWidth={1.8}/> : <span className={into ? "rotate-180" : ""}><Icon name="external" size={16} strokeWidth={2}/></span>}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-body font-medium text-ink">{row.name}</span>
+        {row.detail && <span className="block truncate text-caption text-ink-2">{row.detail}</span>}
+      </span>
+      <Money value={row.waiting ? Math.abs(row.amount) : row.amount} size="row" signed={into} cents={cents}/>
+      {row.waiting && onApprove && (<span className="-mr-1.5 flex shrink-0 gap-1">
+        {onSkip && <IconButton size="sm" label={`Not now: ${row.name}`} onClick={() => onSkip(row.id)} className="bg-surface text-ink hover:bg-hover-2"><Icon name="close" size={14} strokeWidth={2}/></IconButton>}
+        <IconButton size="sm" label={`Pay ${row.name}`} onClick={() => onApprove(row.id)} className="bg-ink text-canvas hover:opacity-90"><Icon name="check" size={14} strokeWidth={2}/></IconButton>
+        </span>)}
+      </li>);
+    })}
+  </ul>);
+}
+
+/* ── QuickActions (QuickActions.tsx) ── */
+const QA_ACTIONS = [
+  { key: "send", label: "Send", icon: "external" },
+  { key: "request", label: "Request", icon: "download" },
+  { key: "top-up", label: "Top up", icon: "plus" },
+  { key: "qr", label: "QR code", icon: "qr" },
+];
+function QuickActions({ actions = QA_ACTIONS, onAction, className = "" }) {
+  return (<div className={`flex justify-between gap-2 ${className}`}>
+    {actions.map((a, i) => (<button key={a.key} type="button" onClick={() => onAction?.(a.key)} className="group flex min-w-0 flex-1 flex-col items-center gap-2 text-caption font-medium text-ink">
+      <span className={`flex size-12 items-center justify-center rounded-full transition-colors duration-150 ${i === 0 ? "bg-ink text-canvas group-hover:opacity-90" : "bg-inset text-ink group-hover:bg-hover-2"}`}>
+      <Icon name={a.icon} size={20} strokeWidth={1.8}/>
+      </span>
+      <span className="max-w-full truncate">{a.label}</span>
+    </button>))}
+  </div>);
+}
+
+/* ── RulerBar (RulerBar.tsx) ── */
+function RulerBar({ value = 93, coming = 18, max = 150, tag, label = "Progress", format = compact, steps = 3, animate = FORMIC_CONFIG.motion, className = "" }) {
+  const { settled, drawing } = useEntrance(animate);
+  const share = (n) => Math.max(0, Math.min(100, (n / max) * 100));
+  const here = share(value), next = share(value + coming);
+  const move = (what) => (drawing ? `${what} 900ms var(--ease-out-quint)` : undefined);
+  const ticks = steps * 5;
+  return (<div className={`w-full ${className}`}>
+    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-valuetext={`${format(value)} of ${format(max)}, ${format(coming)} on its way`} className="relative h-9 w-full overflow-hidden rounded-full bg-inset">
+    {coming > 0 && <span className="fill-stripes absolute inset-y-0 left-0 rounded-full" style={{ width: `${settled ? next : 0}%`, transition: move("width") }}/>}
+    <span className="mark-lead absolute inset-y-0 left-0 rounded-full" style={{ width: `${settled ? here : 0}%`, transition: move("width") }}/>
+    </div>
+    <div aria-hidden className="relative mt-2 h-13">
+    {Array.from({ length: ticks + 1 }, (_, i) => (<span key={i} className={`absolute top-0 w-px ${i % 5 === 0 ? "h-2.5 bg-ink-3" : "h-1.5 bg-chart-track"}`} style={{ left: `calc(${(i / ticks) * 100}% - ${i / ticks}px)` }}/>))}
+    {[0, max].map((n) => <span key={n} className={`absolute top-4 text-caption text-ink-3 tabular-nums ${n ? "right-0" : "left-0"}`}>{format(n)}</span>)}
+    <span className="absolute -top-2 h-7 w-0.5 bg-ink" style={{ left: `calc(${here}% - 12px)` }}/>
+    <span className="absolute top-5 flex h-7 items-center rounded-full bg-ink px-3 text-caption leading-none font-medium whitespace-nowrap text-canvas tabular-nums" style={{ left: `calc(${here}% - 12px)`, transform: "translateX(-50%)" }}>{tag ?? `${Math.round(here)}%`}</span>
+    </div>
+  </div>);
+}
+
+/* ── FlowBars (FlowBars.tsx) ── */
+/* six weeks of a studio's account, in birr */
+const FLB_DAYS = Array.from({ length: 42 }, (_, i) => ({
+  label: new Date(Date.UTC(2026, 10, 9 + i)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }),
+  in: 20000 + ((i * 37) % 23) * 1000,
+  out: 6000 + ((i * 53) % 29) * 1000,
+}));
+function FlowBars({ days = FLB_DAYS, from, ticks = [], names = ["In", "Out"], label, format = compact, height = 200, animate = FORMIC_CONFIG.motion, className = "" }) {
+  const { settled, drawing } = useEntrance(animate);
+  const start = from ?? days.length - 7;
+  const read = (d) => `${d.label}: ${names[0]} ${format(d.in)}, ${names[1]} ${format(d.out)}`;
+  const { at, shown, place, props } = useScrub(days.length, days.length - 1, label ?? `${names[0]} and ${names[1].toLowerCase()} by day`, (i) => read(days[i]));
+  const day = days[shown];
+  const top = Math.max(1, ...days.map((d) => d.in)), low = Math.max(1, ...days.map((d) => d.out));
+  const up = (top / (top + low)) * 100;
+  return (<div className={`flex w-full min-w-0 flex-1 flex-col ${className}`}>
+    <div {...props} className="relative w-full flex-1 touch-pan-y rounded-sm pt-9" style={{ minHeight: height }}>
+    {/* the day being read, on a pill that follows it */}
+    <span aria-hidden className="pointer-events-none absolute top-0 z-10 flex h-7 items-center gap-2 rounded-full bg-ink px-3 text-caption leading-none font-medium whitespace-nowrap text-canvas tabular-nums" style={{ left: `${place}%`, transform: `translateX(-${place}%)` }}>
+      {day.label}<span>+{format(day.in)}</span><span>−{format(day.out)}</span>
+    </span>
+    <span aria-hidden className="pointer-events-none absolute top-7 bottom-0 border-l border-dashed border-ink-3" style={{ left: `${place}%` }}/>
+    <div aria-hidden className="flex h-full w-full" style={{ minHeight: height - 36 }}>
+      {days.map((d, i) => {
+      const on = i >= start, here = i === at;
+      const grow = { transform: settled ? "scaleY(1)" : "scaleY(0)", transition: drawing ? `transform 700ms var(--ease-out-quint) ${i * 9}ms` : undefined };
+      return (<span key={i} className="flex h-full min-w-0 flex-1 flex-col items-center gap-0.5">
+        <span className="flex w-full items-end justify-center" style={{ height: `${up}%` }}>
+          <span className={`w-1/2 max-w-2 min-w-0.5 rounded-full ${on ? "mark-lead" : here ? "bg-ink-3" : "bg-chart-track"}`} style={{ height: `${(d.in / top) * 100}%`, transformOrigin: "bottom", ...grow }}/>
+        </span>
+        <span className="flex w-full items-start justify-center" style={{ height: `${100 - up}%` }}>
+          <span className={`w-1/2 max-w-2 min-w-0.5 rounded-full ${on ? "bg-ink" : here ? "bg-ink-3" : "bg-chart-track"}`} style={{ height: `${(d.out / low) * 100}%`, transformOrigin: "top", ...grow }}/>
+        </span>
+        </span>);
+    })}
+    </div>
+    </div>
+    {ticks.length > 0 && (<div aria-hidden className="relative mt-2 h-5">
+      {ticks.map((t) => <span key={t.index} className="absolute text-caption whitespace-nowrap text-ink-3 tabular-nums" style={{ left: `${(t.index / days.length) * 100}%` }}>{t.label}</span>)}
+    </div>)}
+  </div>);
+}
+
+/* ── BankCards (BankCards.tsx) ── */
+const BC_CARDS = [
+  { id: "shop", name: "Shop", holder: "Hana Tesfaye", last4: "4471", expires: "09/29", finish: "black" },
+  { id: "online", name: "Online", holder: "Hana Tesfaye", last4: "2086", expires: "03/28", finish: "silver" },
+];
+/** the material: fine grain for a matte card, long strokes for brushed metal, and the woven band in gloss */
+function CardSurface({ brushed }) {
+  const id = useId();
+  return (<svg aria-hidden="true" className="absolute inset-0 size-full">
+    <defs>
+    <filter id={`${id}n`} x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency={brushed ? "0.006 1.1" : "0.9"} numOctaves={brushed ? 2 : 3} seed="4"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.9 0.9 0 0 -0.55"/>
+    </filter>
+    <pattern id={`${id}t`} width="44" height="22" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="currentColor" strokeWidth="1">
+      <path d="M22 1 32 11 22 21 12 11Z"/>
+      <path d="M22 6 27 11 22 16 17 11Z" fill="currentColor" stroke="none"/>
+      <path d="M5 0V22M39 0V22"/>
+      <path d="M5 0 11 11 5 22M39 0 33 11 39 22"/>
+      </g>
+    </pattern>
+    </defs>
+    <rect width="100%" height="100%" filter={`url(#${id}n)`} opacity={brushed ? 0.3 : 0.16}/>
+    <svg x="100%" width="1" height="100%" overflow="visible"><rect x="-88" width="88" height="100%" fill={`url(#${id}t)`} opacity={brushed ? 0.13 : 0.1}/></svg>
+  </svg>);
+}
+/** the gold contact plate */
+function GoldChip() {
+  const id = useId();
+  const cuts = "M0 12.5H15M0 25.5H15M35 12.5H50M35 25.5H50M25 0V9M25 29V38M15 9.5V28.5M35 9.5V28.5M15 14.5C15 11 17 9 20.5 9H29.5C33 9 35 11 35 14.5V23.5C35 27 33 29 29.5 29H20.5C17 29 15 27 15 23.5Z";
+  return (<svg aria-hidden="true" viewBox="0 0 50 38" className="block w-full">
+    <defs>
+    <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stopColor="var(--gold-light)"/><stop offset="0.38" stopColor="var(--gold)"/>
+      <stop offset="0.55" stopColor="var(--gold-light)"/><stop offset="1" stopColor="var(--gold-deep)"/>
+    </linearGradient>
+    <clipPath id={`${id}c`}><rect x="0.5" y="0.5" width="49" height="37" rx="6.5"/></clipPath>
+    </defs>
+    <g clipPath={`url(#${id}c)`} fill="none">
+    <rect width="50" height="38" fill={`url(#${id})`}/>
+    <path d={cuts} stroke="var(--gold-light)" strokeWidth="1.1" transform="translate(0.7 0.8)"/>
+    <path d={cuts} stroke="var(--gold-cut)" strokeWidth="1.1"/>
+    </g>
+    <rect x="0.5" y="0.5" width="49" height="37" rx="6.5" fill="none" stroke="var(--gold-cut)" strokeOpacity="0.7"/>
+  </svg>);
+}
+const Contactless = () => (<svg aria-hidden="true" viewBox="0 0 24 28" className="block w-full" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round">
+  <path d="M4 10.5C5.4 12.8 5.4 15.2 4 17.5M9 7.5C11.6 11.6 11.6 16.4 9 20.5M14 4.5C17.9 10.4 17.9 17.6 14 23.5M19 1.5C24.2 9.2 24.2 18.8 19 26.5"/>
+  </svg>);
+/** a made-up network, so no real one is ever implied */
+const Zuria = () => (<span className="flex items-center" style={{ gap: "1.4cqw" }}>
+  <svg aria-hidden="true" viewBox="0 0 32 32" style={{ width: "7.5cqw" }} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round">
+    <path d="M16 2 23 9 16 16 9 9ZM16 16 23 23 16 30 9 23ZM9 9 16 16 9 23 2 16ZM23 9 30 16 23 23 16 16Z"/>
+  </svg>
+  <span className="font-semibold tracking-tight" style={{ fontSize: "max(var(--text-caption), 4.6cqw)", lineHeight: 1 }}>zuria</span>
+  </span>);
+const spot = (left, top) => ({ position: "absolute", left: `${left}%`, top: `${top}%` });
+function BankCards({ cards = BC_CARDS, active, onPick, bank = "Formic", mark = <FormicMark size={20}/>, network = <Zuria />, className = "" }) {
+  const [own, setOwn] = useState(cards[0]?.id);
+  const front = Math.max(0, cards.findIndex((c) => c.id === (active ?? own)));
+  const peek = 42; // enough to read a card's name behind the front one, and to press it
+  return (<div role="group" aria-label="Your cards" className={`relative w-full ${className}`} style={{ paddingTop: peek * (cards.length - 1) }}>
+    {/* holds the height: the front card's own shape */}
+    <div className="aspect-[1.586]"/>
+    {cards.map((card, i) => {
+      const back = (i - front + cards.length) % cards.length;
+      return (<button key={card.id} type="button" aria-pressed={back === 0} aria-label={`${card.name} card ending in ${card.last4}, valid to ${card.expires}${card.frozen ? ", frozen" : ""}`} onClick={() => { const next = back === 0 ? cards[(front + 1) % cards.length].id : card.id; setOwn(next); onPick?.(next); }} data-finish={card.finish ?? "black"} data-frozen={card.frozen || undefined} className="bank-card @container absolute inset-x-0 bottom-0 aspect-[1.586] origin-top overflow-hidden text-left" style={{
+          zIndex: cards.length - back,
+          transform: `translateY(${-peek * back}px) scale(${1 - back * 0.05})`,
+          transition: "transform var(--duration-slow) var(--ease-move), filter var(--duration-slow) var(--ease-move)",
+        }}>
+      <CardSurface brushed={card.finish === "silver"}/>
+      {/* light falling across the face */}
+      <span aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(115deg, transparent 30%, var(--card-glare) 44%, transparent 58%)" }}/>
+      <span aria-hidden className="absolute flex items-center justify-between" style={{ left: "6.5%", right: "6.5%", top: 0, height: Math.max(peek, 0) + 4 }}>
+        <span className="flex items-center gap-2 text-lead font-semibold">{mark}{bank}</span>
+        <span className="text-body font-medium">{card.name}</span>
+      </span>
+      <span aria-hidden style={{ ...spot(6.5, 31), width: "13.6%" }}><GoldChip /></span>
+      <span aria-hidden style={{ ...spot(23, 35), width: "5.4%" }}><Contactless /></span>
+      <span aria-hidden className="flex font-medium whitespace-nowrap tabular-nums" style={{ ...spot(6.5, 57), gap: "4cqw", fontSize: "6.6cqw", lineHeight: 1.1, letterSpacing: "0.06em", textShadow: "var(--card-raise)" }}>
+        {["••••", "••••", "••••", card.last4].map((group, n) => <span key={n}>{group}</span>)}
+      </span>
+      <span aria-hidden className="absolute flex items-end justify-between gap-2" style={{ left: "6.5%", right: "6.5%", bottom: "8%" }}>
+        <span className="flex min-w-0 flex-col" style={{ gap: "1cqw", fontSize: "max(var(--text-caption), 3.7cqw)", lineHeight: 1.15, textShadow: "var(--card-raise)" }}>
+        <span className="tabular-nums">Valid to {card.expires}</span>
+        <span className="truncate font-medium tracking-wide uppercase">{card.holder}</span>
+        </span>
+        {network}
+      </span>
+      </button>);
+    })}
+  </div>);
+}
+
+function Page_bankcards() {
+  const [frozen, setFrozen] = useState(true);
+  return (
+    <>
+      <GalleryCard label="Press a card behind to bring it out" wide><BankCards /></GalleryCard>
+      <GalleryCard label="In your own colour" wide><BankCards cards={[{ id: "team", name: "Team", holder: "Yonas Molla", last4: "7719", expires: "11/28", finish: "brand" }]} /></GalleryCard>
+      <GalleryCard label="Frozen for now" wide>
+        <div className="flex flex-col gap-4">
+          <BankCards cards={[{ id: "online", name: "Online", holder: "Hana Tesfaye", last4: "2086", expires: "03/28", finish: "silver", frozen }]} />
+          <div className="flex items-center justify-between"><span className="text-body font-medium text-ink">Freeze this card</span><Switch label="Freeze this card" on={frozen} onToggle={() => setFrozen((f) => !f)} /></div>
+        </div>
+      </GalleryCard>
+    </>
+  );
+}
+function Page_moneylist() {
+  const [rows, setRows] = useState(ML_ROWS);
+  const settle = (id) => setRows((all) => all.map((r) => (r.id === id ? { ...r, waiting: false, detail: "Paid just now" } : r)));
+  return (
+    <>
+      <GalleryCard label="One payment waits for a yes" wide><Panel title="Payments"><MoneyList rows={rows} cents={false} onApprove={settle} onSkip={(id) => setRows((all) => all.filter((r) => r.id !== id))} /></Panel></GalleryCard>
+      <GalleryCard label="Money, in four sizes" wide><div className="flex flex-col items-start gap-5"><Money size="xl" cents={false} /><Money size="lg" /><Money size="md" currency="$" value={1840.25} /><Money size="row" value={-4320.5} /></div></GalleryCard>
+    </>
+  );
+}
+function Page_quickactions() {
+  return <GalleryCard label="Four things done every day" wide><QuickActions onAction={() => {}} /></GalleryCard>;
+}
+function Page_flowbars() {
+  return (
+    <>
+      <GalleryCard label="Six weeks, the last one in colour" full><FlowBars ticks={[{ index: 0, label: "Nov 9" }, { index: 14, label: "Nov 23" }, { index: 28, label: "Dec 7" }]} /></GalleryCard>
+      <GalleryCard label="Three weeks in colour" full><FlowBars from={21} names={["Paid in", "Paid out"]} /></GalleryCard>
+    </>
+  );
+}
+function Page_rulerbar() {
+  return (
+    <>
+      <GalleryCard label="Set aside, with more on its way" wide><RulerBar label="Tax set aside" format={(n) => `${n}K`} /></GalleryCard>
+      <GalleryCard label="A target in people" wide><RulerBar label="People ready to pay" value={41} coming={0} max={48} steps={4} tag="41 ready" format={String} /></GalleryCard>
+    </>
+  );
+}
 function Page_dayplan() {
   return (
     <>
@@ -16558,6 +16894,11 @@ const PAGES = [
   { id: "picklist", group: "Dashboard", title: "PickList", note: "A list where one row is open and its details sit beside it.", keywords: "master detail select list", file: "components/PickList.tsx", Component: Page_picklist },
   { id: "leveltile", group: "Dashboard", title: "LevelTile", note: "How full something is, as a tile.", keywords: "battery stock level capacity", file: "components/LevelTile.tsx", Component: Page_leveltile },
   { id: "funnel", group: "Dashboard", title: "Funnel", note: "How many people are left after each step.", keywords: "conversion steps drop", file: "components/Funnel.tsx", Component: Page_funnel },
+  { id: "bankcards", group: "Dashboard", title: "BankCards", note: "Payment cards that look like the real thing.", keywords: "credit debit wallet finance bank chip freeze", file: "components/BankCards.tsx", Component: Page_bankcards },
+  { id: "moneylist", group: "Dashboard", title: "MoneyList & Money", note: "Payments in and out, and amounts set like a bank's.", keywords: "transactions finance amount currency approve bills", file: "components/MoneyList.tsx components/Money.tsx", Component: Page_moneylist },
+  { id: "quickactions", group: "Dashboard", title: "QuickActions", note: "A few round buttons for what people do every day.", keywords: "send request top up wallet shortcuts", file: "components/QuickActions.tsx", Component: Page_quickactions },
+  { id: "flowbars", group: "Dashboard", title: "FlowBars", note: "What came in and what went out, day by day.", keywords: "cash flow income expenses chart finance", file: "components/FlowBars.tsx", Component: Page_flowbars },
+  { id: "rulerbar", group: "Dashboard", title: "RulerBar", note: "How far along a target is, read off a scale.", keywords: "progress goal budget tax savings", file: "components/RulerBar.tsx", Component: Page_rulerbar },
   { id: "privacy", group: "Dashboard", title: "Privacy", note: "Hides sensitive numbers until someone asks to see them.", keywords: "privacyscope privacytoggle masked eye money", file: "components/Privacy.tsx", Component: Page_privacy },
   { id: "recordstable", group: "Data", title: "RecordsTable", note: "A spreadsheet with columns that AI fills in.", keywords: "grid", file: "components/RecordsTable.tsx", Component: Page_recordstable },
   { id: "datatable", group: "Data", title: "DataTable", note: "A list of records to search, sort and act on.", keywords: "toolbar pagination rows admin", file: "components/DataTable.tsx", Component: Page_datatable },

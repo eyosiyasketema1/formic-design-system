@@ -470,7 +470,7 @@ A pair installs with its first name: RangeSlider with `slider`, InputField with 
 - **Shell and navigation:** AppShell (every page), Tabs (underline for page sections, subtle for views and filters), Breadcrumbs, Pagination, Menubar, CommandPalette (⌘K). Mounted by AppShell, never by a page: AppSidebar, ProjectSidebar, SidebarNav, TopBar, TopNav.
 - **Containers:** Panel, Card, CardGroup with CardHeader / CardMedia / CardTitle / CardDescription / CardFooter / CardButton, Accordion, SplitPane.
 - **Figures:** StatCard, StatStrip (three or four on one bar), MetricRow (one fact, name and value), Delta, Progress, Rating, Gauge, CountUp; PrivacyScope, PrivacyToggle and Masked hide amounts.
-- **Dashboard leads:** DayPlan, Board, LevelTile, PickList, Funnel, HeatGrid (in `charts`).
+- **Dashboard leads:** DayPlan, Board, LevelTile, PickList, Funnel, HeatGrid (in `charts`); for money BankCards, MoneyList, Money, QuickActions, FlowBars, RulerBar.
 - **Charts:** LineChart, BarChart, DonutChart, ShareBar, BarList, RadarChart, ScatterChart, ActivityCalendar, Sparkline, MiniBars, ChartLegend.
 - **Tables and lists:** DataTable (admin records, with PersonCell, IconCell, ProgressCell, CountCell, StatusCell, RowActions), RecordsTable (an AI spreadsheet), FilterTable, DiffTable, FileTree, Timeline, Steps.
 - **Forms:** Button, IconButton, Field, Input, Textarea, Select, Combobox (long lists), TagInput, Checkbox, Switch, RadioCheck, Slider, RangeSlider, OTPInput, DatePicker, DateRangePicker, Calendar, ColorPicker, FileDropzone, InputGroup, InputField, InputCopy, FilterBar.

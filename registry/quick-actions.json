@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "dependencies": [],
+  "description": "Round buttons with their word under them; the first is filled.",
+  "files": [
+    {
+      "content": "\"use client\";\nimport { Icon, type IconName } from \"./primitives\";\n/* ─────────────────────────────────────────────────────────\n * QUICK ACTIONS: three to five things done many times a day\n * Round buttons with their word under them; the first is filled.\n * ───────────────────────────────────────────────────────── */\nexport type QuickAction = { key: string; label: string; icon: IconName };\nconst DEFAULT_ACTIONS: QuickAction[] = [\n  { key: \"send\", label: \"Send\", icon: \"external\" },\n  { key: \"request\", label: \"Request\", icon: \"download\" },\n  { key: \"top-up\", label: \"Top up\", icon: \"plus\" },\n  { key: \"qr\", label: \"QR code\", icon: \"qr\" },\n];\nexport default function QuickActions({ actions = DEFAULT_ACTIONS, onAction, className = \"\" }: { actions?: QuickAction[]; onAction?: (key: string) => void; className?: string }) {\n  return (\n    <div className={`flex justify-between gap-2 ${className}`}>\n      {actions.map((a, i) => (\n        <button key={a.key} type=\"button\" onClick={() => onAction?.(a.key)} className=\"group flex min-w-0 flex-1 flex-col items-center gap-2 text-caption font-medium text-ink\">\n          <span className={`flex size-12 items-center justify-center rounded-full transition-colors duration-150 ${i === 0 ? \"bg-ink text-canvas group-hover:opacity-90\" : \"bg-inset text-ink group-hover:bg-hover-2\"}`}>\n            <Icon name={a.icon} size={20} strokeWidth={1.8} />\n          </span>\n          <span className=\"max-w-full truncate\">{a.label}</span>\n        </button>\n      ))}\n    </div>\n  );\n}\n",
+      "path": "components/QuickActions.tsx",
+      "target": "~/src/formic/components/QuickActions.tsx",
+      "type": "registry:file"
+    }
+  ],
+  "meta": {
+    "formic": {
+      "file": "components/QuickActions.tsx",
+      "version": "0.6.1"
+    }
+  },
+  "name": "quick-actions",
+  "registryDependencies": [
+    "https://formicai.dev/r/formic.json",
+    "https://formicai.dev/r/primitives.json"
+  ],
+  "title": "Quick Actions",
+  "type": "registry:item"
+}

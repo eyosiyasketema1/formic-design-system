@@ -1,7 +1,7 @@
 "use client";
 import { FORMIC_CONFIG } from "./config";
 import { compact, useEntrance } from "./charts";
-import { useScrub } from "./scrub";
+import { useScrub } from "./hooks";
 /* ─────────────────────────────────────────────────────────
  * FLOW BARS: what came in and what went out, day by day
  * One thin bar a day: up from the middle for in, down for out.
@@ -9,15 +9,22 @@ import { useScrub } from "./scrub";
  * grey. Point at a day, or use the arrow keys, to read it.
  * ───────────────────────────────────────────────────────── */
 export type FlowDay = { label: string; in: number; out: number };
-const DEFAULT_DAYS: FlowDay[] = Array.from({ length: 42 }, (_, i) => ({ label: `Day ${i + 1}`, in: 20 + ((i * 37) % 23), out: 6 + ((i * 53) % 29) }));
+/* six weeks of a studio's account, in birr */
+const DEFAULT_DAYS: FlowDay[] = Array.from({ length: 42 }, (_, i) => ({
+  label: new Date(Date.UTC(2026, 10, 9 + i)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }),
+  in: 20000 + ((i * 37) % 23) * 1000,
+  out: 6000 + ((i * 53) % 29) * 1000,
+}));
 
-export default function FlowBars({ days = DEFAULT_DAYS, from, ticks = [], names = ["In", "Out"], format = compact, height = 200, animate = FORMIC_CONFIG.motion, className = "" }: {
+export default function FlowBars({ days = DEFAULT_DAYS, from, ticks = [], names = ["In", "Out"], label, format = compact, height = 200, animate = FORMIC_CONFIG.motion, className = "" }: {
   days?: FlowDay[];
   /** the first day of the span in colour; it runs to the end. The last seven days by default */
   from?: number;
   /** labels under the bars, each at its day */
   ticks?: { index: number; label: string }[];
   names?: [string, string];
+  /** what a screen reader calls the chart; built from the names when left out */
+  label?: string;
   format?: (n: number) => string;
   height?: number;
   animate?: boolean;
@@ -26,7 +33,7 @@ export default function FlowBars({ days = DEFAULT_DAYS, from, ticks = [], names 
   const { settled, drawing } = useEntrance(animate);
   const start = from ?? days.length - 7;
   const read = (d: FlowDay) => `${d.label}: ${names[0]} ${format(d.in)}, ${names[1]} ${format(d.out)}`;
-  const { at, shown, place, props } = useScrub(days.length, days.length - 1, `${names[0]} and ${names[1].toLowerCase()} by day`, (i) => read(days[i]));
+  const { at, shown, place, props } = useScrub(days.length, days.length - 1, label ?? `${names[0]} and ${names[1].toLowerCase()} by day`, (i) => read(days[i]));
   const day = days[shown];
   const top = Math.max(1, ...days.map((d) => d.in)), low = Math.max(1, ...days.map((d) => d.out));
   const up = (top / (top + low)) * 100;

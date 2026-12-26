@@ -11,6 +11,8 @@ Formic is vendored, so a version is the state of `main` you copied. `src/formic/
 - The customizer has a Look topic: the look, where the colour goes and the pattern in charts, plus a top menu in Navigation. The gallery opens in the bold look, with a switch back to the classic one, and has five new pages.
 - `compose_check.py` counts the level of a first screen: four kinds of card or more, one painted card, no table.
 - Components: `TopNav` (`sidebar: "top"`), `DayPlan`, `Board`, `PickList`, `LevelTile`, `Funnel`, and `HeatGrid` in `charts`.
+- Components for money: `BankCards`, payment cards drawn as real ones; `Money` and `MoneyList`; `QuickActions`; `FlowBars`, in and out by day; `RulerBar`, a target on a scale. `Gauge` has `shape="half"`, and `useScrub` in `hooks.ts` reads a long chart by pointer or arrow keys.
+- `Tooltip` has `side="right"`, and every tooltip is centred over its button.
 - `Panel` has `tone` and `onOpen`; `Tabs` has `variant="pill"`.
 - "Buy me a coffee" is a button with its words, in the top bar of the gallery and Ready UI, and in the menu on a phone.
 - Ready UI has the new look, light and dark, and four more pieces, each as React, HTML and an AI prompt, with no packages: `VoiceRoom`, a pill of people that opens into a call card; `CardDeck`, a fan of cards that turns; `SpotlightRow`, a row of photos where the middle one grows into a card; `ScatterHero`, a pile of cards that opens around the headline as you scroll. One search in the top bar finds them. The photos are real places in Ethiopia, each free to use and credited in `assets/places/CREDITS.txt`.

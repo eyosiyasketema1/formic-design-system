@@ -6,7 +6,8 @@ import { FormicMark } from "./brand";
  * Drawn as the object in your hand: the true proportions and
  * corners of a bank card (85.6 by 54 mm), a gold chip with its
  * contacts, the contactless mark, a raised number and name, and a
- * finish (matte black, brushed silver, or your brand's colour).
+ * finish (matte black, brushed silver, or your brand's colour). Its
+ * paint is the bank-card block in look.css.
  * Everything on it is sized from the card's width, so a small card
  * is the same card, smaller.
  * The others show their top edge behind it; press one and it comes
@@ -16,29 +17,14 @@ import { FormicMark } from "./brand";
  * printed in gloss over the finish.
  * ───────────────────────────────────────────────────────── */
 export type BankCardFinish = "black" | "silver" | "brand";
-export type BankCard = { id: string; name: string; holder: string; last4: string; expires: string; finish?: BankCardFinish; /** a short state: "Active", "Frozen" */ status?: string };
-/* A card is an object, so its paint is the same in light and dark. */
-const FINISH: Record<BankCardFinish, { paint: string; ink: string; raised: string; dark: boolean }> = {
-  black: {
-    paint: "linear-gradient(118deg, oklch(0.31 0.012 285) 0%, oklch(0.2 0.01 285) 34%, oklch(0.25 0.012 285) 52%, oklch(0.16 0.008 285) 100%)",
-    ink: "oklch(0.95 0.004 285)", raised: "0 1px 0 oklch(0 0 0 / 0.75), 0 -0.5px 0 oklch(1 0 0 / 0.35)", dark: true,
-  },
-  silver: {
-    paint: "linear-gradient(112deg, oklch(0.86 0.006 285) 0%, oklch(0.96 0.003 285) 26%, oklch(0.8 0.008 285) 50%, oklch(0.93 0.004 285) 72%, oklch(0.82 0.008 285) 100%)",
-    ink: "oklch(0.24 0.012 285)", raised: "0 1px 0 oklch(1 0 0 / 0.85), 0 -0.5px 0 oklch(0 0 0 / 0.25)", dark: false,
-  },
-  brand: {
-    paint: "linear-gradient(118deg, color-mix(in oklab, var(--bright) 72%, black) 0%, color-mix(in oklab, var(--bright) 42%, black) 45%, color-mix(in oklab, var(--bright) 56%, black) 62%, color-mix(in oklab, var(--bright) 30%, black) 100%)",
-    ink: "oklch(0.97 0.004 285)", raised: "0 1px 0 oklch(0 0 0 / 0.6), 0 -0.5px 0 oklch(1 0 0 / 0.4)", dark: true,
-  },
-};
+export type BankCard = { id: string; name: string; holder: string; last4: string; expires: string; finish?: BankCardFinish; /** switched off for now: drawn grey */ frozen?: boolean };
 const DEFAULT_CARDS: BankCard[] = [
-  { id: "shop", name: "Shop", holder: "Hana Tesfaye", last4: "4471", expires: "09/29", finish: "black", status: "Active" },
-  { id: "online", name: "Online", holder: "Hana Tesfaye", last4: "2086", expires: "03/28", finish: "silver", status: "Active" },
+  { id: "shop", name: "Shop", holder: "Hana Tesfaye", last4: "4471", expires: "09/29", finish: "black" },
+  { id: "online", name: "Online", holder: "Hana Tesfaye", last4: "2086", expires: "03/28", finish: "silver" },
 ];
 
 /** the material: fine grain for a matte card, long strokes for brushed metal, and the woven band in gloss */
-function Surface({ brushed }: { brushed: boolean }) {
+function CardSurface({ brushed }: { brushed: boolean }) {
   const id = useId();
   return (
     <svg aria-hidden="true" className="absolute inset-0 size-full">
@@ -63,24 +49,24 @@ function Surface({ brushed }: { brushed: boolean }) {
 }
 
 /** the gold contact plate */
-function Chip() {
+function GoldChip() {
   const id = useId();
   const cuts = "M0 12.5H15M0 25.5H15M35 12.5H50M35 25.5H50M25 0V9M25 29V38M15 9.5V28.5M35 9.5V28.5M15 14.5C15 11 17 9 20.5 9H29.5C33 9 35 11 35 14.5V23.5C35 27 33 29 29.5 29H20.5C17 29 15 27 15 23.5Z";
   return (
     <svg aria-hidden="true" viewBox="0 0 50 38" className="block w-full">
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="oklch(0.93 0.07 92)" /><stop offset="0.38" stopColor="oklch(0.79 0.1 86)" />
-          <stop offset="0.55" stopColor="oklch(0.9 0.08 92)" /><stop offset="1" stopColor="oklch(0.66 0.1 78)" />
+          <stop offset="0" stopColor="var(--gold-light)" /><stop offset="0.38" stopColor="var(--gold)" />
+          <stop offset="0.55" stopColor="var(--gold-light)" /><stop offset="1" stopColor="var(--gold-deep)" />
         </linearGradient>
         <clipPath id={`${id}c`}><rect x="0.5" y="0.5" width="49" height="37" rx="6.5" /></clipPath>
       </defs>
       <g clipPath={`url(#${id}c)`} fill="none">
         <rect width="50" height="38" fill={`url(#${id})`} />
-        <path d={cuts} stroke="oklch(0.97 0.05 95 / 0.8)" strokeWidth="1.1" transform="translate(0.7 0.8)" />
-        <path d={cuts} stroke="oklch(0.42 0.07 75)" strokeWidth="1.1" />
+        <path d={cuts} stroke="var(--gold-light)" strokeWidth="1.1" transform="translate(0.7 0.8)" />
+        <path d={cuts} stroke="var(--gold-cut)" strokeWidth="1.1" />
       </g>
-      <rect x="0.5" y="0.5" width="49" height="37" rx="6.5" fill="none" stroke="oklch(0.45 0.07 75 / 0.7)" />
+      <rect x="0.5" y="0.5" width="49" height="37" rx="6.5" fill="none" stroke="var(--gold-cut)" strokeOpacity="0.7" />
     </svg>
   );
 }
@@ -99,7 +85,7 @@ const Zuria = () => (
   </span>
 );
 
-const at = (left: number, top: number): CSSProperties => ({ position: "absolute", left: `${left}%`, top: `${top}%` });
+const spot = (left: number, top: number): CSSProperties => ({ position: "absolute", left: `${left}%`, top: `${top}%` });
 
 export default function BankCards({ cards = DEFAULT_CARDS, active, onPick, bank = "Formic", mark = <FormicMark size={20} />, network = <Zuria />, className = "" }: {
   cards?: BankCard[];
@@ -123,40 +109,36 @@ export default function BankCards({ cards = DEFAULT_CARDS, active, onPick, bank 
       <div className="aspect-[1.586]" />
       {cards.map((card, i) => {
         const back = (i - front + cards.length) % cards.length;
-        const { paint, ink, raised, dark } = FINISH[card.finish ?? "black"];
         return (
           <button
             key={card.id}
             type="button"
             aria-pressed={back === 0}
-            aria-label={`${card.name} card ending in ${card.last4}, valid to ${card.expires}${card.status ? `, ${card.status}` : ""}`}
+            aria-label={`${card.name} card ending in ${card.last4}, valid to ${card.expires}${card.frozen ? ", frozen" : ""}`}
             onClick={() => { const next = back === 0 ? cards[(front + 1) % cards.length].id : card.id; setOwn(next); onPick?.(next); }}
-            className="@container absolute inset-x-0 bottom-0 aspect-[1.586] origin-top overflow-hidden text-left"
+            data-finish={card.finish ?? "black"}
+            data-frozen={card.frozen || undefined}
+            className="bank-card @container absolute inset-x-0 bottom-0 aspect-[1.586] origin-top overflow-hidden text-left"
             style={{
               zIndex: cards.length - back,
-              background: paint, color: ink,
-              borderRadius: "3.7% / 5.9%", // the 3.18 mm corner of a bank card
-              /* the edge catches light at the top, and each card rests on the one behind it */
-              boxShadow: `inset 0 1px 0 oklch(1 0 0 / ${dark ? 0.32 : 0.9}), inset 0 0 0 1px oklch(${dark ? "1 0 0 / 0.1" : "0 0 0 / 0.12"}), 0 -1px 10px oklch(0 0 0 / 0.28)`,
-              filter: card.status === "Frozen" ? "grayscale(1) brightness(0.85)" : undefined,
               transform: `translateY(${-peek * back}px) scale(${1 - back * 0.05})`,
               transition: "transform var(--duration-slow) var(--ease-move), filter var(--duration-slow) var(--ease-move)",
             }}
           >
-            <Surface brushed={card.finish === "silver"} />
+            <CardSurface brushed={card.finish === "silver"} />
             {/* light falling across the face */}
-            <span aria-hidden className="absolute inset-0" style={{ background: `linear-gradient(115deg, transparent 30%, oklch(1 0 0 / ${dark ? 0.09 : 0.35}) 44%, transparent 58%)` }} />
+            <span aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(115deg, transparent 30%, var(--card-glare) 44%, transparent 58%)" }} />
             <span aria-hidden className="absolute flex items-center justify-between" style={{ left: "6.5%", right: "6.5%", top: 0, height: Math.max(peek, 0) + 4 }}>
               <span className="flex items-center gap-2 text-lead font-semibold">{mark}{bank}</span>
               <span className="text-body font-medium">{card.name}</span>
             </span>
-            <span aria-hidden style={{ ...at(6.5, 31), width: "13.6%" }}><Chip /></span>
-            <span aria-hidden style={{ ...at(23, 35), width: "5.4%" }}><Contactless /></span>
-            <span aria-hidden className="flex font-medium whitespace-nowrap tabular-nums" style={{ ...at(6.5, 57), gap: "4cqw", fontSize: "6.6cqw", lineHeight: 1.1, letterSpacing: "0.06em", textShadow: raised }}>
+            <span aria-hidden style={{ ...spot(6.5, 31), width: "13.6%" }}><GoldChip /></span>
+            <span aria-hidden style={{ ...spot(23, 35), width: "5.4%" }}><Contactless /></span>
+            <span aria-hidden className="flex font-medium whitespace-nowrap tabular-nums" style={{ ...spot(6.5, 57), gap: "4cqw", fontSize: "6.6cqw", lineHeight: 1.1, letterSpacing: "0.06em", textShadow: "var(--card-raise)" }}>
               {["••••", "••••", "••••", card.last4].map((group, n) => <span key={n}>{group}</span>)}
             </span>
             <span aria-hidden className="absolute flex items-end justify-between gap-2" style={{ left: "6.5%", right: "6.5%", bottom: "8%" }}>
-              <span className="flex min-w-0 flex-col" style={{ gap: "1cqw", fontSize: "max(var(--text-caption), 3.7cqw)", lineHeight: 1.15, textShadow: raised }}>
+              <span className="flex min-w-0 flex-col" style={{ gap: "1cqw", fontSize: "max(var(--text-caption), 3.7cqw)", lineHeight: 1.15, textShadow: "var(--card-raise)" }}>
                 <span className="tabular-nums">Valid to {card.expires}</span>
                 <span className="truncate font-medium tracking-wide uppercase">{card.holder}</span>
               </span>

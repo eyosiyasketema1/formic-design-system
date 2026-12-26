@@ -29,9 +29,12 @@ Find the line for the component you need; there is no need to read the whole fil
 - **StatCard**: `layout` label-first | value-first | chart-middle | inline (icon and number on one row) | tile (a `period` chip at the foot) | key (no card, a coloured rule by `keyTone`, doubles as a chart legend); `size="sm"` for a tile inside a panel; `trendKind` line | bars | stacked with `trendSplit`; `ring` {value, max, label}; `align="center"` for a hero; `chart` slot; `iconTone` neutral | accent.
 - **StatStrip**: three or four headline figures on one bar; `tone` up | down colours a result that is itself a gain or loss.
 - **MetricRow**: `leading` tile or a small `DonutChart`, `detail` (needs a `delta`), `meta` (a muted share after the value), `progress` 0 to 1 beside the value or `progressLayout="under"`, `big`, `trend` as bars or `trendKind="line"`.
-- **Delta**, **CountUp**, **Gauge** (`percent`), **Rating** (stars out of `max`, half stars).
+- **Delta**, **CountUp**, **Gauge** (`percent`, `shape` arc | half with `center`), **Rating** (stars out of `max`, half stars).
 - **LevelTile** (a fill level as a tile): `label`, `value`, `max`, `caption`, `tone`, `size="lg"`, `action`, `onPress`; **LevelTiles** for a set. **Funnel**: `steps` {name, value}, `highlight`, `fill`. **HeatGrid** (in `charts.tsx`): `rows`, `columns`, `values[row][column]`, `label`, `fill`.
 - **Progress**: `segments` for a plan in steps, `vertical` for a ladder, `tone` accent | green | ink.
+- **BankCards** (one or a stack): `cards` {id, name, holder, last4, expires, finish? black | silver | brand, frozen?}[], `active`, `onPick`, `bank`, `mark`, `network`. Its network is made up; pass a real mark only with the right to use it.
+- **Money**: `value`, `currency`, `size` row | md | lg | xl, `cents`, `signed`. **MoneyList**: `rows` {id, name, detail?, amount (below zero went out), icon?, waiting?}[], `onApprove`, `onSkip`, `cents`. **QuickActions**: `actions` {key, label, icon}[], `onAction`; the first is filled.
+- **FlowBars** (in and out by day): `days` {label, in, out}[], `from` (first day in colour), `ticks`, `names`, `format`. **RulerBar** (a target on a scale): `value`, `coming`, `max`, `tag`, `steps`, `format`.
 - **PrivacyScope**, **PrivacyToggle**, **Masked** (`Privacy.tsx`): hide figures until the eye is opened. `StatCard`'s `display` and `MetricRow`'s `value` accept a node, so `<CountUp>` and `<Masked>` slot in.
 
 ## Charts (`charts.tsx`)

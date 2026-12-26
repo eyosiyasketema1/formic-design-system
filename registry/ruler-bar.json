@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "dependencies": [],
+  "description": "Filled is what is there, the pattern is what is on its way, and a tag hangs from the end of the fill.",
+  "files": [
+    {
+      "content": "\"use client\";\nimport { FORMIC_CONFIG } from \"./config\";\nimport { compact, useEntrance } from \"./charts\";\n/* ─────────────────────────────────────────────────────────\n * RULER BAR: how far along a target is, read off a scale\n * Filled is what is there, the pattern is what is on its way,\n * and a tag hangs from the end of the fill.\n * ───────────────────────────────────────────────────────── */\nexport default function RulerBar({ value = 93, coming = 18, max = 150, tag, label = \"Progress\", format = compact, steps = 3, animate = FORMIC_CONFIG.motion, className = \"\" }: {\n  value?: number;\n  /** already planned, drawn in the app's pattern after the fill */\n  coming?: number;\n  max?: number;\n  /** what hangs from the end of the fill; the percent by default */\n  tag?: string;\n  label?: string;\n  format?: (n: number) => string;\n  /** how many parts the scale is cut in */\n  steps?: number;\n  animate?: boolean;\n  className?: string;\n}) {\n  const { settled, drawing } = useEntrance(animate);\n  const share = (n: number) => Math.max(0, Math.min(100, (n / max) * 100));\n  const here = share(value), next = share(value + coming);\n  const move = (what: string) => (drawing ? `${what} 900ms var(--ease-out-quint)` : undefined);\n  const ticks = steps * 5;\n  return (\n    <div className={`w-full ${className}`}>\n      <div role=\"progressbar\" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-valuetext={`${format(value)} of ${format(max)}, ${format(coming)} on its way`} className=\"relative h-9 w-full overflow-hidden rounded-full bg-inset\">\n        {coming > 0 && <span className=\"fill-stripes absolute inset-y-0 left-0 rounded-full\" style={{ width: `${settled ? next : 0}%`, transition: move(\"width\") }} />}\n        <span className=\"mark-lead absolute inset-y-0 left-0 rounded-full\" style={{ width: `${settled ? here : 0}%`, transition: move(\"width\") }} />\n      </div>\n      <div aria-hidden className=\"relative mt-2 h-13\">\n        {Array.from({ length: ticks + 1 }, (_, i) => (\n          <span key={i} className={`absolute top-0 w-px ${i % 5 === 0 ? \"h-2.5 bg-ink-3\" : \"h-1.5 bg-chart-track\"}`} style={{ left: `calc(${(i / ticks) * 100}% - ${i / ticks}px)` }} />\n        ))}\n        {[0, max].map((n) => <span key={n} className={`absolute top-4 text-caption text-ink-3 tabular-nums ${n ? \"right-0\" : \"left-0\"}`}>{format(n)}</span>)}\n        <span className=\"absolute -top-2 h-7 w-0.5 bg-ink\" style={{ left: `calc(${here}% - 12px)` }} />\n        <span className=\"absolute top-5 flex h-7 items-center rounded-full bg-ink px-3 text-caption leading-none font-medium whitespace-nowrap text-canvas tabular-nums\" style={{ left: `calc(${here}% - 12px)`, transform: \"translateX(-50%)\" }}>{tag ?? `${Math.round(here)}%`}</span>\n      </div>\n    </div>\n  );\n}\n",
+      "path": "components/RulerBar.tsx",
+      "target": "~/src/formic/components/RulerBar.tsx",
+      "type": "registry:file"
+    }
+  ],
+  "meta": {
+    "formic": {
+      "file": "components/RulerBar.tsx",
+      "version": "0.6.1"
+    }
+  },
+  "name": "ruler-bar",
+  "registryDependencies": [
+    "https://formicai.dev/r/charts.json",
+    "https://formicai.dev/r/config.json",
+    "https://formicai.dev/r/formic.json"
+  ],
+  "title": "Ruler Bar",
+  "type": "registry:item"
+}

@@ -125,6 +125,26 @@
 /* a bright mark on a light surface: the accent's own dark shade as its edge */
 .edge-bright { box-shadow: inset 0 0 0 1.5px var(--accent); }
 
+/* A bank card (BankCards.tsx) is an object in your hand: its paint, its gold and
+   its raised print are the same in light and dark. brand is made from your colour. */
+.bank-card {
+  --card-light: oklch(1 0 0 / 0.32); --card-edge: oklch(1 0 0 / 0.1); --card-glare: oklch(1 0 0 / 0.09);
+  --card-print: oklch(0.97 0.004 285); --card-raise: 0 1px 0 oklch(0 0 0 / 0.6), 0 -0.5px 0 oklch(1 0 0 / 0.4);
+  --gold-light: oklch(0.93 0.07 92); --gold: oklch(0.79 0.1 86); --gold-deep: oklch(0.66 0.1 78); --gold-cut: oklch(0.42 0.07 75);
+  color: var(--card-print); background: var(--card-paint);
+  /* the 3.18 mm corner of a real card; the top edge catches light, and each card rests on the one behind it */
+  border-radius: 3.7% / 5.9%;
+  box-shadow: inset 0 1px 0 var(--card-light), inset 0 0 0 1px var(--card-edge), 0 -1px 10px oklch(0 0 0 / 0.28);
+}
+.bank-card[data-finish="black"] { --card-paint: linear-gradient(118deg, oklch(0.31 0.012 285) 0%, oklch(0.2 0.01 285) 34%, oklch(0.25 0.012 285) 52%, oklch(0.16 0.008 285) 100%); }
+.bank-card[data-finish="brand"] { --card-paint: linear-gradient(118deg, color-mix(in oklab, var(--bright) 58%, black) 0%, color-mix(in oklab, var(--bright) 42%, black) 45%, color-mix(in oklab, var(--bright) 52%, black) 62%, color-mix(in oklab, var(--bright) 30%, black) 100%); }
+.bank-card[data-finish="silver"] {
+  --card-paint: linear-gradient(112deg, oklch(0.86 0.006 285) 0%, oklch(0.96 0.003 285) 26%, oklch(0.8 0.008 285) 50%, oklch(0.93 0.004 285) 72%, oklch(0.82 0.008 285) 100%);
+  --card-light: oklch(1 0 0 / 0.9); --card-edge: oklch(0 0 0 / 0.12); --card-glare: oklch(1 0 0 / 0.35);
+  --card-print: oklch(0.24 0.012 285); --card-raise: 0 1px 0 oklch(1 0 0 / 0.85), 0 -0.5px 0 oklch(0 0 0 / 0.25);
+}
+.bank-card[data-frozen] { filter: grayscale(1) brightness(0.85); }
+
 /* the hover label: rounded, never a capsule, since it can hold two lines. It
    is the opposite of what it floats over, so it is never grey on grey: dark on
    a light page or a bright card, light on a dark page or an ink card. */

@@ -1647,17 +1647,24 @@ export function CountUp({
 /* ═══════════ Gauge ═══════════ */
 /* A ticked radial arc, open at the bottom. Ticks light up in sequence
  * once; the number counts up in the centre. Single-hue: lit ticks are
- * the accent, the rest the track — it shows one quantity, not series. */
+ * the accent, the rest the track — it shows one quantity, not series.
+ * `shape="half"` is half a clock face of thick marks with the figure on
+ * the base line, for a goal on a card of its own. */
 export function Gauge({
   percent = 64,
   label = "of people become clients",
-  ticks = 36,
+  shape = "arc",
+  ticks = shape === "half" ? 21 : 36,
+  center,
   animate = FORMIC_CONFIG.motion,
   className = "",
 }: {
   percent?: number;
   label?: string;
+  shape?: "arc" | "half";
   ticks?: number;
+  /** half: what stands on the base line; the percent by default */
+  center?: ReactNode;
   /** ticks light in sequence and the number counts up once; off for live-updating gauges */
   animate?: boolean;
   className?: string;
@@ -1667,6 +1674,33 @@ export function Gauge({
   /* Two ticks is the floor — a lone tick has no arc to sit on. */
   const n = Math.max(2, Math.round(ticks));
   const lit = Math.round((p / 100) * n);
+  if (shape === "half") {
+    const X = 120, Y = 116, IN = 78, OUT = 108;
+    return (
+      <div className={`relative mx-auto w-full max-w-64 ${className}`} role="img" aria-label={`${Math.round(p)} percent ${label}`}>
+        <svg viewBox="0 0 240 124" className="block w-full" aria-hidden="true">
+          {Array.from({ length: n }, (_, i) => {
+            const a = Math.PI + (i / (n - 1)) * Math.PI, on = i < lit;
+            const line = { x1: X + IN * Math.cos(a), y1: Y + IN * Math.sin(a), x2: X + OUT * Math.cos(a), y2: Y + OUT * Math.sin(a) };
+            return (
+              <g key={i} strokeLinecap="round" style={on && drawing ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}>
+                {on && <line {...line} strokeWidth="10.5" className="stroke-accent" />}
+                <line {...line} strokeWidth={on ? 8 : 9} className={on ? "stroke-mark" : "stroke-chart-track"} />
+              </g>
+            );
+          })}
+        </svg>
+        <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">
+          {center ?? (
+            <>
+              <span className="text-display-lg leading-none text-ink">{drawing ? <CountUp value={Math.round(p)} /> : Math.round(p)}%</span>
+              <span className="mt-1 text-caption text-ink-3">{label}</span>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
   const START = 150, SWEEP = 240, CX = 110, CY = 96, R1 = 74, R2 = 92;
   return (
     <div className={`relative mx-auto w-full max-w-55 ${className}`} role="img" aria-label={`${Math.round(p)} percent ${label}`}>

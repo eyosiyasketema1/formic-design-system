@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "dependencies": [],
+  "description": "One thin bar a day: up from the middle for in, down for out.",
+  "files": [
+    {
+      "content": "\"use client\";\nimport { FORMIC_CONFIG } from \"./config\";\nimport { compact, useEntrance } from \"./charts\";\nimport { useScrub } from \"./hooks\";\n/* ─────────────────────────────────────────────────────────\n * FLOW BARS: what came in and what went out, day by day\n * One thin bar a day: up from the middle for in, down for out.\n * The span the card is about is drawn in colour, the rest is\n * grey. Point at a day, or use the arrow keys, to read it.\n * ───────────────────────────────────────────────────────── */\nexport type FlowDay = { label: string; in: number; out: number };\n/* six weeks of a studio's account, in birr */\nconst DEFAULT_DAYS: FlowDay[] = Array.from({ length: 42 }, (_, i) => ({\n  label: new Date(Date.UTC(2026, 10, 9 + i)).toLocaleDateString(\"en-US\", { month: \"short\", day: \"numeric\", timeZone: \"UTC\" }),\n  in: 20000 + ((i * 37) % 23) * 1000,\n  out: 6000 + ((i * 53) % 29) * 1000,\n}));\n\nexport default function FlowBars({ days = DEFAULT_DAYS, from, ticks = [], names = [\"In\", \"Out\"], label, format = compact, height = 200, animate = FORMIC_CONFIG.motion, className = \"\" }: {\n  days?: FlowDay[];\n  /** the first day of the span in colour; it runs to the end. The last seven days by default */\n  from?: number;\n  /** labels under the bars, each at its day */\n  ticks?: { index: number; label: string }[];\n  names?: [string, string];\n  /** what a screen reader calls the chart; built from the names when left out */\n  label?: string;\n  format?: (n: number) => string;\n  height?: number;\n  animate?: boolean;\n  className?: string;\n}) {\n  const { settled, drawing } = useEntrance(animate);\n  const start = from ?? days.length - 7;\n  const read = (d: FlowDay) => `${d.label}: ${names[0]} ${format(d.in)}, ${names[1]} ${format(d.out)}`;\n  const { at, shown, place, props } = useScrub(days.length, days.length - 1, label ?? `${names[0]} and ${names[1].toLowerCase()} by day`, (i) => read(days[i]));\n  const day = days[shown];\n  const top = Math.max(1, ...days.map((d) => d.in)), low = Math.max(1, ...days.map((d) => d.out));\n  const up = (top / (top + low)) * 100;\n  return (\n    <div className={`flex w-full min-w-0 flex-1 flex-col ${className}`}>\n      <div\n        {...props}\n        className=\"relative w-full flex-1 touch-pan-y rounded-sm pt-9\"\n        style={{ minHeight: height }}\n      >\n        {/* the day being read, on a pill that follows it */}\n        <span aria-hidden className=\"pointer-events-none absolute top-0 z-10 flex h-7 items-center gap-2 rounded-full bg-ink px-3 text-caption leading-none font-medium whitespace-nowrap text-canvas tabular-nums\" style={{ left: `${place}%`, transform: `translateX(-${place}%)` }}>\n          {day.label}<span>+{format(day.in)}</span><span>−{format(day.out)}</span>\n        </span>\n        <span aria-hidden className=\"pointer-events-none absolute top-7 bottom-0 border-l border-dashed border-ink-3\" style={{ left: `${place}%` }} />\n        <div aria-hidden className=\"flex h-full w-full\" style={{ minHeight: height - 36 }}>\n          {days.map((d, i) => {\n            const on = i >= start, here = i === at;\n            const grow = { transform: settled ? \"scaleY(1)\" : \"scaleY(0)\", transition: drawing ? `transform 700ms var(--ease-out-quint) ${i * 9}ms` : undefined };\n            return (\n              <span key={i} className=\"flex h-full min-w-0 flex-1 flex-col items-center gap-0.5\">\n                <span className=\"flex w-full items-end justify-center\" style={{ height: `${up}%` }}>\n                  <span className={`w-1/2 max-w-2 min-w-0.5 rounded-full ${on ? \"mark-lead\" : here ? \"bg-ink-3\" : \"bg-chart-track\"}`} style={{ height: `${(d.in / top) * 100}%`, transformOrigin: \"bottom\", ...grow }} />\n                </span>\n                <span className=\"flex w-full items-start justify-center\" style={{ height: `${100 - up}%` }}>\n                  <span className={`w-1/2 max-w-2 min-w-0.5 rounded-full ${on ? \"bg-ink\" : here ? \"bg-ink-3\" : \"bg-chart-track\"}`} style={{ height: `${(d.out / low) * 100}%`, transformOrigin: \"top\", ...grow }} />\n                </span>\n              </span>\n            );\n          })}\n        </div>\n      </div>\n      {ticks.length > 0 && (\n        <div aria-hidden className=\"relative mt-2 h-5\">\n          {ticks.map((t) => <span key={t.index} className=\"absolute text-caption whitespace-nowrap text-ink-3 tabular-nums\" style={{ left: `${(t.index / days.length) * 100}%` }}>{t.label}</span>)}\n        </div>\n      )}\n    </div>\n  );\n}\n",
+      "path": "components/FlowBars.tsx",
+      "target": "~/src/formic/components/FlowBars.tsx",
+      "type": "registry:file"
+    }
+  ],
+  "meta": {
+    "formic": {
+      "file": "components/FlowBars.tsx",
+      "version": "0.6.1"
+    }
+  },
+  "name": "flow-bars",
+  "registryDependencies": [
+    "https://formicai.dev/r/charts.json",
+    "https://formicai.dev/r/config.json",
+    "https://formicai.dev/r/formic.json",
+    "https://formicai.dev/r/hooks.json"
+  ],
+  "title": "Flow Bars",
+  "type": "registry:item"
+}
