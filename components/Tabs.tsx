@@ -27,7 +27,7 @@ export type TabsVariant = "underline" | "segmented" | "subtle" | "pill";
 const PILL = {
   list: "inline-flex max-w-full items-center gap-1",
   tab: "corner-smooth h-8 rounded-control px-3",
-  indicator: "corner-smooth top-0 bottom-0 rounded-control bg-hover-2",
+  indicator: "corner-smooth top-0 bottom-0 rounded-control tab-on bg-hover-2",
 };
 const LIST: Record<TabsVariant, string> = {
   underline: "flex w-full items-center gap-1 border-b border-line",
