@@ -5543,6 +5543,8 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
     --ink-3: color-mix(in srgb, var(--on-bright) 84%, var(--bright));
   }
   --accent: var(--on-bright);
+  --cta: var(--on-bright);
+  --on-cta: var(--bright);
   --chart-1: var(--on-bright);
   --mark: var(--on-bright);
   --chart-track: var(--on-bright);

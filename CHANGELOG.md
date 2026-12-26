@@ -37,6 +37,7 @@ Formic is vendored, so a version is the state of `main` you copied. `src/formic/
 
 ### Fixed
 
+- `BarChart` writes a value below zero at its bar. On a phone, `TopBar` shortens a long title instead of pushing the buttons away. An `accent` button on a card painted in your colour is dark there, so it shows.
 - In the bold look, light, the chosen tab shows on the grey page: it is white there, and grey on a white card.
 - In the bold look, text and icons keep their distance from the round corners: tables, accordions, code blocks, cards with rows, lists and chat panels have more room inside, and an open accordion item or any other control taller than one line has the corners of a card. The corners themselves and the classic look are unchanged.
 - The gallery, the customizer and Ready UI always open with their styling. They were compiled in the visitor's browser, and a cached visit could stop that halfway; they now ship compiled, with every script from Formic's own site, and show a Reload button if a file does not arrive.
