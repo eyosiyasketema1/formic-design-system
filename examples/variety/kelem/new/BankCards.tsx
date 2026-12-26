@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { FormicMark } from "./brand";
 import { Icon } from "./primitives";
 /* ─────────────────────────────────────────────────────────
@@ -36,8 +36,10 @@ function Tibeb() {
   );
 }
 
-export default function BankCards({ cards = DEFAULT_CARDS, active, onPick, className = "" }: {
+export default function BankCards({ cards = DEFAULT_CARDS, active, onPick, mark = <FormicMark size={20} />, className = "" }: {
   cards?: BankCard[];
+  /** the bank's own mark, about 20px, in the card's ink */
+  mark?: ReactNode;
   /** id of the card in front; leave it out and the stack keeps its own */
   active?: string;
   onPick?: (id: string) => void;
@@ -66,9 +68,11 @@ export default function BankCards({ cards = DEFAULT_CARDS, active, onPick, class
               transition: "transform var(--duration-slow) var(--ease-move)",
             }}
           >
+            {/* a glow of the brand from the far corner, so a dark card is not a flat black box */}
+            {card.tone !== "bright" && <span aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--bright) 46%, transparent), transparent 72%)" }} />}
             <Tibeb />
-            <span className="flex h-full flex-col justify-between p-5 pr-18">
-              <span className="flex items-center gap-2 text-lead font-medium text-ink"><FormicMark size={20} />{card.name}</span>
+            <span className="relative flex h-full flex-col justify-between p-5 pr-18">
+              <span className="flex items-center gap-2 text-lead font-medium text-ink">{mark}{card.name}</span>
               <span className="flex items-center gap-3 text-ink-2">
                 <span aria-hidden className="grid h-7 w-9.5 grid-cols-3 gap-px overflow-hidden rounded-sm bg-ink-3 p-px">
                   {Array.from({ length: 6 }, (_, n) => <span key={n} className="bg-hover-2" />)}

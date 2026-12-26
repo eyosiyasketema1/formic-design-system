@@ -21,7 +21,8 @@ import { ChartLegend, DonutChart, Sparkline, compact } from "@/formic/components
 import { Badge } from "@/formic/components/primitives";
 import { CARDS, DAYS, GOAL, POTS, SPENT, TAX, TICKS, WEEK_FROM, inChange, outChange, profit, spentTotal, weekIn, weekOut } from "./data";
 
-const COLORS = ["bright", "ink", 3, "rest"] as const;
+const COLORS = ["bright", "ink", "rest", 5] as const;
+const MARK = <span className="flex size-6 items-center justify-center rounded-sm bg-bright text-caption font-semibold text-on-bright">K</span>;
 
 export default function Dashboard({ balance, bills, moves, onPay, onLater, onAction, onOpen }: {
   balance: number;
@@ -46,7 +47,7 @@ export default function Dashboard({ balance, bills, moves, onPay, onLater, onAct
             </div>
             <QuickActions onAction={onAction} />
           </div>
-          <BankCards cards={CARDS} />
+          <BankCards cards={CARDS} mark={MARK} />
         </Panel>
 
         <div className="grid min-w-0 grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-[5fr_4fr_4fr] xl:grid-rows-[1fr_auto]">
@@ -94,9 +95,9 @@ export default function Dashboard({ balance, bills, moves, onPay, onLater, onAct
           />
         </Panel>
 
-        <Panel title="Other money" bodyClassName="justify-between gap-2">
+        <Panel title="Other money" bodyClassName="gap-2">
           {POTS.map((pot) => (
-            <div key={pot.code} className="grid min-h-16 grid-cols-[1fr_72px] items-center gap-4 rounded-md bg-inset px-4 py-2.5">
+            <div key={pot.code} className="grid min-h-16 flex-1 grid-cols-[1fr_72px] items-center gap-4 rounded-md bg-inset px-4 py-2.5">
               <span className="min-w-0"><span className="block truncate text-caption text-ink-2">{pot.name}</span><Money value={pot.value} currency={pot.code} size="md" cents={pot.value < 10000} /></span>
               <Sparkline values={pot.rates} area={false} smooth />
             </div>
