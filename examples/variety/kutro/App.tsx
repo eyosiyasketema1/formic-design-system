@@ -9,7 +9,7 @@ import { useState } from "react";
 import AppShell from "@/formic/components/AppShell";
 import Button from "@/formic/components/Button";
 import { useToast } from "@/formic/components/Toast";
-import { Badge, Icon } from "@/formic/components/primitives";
+import { Badge, Icon, IconButton } from "@/formic/components/primitives";
 import Clients from "./Clients";
 import Dashboard from "./Dashboard";
 import Invoices from "./Invoices";
@@ -35,7 +35,7 @@ export default function App() {
       active={page}
       onSelect={(key) => setPage(key as Page)}
       title={page === "overview" ? <span className="flex items-center gap-3">{TITLES[page]}<Badge className="bg-surface max-lg:hidden"><span className="tone-1 size-1.5 rounded-full" />Closes in 5 days</Badge></span> : TITLES[page]}
-      actions={<Button variant="accent" icon="plus" onClick={() => toast({ title: "New invoice" })}>New invoice</Button>}
+      actions={<><Button variant="accent" icon="plus" className="max-sm:hidden" onClick={() => toast({ title: "New invoice" })}>New invoice</Button><IconButton label="New invoice" size="md" className="bg-bright text-on-bright hover:bg-bright hover:text-on-bright sm:hidden" onClick={() => toast({ title: "New invoice" })}><Icon name="plus" size={18} strokeWidth={2} /></IconButton></>}
       menuCard={
         <div className="flex flex-col gap-2.5">
         <div className="fill-pane rounded-card p-4">

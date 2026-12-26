@@ -31,7 +31,7 @@ export default function Classes({ onOpen }: { onOpen: (classId: string) => void 
         </div>
         <LineChart key={one.id} fill height={190} curve="smooth" floor={false} points="hover" tooltip="shared" labels={WEEKS} series={[{ name: one.name, color: "bright", values: classWeekly(one.id) }, { name: "Whole school", style: "dashed", values: SCHOOL_WEEKLY }]} format={(n) => `${Math.round(n)}%`} />
         <dl className="grid grid-cols-3 gap-2">
-          {[["Pupils", one.pupils.length], ["Attendance", `${one.attendance}%`], ["Behind", one.behind]].map(([name, value]) => <div key={name} className="fill-pane min-w-0 rounded-md px-4 py-3"><dt className="truncate text-caption text-ink-2">{name}</dt><dd className="mt-0.5 text-title font-medium tabular-nums">{value}</dd></div>)}
+          {[["Pupils", one.pupils.length], ["Present", `${one.attendance}%`], ["Behind", one.behind]].map(([name, value]) => <div key={name} className="fill-pane min-w-0 rounded-md px-4 py-3"><dt className="truncate text-caption text-ink-2">{name}</dt><dd className="mt-0.5 text-title font-medium tabular-nums">{value}</dd></div>)}
         </dl>
       </Panel>
 

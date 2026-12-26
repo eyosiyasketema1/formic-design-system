@@ -65,8 +65,8 @@ export default function TopBar({
   return (
     <header className={`top-bar flex h-14 w-full shrink-0 items-center gap-3 border-b border-sidebar-line bg-canvas px-4 sm:px-6 ${className}`}>
       {leading}
-      <h1 className="min-w-0 shrink-0 truncate text-heading font-semibold tracking-tight text-ink-title">{title}</h1>
-      <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+      <h1 className="min-w-0 truncate text-heading font-semibold tracking-tight text-ink-title max-md:flex-1 md:shrink-0">{title}</h1>
+      <div className="flex items-center justify-end gap-2 max-md:shrink-0 md:min-w-0 md:flex-1">
         {search && (
           <Input
             size="md"

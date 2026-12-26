@@ -1,7 +1,7 @@
 /* Brief
    Reader:   the front desk, when a doctor finishes a visit
    Question: which room is free, and when is the next one?
-   Action:   mark a room free
+   Action:   mark a room free, or fill a free one
    Size:     page (the list behind "which rooms are free")
    Register: analytical
 */
@@ -12,7 +12,7 @@ import { Badge } from "@/formic/components/primitives";
 import { DONE, STARTED, isFree, nextFree, seenToday, timeOf, type Room } from "./clinic";
 
 const KINDS = ["Consulting", "Treatment", "Ultrasound"] as const;
-export default function RoomsPage({ now, rooms, onRelease }: { now: number; rooms: Room[]; onRelease: (room: Room) => void }) {
+export default function RoomsPage({ now, rooms, onRelease, onSend }: { now: number; rooms: Room[]; onRelease: (room: Room) => void; onSend: () => void }) {
   const free = rooms.filter(isFree), next = nextFree(rooms);
   return (
     <div className="motion-cards grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -25,7 +25,7 @@ export default function RoomsPage({ now, rooms, onRelease }: { now: number; room
       {rooms.map((r) => (
         <Panel key={r.id} title={r.name} actions={<Badge tone={r.use ? (r.id === next?.id ? "orange" : "neutral") : "green"}>{r.use ? (r.use.until === undefined ? "Just sent" : `Until ${timeOf(r.use.until)}`) : "Free"}</Badge>} bodyClassName="justify-between gap-5">
           <div className="min-w-0"><p className="truncate text-title text-ink">{r.use?.patient ?? r.kind}</p><p className="truncate text-body text-ink-2">{r.use?.doctor ?? r.floor}</p></div>
-          {r.use ? <Button variant="secondary" fullWidth onClick={() => onRelease(r)}>Mark free</Button> : <span aria-hidden className="fill-stripes h-10 rounded-control" />}
+          {r.use ? <Button variant="secondary" fullWidth onClick={() => onRelease(r)}>Mark free</Button> : <Button variant="primary" fullWidth onClick={onSend}>Send someone in</Button>}
         </Panel>
       ))}
       <Panel title="This morning" className="sm:col-span-2 lg:col-span-4">

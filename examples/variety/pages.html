@@ -17,7 +17,9 @@ for (const [app, page] of only.flatMap((app) => PAGES[app].map((page) => [app, p
   d.style.aspectRatio = `${width}/${height}`;
   Object.assign(f.style, { width: `${width}px`, height: `${height}px` });
   f.src = `${app}.html?${page}${location.hash}`; f.title = `${app}, ${page}`;
-  f.onload = () => setTimeout(() => [...f.contentDocument.querySelectorAll("button")].find((b) => (b.textContent.trim() || b.getAttribute("aria-label") || "").startsWith(page))?.click(), 400);
+  const press = () => { const b = [...f.contentDocument.querySelectorAll("button")].find((b) => (b.textContent.trim() || b.getAttribute("aria-label") || "").startsWith(page)); b?.click(); return b; };
+  // on a phone some menus are behind their button, the first one on the page
+  f.onload = () => setTimeout(() => { if (press()) return; f.contentDocument.querySelector("button")?.click(); setTimeout(press, 400); }, 400);
   // a closed root keeps the pages out of the way of whatever reads this sheet
   d.attachShadow({ mode: "closed" }).append(style.content.cloneNode(true), f); document.body.append(d);
   f.style.transform = `scale(${d.clientWidth / width})`;

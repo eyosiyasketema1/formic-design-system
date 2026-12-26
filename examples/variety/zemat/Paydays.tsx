@@ -24,9 +24,9 @@ export default function Paydays() {
   const one = paydayOf(FROM + at);
   return (
     <div className="motion-cards grid grid-cols-1 gap-3.5 lg:grid-cols-12">
-      <Panel title="Paid in 2026" tone="bright" padding="lg" className="lg:col-span-8" actions={<Badge>{YEAR.length} paydays</Badge>} bodyClassName="gap-4">
+      <Panel title="Paid in 2026" tone="bright" padding="lg" className="lg:col-span-8" actions={<Badge>Thousand birr</Badge>} bodyClassName="gap-4">
         <Money value={YEAR.reduce((n, p) => n + p.value, 0)} cents={false} />
-        <BarChart fill height={230} shape="capsule" rest="stripes" valuePosition="bar" highlight={at} onSelect={setAt} labels={MONTHS} series={[{ name: "Total pay", values: YEAR.map((p) => p.value) }]} />
+        <BarChart fill height={230} shape="capsule" rest="stripes" valuePosition="bar" highlight={at} onSelect={setAt} labels={MONTHS} series={[{ name: "Total pay", values: YEAR.map((p) => p.value) }]} format={(n) => String(Math.round(n / 1000))} />
       </Panel>
       <Panel title={one.label} padding="lg" className="lg:col-span-4" actions={<Delta tone={one.change < 0 ? "down" : "up"}>{Math.abs(one.change)}%</Delta>}>
         <Receipt

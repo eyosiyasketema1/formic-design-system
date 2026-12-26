@@ -52,7 +52,7 @@ function Clinic({ now, startPatients, startRooms }: { now: number; startPatients
     <AppShell sections={NAV} active={page} onSelect={setPage} workspace={{ name: "Selam Clinic", monogram: "S" }} user={null} title={titles[page]} actions={<Badge>{timeOf(now)}</Badge>}>
       {page === "dashboard" && <Dashboard now={now} waiting={waiting} rooms={rooms} openId={openId} onOpen={setOpenId} onSend={send} onPage={setPage} />}
       {page === "waiting" && <WaitingPage now={now} waiting={waiting} rooms={rooms} onOpen={(id) => { setOpenId(id); setPage("dashboard"); }} />}
-      {page === "rooms" && <RoomsPage now={now} rooms={rooms} onRelease={release} />}
+      {page === "rooms" && <RoomsPage now={now} rooms={rooms} onRelease={release} onSend={() => setPage("dashboard")} />}
     </AppShell>
   );
 }
