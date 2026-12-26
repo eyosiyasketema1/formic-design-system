@@ -281,7 +281,7 @@ export default function AppShell({
   return (
     <div className={`app-shell flex ${height} min-w-0 ${className}`}>
       <AppSidebar
-        footer={menuFooter}
+        footer={menuFooter && <div className="max-sm:hidden">{menuFooter}</div>}
         sections={sections}
         active={active}
         onSelect={onSelect}
