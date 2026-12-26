@@ -2,7 +2,7 @@
 import { Icon, type IconName } from "./primitives";
 /* ─────────────────────────────────────────────────────────
  * QUICK ACTIONS: three to five things done many times a day
- * Round buttons with their word under them; the first is filled.
+ * Round ink buttons with their word under them.
  * ───────────────────────────────────────────────────────── */
 export type QuickAction = { key: string; label: string; icon: IconName };
 const DEFAULT_ACTIONS: QuickAction[] = [
@@ -14,9 +14,9 @@ const DEFAULT_ACTIONS: QuickAction[] = [
 export default function QuickActions({ actions = DEFAULT_ACTIONS, onAction, className = "" }: { actions?: QuickAction[]; onAction?: (key: string) => void; className?: string }) {
   return (
     <div className={`flex justify-between gap-2 ${className}`}>
-      {actions.map((a, i) => (
+      {actions.map((a) => (
         <button key={a.key} type="button" onClick={() => onAction?.(a.key)} className="group flex min-w-0 flex-1 flex-col items-center gap-2 text-caption font-medium text-ink">
-          <span className={`flex size-12 items-center justify-center rounded-full transition-colors duration-150 ${i === 0 ? "bg-ink text-canvas group-hover:opacity-90" : "bg-inset text-ink group-hover:bg-hover-2"}`}>
+          <span className={`flex size-12 items-center justify-center rounded-full bg-ink text-canvas transition-opacity duration-150 group-hover:opacity-85`}>
             <Icon name={a.icon} size={20} strokeWidth={1.8} />
           </span>
           <span className="max-w-full truncate">{a.label}</span>

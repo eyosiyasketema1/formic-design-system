@@ -47,7 +47,7 @@ export default function Dashboard({ balance, bills, moves, onPay, onLater, onAct
             </div>
             <QuickActions onAction={onAction} />
           </div>
-          <BankCards cards={CARDS} mark={MARK} />
+          <BankCards cards={CARDS} bank="Kelem Pay" mark={MARK} />
         </Panel>
 
         <div className="grid min-w-0 grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-[5fr_4fr_4fr] xl:grid-rows-[1fr_auto]">

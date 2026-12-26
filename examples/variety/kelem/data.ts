@@ -40,9 +40,9 @@ export const spentTotal = SPENT.reduce((n, s) => n + s.value, 0);
 export const BALANCE = 684250.4;
 export const TAX = { value: 93400, coming: 18000, max: 150000 };
 export const CARDS: BankCard[] = [
-  { id: "shop", name: "Shop", holder: "Hana Tesfaye", last4: "4471", expires: "09/29", tone: "ink", status: "Active" },
-  { id: "online", name: "Online", holder: "Hana Tesfaye", last4: "2086", expires: "03/28", tone: "plain", status: "Active" },
-  { id: "driver", name: "Delivery", holder: "Abel Girma", last4: "7719", expires: "11/28", tone: "ink", status: "Active" },
+  { id: "shop", name: "Shop", holder: "Hana Tesfaye", last4: "4471", expires: "09/29", finish: "black", status: "Active" },
+  { id: "online", name: "Online", holder: "Hana Tesfaye", last4: "2086", expires: "03/28", finish: "silver", status: "Active" },
+  { id: "driver", name: "Delivery", holder: "Abel Girma", last4: "7719", expires: "11/28", finish: "brand", status: "Active" },
 ];
 export const BILLS: MoneyRow[] = [
   { id: "flour", name: "Tena Flour Mill", detail: "Monday", amount: -33900, icon: "package", waiting: true },
