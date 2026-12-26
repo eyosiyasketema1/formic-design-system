@@ -84,7 +84,7 @@ export default function Dashboard({ balance, bills, moves, onPay, onLater, onAct
 
       <div className="motion-cards grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-[5fr_4fr_4fr]">
         <Panel title="Latest" className="md:row-span-2 xl:row-span-1" actions={<Tabs variant="subtle" value={side} onChange={setSide} tabs={[{ key: "all", label: "All" }, { key: "in", label: "In" }, { key: "out", label: "Out" }]} />} onOpen={() => onOpen("payments")}>
-          <MoneyList label="Latest payments" rows={shown} className="justify-start!" />
+          <MoneyList label="Latest payments" rows={shown} className={shown.length < 5 ? "justify-start!" : ""} />
         </Panel>
 
         <Panel title="Where it went">

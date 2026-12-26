@@ -24,7 +24,7 @@ export default function Payments({ moves, bills, onPay, onLater }: { moves: Mone
       >
         {rows.length ? <MoneyList label="Payments" rows={rows} /> : <EmptyState size="sm" kind="search" query={words.trim()} />}
       </Panel>
-      <Panel title="Pay next">{bills.length ? <MoneyList label="Bills to pay" rows={bills} cents={false} onApprove={onPay} onSkip={onLater} /> : <EmptyState size="sm" title="Nothing to pay" />}</Panel>
+      <Panel title="Pay next">{bills.length ? <MoneyList className="justify-start!" label="Bills to pay" rows={bills} cents={false} onApprove={onPay} onSkip={onLater} /> : <EmptyState size="sm" title="Nothing to pay" />}</Panel>
     </div>
   );
 }
