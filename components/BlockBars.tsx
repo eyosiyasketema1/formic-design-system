@@ -23,9 +23,9 @@ export default function BlockBars({ bars = DEFAULT_BARS, format = compact, label
         {lines.map((n) => <span key={n} aria-hidden className="absolute right-0 -left-11 flex translate-y-1/2 items-center gap-2" style={{ bottom: `${(n / top) * 100}%` }}><span className="w-9 text-right text-caption leading-none text-ink-3 tabular-nums">{format(n)}</span><span className="flex-1 border-t border-dashed border-line" /></span>)}
         <ul aria-label={label} className="relative flex w-full min-w-0 items-end gap-2">
           {bars.map((b, i) => (
-            <li key={b.name} aria-label={b.name} className={`flex min-w-0 flex-1 justify-center rounded-md p-1.5 shine-lines ${FILLS[i % FILLS.length]}`} style={{ height: `${(b.value / top) * 100}%`, minHeight: 40, clipPath: settled ? "inset(0 round var(--radius-md))" : "inset(100% 0 0 0)", transition: drawing ? `clip-path 800ms var(--ease-out-quint) ${i * 90}ms` : undefined }}>
-              <span className="flex h-6 w-full items-center justify-center gap-0.5 rounded-full bg-surface text-caption leading-none font-medium text-ink tabular-nums" style={{ boxShadow: "var(--lift)" }}>
-                {format(b.value)}{b.change !== undefined && <span aria-label={b.change < 0 ? "down" : "up"} className={b.change < 0 ? "rotate-90 text-red" : "text-green"}><Icon name="external" size={11} strokeWidth={2.4} /></span>}
+            <li key={b.name} aria-label={`${b.name}${b.change === undefined ? "" : `, ${b.change < 0 ? "down" : "up"} ${Math.abs(b.change)} percent`}`} className={`flex min-w-0 flex-1 justify-center rounded-md p-1.5 tone-edge shine-lines ${FILLS[i % FILLS.length]}`} style={{ height: `${(b.value / top) * 100}%`, minHeight: 36, clipPath: settled ? "inset(0 round var(--radius-md))" : "inset(100% 0 0 0)", transition: drawing ? `clip-path 800ms var(--ease-out-quint) ${i * 90}ms` : undefined }}>
+              <span className="flex h-6 w-full items-center justify-center gap-0.5 rounded-full bg-surface text-caption leading-none font-medium whitespace-nowrap text-ink tabular-nums" style={{ boxShadow: "var(--lift)" }}>
+                {format(b.value)}{b.change !== undefined && <span aria-hidden title={`${b.change < 0 ? "−" : "+"}${Math.abs(b.change)}%`} className={b.change < 0 ? "rotate-90 text-red" : "text-green"}><Icon name="external" size={11} strokeWidth={2.4} /></span>}
               </span>
             </li>
           ))}

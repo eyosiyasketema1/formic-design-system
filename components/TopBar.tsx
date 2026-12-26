@@ -97,7 +97,7 @@ export default function TopBar({
         )}
         {user && (
           <DropdownMenu align="end" menuWidth={220} items={userMenu} onSelect={(key) => onUserAction?.(key)}>
-            <button type="button" aria-label={user.detail ? `${user.name}, open account menu` : "Open account menu"} className={user.detail ? "flex h-10 items-center gap-2.5 rounded-control bg-surface pr-3 pl-1 text-left shadow-btn transition-colors duration-150 hover:bg-hover" : "corner-smooth flex rounded-avatar transition-opacity duration-150 hover:opacity-90"}>
+            <button type="button" aria-label={user.detail ? `${user.name}, open account menu` : "Open account menu"} className={user.detail ? "flex h-10 items-center gap-2.5 rounded-control bg-surface px-1 text-left lg:pr-3 shadow-btn transition-colors duration-150 hover:bg-hover" : "corner-smooth flex rounded-avatar transition-opacity duration-150 hover:opacity-90"}>
               {user.detail
                 ? <Avatar name={user.name} src={user.src} kind={user.kind ?? FORMIC_CONFIG.avatar} size="md" className="corner-smooth" />
                 : <Avatar name={user.name} src={user.src} kind={user.kind ?? FORMIC_CONFIG.avatar} size="lg" className="corner-smooth" />}

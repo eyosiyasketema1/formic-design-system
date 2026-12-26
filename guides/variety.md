@@ -67,6 +67,8 @@ The rows of the first screen, top to bottom. "Shape" is a card from section 3; u
 - Every other card is a `Panel` with an `icon`, and its switch or arrow in the title row. Fill the sheet: a figure with its `Delta`, the chart with its values, a legend. No card holds a number alone.
 - Marks take `tone-1` to `tone-4` with `shine`, one card may hold a `stacked` slip (`<div className="stacked"><div className="slip rounded-md p-4">`), and one short table with `panel-flush` may close the page.
 
+**What is quiet comes from the surface under it.** On a tinted or layered card a fixed grey disappears. Use the classes that mix themselves in: `bg-inset`, `bg-hover`, `Button`, `Tabs`, `Input`, and for a chart of your own `mark-none` (nothing here), `mark-now` (the column being read) and `tone-edge` with a `tone-*`. Never a hex, a white overlay or a second shadow. Shadows stay small and close, never coloured: the layers make the depth.
+
 ## 5. In every look
 
 - **Real words and numbers:** the subject's own things, adding up across the page.

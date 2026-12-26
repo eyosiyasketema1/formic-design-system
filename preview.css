@@ -352,9 +352,6 @@
   .bottom-0 {
     bottom: 0px;
   }
-  .bottom-1 {
-    bottom: var(--spacing);
-  }
   .bottom-3 {
     bottom: calc(var(--spacing) * 3);
   }
@@ -3239,6 +3236,9 @@
     .max-sm\:hidden {
       display: none;
     }
+    .max-sm\:w-full {
+      width: 100%;
+    }
     .max-sm\:pt-12 {
       padding-top: calc(var(--spacing) * 12);
     }
@@ -3477,6 +3477,9 @@
     }
     .lg\:pt-4 {
       padding-top: calc(var(--spacing) * 4);
+    }
+    .lg\:pr-3 {
+      padding-right: calc(var(--spacing) * 3);
     }
     .lg\:pl-5 {
       padding-left: calc(var(--spacing) * 5);
@@ -4763,9 +4766,6 @@ body {
   --frame-hover: var(--fill-hover);
   --frame-selected: var(--fill-hover-2);
 }
-:root[data-look="bold"] .frame .tab-on:not([aria-current="page"]) {
-  background-color: var(--hover-2);
-}
 :root[data-look="bold"] .frame a[aria-current="page"] {
   background-color: var(--nav-on);
   color: var(--on-nav);
@@ -5939,8 +5939,11 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   --fill-btn-in: var(--surface);
   --fill-btn-in-hover: var(--inset);
 }
-:root[data-look="bold"]:not([data-theme="dark"]) .tab-on:where(:not(:is(.bg-surface, .shadow-overlay, aside) *)) {
-  background-color: var(--fill-btn);
+:root[data-look="bold"] .tab-on {
+  background-color: var(--ink);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
 }
 :root[data-look="bold"] :is(.corner-smooth, .primitive-field) {
   corner-shape: round;
@@ -6307,6 +6310,30 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   }
   --well: var(--surface);
   --lift: none;
+  --line-2: oklch(from var(--bright-2) min(l, 0.62) c h);
+}
+:root[data-theme="dark"] {
+  --line-2: var(--bright-2);
+}
+.tone-edge {
+  box-shadow: inset 0 0 0 1.5px var(--tone-edge);
+}
+.mark-none {
+  background-color: var(--ink);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in srgb, var(--ink) 9%, transparent);
+  }
+  box-shadow: inset 0 0 0 1px var(--ink);
+  @supports (color: color-mix(in lab, red, red)) {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+}
+.mark-now {
+  background-color: var(--accent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 .fill-deep {
   --surface: var(--deep);
@@ -6385,14 +6412,17 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   background-color: var(--inset);
 }
 .tone-1 {
+  --tone-edge: oklch(from var(--bright) min(l, 0.6) c h);
   background-color: var(--bright);
   color: var(--on-bright);
 }
 .tone-2 {
+  --tone-edge: oklch(from var(--bright-2) min(l, 0.6) c h);
   background-color: var(--bright-2);
   color: var(--on-bright);
 }
 .tone-3 {
+  --tone-edge: transparent;
   background-color: var(--bright);
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in srgb, var(--bright) 26%, #08080f);
@@ -6400,19 +6430,25 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   color: #ffffff;
 }
 .tone-4 {
+  --tone-edge: oklch(from var(--bright) min(l, 0.6) c h);
   background-color: var(--bright);
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in srgb, var(--bright) 30%, #ffffff);
   }
   color: #131312;
 }
+:root[data-theme="dark"] :is(.tone-1, .tone-2) {
+  --tone-edge: transparent;
+}
 :root[data-theme="dark"] .tone-3 {
+  --tone-edge: oklch(from var(--bright) max(l, 0.62) c h);
   background-color: var(--bright);
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in srgb, var(--bright) 48%, #08080f);
   }
 }
 :root[data-theme="dark"] .tone-4 {
+  --tone-edge: oklch(from var(--bright) 0.6 c h);
   background-color: var(--bright);
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in srgb, var(--bright) 16%, #2b2c31);
@@ -6448,6 +6484,7 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   opacity: 0.6;
 }
 .slip {
+  --ink-3: var(--ink-2);
   background: var(--bright);
   @supports (color: color-mix(in lab, red, red)) {
     background: color-mix(in srgb, var(--bright) 9%, var(--well));
@@ -6458,19 +6495,25 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   }
 }
 :root[data-depth="layered"] {
-  --shade: var(--bright);
+  --step: var(--bright);
   @supports (color: color-mix(in lab, red, red)) {
-    --shade: color-mix(in srgb, var(--bright) 22%, #0a0a14);
+    --step: color-mix(in srgb, var(--bright) 22%, #0a0a14);
   }
-  --lift: 0 1px 2px var(--shade), 0 3px 10px -2px var(--shade);
+  --lift: 0 1px 2px var(--step);
   @supports (color: color-mix(in lab, red, red)) {
-    --lift: 0 1px 2px color-mix(in srgb, var(--shade) 6%, transparent), 0 3px 10px -2px color-mix(in srgb, var(--shade) 6%, transparent);
+    --lift: 0 1px 2px color-mix(in srgb, var(--step) 7%, transparent);
   }
-  --lift-2: 0 1px 1px var(--shade), 0 18px 40px -22px var(--shade);
+  --lift-2: 0 1px 2px var(--step), 0 4px 12px -6px var(--step);
   @supports (color: color-mix(in lab, red, red)) {
-    --lift-2: 0 1px 1px color-mix(in srgb, var(--shade) 3%, transparent), 0 18px 40px -22px color-mix(in srgb, var(--shade) 32%, transparent);
+    --lift-2: 0 1px 2px color-mix(in srgb, var(--step) 5%, transparent), 0 4px 12px -6px color-mix(in srgb, var(--step) 12%, transparent);
   }
-  --lift-3: 0 1px 2px rgb(0 0 0 / 0.2), 0 30px 70px -20px rgb(0 0 0 / 0.55);
+  --lift-3: 0 1px 2px rgb(0 0 0 / 0.2), 0 6px 18px -8px rgb(0 0 0 / 0.4);
+  --raise: var(--surface);
+  --raise-edge: var(--step);
+  @supports (color: color-mix(in lab, red, red)) {
+    --raise-edge: color-mix(in srgb, var(--step) 17%, transparent);
+  }
+  --shadow-btn: inset 0 0 0 1px var(--raise-edge);
   --tray: var(--surface);
   @supports (color: color-mix(in lab, red, red)) {
     --tray: color-mix(in srgb, var(--surface) 56%, transparent);
@@ -6482,12 +6525,18 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   --glow-2: oklch(from var(--bright-2) 0.86 0.1 h / 0.85);
 }
 :root[data-depth="layered"][data-theme="dark"] {
+  --step: var(--bright);
+  @supports (color: color-mix(in lab, red, red)) {
+    --step: color-mix(in srgb, var(--bright) 14%, #ffffff);
+  }
   --well: var(--canvas);
   @supports (color: color-mix(in lab, red, red)) {
     --well: color-mix(in srgb, var(--canvas) 72%, var(--surface));
   }
   --lift: 0 1px 2px rgb(0 0 0 / 0.3);
-  --lift-2: 0 20px 44px -20px rgb(0 0 0 / 0.7);
+  --lift-2: 0 4px 12px -6px rgb(0 0 0 / 0.5);
+  --raise: color-mix(in srgb, #ffffff 11%, transparent);
+  --raise-edge: color-mix(in srgb, #ffffff 15%, transparent);
   --tray: var(--line-strong);
   @supports (color: color-mix(in lab, red, red)) {
     --tray: color-mix(in srgb, var(--line-strong) 40%, transparent);
@@ -6498,19 +6547,67 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   --glow-1: oklch(from var(--bright) 0.4 0.13 h / 0.4);
   --glow-2: oklch(from var(--bright-2) 0.42 0.14 h / 0.5);
 }
+:root[data-look="bold"][data-depth="layered"][data-depth="layered"][data-depth="layered"][data-depth="layered"] {
+  --hover: var(--step);
+  @supports (color: color-mix(in lab, red, red)) {
+    --hover: color-mix(in srgb, var(--step) 6%, transparent);
+  }
+  --inset: var(--step);
+  @supports (color: color-mix(in lab, red, red)) {
+    --inset: color-mix(in srgb, var(--step) 8%, transparent);
+  }
+  --hover-2: var(--step);
+  @supports (color: color-mix(in lab, red, red)) {
+    --hover-2: color-mix(in srgb, var(--step) 11%, transparent);
+  }
+  --chart-track: var(--step);
+  @supports (color: color-mix(in lab, red, red)) {
+    --chart-track: color-mix(in srgb, var(--step) 16%, transparent);
+  }
+  --fill-card: var(--surface);
+  --fill-field: var(--inset);
+  --fill-inset: var(--inset);
+  --fill-hover: var(--hover);
+  --fill-hover-2: var(--hover-2);
+  --own-surface: var(--step);
+  @supports (color: color-mix(in lab, red, red)) {
+    --own-surface: color-mix(in srgb, var(--step) 5%, transparent);
+  }
+  --own-field: var(--inset);
+  --own-inset: var(--inset);
+  --own-hover: var(--hover);
+  --own-hover-2: var(--hover-2);
+  --fill-btn: var(--raise);
+  --fill-btn-in: var(--raise);
+  --fill-btn-hover: var(--step);
+  @supports (color: color-mix(in lab, red, red)) {
+    --fill-btn-hover: color-mix(in srgb, var(--step) 8%, var(--raise));
+  }
+  --fill-btn-in-hover: var(--fill-btn-hover);
+}
+:root[data-look="bold"][data-depth="layered"][data-theme="dark"][data-depth="layered"][data-depth="layered"][data-depth="layered"] {
+  --ink-3: var(--ink);
+  @supports (color: color-mix(in lab, red, red)) {
+    --ink-3: color-mix(in srgb, var(--ink) 74%, var(--canvas));
+  }
+  --hover: var(--step);
+  @supports (color: color-mix(in lab, red, red)) {
+    --hover: color-mix(in srgb, var(--step) 7%, transparent);
+  }
+  --inset: var(--step);
+  @supports (color: color-mix(in lab, red, red)) {
+    --inset: color-mix(in srgb, var(--step) 10%, transparent);
+  }
+  --hover-2: var(--step);
+  @supports (color: color-mix(in lab, red, red)) {
+    --hover-2: color-mix(in srgb, var(--step) 13%, transparent);
+  }
+  --chart-track: var(--step);
+  @supports (color: color-mix(in lab, red, red)) {
+    --chart-track: color-mix(in srgb, var(--step) 22%, transparent);
+  }
+}
 :root[data-look="bold"][data-depth="layered"]:not([data-palette]) {
-  --inset: var(--bright);
-  @supports (color: color-mix(in lab, red, red)) {
-    --inset: color-mix(in srgb, var(--bright) 7%, #ececee);
-  }
-  --hover: var(--bright);
-  @supports (color: color-mix(in lab, red, red)) {
-    --hover: color-mix(in srgb, var(--bright) 5%, #f3f3f5);
-  }
-  --hover-2: var(--bright);
-  @supports (color: color-mix(in lab, red, red)) {
-    --hover-2: color-mix(in srgb, var(--bright) 8%, #e9e9ec);
-  }
   --line: var(--bright);
   @supports (color: color-mix(in lab, red, red)) {
     --line: color-mix(in srgb, var(--bright) 9%, #dddde0);
@@ -6528,18 +6625,6 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   --surface: var(--bright);
   @supports (color: color-mix(in lab, red, red)) {
     --surface: color-mix(in srgb, var(--bright) 6%, #17181b);
-  }
-  --inset: var(--bright);
-  @supports (color: color-mix(in lab, red, red)) {
-    --inset: color-mix(in srgb, var(--bright) 8%, #202125);
-  }
-  --hover: var(--bright);
-  @supports (color: color-mix(in lab, red, red)) {
-    --hover: color-mix(in srgb, var(--bright) 8%, #202125);
-  }
-  --hover-2: var(--bright);
-  @supports (color: color-mix(in lab, red, red)) {
-    --hover-2: color-mix(in srgb, var(--bright) 7%, #25262b);
   }
   --line: var(--bright);
   @supports (color: color-mix(in lab, red, red)) {
@@ -6565,7 +6650,7 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
 }
 :root[data-depth="layered"] .top-bar :is(.primitive-field, .bg-surface, .bg-inset) {
   background-color: var(--on-tray);
-  box-shadow: var(--lift), inset 0 0 0 1px var(--well-edge);
+  box-shadow: inset 0 0 0 1px var(--raise-edge), var(--lift);
 }
 @media (min-width: 640px) {
   :root[data-depth="layered"]:not([data-mood="frame"]) .app-shell > aside {
@@ -6595,7 +6680,7 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   }
   :root[data-depth="layered"] .app-shell nav button[aria-current="page"] {
     background-image: linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent 60%);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 10px 24px -10px oklch(from var(--bright) 0.45 0.2 h / 0.8);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), var(--lift);
   }
 }
 :root[data-depth="layered"] .panel[data-tone="plain"] {
@@ -6632,7 +6717,7 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
 }
 :root[data-depth="layered"] .panel[data-tone="plain"] > .panel-head :is(.panel-icon, .bg-inset, .bg-surface, [role="tablist"], .primitive-field) {
   background-color: var(--on-tray);
-  box-shadow: var(--lift), inset 0 0 0 1px var(--well-edge);
+  box-shadow: inset 0 0 0 1px var(--raise-edge), var(--lift);
 }
 :root[data-depth="layered"] .panel[data-tone="plain"] > .panel-head .panel-icon {
   color: var(--accent);
@@ -6641,8 +6726,14 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   border-radius: var(--radius-control);
   padding: 3px;
 }
-:root[data-depth="layered"][data-theme="dark"] .panel > .panel-head [role="tablist"] .tab-on {
-  background-color: rgb(255 255 255 / 0.16);
+:root[data-depth="layered"] .panel > .panel-head [role="tablist"] > * {
+  border-radius: max(var(--radius-control) - 3px, 3px);
+}
+:root[data-look="bold"][data-depth="layered"] .tab-on {
+  background-color: var(--accent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in srgb, var(--accent) 18%, transparent);
+  }
 }
 :root[data-depth="layered"] main .bg-surface.shadow-card:not(.panel, .bg-surface.shadow-card *, .fill-bright, .fill-ink, .fill-deep) {
   box-shadow: inset 0 0 0 1px var(--tray-edge), var(--lift-2);
@@ -6652,6 +6743,7 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), var(--lift-2);
 }
 :root[data-depth="layered"] .fill-deep {
+  --raise-edge: rgb(255 255 255 / 0.18);
   --inset: rgb(255 255 255 / 0.14);
   --hover-2: rgb(255 255 255 / 0.24);
   --chart-track: rgb(255 255 255 / 0.28);
@@ -6660,7 +6752,7 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   isolation: isolate;
   overflow: hidden;
   background: radial-gradient(70% 90% at 92% 108%, oklch(from var(--bright-2) 0.57 0.17 h / 0.88), transparent 62%), radial-gradient(60% 80% at 30% 120%, oklch(from var(--bright) 0.54 0.2 h / 0.9), transparent 66%), linear-gradient(168deg, oklch(from var(--bright) 0.2 0.09 h), oklch(from var(--bright) 0.32 0.16 h) 46%, oklch(from var(--bright) 0.45 0.2 h));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 48px -24px oklch(from var(--bright) 0.35 0.18 h / 0.75);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 0 0 1px rgb(255 255 255 / 0.08), var(--lift-2);
 }
 :root[data-depth="layered"] .fill-deep::after {
   content: "";
@@ -6692,10 +6784,15 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
 }
 :root[data-depth="layered"] .bg-cta {
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.24), transparent 60%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 10px 20px -10px oklch(from var(--bright) 0.5 0.2 h / 0.8);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 1px 2px var(--step), 0 3px 6px -3px var(--step);
+  @supports (color: color-mix(in lab, red, red)) {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 1px 2px color-mix(in srgb, var(--step) 18%, transparent), 0 3px 6px -3px color-mix(in srgb, var(--step) 22%, transparent);
+  }
 }
 :root[data-depth="layered"] :is(.shine, .shine-lines, .mark-lead) {
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 58%);
+}
+:root[data-depth="layered"] :is(.shine, .shine-lines):not(.tone-edge) {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.1);
 }
 :root[data-depth="layered"] .shine-lines {

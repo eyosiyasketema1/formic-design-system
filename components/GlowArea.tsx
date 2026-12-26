@@ -14,7 +14,7 @@ import { Icon } from "./primitives";
 export type GlowPoint = { label: string; value: number; /** the same day one period earlier */ before?: number };
 const DEFAULT_POINTS: GlowPoint[] = Array.from({ length: 48 }, (_, i) => ({ label: `Day ${i + 1}`, value: 600 + i * 9 + 60 * Math.sin(i / 4), before: 560 + i * 5 + 40 * Math.sin(i / 5 + 1) }));
 const nice = (n: number) => { const p = 10 ** Math.floor(Math.log10(n)); return [1, 2, 2.5, 5, 10].map((k) => k * p).find((k) => k >= n) ?? n; };
-export default function GlowArea({ points = DEFAULT_POINTS, ticks = [], format = compact, full = format, label = "Amount by day", legend, height = 230, animate = FORMIC_CONFIG.motion, className = "" }: {
+export default function GlowArea({ points = DEFAULT_POINTS, ticks = [], format = compact, full = format, label = "Amount by day", legend, height = 230, rise = false, animate = FORMIC_CONFIG.motion, className = "" }: {
   points?: GlowPoint[];
   /** names under the chart, each at its point */
   ticks?: { index: number; label: string }[];
@@ -27,15 +27,18 @@ export default function GlowArea({ points = DEFAULT_POINTS, ticks = [], format =
   height?: number;
   animate?: boolean;
   className?: string;
+  /** the bubble may rise over what stands above the chart, when a figure at the left leaves it room */
+  rise?: boolean;
 }) {
   const id = useId();
   const [ref, width] = useWidth<HTMLDivElement>();
   const { settled, drawing } = useEntrance(animate);
   const last = points.length - 1;
-  const { shown, props } = useScrub(points.length, last, label, (i) => `${points[i].label}: ${format(points[i].value)}`);
+  const { shown, props } = useScrub(points.length, last, label, (i) => { const q = points[i]; return `${q.label}: ${format(q.value)}${q.before === undefined ? "" : `, before ${format(q.before)}`}`; });
+  if (!points.length) return null;
   const all = points.flatMap((p) => (p.before === undefined ? [p.value] : [p.value, p.before]));
   const low = Math.min(...all), high = Math.max(...all), step = nice((high - low) / 3 || 1);
-  const floor = Math.max(0, Math.floor((low - step * 0.4) / step) * step), roof = Math.ceil((high + step * 0.15) / step) * step;
+  const under = Math.floor((low - step * 0.4) / step) * step, floor = low < 0 ? under : Math.max(0, under), roof = Math.max(floor + step, Math.ceil((high + step * 0.15) / step) * step);
   const TOP = 14, BASE = height - 6;
   const x = (i: number) => ((i + 0.5) / points.length) * width, y = (n: number) => TOP + (1 - (n - floor) / (roof - floor)) * (BASE - TOP);
   const curve = (key: "value" | "before") => points.map((p, i) => {
@@ -50,7 +53,7 @@ export default function GlowArea({ points = DEFAULT_POINTS, ticks = [], format =
   const share = width ? Math.min(1, Math.max(0, at.x / width)) : 0;
   return (
     <div className={`flex w-full min-w-0 flex-1 flex-col ${className}`}>
-      <div className="flex min-w-0 gap-3 max-sm:pt-12">
+      <div className={`flex min-w-0 gap-3 ${rise ? "max-sm:pt-12" : "pt-12"}`}>
         <div aria-hidden className="relative w-9 shrink-0" style={{ height }}>
           {lines.map((n) => <span key={n} className="absolute right-0 -translate-y-1/2 text-caption leading-none text-ink-3 tabular-nums" style={{ top: y(n) }}>{format(n)}</span>)}
         </div>

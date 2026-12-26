@@ -50,7 +50,7 @@ export default function Panel({
   /** extra classes on the body — e.g. `justify-between` to spread rows */
   bodyClassName?: string;
 }) {
-  const hasHeader = title || caption || actions || onOpen;
+  const hasHeader = title || caption || actions || onOpen || icon;
   return (
     <Card data-tone={tone} className={`panel flex h-full min-w-0 flex-col ${TONES[tone]} ${padding === "lg" ? "p-5" : "p-4"} ${className}`}>
       {hasHeader && (

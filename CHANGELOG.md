@@ -28,6 +28,7 @@ Formic is vendored, so a version is the state of `main` you copied. `src/formic/
 ### Changed
 
 - `AppShell` with an `inset` or `edge` rail and your own `sections` no longer shows the demo's New project button and row menus, and shows a search box only with `onSearch` or more than seven pages.
+- `Tabs`: the chosen tab keeps the same room on all four sides, whatever padding its list has, and with the bold look it shows on every surface. `ScatterChart` draws smaller dots when there are more than twelve without a size.
 - Small changes in every look: menu icons are 18px, three figures in a `StatStrip` sit side by side sooner, a donut's list has more room, and `BarChart` writes its values with your `format`.
 - `AppShell`: a new page starts at its top, and the demo person no longer shows in an app with its own menu.
 - `ProjectSidebar` starts closed on a phone, and closes after you choose a page. Its search box filters the rows by itself when you give no `search`.

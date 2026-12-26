@@ -143,7 +143,7 @@
     },
     {
       "dependencies": [],
-      "description": "What came in above, what went out below, and the space they leave filled with upright strokes: wide is good.",
+      "description": "What came in above, what went out below, and the space they leave filled with upright strokes: wide is good, and a month that spent more than it earned has none.",
       "files": [
         {
           "path": "components/BandChart.tsx",
@@ -637,7 +637,7 @@
     },
     {
       "dependencies": [],
-      "description": "Quiet where little happened, pattern, brand and ink as it grows, so the heaviest days are found by eye.",
+      "description": "Empty where nothing happened, pale, then the neighbour tone, then the brand as it grows, so the heaviest days are found by eye.",
       "files": [
         {
           "path": "components/DotGrid.tsx",

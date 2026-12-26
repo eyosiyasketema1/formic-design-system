@@ -34,6 +34,7 @@ export default function FlowBars({ days = DEFAULT_DAYS, from, ticks = [], names 
   const start = from ?? days.length - 7;
   const read = (d: FlowDay) => `${d.label}: ${names[0]} ${format(d.in)}, ${names[1]} ${format(d.out)}`;
   const { at, shown, place, props } = useScrub(days.length, days.length - 1, label ?? `${names[0]} and ${names[1].toLowerCase()} by day`, (i) => read(days[i]));
+  if (!days.length) return null;
   const day = days[shown];
   const top = Math.max(1, ...days.map((d) => d.in)), low = Math.max(1, ...days.map((d) => d.out));
   const up = (top / (top + low)) * 100;

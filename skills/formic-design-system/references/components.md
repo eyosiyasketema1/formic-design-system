@@ -5,10 +5,10 @@ Find the line for the component you need; there is no need to read the whole fil
 ## Shell and navigation
 
 - **AppShell**: `rail` (defaults to the config; `"chat"` and `"none"` are the page's choice), `sections`, `active`, `onSelect`, `title`, `caption`, `actions`, `user`, `theme` / `onTheme`, `notifications`, `onSearch`, `profile` photo | name (the TopBar shows the name and detail), `menuCard` (a small card at the foot of the full rail), `padding`, `fill`; `chat` {activeTitle, recents, navItems, onNewChat, onPick}.
-- **AppSidebar** (dashboard rail): `sections` with optional `children` sub-menus, or `submenus="none"` for a flat rail; `active`, `onSelect`, `user`, `workspace.logo` (the Formic mark by default); expanded or rail.
+- **AppSidebar** (dashboard rail): `sections` with optional `children` sub-menus, or `submenus="none"` for a flat rail; `active`, `onSelect`, `user`, `workspace.logo` (the Formic mark by default), `card` (over the account row); expanded or rail.
 - **ProjectSidebar** (workspace rail): `workspaces`, `groups` with `items[].status` unread | live | error, `items[].children` for a second level (opened in place; the parent is not a page) and `onAdd`; `itemActions` + `onItemAction`, `user` + `userMenu`, `onSettings`, `onTheme`, `layout` edge | inset, `open` from `useProjectSidebar()`; with `ProjectSidebarTrigger` and `ProjectInset`.
 - **SidebarNav** (chat rail, mounted by `AppShell rail="chat"`): new chat, recents, search, account row; `theme` / `onTheme`.
-- **TopBar**: `title`, `leading`, `search` / `onSearch`, `theme` / `onTheme`, `notifications`, `user` / `userMenu` / `onUserAction`, `actions`.
+- **TopBar**: `title`, `leading`, `search` / `onSearch`, `theme` / `onTheme`, `notifications`, `user` (with `detail`, the name shows) / `userMenu` / `onUserAction`, `actions`.
 - **CommandPalette**: `open`, `onClose`, `groups` of {key, label, hint?, icon?, keys?, data?}, `onSelect(item, group)`, `search={(q) => groups}` for your own index. A `recent` group shows on an empty query. `useCommandPalette()` wires ⌘K and returns `open` / `show` / `close`.
 - **TopNav** (mounted by `AppShell` for `sidebar: "top"`): the same `sections`; `trailing`.
 - **Tabs**: `variant` pill (a period, in the bold look) | underline (page sections) | subtle (views of one thing, filters, a chart's range picker).
@@ -35,7 +35,7 @@ Find the line for the component you need; there is no need to read the whole fil
 - **BankCards** (one or a stack): `cards` {id, name, holder, last4, expires, finish? black | silver | brand, frozen?}[], `active`, `onPick`, `bank`, `mark`, `network`. Its network is made up; pass a real mark only with the right to use it.
 - **Money**: `value`, `currency`, `size` row | md | lg | xl, `cents`, `signed`. **MoneyList**: `rows` {id, name, detail?, amount (below zero went out), icon?, waiting?}[], `onApprove`, `onSkip`, `cents`. **QuickActions**: `actions` {key, label, icon}[], `onAction`; the first is filled.
 - **FlowBars** (in and out by day): `days` {label, in, out}[], `from` (first day in colour), `ticks`, `names`, `format`. **RulerBar** (a target on a scale): `value`, `coming`, `max`, `tag`, `steps`, `format`.
-- **GlowArea** (one amount on a painted Panel): `points` {label, value, before?}[], `ticks`, `legend`, `format`, `full`. **BandChart** (room between two lines): `points` {label, high, low}[], `names`, `axis`. **BlockBars** (three to five broad bars): `bars` {name, value, change?}[], `axis`. **DotGrid** (days by kind): `columns`, `rows`, `values[row][column]`, `names`, `start`.
+- **GlowArea** (one amount on a painted Panel): `points` {label, value, before?}[], `ticks`, `legend`, `format`, `full`, `rise` (the bubble may rise over a figure at the left). **BandChart** (room between two lines): `points` {label, high, low}[], `names`, `axis`, `legend`. **BlockBars** (three to five broad bars): `bars` {name, value, change?}[], `axis`. **DotGrid** (days by kind): `columns`, `rows`, `values[row][column]`, `names`, `start`.
 - **PrivacyScope**, **PrivacyToggle**, **Masked** (`Privacy.tsx`): hide figures until the eye is opened. `StatCard`'s `display` and `MetricRow`'s `value` accept a node, so `<CountUp>` and `<Masked>` slot in.
 
 ## Charts (`charts.tsx`)

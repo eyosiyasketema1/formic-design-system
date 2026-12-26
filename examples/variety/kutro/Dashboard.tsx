@@ -42,7 +42,7 @@ export default function Dashboard({ onRemind, onOpen }: { onRemind: (id: string)
         actions={<><Tabs variant="subtle" value={range} onChange={(k) => setRange(k as Range)} tabs={[{ key: "1m", label: "1 month" }, { key: "3m", label: "3 months" }, { key: "6m", label: "6 months" }]} /><IconButton size="md" label="Download" className="fill-pane text-ink max-sm:hidden"><Icon name="download" size={16} strokeWidth={1.8} /></IconButton></>}
       >
         <Money value={CASH} size="xl" />
-        <GlowArea label="Bank balance by day" points={days} ticks={ticks} legend={["Now", "Before"]} height={236} full={(n) => n.toLocaleString("en-US")} />
+        <GlowArea label="Bank balance by day" points={days} ticks={ticks} legend={["Now", "Before"]} height={236} rise full={(n) => n.toLocaleString("en-US")} />
         <div className="grid grid-cols-3 gap-2">
           {FLOWS.map((f) => (
             <div key={f.name} className="fill-pane flex min-w-0 items-end justify-between gap-3 rounded-md px-3.5 py-3">
@@ -79,7 +79,7 @@ export default function Dashboard({ onRemind, onOpen }: { onRemind: (id: string)
           <span className="flex items-center gap-2"><Money value={FLOWS[2].now} size="md" cents={false} /><Delta tone="up">{change(FLOWS[2].now, FLOWS[2].then)}%</Delta></span>
           <span className="flex items-center gap-3 text-caption text-ink-2"><span className="flex items-center gap-1.5"><span className="tone-1 size-2 rounded-full" />In</span><span className="flex items-center gap-1.5"><span className="tone-2 size-2 rounded-full" />Out</span></span>
         </div>
-        <BandChart axis points={MONTHS.slice(-Number(span))} height={230} />
+        <BandChart axis legend={false} points={MONTHS.slice(-Number(span))} height={230} />
       </Panel>
 
       <Panel title="Income by client" icon="users" className="xl:col-span-4" onOpen={() => onOpen("clients")} bodyClassName="gap-5">

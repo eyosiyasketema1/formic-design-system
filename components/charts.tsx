@@ -111,8 +111,8 @@ function ChartTip({ tip }: { tip: Tip }) {
      (look.css), and a nudge back in when it would leave the card or the window */
   const place = (el: HTMLDivElement | null) => {
     if (!el || !tip) return;
-    const fill = here.current?.closest(".fill-ink, .fill-bright");
-    if (fill) el.dataset.on = fill.classList.contains("fill-ink") ? "ink" : "bright";
+    const fill = here.current?.closest(".fill-ink, .fill-bright, .fill-deep");
+    if (fill) el.dataset.on = fill.classList.contains("fill-bright") ? "bright" : "ink";
     else delete el.dataset.on;
     const half = el.offsetWidth / 2 + 8;
     const card = here.current?.closest(".rounded-card")?.getBoundingClientRect();
@@ -1275,7 +1275,7 @@ const HEAT_VALUES = [
   [42, 58, 61, 55, 38, 12, 9], [96, 121, 148, 132, 88, 24, 18], [88, 140, 176, 151, 102, 41, 30],
   [120, 168, 214, 172, 126, 36, 22], [74, 110, 139, 118, 81, 28, 26], [31, 44, 52, 47, 35, 33, 38],
 ];
-const HEAT_STEPS = ["bg-inset", "fill-stripes", "bg-[color-mix(in_srgb,var(--bright)_42%,var(--surface))]", "bg-bright edge-bright"];
+const HEAT_STEPS = ["mark-none", "fill-stripes", "bg-[color-mix(in_srgb,var(--bright)_42%,var(--surface))]", "bg-bright edge-bright"];
 export function HeatGrid({
   rows = HEAT_HOURS,
   columns = HEAT_DAYS,
@@ -1685,7 +1685,7 @@ export function Gauge({
             return (
               <g key={i} transform={`translate(${X} ${Y}) rotate(${-90 + (i / (n - 1)) * 180})`} style={on && drawing ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}>
                 {/* a petal: narrow at the foot, round and wide at the tip */}
-                <path d="M-3.3 -68Q0 -64 3.3 -68L7.3 -104A7.4 7.4 0 0 0 -7.3 -104Z" className={on ? "" : "fill-chart-track"} style={on ? { fill: `color-mix(in oklab, var(--bright-2) ${far}%, var(--accent))` } : undefined} />
+                <path d="M-3.3 -68Q0 -64 3.3 -68L7.3 -104A7.4 7.4 0 0 0 -7.3 -104Z" className={on ? "" : "fill-chart-track"} style={on ? { fill: `color-mix(in oklab, var(--line-2) ${far}%, var(--accent))` } : undefined} />
               </g>
             );
           })}
