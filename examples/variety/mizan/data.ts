@@ -32,4 +32,4 @@ export const owed = INVOICES.reduce((n, i) => n + i.amount, 0), late = INVOICES.
 export const CASH = 1284300, RUNWAY = { months: CASH / NOW.low, goal: 3 };
 /* the year's paid invoices: the larger, the longer the wait */
 const WHO = ["Abay Bank", "Selam Clinic", "Tosca", "Kidane School", "Relay"];
-export const PAID = Array.from({ length: 26 }, (_, i) => { const size = 18000 + ((i * 53) % 26) * 7600; return { name: WHO[i % 5], x: Math.round(5 + size / 7200 + ((i * 17) % 13)), y: size, size: Math.round(size / 1000), color: 1 as const }; });
+export const PAID = Array.from({ length: 30 }, (_, i) => { const size = 16000 + ((i * 53) % 30) * 6400; return { name: WHO[i % 5], x: Math.max(3, Math.round(6 + size / 6800 + (((i * 37) % 23) - 11))), y: size, color: 1 as const }; });
