@@ -55,10 +55,10 @@ export const cashFor = (range: Range) => {
 /* what is owed, by when */
 const sumOf = (rows: Invoice[]) => rows.reduce((n, i) => n + i.amount, 0);
 export const AGES = [
-  { name: "Late", value: sumOf(late) },
-  { name: "This week", value: sumOf(INVOICES.filter((i) => i.days >= 0 && i.days < 7)) },
-  { name: "January", value: sumOf(INVOICES.filter((i) => i.days >= 7)) },
-];
+  { name: "Late", rows: late },
+  { name: "This week", rows: INVOICES.filter((i) => i.days >= 0 && i.days < 7) },
+  { name: "January", rows: INVOICES.filter((i) => i.days >= 7) },
+].map((a) => ({ ...a, value: sumOf(a.rows) }));
 export type Entry = { id: string; name: string; what: string; number: string; kind: "in" | "out"; amount: number; state: "Paid" | "Late" | "No receipt"; date: string; icon: "receipt" | "users" | "adjustments" | "map-pin" | "home" };
 export const ENTRIES: Entry[] = [
   { id: "e1", name: "Weekly pay", what: "9 people", number: "P-52", kind: "out", amount: -96500, state: "Paid", date: "Dec 25", icon: "users" },

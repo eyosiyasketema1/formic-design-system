@@ -40,7 +40,7 @@ export default function Dashboard({ onRemind, onOpen }: { onRemind: (id: string)
       {/* the lead: the balance as light on a deep card, its three sources on glass */}
       <Panel
         title="In the bank" icon="building" tone="deep" padding="lg" className="md:col-span-2 xl:col-span-7" bodyClassName="gap-4"
-        actions={<><Tabs variant="subtle" value={range} onChange={(k) => setRange(k as Range)} tabs={[{ key: "1m", label: "1 month" }, { key: "3m", label: "3 months" }, { key: "6m", label: "6 months" }]} /><IconButton size="md" label="Download" className="glass text-ink"><Icon name="download" size={16} strokeWidth={1.8} /></IconButton></>}
+        actions={<><Tabs variant="subtle" value={range} onChange={(k) => setRange(k as Range)} tabs={[{ key: "1m", label: "1 month" }, { key: "3m", label: "3 months" }, { key: "6m", label: "6 months" }]} /><IconButton size="md" label="Download" className="glass text-ink max-sm:hidden"><Icon name="download" size={16} strokeWidth={1.8} /></IconButton></>}
       >
         <Money value={CASH} size="xl" />
         <GlowArea label="Bank balance by day" points={days} ticks={ticks} legend={["Now", "Before"]} height={236} full={(n) => n.toLocaleString("en-US")} />

@@ -49,7 +49,7 @@ export default function GlowArea({ points = DEFAULT_POINTS, ticks = [], format =
   const share = width ? Math.min(1, Math.max(0, at.x / width)) : 0;
   return (
     <div className={`flex w-full min-w-0 flex-1 flex-col ${className}`}>
-      <div className="flex min-w-0 gap-3">
+      <div className="flex min-w-0 gap-3 max-sm:pt-12">
         <div aria-hidden className="relative w-9 shrink-0" style={{ height }}>
           {lines.map((n) => <span key={n} className="absolute right-0 -translate-y-1/2 text-caption leading-none text-ink-3 tabular-nums" style={{ top: y(n) }}>{format(n)}</span>)}
         </div>
@@ -79,7 +79,7 @@ export default function GlowArea({ points = DEFAULT_POINTS, ticks = [], format =
         </div>
       </div>
       <div aria-hidden className="relative mt-2 ml-12 h-5">{ticks.map((t) => <span key={t.index} className="absolute text-caption whitespace-nowrap text-ink-3" style={{ left: `${(t.index / points.length) * 100}%` }}>{t.label}</span>)}
-        {legend && <span className="absolute right-0 flex items-center gap-3 text-caption text-ink-2"><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-full bg-ink" />{legend[0]}</span><span className="flex items-center gap-1.5"><span className="w-4 border-t-2 border-dotted border-ink-3" />{legend[1]}</span></span>}
+        {legend && <span className="absolute right-0 flex items-center gap-3 text-caption text-ink-2 max-sm:hidden"><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-full bg-ink" />{legend[0]}</span><span className="flex items-center gap-1.5"><span className="w-4 border-t-2 border-dotted border-ink-3" />{legend[1]}</span></span>}
       </div>
     </div>
   );
