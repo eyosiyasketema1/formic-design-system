@@ -11,7 +11,6 @@ import Input from "@/formic/components/Input";
 import Money from "@/formic/components/Money";
 import MoneyList, { type MoneyRow } from "@/formic/components/MoneyList";
 import Panel from "@/formic/components/Panel";
-import { MetricRow } from "@/formic/components/StatCard";
 import Tabs from "@/formic/components/Tabs";
 import { BarList, LineChart, compact } from "@/formic/components/charts";
 import { Badge } from "@/formic/components/primitives";
@@ -41,9 +40,7 @@ export default function Payments({ balance, moves, bills, onPay, onLater }: { ba
       </Panel>
       <div className="grid min-w-0 grid-rows-[auto_1fr] gap-3.5 lg:col-span-5">
         <Panel title="Pay next" actions={<Badge>{bills.length}</Badge>}>{bills.length ? <MoneyList className="justify-start!" label="Bills to pay" rows={bills} cents={false} onApprove={onPay} onSkip={onLater} /> : <EmptyState size="sm" title="Nothing to pay" />}</Panel>
-        <Panel title="Goes out by itself" bodyClassName="justify-between">
-          {REGULAR.map((r) => <MetricRow key={r.name} icon={r.icon} label={r.name} value={r.amount.toLocaleString("en-US")} meta={r.when} />)}
-        </Panel>
+        <Panel title="Goes out by itself"><MoneyList label="Regular payments" cents={false} rows={REGULAR.map((r) => ({ id: r.name, name: r.name, detail: r.when, amount: -r.amount, icon: r.icon }))} /></Panel>
       </div>
     </div>
   );
