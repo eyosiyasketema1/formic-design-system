@@ -35,9 +35,9 @@ export default function Classes({ onOpen }: { onOpen: (classId: string) => void 
         </dl>
       </Panel>
 
-      <Panel title="Hardest skill" icon="target" className="lg:col-span-4" actions={<Badge>{one.name}</Badge>}><BarList key={one.id} fill items={weakIn(one.pupils)} format={(n) => `${n} ${n === 1 ? "pupil" : "pupils"}`} /></Panel>
+      <Panel title="Hardest skill" icon="target" className="lg:col-span-4" actions={<Badge>{one.name}</Badge>}><BarList key={one.id} fill items={weakIn(one.pupils)} /></Panel>
       <Panel title="Lessons this week" icon="calendar" className="lg:col-span-8">
-        <DayPlan label="Lessons this week" from={16} to={20} rows={TIMETABLE.map((d) => ({ key: d.day, name: d.day, detail: `${d.lessons.length} lessons`, blocks: d.lessons.map((l) => ({ id: l.id, title: l.name, detail: l.teacher.split(" ")[0], start: l.start, end: l.end, tone: l.classId === one.id ? "bright" as const : "plain" as const })) }))} onPick={(block) => setPicked(block.id.split("-")[0])} />
+        <DayPlan label="Lessons this week" from={16} to={20} rows={TIMETABLE.map((d) => ({ key: d.day, name: d.day, detail: `${d.lessons.length} ${d.lessons.length === 1 ? "lesson" : "lessons"}`, blocks: d.lessons.map((l) => ({ id: l.id, title: l.name, detail: l.teacher.split(" ")[0], start: l.start, end: l.end, tone: l.classId === one.id ? "bright" as const : "plain" as const })) }))} onPick={(block) => setPicked(block.id.split("-")[0])} />
       </Panel>
     </div>
   );

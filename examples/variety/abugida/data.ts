@@ -187,5 +187,5 @@ export const weakIn = (pupils: Pupil[] = PUPILS) => SKILLS.map((name) => ({ labe
 /* pupils by their average, in steps of ten */
 export const BANDS = [40, 50, 60, 70, 80, 90].map((from) => ({ from, label: `${from}s`, count: PUPILS.filter((p) => p.average >= from && p.average < from + 10).length }));
 /* the week's lessons, from four in the afternoon */
-const HOUR: Record<string, number> = { amh1: 16, amh2: 17, amh3: 18, tig1: 17.5, tig2: 16, hin1: 18, hin2: 17.5 };
-export const TIMETABLE = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => ({ day, lessons: CLASSES.filter((c) => c.days.includes(day)).map((c) => ({ id: `${c.id}-${day}`, classId: c.id, name: c.name, teacher: c.teacher, start: HOUR[c.id], end: HOUR[c.id] + 1.5 })) }));
+const HOUR: Record<string, number> = { amh1: 16, amh2: 16, amh3: 17, tig1: 17, tig2: 17, hin1: 18, hin2: 19 };
+export const TIMETABLE = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => ({ day, lessons: CLASSES.filter((c) => c.days.includes(day)).map((c) => ({ id: `${c.id}-${day}`, classId: c.id, name: c.name, teacher: c.teacher, start: HOUR[c.id], end: HOUR[c.id] + 0.95 })) }));

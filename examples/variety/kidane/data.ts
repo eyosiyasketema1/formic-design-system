@@ -107,8 +107,8 @@ export function attendanceIn(classId: string) {
   return Math.round(100 - (sum(pupils.map(missedOf)) / (pupils.length * LESSONS_SO_FAR)) * 100);
 }
 
-/** lessons attended in each week, in percent, for one class */
-export const attendanceByWeek = (classId: string) => { const pupils = pupilsIn(classId); return WEEKS.map((_, week) => Math.round(100 - (sum(pupils.map((p) => p.missed[week])) / (pupils.length * 2)) * 100)); };
+/** lessons missed in each week, by one class */
+export const missedByWeek = (classId: string) => WEEKS.map((_, week) => sum(pupilsIn(classId).map((p) => p.missed[week])));
 /** how far the average moved since the first four weeks */
 export const movedOf = (pupil: Pupil) => averageOf(pupil) - averageOf(pupil, 3);
 export const BY_MOVE = [...PUPILS].sort((a, b) => movedOf(b) - movedOf(a));

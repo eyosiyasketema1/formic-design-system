@@ -14,8 +14,8 @@ import FilterBar from "@/formic/components/FilterBar";
 import Input from "@/formic/components/Input";
 import Panel from "@/formic/components/Panel";
 import Select from "@/formic/components/Select";
-import { MetricRow } from "@/formic/components/StatCard";
-import { BarChart } from "@/formic/components/charts";
+import { Delta } from "@/formic/components/StatCard";
+import { BarChart, Sparkline } from "@/formic/components/charts";
 import { Avatar, Badge, type BadgeTone } from "@/formic/components/primitives";
 import { BY_MOVE, BY_NEED, CLASSES, LESSONS_SO_FAR, MARKS, averageOf, classOf, missedOf, movedOf, statusOf, NO_FILTER, type Pupil, type PupilFilter, type Status } from "./data";
 import { PupilProgress, TalkButton } from "./PupilProgress";
@@ -47,8 +47,15 @@ export default function PupilsPage({ filter, onFilter, talks, onTalk }: { filter
           <BarChart fill height={180} shape="capsule" rest="stripes" highlight={top} valuePosition="bar" labels={MARKS.map((m) => m.label)} series={[{ name: "Pupils", values: MARKS.map((m) => m.count) }]} />
         </Panel>
         {moves.map((m) => (
-          <Panel key={m.title} title={m.title} actions={<Badge>Since week 4</Badge>} bodyClassName="justify-between">
-            {m.rows.map((p) => <MetricRow key={p.id} big leading={<Avatar name={p.name} size="lg" />} label={p.name} value={`${averageOf(p)}%`} delta={`${Math.abs(movedOf(p))}`} deltaTone={movedOf(p) < 0 ? "down" : "up"} trend={p.quizzes} trendKind="line" />)}
+          <Panel key={m.title} title={m.title} actions={<Badge>Since week 4</Badge>} bodyClassName="justify-around gap-3">
+            {m.rows.map((p) => (
+              <div key={p.id} className="flex items-center gap-3">
+                <Avatar name={p.name} size="lg" />
+                <span className="min-w-0 flex-1"><span className="block truncate text-body font-medium text-ink">{p.name}</span><span className="block truncate text-caption text-ink-2">{classOf(p).name}</span></span>
+                <span className="w-14 shrink-0"><Sparkline values={p.quizzes} area={false} smooth /></span>
+                <Delta tone={movedOf(p) < 0 ? "down" : "up"}>{Math.abs(movedOf(p))}</Delta>
+              </div>
+            ))}
           </Panel>
         ))}
       </div>

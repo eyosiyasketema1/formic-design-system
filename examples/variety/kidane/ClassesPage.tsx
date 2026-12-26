@@ -10,7 +10,7 @@ import DayPlan from "@/formic/components/DayPlan";
 import Panel from "@/formic/components/Panel";
 import { HeatGrid, Sparkline } from "@/formic/components/charts";
 import { Avatar, Badge, Progress } from "@/formic/components/primitives";
-import { CLASSES, EVENINGS, WEEKS, attendanceByWeek, attendanceIn, classQuizAverages, onTrackIn, pupilsIn } from "./data";
+import { CLASSES, EVENINGS, WEEKS, classQuizAverages, missedByWeek, onTrackIn, pupilsIn } from "./data";
 
 const CARDS = CLASSES.map((c) => { const marks = classQuizAverages(c.id), all = pupilsIn(c.id).length, on = onTrackIn(c.id); return { ...c, marks, all, on, behind: all - on, last: marks[marks.length - 1] }; });
 const WORST = [...CARDS].sort((a, b) => b.behind / b.all - a.behind / a.all)[0];
@@ -34,8 +34,8 @@ export default function ClassesPage({ onOpen }: { onOpen: (classId: string) => v
           <Button variant="secondary" fullWidth aria-label={`Open the pupils of ${c.name}`} onClick={() => onOpen(c.id)}>Open pupils</Button>
         </Panel>
       ))}
-      <Panel title="Who turned up" className="md:col-span-2" actions={<Badge>Percent of lessons</Badge>}>
-        <HeatGrid fill height={230} rows={CLASSES.map((c) => `${c.name}, ${attendanceIn(c.id)}%`)} columns={WEEKS} values={CLASSES.map((c) => attendanceByWeek(c.id))} label="Attendance by class and week" format={(n) => `${Math.round(n)}%`} />
+      <Panel title="Lessons missed" className="md:col-span-2" actions={<Badge>Every week so far</Badge>}>
+        <HeatGrid fill height={230} rows={CLASSES.map((c) => c.name)} columns={WEEKS} values={CLASSES.map((c) => missedByWeek(c.id))} label="Lessons missed by class and week" />
       </Panel>
       <Panel title="Evenings this week" className="md:col-span-2">
         <DayPlan label="Evening lessons this week" from={18} to={21} onPick={(block) => onOpen(block.id.slice(4))} rows={EVENINGS.map((d) => ({ key: d.day, name: d.day, detail: d.day === "Mon" ? "Tonight" : `${d.lessons.length} lessons`, blocks: d.lessons.map((l) => ({ id: `${d.day}-${l.id}`, title: l.name, detail: l.room, start: l.start, end: l.start + 1.25, tone: d.day === "Mon" ? "bright" as const : "plain" as const })) }))} />

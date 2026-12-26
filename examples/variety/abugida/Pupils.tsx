@@ -51,7 +51,7 @@ export default function Pupils({ start, catchUps, onBook }: { start: PupilFilter
         <Panel title="Pupils by average" icon="chart" tone="deep" padding="lg" actions={<Badge>Behind is under {BEHIND_UNDER}%</Badge>}>
           <BarChart fill height={190} shape="capsule" rest="stripes" highlight={peak} valuePosition="bar" labels={BANDS.map((b) => b.label)} series={[{ name: "Pupils", values: BANDS.map((b) => b.count) }]} />
         </Panel>
-        <Panel title="Hardest skill" icon="target" actions={<Badge>{classId === "all" ? "Whole school" : inClass[0]?.className}</Badge>}><BarList key={classId} fill items={weakIn(inClass)} format={(n) => `${n} pupils`} /></Panel>
+        <Panel title="Hardest skill" icon="target" actions={<Badge>{classId === "all" ? "Whole school" : inClass[0]?.className}</Badge>}><BarList key={classId} fill items={weakIn(inClass)} /></Panel>
       </div>
       <FilterBar
         active={(classId === "all" ? 0 : 1) + (status === "all" ? 0 : 1)}
