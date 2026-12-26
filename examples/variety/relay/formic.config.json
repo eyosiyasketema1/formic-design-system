@@ -9,6 +9,7 @@
   "type": "base",
   "theme": "light",
   "look": "bold",
+  "depth": "layered",
   "mood": "frame",
   "pattern": "tint",
   "avatar": "initials",

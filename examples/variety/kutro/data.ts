@@ -78,3 +78,25 @@ export const TAX = { done: 5, steps: 8, due: "Jan 30", vat: 92400 };
 /* entries checked, Monday to Saturday */
 export const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((name, i) => ({ name, value: [14, 22, 11, 18, 26, 9][i] }));
 export const week = WEEK.reduce((n, d) => n + d.value, 0);
+
+/* invoices that were paid lately */
+export const SETTLED = [
+  { id: "0417", client: "Lalo Foods", what: "Packaging, first part", amount: 206000, due: "Dec 23", took: 12 },
+  { id: "0416", client: "Sunbird Clinic", what: "Waiting room signs", amount: 74000, due: "Dec 15", took: 31 },
+  { id: "0415", client: "Tosca", what: "Winter menu", amount: 84000, due: "Dec 9", took: 17 },
+  { id: "0413", client: "Relay", what: "Van colors, sketches", amount: 36000, due: "Dec 3", took: 22 },
+  { id: "0412", client: "Kidane School", what: "Open day posters", amount: 28500, due: "Nov 28", took: 26 },
+  { id: "0410", client: "Lalo Foods", what: "Label system", amount: 206000, due: "Nov 25", took: 14 },
+];
+/* spent so far this month against November, day by day */
+const NOVEMBER = [0, 9200, 14100, 18800, 21300, 117800, 122400, 122400, 128900, 134200, 141800, 146300, 242800, 246100, 246100, 317400, 322800, 331200, 336900, 433400, 438800, 438800, 446200, 451900, 458300, 463700];
+export const SO_FAR = Array.from({ length: 26 }, (_, i) => {
+  const from = 6 - 1, value = i < from ? [8200, 12900, 19400, 116100, 120300][i] : 120300 + SPEND.reduce((n, kind) => n + kind.slice(0, i - from + 1).reduce((a, b) => a + b, 0), 0);
+  return { label: new Date(Date.UTC(2026, 11, i + 1)).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }), value, before: NOVEMBER[i] };
+});
+export const spentSoFar = SO_FAR[SO_FAR.length - 1].value;
+/* what each kind may cost in a month */
+const PLANNED = [386000, 84000, 90000, 48000], EARLY = [96500, 8200, 11400, 4200];
+export const PLANS = KINDS.map((name, i) => ({ name, spent: EARLY[i] + SPEND[i].reduce((a, b) => a + b, 0), plan: PLANNED[i] }));
+/* one client's income over the last six months; it follows the year */
+export const clientMonths = (c: (typeof PEOPLE)[number]) => { const at = PEOPLE.indexOf(c); return MONTHS.slice(-6).map((m, i) => ({ month: m.label, value: i === 5 ? CLIENTS.find((x) => x.name === c.name)?.value ?? c.open : Math.round((c.year / 12) * (0.6 + (((i + 2) * (at + 3) * 5) % 9) / 10) / 1000) * 1000 })); };

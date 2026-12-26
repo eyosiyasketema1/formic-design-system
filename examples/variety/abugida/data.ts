@@ -179,3 +179,13 @@ export const behindSince = (pupil: Pupil): number | null => {
 /** an extra lesson booked for one pupil */
 export type CatchUp = { slot: string; skill: Skill };
 export type CatchUps = Record<string, CatchUp>;
+
+/* the whole school, week by week, for a class to be held against */
+export const SCHOOL_WEEKLY = Array.from({ length: WEEK }, (_, i) => Math.round(PUPILS.reduce((n, p) => n + p.quizzes[i], 0) / PUPILS.length));
+/** how many pupils a teacher marks lowest in each skill */
+export const weakIn = (pupils: Pupil[] = PUPILS) => SKILLS.map((name) => ({ label: name, value: pupils.filter((p) => p.weakest === name).length })).sort((a, b) => b.value - a.value);
+/* pupils by their average, in steps of ten */
+export const BANDS = [40, 50, 60, 70, 80, 90].map((from) => ({ from, label: `${from}s`, count: PUPILS.filter((p) => p.average >= from && p.average < from + 10).length }));
+/* the week's lessons, from four in the afternoon */
+const HOUR: Record<string, number> = { amh1: 16, amh2: 17, amh3: 18, tig1: 17.5, tig2: 16, hin1: 18, hin2: 17.5 };
+export const TIMETABLE = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => ({ day, lessons: CLASSES.filter((c) => c.days.includes(day)).map((c) => ({ id: `${c.id}-${day}`, classId: c.id, name: c.name, teacher: c.teacher, start: HOUR[c.id], end: HOUR[c.id] + 1.5 })) }));

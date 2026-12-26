@@ -36,7 +36,7 @@ export default function App() {
     >
       {page === "today" && <Today charging={charging} onCharging={setCharging} onOpen={setPage} />}
       {page === "days" && <Days />}
-      {page === "devices" && <Devices charging={charging} />}
+      {page === "devices" && <Devices charging={charging} onCharging={setCharging} />}
     </AppShell>
   );
 }

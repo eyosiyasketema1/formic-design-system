@@ -57,7 +57,41 @@ export const MOVES: MoneyRow[] = [
   { id: "m5", name: "Card sales", detail: "Yesterday", amount: 27955.75 },
   { id: "m6", name: "Oven repair", detail: "Thursday", amount: -3150 },
   { id: "m7", name: "Kidist wedding cakes", detail: "Thursday", amount: 9800 },
+  { id: "m8", name: "Card sales", detail: "Thursday", amount: 21460 },
+  { id: "m9", name: "Tena Flour Mill", detail: "Tuesday", amount: -34800 },
+  { id: "m10", name: "Bole Garden Hotel", detail: "Tuesday", amount: 12600 },
 ];
+/* who paid in December: the counter first, then the standing orders. It adds up to the month. */
+export const monthIn = sum(month, (d) => d.in);
+const ORDERS = [{ label: "Bole Garden Hotel", value: 88200 }, { label: "Kidist wedding cakes", value: 58800 }, { label: "Tosca", value: 46500 }, { label: "Kidane School", value: 31200 }];
+export const PAYERS = [{ label: "At the counter", value: monthIn - ORDERS.reduce((n, o) => n + o.value, 0) }, ...ORDERS];
+export const NEXT_DAYS = Array.from({ length: 10 }, (_, i) => new Date(TODAY.getTime() + i * DAY).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }));
+/* the day each open bill leaves the account, counted from today */
+export const LEAVES: Record<string, number> = { flour: 2, power: 4, rent: 6 };
+export const REGULAR = [
+  { name: "Wages", when: "Every Friday", amount: 38400, icon: "users" },
+  { name: "Flour", when: "Every Tuesday", amount: 33900, icon: "package" },
+  { name: "Shop rent", when: "On the 1st", amount: 52000, icon: "home" },
+] as const;
+/* what each card paid for, on the last fourteen days */
+export const CARD_DAYS = Array.from({ length: 14 }, (_, i) => String(new Date(TODAY.getTime() - (13 - i) * DAY).getUTCDate()));
+export const CARD_USE: Record<string, { spent: number; limit: number; days: number[]; places: { label: string; value: number }[]; moves: MoneyRow[] }> = {
+  shop: {
+    spent: 42300, limit: 80000, days: [1200, 0, 3400, 2100, 0, 4320, 900, 2600, 0, 1850, 3150, 0, 2400, 4320],
+    places: [{ label: "Eggs and butter", value: 21600 }, { label: "Repairs", value: 9450 }, { label: "Boxes and bags", value: 7150 }, { label: "Cleaning", value: 4100 }],
+    moves: [{ id: "s1", name: "Eggs and butter", detail: "Today, 6:50 AM", amount: -4320.5, icon: "package" }, { id: "s2", name: "Boxes and bags", detail: "Yesterday", amount: -2400, icon: "package" }, { id: "s3", name: "Oven repair", detail: "Wednesday", amount: -3150, icon: "bolt" }, { id: "s4", name: "Cleaning", detail: "Tuesday", amount: -1850, icon: "home" }],
+  },
+  online: {
+    spent: 11750, limit: 30000, days: [0, 890, 0, 0, 1450, 0, 0, 2600, 0, 0, 890, 0, 1320, 0],
+    places: [{ label: "Baking tins", value: 5200 }, { label: "Website", value: 2670 }, { label: "Labels", value: 2310 }, { label: "Music", value: 1570 }],
+    moves: [{ id: "o1", name: "Labels", detail: "Yesterday", amount: -1320, icon: "package" }, { id: "o2", name: "Website", detail: "Wednesday", amount: -890, icon: "home" }, { id: "o3", name: "Baking tins", detail: "Sunday", amount: -2600, icon: "package" }, { id: "o4", name: "Music", detail: "Dec 17", amount: -1450, icon: "bolt" }],
+  },
+  driver: {
+    spent: 6400, limit: 15000, days: [420, 380, 0, 510, 460, 0, 640, 390, 0, 450, 520, 480, 0, 610],
+    places: [{ label: "Fuel", value: 4300 }, { label: "Parking", value: 1150 }, { label: "Car wash", value: 950 }],
+    moves: [{ id: "d1", name: "Fuel", detail: "Today, 5:40 AM", amount: -610, icon: "bolt" }, { id: "d2", name: "Parking", detail: "Thursday", amount: -480, icon: "home" }, { id: "d3", name: "Fuel", detail: "Wednesday", amount: -520, icon: "bolt" }, { id: "d4", name: "Car wash", detail: "Tuesday", amount: -450, icon: "package" }],
+  },
+};
 export const POTS = [
   { code: "USD", name: "US dollar", value: 1840.25, rates: [152, 153, 153, 155, 154, 156, 157] },
   { code: "EUR", name: "Euro", value: 620, rates: [181, 180, 182, 181, 179, 180, 178] },

@@ -27,3 +27,19 @@ export const EVENTS = [
   { id: "e3", name: "Wofa Hotels pays a dividend", when: "Jan 14", amount: 4500 },
   { id: "e4", name: "Treasury bills end", when: "Apr 9", amount: 1240000 },
 ];
+
+export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/* one holding over the year: it ends on today's value and started where its change says it did */
+const PAID: Record<string, number> = { bills: 83200, cement: 31400, power: 18500, hotels: 9000, gold: 0, cash: 18300 };
+export const storyOf = (h: Holding) => {
+  const start = h.value / (1 + h.change / 100), rough = h.kind === "Cash" || h.kind === "Bills" ? 0 : h.value * 0.022, seed = h.id.length;
+  const months = MONTHS.map((_, i) => Math.round(start + ((h.value - start) * (i + 1)) / 12 + (i < 11 ? rough * Math.sin(i * 1.7 + seed) : 0)));
+  return { months, start: Math.round(start), grew: Math.round(h.value - start), paid: PAID[h.id] };
+};
+/* what the holdings paid out in each quarter; it adds up to the year */
+export const PAID_OUT = [{ label: "Winter", value: 24100 }, { label: "Spring", value: 58900 }, { label: "Summer", value: 20700 }, { label: "Autumn", value: 56700 }];
+export const paidOut = PAID_OUT.reduce((n, q) => n + q.value, 0);
+/* what each holding should pay out next year */
+export const NEXT_YEAR = [{ label: "Treasury bills", value: 89200 }, { label: "Highland Cement", value: 34600 }, { label: "Semay Power", value: 20400 }, { label: "Savings account", value: 19350 }, { label: "Wofa Hotels", value: 9000 }];
+/** what a monthly amount becomes, with 8% a year on top */
+export const grown = (amount: number, years: number) => Array.from({ length: years + 1 }, (_, y) => { let n = TOTAL; for (let m = 0; m < y * 12; m += 1) n = n * (1 + 0.08 / 12) + amount; return Math.round(n); });

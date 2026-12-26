@@ -32,3 +32,17 @@ export const STEPS = [
   { id: "slips", label: "Send the payslips", by: "Dec 29", done: false },
   { id: "bank", label: "Send it to the bank", by: "Dec 30", done: false },
 ];
+
+/* the teams, largest first, and what each one costs in December */
+export const TEAM_LIST = [...new Set(PEOPLE.map((p) => p.team))].map((name) => {
+  const list = PEOPLE.filter((p) => p.team === name), cost = add((p) => p.base + p.extra, list);
+  return { name, people: list.length, cost, average: Math.round(cost / list.length), extra: add((p) => p.extra, list) };
+}).sort((a, b) => b.cost - a.cost);
+/* one payday taken apart: the parts keep December's shares, the crew grew slowly */
+export const paydayOf = (at: number) => {
+  const p = PAYDAYS[at], share = p.value / COST, people = Math.round(PEOPLE.length - (23 - at) * 0.45);
+  const tax = Math.round(TAX * share), pension = Math.round(PENSION * share);
+  return { ...p, people, tax, pension, net: p.value - tax - pension, average: Math.round((p.value - tax - pension) / people), change: Math.round(((p.value - PAYDAYS[at - 1].value) / PAYDAYS[at - 1].value) * 1000) / 10 };
+};
+/* overtime by month, busiest before the holidays */
+export const OVERTIME = [0.52, 0.48, 0.61, 0.9, 0.55, 0.5, 0.58, 0.72, 1.08, 0.66, 0.81, 1].map((n) => Math.round((EXTRA * n) / 10) * 10);

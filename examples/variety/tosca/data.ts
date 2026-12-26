@@ -117,3 +117,20 @@ export const SALES_TONIGHT = QUARTERS.slice(0, NOW_INDEX + 1).map((q) => sum(ORD
 export const SALES_LAST_FRIDAY = [
   0, 8900, 17600, 28200, 39500, 51000, 62300, 74100, 85200, 96400, 106100, 115300, 124000, 132600, 141200, 148100, 153400, 157200, 159800, 161000, 161600,
 ];
+
+/* the kitchen, quarter by quarter: how long an order took, against the promise */
+export const served = ORDERS.filter((o) => !isOpen(o));
+export const TOOK = Array.from({ length: 8 }, (_, i) => { const from = 17 * 60 + 30 + i * 15, list = served.filter((o) => minutes(o.sent) >= from && minutes(o.sent) < from + 15); return { label: clock(from), value: Math.round(sum(list.map(minutesTaken)) / Math.max(1, list.length)) }; });
+export const usualTime = Math.round(sum(served.map(minutesTaken)) / served.length);
+/** plates ordered tonight, most first */
+export const PLATES = (Object.keys(DISHES) as DishKey[]).map((key) => ({ label: DISHES[key].name, value: sum(ORDERS.map((o) => o.items[key] ?? 0)) })).sort((a, b) => b.value - a.value);
+/* the tables that turn over tonight: who sits there now, and who comes next */
+const hour = (time: string) => minutes(time) / 60;
+const seatedAt = (table: number) => ORDERS.filter((o) => o.table === table).slice(-1)[0];
+export const TABLES = [...BOOKINGS].sort((a, b) => a.table - b.table).map((b) => {
+  const now = seatedAt(b.table), from = now ? hour(now.sent) - 0.25 : 0, to = now ? Math.min(hour(b.time) - 0.1, hour(now.sent) + 1.4) : 0;
+  return { booking: b, now: now && to > hour(NOW) ? { guests: now.guests, from, to } : undefined, from: hour(b.time), to: hour(b.time) + 1.5 };
+});
+export const ARRIVALS = ["20:15", "20:30", "20:45", "21:00", "21:15", "21:30"].map((time) => ({ time, guests: guestsOf(BOOKINGS.filter((b) => minutes(b.time) >= minutes(time) && minutes(b.time) < minutes(time) + 15)) }));
+export const minutesTo = (time: string) => minutes(time) - minutes(NOW);
+export const nowHour = hour(NOW);

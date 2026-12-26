@@ -95,3 +95,18 @@ export const BIGGEST = [
 export const one = (n: number) => n.toFixed(1);
 export const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toFixed(1)}`;
 export const dollars = (n: number) => `$${n.toFixed(2)}`;
+
+/* what a kind of day usually makes, from the two weeks above */
+export const BY_WEATHER = ["Sunny", "Mixed", "Cloudy", "Rain"].map((name) => { const days = DAYS.filter((d) => d.weather === name); return { name, days: days.length, value: round1(sum(days.map((d) => d.made)) / days.length) }; });
+export const savedAll = sum(DAYS.map(savedOf));
+export const boughtAll = round1(sum(DAYS.map((d) => d.bought)));
+/** kW a device takes while it runs, for one that is switched on by hand */
+export const RUNS: Record<string, number> = { heat: 0.2, car: car.power, oven: 1.8, fridge: 0.1, washer: 1.1, dishes: 1.3, screens: 0.2, lights: 0.1, router: 0.1 };
+/** hours as numbers: when each job runs, and when the panels cover it */
+export const JOBS = [
+  { id: "washer", name: "Washing", start: 14.5, end: 16.5, sun: true },
+  { id: "dishes", name: "Dishwasher", start: 16.5, end: 18, sun: true },
+  { id: "car", name: "Car", start: 21, end: 24, sun: false },
+  { id: "heat", name: "Heat pump", start: 15, end: 17, sun: true },
+];
+export const SUN = { from: 8, to: 20 };

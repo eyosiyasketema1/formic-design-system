@@ -10,8 +10,8 @@ import AppShell from "@/formic/components/AppShell";
 import { useToast } from "@/formic/components/Toast";
 import ClassesPage from "./ClassesPage";
 import Dashboard from "./Dashboard";
-import PupilsPage, { NO_FILTER, type PupilFilter } from "./PupilsPage";
-import { TODAY, classOf, firstName, type Pupil } from "./data";
+import PupilsPage from "./PupilsPage";
+import { NO_FILTER, TODAY, classOf, firstName, type Pupil, type PupilFilter } from "./data";
 
 type Page = "dashboard" | "pupils" | "classes";
 const TITLES: Record<Page, string> = { dashboard: TODAY, pupils: "Pupils", classes: "Classes" };

@@ -1,26 +1,44 @@
 /* Brief
    Reader:   the saver, comparing what they hold
-   Question: which one earns, which one loses?
-   Action:   read one line
+   Question: which one earns, which one loses, and what did it pay me?
+   Action:   open one and read its year
    Size:     page (the list behind the dashboard)
    Register: balanced
 */
-import { DataTable } from "@/formic/components/DataTable";
+import { useState } from "react";
+import Money from "@/formic/components/Money";
+import Panel from "@/formic/components/Panel";
+import PickList from "@/formic/components/PickList";
 import { Delta } from "@/formic/components/StatCard";
-import { IconTile, Progress } from "@/formic/components/primitives";
-import { HOLDINGS, TOTAL } from "./data";
+import { BarChart, LineChart, ShareBar, compact } from "@/formic/components/charts";
+import { Badge, IconTile } from "@/formic/components/primitives";
+import { HOLDINGS, KINDS, MONTHS, PAID_OUT, TOTAL, paidOut, storyOf } from "./data";
 
+const LIST = [...HOLDINGS].sort((a, b) => b.value - a.value), RANK = [...HOLDINGS].sort((a, b) => b.change - a.change);
+const COLORS = ["bright", "ink", 3, "rest"] as const;
 export default function Holdings() {
+  const [open, setOpen] = useState(LIST[1].id);
+  const one = HOLDINGS.find((h) => h.id === open) ?? LIST[0], story = storyOf(one);
   return (
-    <DataTable
-      label="What you own" rows={[...HOLDINGS].sort((a, b) => b.value - a.value)}
-      columns={[
-        { key: "name", header: "Name", render: (h) => <span className="flex items-center gap-3"><IconTile icon={h.icon} /><span className="min-w-0"><span className="block truncate font-medium text-ink">{h.name}</span><span className="block truncate text-caption text-ink-2">{h.detail}</span></span></span> },
-        { key: "kind", header: "Kind", width: "120px" },
-        { key: "share", header: "Share", width: "220px", render: (h) => <span className="flex items-center gap-3"><Progress label={`${h.name}, share of everything`} value={h.value} max={TOTAL} tone="ink" /><span className="w-10 text-right tabular-nums">{Math.round((h.value / TOTAL) * 100)}%</span></span> },
-        { key: "change", header: "This year", width: "120px", render: (h) => <Delta tone={h.change < 0 ? "down" : "up"}>{Math.abs(h.change)}%</Delta> },
-        { key: "value", header: "Value", width: "130px", align: "end", render: (h) => <span className="font-medium text-ink tabular-nums">{h.value.toLocaleString("en-US")}</span> },
-      ]}
-    />
+    <div className="motion-cards grid grid-cols-1 gap-3.5 lg:grid-cols-12">
+      <Panel title="Six holdings" className="lg:col-span-5" actions={<Badge>{compact(TOTAL)}</Badge>}>
+        <PickList className="flex-1" label="What you own, largest first" tone="ink" active={open} onPick={setOpen} items={LIST.map((h) => ({ key: h.id, title: h.name, detail: h.detail, leading: <IconTile icon={h.icon} />, value: compact(h.value) }))} />
+      </Panel>
+      <Panel title={one.name} tone="bright" padding="lg" className="max-lg:order-first lg:col-span-7" actions={<Badge>{one.kind}</Badge>} bodyClassName="gap-5">
+        <div className="flex flex-wrap items-end justify-between gap-3"><Money value={one.value} cents={false} size="xl" /><Delta tone={one.change < 0 ? "down" : "up"}>{Math.abs(one.change)}%</Delta></div>
+        <LineChart key={one.id} fill height={170} curve="smooth" floor={false} points="hover" labels={MONTHS} series={[{ name: one.name, color: "bright", values: story.months }]} />
+        <dl className="grid grid-cols-3 gap-2">
+          {[["In January", compact(story.start)], [story.grew < 0 ? "Lost" : "Grew by", compact(Math.abs(story.grew))], ["Paid you", story.paid ? compact(story.paid) : "Nothing"]].map(([name, value]) => <div key={name} className="min-w-0 rounded-md bg-inset px-4 py-3"><dt className="truncate text-caption text-ink-2">{name}</dt><dd className="mt-0.5 truncate text-title font-medium text-ink tabular-nums">{value}</dd></div>)}
+        </dl>
+      </Panel>
+
+      <Panel title="Change this year" className="lg:col-span-7"><BarChart fill height={220} shape="capsule" rest="stripes" highlight={0} labels={RANK.map((h) => h.name.split(" ")[0])} series={[{ name: "Change", values: RANK.map((h) => h.change) }]} format={(n) => `${String(n).replace("-", "−")}%`} /></Panel>
+      <div className="flex min-w-0 flex-col gap-3.5 lg:col-span-5">
+        <Panel title="Kinds"><ShareBar parts={KINDS.map((k, i) => ({ ...k, color: COLORS[i] }))} /></Panel>
+        <Panel title="Paid out to you" className="flex-1" bodyClassName="justify-between gap-4" actions={<Badge>{compact(paidOut)}</Badge>}>
+          <BarChart fill horizontal height={150} labels={PAID_OUT.map((q) => q.label)} rest="stripes" highlight={1} series={[{ name: "Paid out", values: PAID_OUT.map((q) => q.value) }]} />
+        </Panel>
+      </div>
+    </div>
   );
 }

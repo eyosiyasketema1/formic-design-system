@@ -106,3 +106,17 @@ export function attendanceIn(classId: string) {
   const pupils = pupilsIn(classId);
   return Math.round(100 - (sum(pupils.map(missedOf)) / (pupils.length * LESSONS_SO_FAR)) * 100);
 }
+
+/** lessons attended in each week, in percent, for one class */
+export const attendanceByWeek = (classId: string) => { const pupils = pupilsIn(classId); return WEEKS.map((_, week) => Math.round(100 - (sum(pupils.map((p) => p.missed[week])) / (pupils.length * 2)) * 100)); };
+/** how far the average moved since the first four weeks */
+export const movedOf = (pupil: Pupil) => averageOf(pupil) - averageOf(pupil, 3);
+export const BY_MOVE = [...PUPILS].sort((a, b) => movedOf(b) - movedOf(a));
+/** quiz marks this week, in steps of ten */
+export const MARKS = [30, 40, 50, 60, 70, 80, 90].map((from) => ({ from, label: `${from}s`, count: PUPILS.filter((p) => { const last = p.quizzes[p.quizzes.length - 1]; return last >= from && last < from + 10; }).length }));
+/* the evening lessons, Monday to Thursday, on the 24 hours of a day */
+export const EVENINGS = ["Mon", "Tue", "Wed", "Thu"].map((day) => ({ day, lessons: CLASSES.filter((c) => c.days.includes(day)).map((c) => ({ ...c, start: c.time === "6 pm" ? 18 : 19.5 })) }));
+
+/** what the list of pupils is narrowed to */
+export type PupilFilter = { classId: string; status: Status | "all"; query: string };
+export const NO_FILTER: PupilFilter = { classId: "all", status: "all", query: "" };

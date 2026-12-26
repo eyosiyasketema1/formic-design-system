@@ -28,6 +28,7 @@ export default function App() {
   const [page, setPage] = useState<Page>("dashboard");
   const [orders, setOrders] = useState<Order[]>(ORDERS);
   const [filter, setFilter] = useState<OrderFilter>("open");
+  const [seated, setSeated] = useState<string[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
 
   const change = (id: string, patch: Partial<Order>) => setOrders((all) => all.map((o) => (o.id === id ? { ...o, ...patch } : o)));
@@ -39,6 +40,10 @@ export default function App() {
     setOpenId(null);
     toast({ tone: "success", title: `Table ${order.table} served`, action: { label: "Undo", onClick: () => change(id, { stage: order.stage, served: undefined }) } });
   };
+  const seat = (id: string, name: string) => {
+    setSeated((all) => [...all, id]);
+    toast({ tone: "success", title: `${name} is seated`, action: { label: "Undo", onClick: () => setSeated((all) => all.filter((x) => x !== id)) } });
+  };
   const showOrders = (next: OrderFilter) => { setFilter(next); setPage("orders"); };
 
   return (
@@ -47,7 +52,7 @@ export default function App() {
         <Dashboard orders={orders} onOpenOrder={setOpenId} onMove={move} onServe={serve} onLate={() => showOrders("late")} onOrders={() => showOrders("all")} onBookings={() => setPage("bookings")} />
       )}
       {page === "orders" && <Orders orders={orders} filter={filter} onFilter={setFilter} onOpenOrder={setOpenId} />}
-      {page === "bookings" && <Bookings />}
+      {page === "bookings" && <Bookings seated={seated} onSeat={seat} />}
       <OrderDrawer order={orders.find((o) => o.id === openId)} onClose={() => setOpenId(null)} onMove={move} onServe={serve} />
     </AppShell>
   );

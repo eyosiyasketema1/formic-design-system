@@ -12,9 +12,8 @@ import PickList from "@/formic/components/PickList";
 import { BarChart, DonutChart } from "@/formic/components/charts";
 import { LevelTile } from "@/formic/components/LevelTile";
 import { Badge } from "@/formic/components/primitives";
-import { BEHIND, BEHIND_BY_WEEK, CLASSES, PASS_MARK, PUPILS, SCHOOL_AVERAGE, WEEKS, averageOf, classOf, countOf, onTrackIn, pupilsIn, type Pupil } from "./data";
+import { BEHIND, BEHIND_BY_WEEK, CLASSES, PASS_MARK, PUPILS, SCHOOL_AVERAGE, WEEKS, averageOf, classOf, countOf, onTrackIn, pupilsIn, type Pupil, type PupilFilter } from "./data";
 import { PupilProgress, TalkButton } from "./PupilProgress";
-import type { PupilFilter } from "./PupilsPage";
 
 const LAST = WEEKS.length - 1;
 const MORE = BEHIND_BY_WEEK[LAST] - BEHIND_BY_WEEK[LAST - 1];

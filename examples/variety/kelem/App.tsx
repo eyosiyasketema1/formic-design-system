@@ -50,7 +50,7 @@ export default function App() {
       actions={<Button variant="accent" icon="plus" onClick={() => toast({ title: "New payment" })}>New payment</Button>}
     >
       {page === "overview" && <Dashboard balance={balance} bills={bills} moves={moves} onPay={pay} onLater={later} onAction={(key) => toast({ title: key === "send" ? "Send money" : key === "request" ? "Request money" : key === "qr" ? "Your QR code" : "Top up" })} onOpen={setPage} />}
-      {page === "payments" && <Payments moves={moves} bills={bills} onPay={pay} onLater={later} />}
+      {page === "payments" && <Payments balance={balance} moves={moves} bills={bills} onPay={pay} onLater={later} />}
       {page === "cards" && <Cards />}
     </AppShell>
   );

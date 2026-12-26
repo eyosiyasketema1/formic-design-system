@@ -1,6 +1,6 @@
 /* Brief
    Reader:   the head of the school, looking for one pupil or one group
-   Question: which pupils are behind, and where?
+   Question: which pupils are behind, and in what?
    Action:   open a pupil's record and book a catch-up lesson
    Size:     app (the list page behind the dashboard's pupils)
    Register: balanced
@@ -12,11 +12,13 @@ import Drawer from "@/formic/components/Drawer";
 import EmptyState from "@/formic/components/EmptyState";
 import FilterBar from "@/formic/components/FilterBar";
 import Input from "@/formic/components/Input";
+import Panel from "@/formic/components/Panel";
 import Select from "@/formic/components/Select";
 import Tabs from "@/formic/components/Tabs";
-import type { BadgeTone } from "@/formic/components/primitives";
+import { BarChart, BarList } from "@/formic/components/charts";
+import { Badge, type BadgeTone } from "@/formic/components/primitives";
 import PupilRecord from "./PupilRecord";
-import { CLASSES, LESSONS_HELD, PUPILS, STATUSES, WEEK, countOf, type CatchUps, type Pupil, type Status } from "./data";
+import { BANDS, BEHIND_UNDER, CLASSES, LESSONS_HELD, PUPILS, STATUSES, WEEK, countOf, weakIn, type CatchUps, type Pupil, type Status } from "./data";
 
 const PAGE_SIZE = 12;
 const TONES: Record<Status, BadgeTone> = { Behind: "red", Watch: "orange", "On track": "green" };
@@ -40,10 +42,17 @@ export default function Pupils({ start, catchUps, onBook }: { start: PupilFilter
   const words = query.trim().toLowerCase();
   const inClass = PUPILS.filter((p) => classId === "all" || p.classId === classId);
   const rows = inClass.filter((p) => (status === "all" || p.status === status) && p.name.toLowerCase().includes(words));
+  const peak = BANDS.reduce((best, b, i) => (b.count > BANDS[best].count ? i : best), 0);
   const clear = () => { setClassId("all"); setStatus("all"); setQuery(""); setPage(1); };
 
   return (
     <>
+      <div className="motion-cards grid grid-cols-1 gap-3.5 lg:grid-cols-[7fr_5fr]">
+        <Panel title="Pupils by average" icon="chart" tone="deep" padding="lg" actions={<Badge>Behind is under {BEHIND_UNDER}%</Badge>}>
+          <BarChart fill height={190} shape="capsule" rest="stripes" highlight={peak} valuePosition="bar" labels={BANDS.map((b) => b.label)} series={[{ name: "Pupils", values: BANDS.map((b) => b.count) }]} />
+        </Panel>
+        <Panel title="Hardest skill" icon="target" actions={<Badge>{classId === "all" ? "Whole school" : inClass[0]?.className}</Badge>}><BarList key={classId} fill items={weakIn(inClass)} format={(n) => `${n} pupils`} /></Panel>
+      </div>
       <FilterBar
         active={(classId === "all" ? 0 : 1) + (status === "all" ? 0 : 1)}
         onClear={clear}

@@ -4,7 +4,6 @@
    Action:   send the next patient into a free room
    Size:     app (asked for: "a dashboard for Selam Clinic")
    Register: analytical
-   Opening:  queue (health, "Waiting room"): who waits, the one being handled, what helps decide
 */
 import { useState } from "react";
 import AppShell from "@/formic/components/AppShell";
@@ -13,7 +12,8 @@ import ToastProvider, { useToast } from "@/formic/components/Toast";
 import Dashboard from "./Dashboard";
 import RoomsPage from "./RoomsPage";
 import WaitingPage from "./WaitingPage";
-import { SAMPLE_NOW, SAMPLE_PATIENTS, SAMPLE_ROOMS, isFree, timeOf, type Patient, type Room } from "./clinic";
+import { Badge } from "@/formic/components/primitives";
+import { SAMPLE_NOW, SAMPLE_PATIENTS, SAMPLE_ROOMS, timeOf, type Patient, type Room } from "./clinic";
 
 const NAV: AppSidebarSection[] = [{ items: [
   { key: "dashboard", label: "Dashboard", icon: "dashboard" },
@@ -29,8 +29,6 @@ function Clinic({ now, startPatients, startRooms }: { now: number; startPatients
   const [openId, setOpenId] = useState<string | null>(null);
 
   const waiting = [...patients].sort((a, b) => a.arrived - b.arrived);
-  const free = rooms.filter(isFree).length;
-  const counts = `${waiting.length} waiting, ${free} of ${rooms.length} rooms free`;
   const setUse = (id: string, use: Room["use"]) => setRooms((all) => all.map((room) => (room.id === id ? { ...room, use } : room)));
 
   const send = (patient: Patient, room: Room) => {
@@ -51,10 +49,10 @@ function Clinic({ now, startPatients, startRooms }: { now: number; startPatients
 
   const titles: Record<string, string> = { dashboard: "Today", waiting: "Waiting", rooms: "Rooms" };
   return (
-    <AppShell sections={NAV} active={page} onSelect={setPage} workspace={{ name: "Selam Clinic", monogram: "S" }} user={null} title={titles[page]} caption={`${timeOf(now)}: ${counts}`}>
-      {page === "dashboard" && <Dashboard now={now} waiting={waiting} rooms={rooms} openId={openId} onOpen={setOpenId} onSend={send} />}
-      {page === "waiting" && <WaitingPage now={now} waiting={waiting} onOpen={(id) => { setOpenId(id); setPage("dashboard"); }} />}
-      {page === "rooms" && <RoomsPage rooms={rooms} onRelease={release} />}
+    <AppShell sections={NAV} active={page} onSelect={setPage} workspace={{ name: "Selam Clinic", monogram: "S" }} user={null} title={titles[page]} actions={<Badge>{timeOf(now)}</Badge>}>
+      {page === "dashboard" && <Dashboard now={now} waiting={waiting} rooms={rooms} openId={openId} onOpen={setOpenId} onSend={send} onPage={setPage} />}
+      {page === "waiting" && <WaitingPage now={now} waiting={waiting} rooms={rooms} onOpen={(id) => { setOpenId(id); setPage("dashboard"); }} />}
+      {page === "rooms" && <RoomsPage now={now} rooms={rooms} onRelease={release} />}
     </AppShell>
   );
 }

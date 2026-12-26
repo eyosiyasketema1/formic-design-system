@@ -1,6 +1,6 @@
 /* Brief
    Reader:   the head of the school, looking for a pupil or a class
-   Question: how is each pupil doing, the lowest average first?
+   Question: how is each pupil doing, and who is climbing or slipping?
    Action:   open one pupil and book a talk
    Size:     page (the list behind the dashboard)
    Register: balanced
@@ -12,13 +12,14 @@ import Drawer from "@/formic/components/Drawer";
 import EmptyState from "@/formic/components/EmptyState";
 import FilterBar from "@/formic/components/FilterBar";
 import Input from "@/formic/components/Input";
+import Panel from "@/formic/components/Panel";
 import Select from "@/formic/components/Select";
-import type { BadgeTone } from "@/formic/components/primitives";
-import { BY_NEED, CLASSES, LESSONS_SO_FAR, averageOf, classOf, missedOf, statusOf, type Pupil, type Status } from "./data";
+import { MetricRow } from "@/formic/components/StatCard";
+import { BarChart } from "@/formic/components/charts";
+import { Avatar, Badge, type BadgeTone } from "@/formic/components/primitives";
+import { BY_MOVE, BY_NEED, CLASSES, LESSONS_SO_FAR, MARKS, averageOf, classOf, missedOf, movedOf, statusOf, NO_FILTER, type Pupil, type PupilFilter, type Status } from "./data";
 import { PupilProgress, TalkButton } from "./PupilProgress";
 
-export type PupilFilter = { classId: string; status: Status | "all"; query: string };
-export const NO_FILTER: PupilFilter = { classId: "all", status: "all", query: "" };
 const PAGE_SIZE = 10;
 const STATUS: Record<Status, { label: string; tone: BadgeTone }> = {
   behind: { label: "Behind", tone: "red" },
@@ -37,8 +38,20 @@ export default function PupilsPage({ filter, onFilter, talks, onTalk }: { filter
     && (filter.status === "all" || statusOf(pupil) === filter.status)
     && pupil.name.toLowerCase().includes(words));
   const open = BY_NEED.find((pupil) => pupil.id === openId);
+  const top = MARKS.reduce((best, m, i) => (m.count > MARKS[best].count ? i : best), 0);
+  const moves = [{ title: "Climbing", rows: BY_MOVE.slice(0, 3) }, { title: "Slipping", rows: [...BY_MOVE].reverse().slice(0, 3) }];
   return (
     <div className="flex flex-col gap-3.5">
+      <div className="motion-cards grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-[5fr_4fr_4fr]">
+        <Panel title="Last quiz" tone="bright" padding="lg" className="md:col-span-2 xl:col-span-1" actions={<Badge>Marks in percent</Badge>}>
+          <BarChart fill height={180} shape="capsule" rest="stripes" highlight={top} valuePosition="bar" labels={MARKS.map((m) => m.label)} series={[{ name: "Pupils", values: MARKS.map((m) => m.count) }]} />
+        </Panel>
+        {moves.map((m) => (
+          <Panel key={m.title} title={m.title} actions={<Badge>Since week 4</Badge>} bodyClassName="justify-between">
+            {m.rows.map((p) => <MetricRow key={p.id} big leading={<Avatar name={p.name} size="lg" />} label={p.name} value={`${averageOf(p)}%`} delta={`${Math.abs(movedOf(p))}`} deltaTone={movedOf(p) < 0 ? "down" : "up"} trend={p.quizzes} trendKind="line" />)}
+          </Panel>
+        ))}
+      </div>
       <FilterBar
         active={Number(filter.classId !== "all") + Number(filter.status !== "all")}
         onClear={() => change({ classId: "all", status: "all" })}

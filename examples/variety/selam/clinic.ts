@@ -64,3 +64,18 @@ export const SAMPLE_ROOMS: Room[] = [
   { id: "r6", name: "Room 6", kind: "Consulting", floor: "First floor", use: { patient: "Kidus Solomon", doctor: "Dr. Nahom Abera", until: at(11, 5) } },
   { id: "r7", name: "Room 7", kind: "Consulting", floor: "First floor" },
 ];
+
+/* the morning so far, room by room: visits that ended, in minutes since midnight */
+export const DONE: Record<string, { patient: string; from: number; to: number }[]> = {
+  r1: [{ patient: "Sara Tilahun", from: at(8, 5), to: at(8, 40) }, { patient: "Bereket Asfaw", from: at(9, 0), to: at(9, 50) }],
+  r2: [{ patient: "Lidya Shiferaw", from: at(8, 30), to: at(9, 15) }, { patient: "Tewodros Gebre", from: at(9, 35), to: at(10, 25) }],
+  r3: [{ patient: "Mulu Ayele", from: at(8, 10), to: at(8, 50) }, { patient: "Henok Tadesse", from: at(9, 10), to: at(9, 45) }],
+  r4: [{ patient: "Saba Yohannes", from: at(8, 45), to: at(9, 30) }],
+  r5: [{ patient: "Feven Assefa", from: at(8, 20), to: at(9, 0) }, { patient: "Rahel Girma", from: at(9, 20), to: at(10, 5) }],
+  r6: [{ patient: "Daniel Wolde", from: at(8, 0), to: at(9, 5) }],
+  r7: [{ patient: "Aster Mengesha", from: at(9, 0), to: at(9, 40) }],
+};
+export const STARTED: Record<string, number> = { r1: at(10, 5), r4: at(9, 55), r5: at(10, 20), r6: at(9, 30) };
+export const seenToday = Object.values(DONE).flat().length;
+/* how long people waited, on average, by the half hour they came in */
+export const WAITS = [{ label: "8 am", value: 6 }, { label: "8:30", value: 11 }, { label: "9 am", value: 18 }, { label: "9:30", value: 27 }, { label: "10 am", value: 32 }, { label: "10:30", value: 24 }];
