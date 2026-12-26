@@ -2403,7 +2403,7 @@ function Avatar({
    extracted on second use so the two can never drift apart. */
 const TOOLTIP_CHIP = "primitive-tooltip tip-box px-3 py-2 text-caption font-medium whitespace-nowrap";
 const TOOLTIP_CHIP_STYLE = { background: "var(--tooltip-bg)", color: "var(--tooltip-fg)" };
-function Tooltip({ label, delay = 250, children }) {
+function Tooltip({ label, delay = 250, side = "top", children }) {
   const id = useId();
   const anchorRef = useRef(null);
   const timerRef = useRef(null);
@@ -2411,6 +2411,7 @@ function Tooltip({ label, delay = 250, children }) {
   const show = () => {
     const rect = anchorRef.current?.getBoundingClientRect();
     if (!rect) return;
+    if (side === "right") return setPosition({ x: rect.right + 10, top: rect.top + rect.height / 2, shift: "0 -50%" });
     const x = Math.max(40, Math.min(rect.left + rect.width / 2, window.innerWidth - 40));
     setPosition(rect.top > 44 ? { x, bottom: window.innerHeight - rect.top + 6 } : { x, top: rect.bottom + 6 });
   };
@@ -2430,7 +2431,7 @@ function Tooltip({ label, delay = 250, children }) {
       <span ref={anchorRef} className="inline-flex" onMouseEnter={schedule} onMouseLeave={hide} onFocus={show} onBlur={hide}>{child}</span>
       {position && ReactDOM.createPortal(
         <span id={id} role="tooltip" className={`pointer-events-none fixed z-50 ${TOOLTIP_CHIP}`}
-          style={{ left: position.x, top: position.top, bottom: position.bottom, transform: "translateX(-50%)", ...TOOLTIP_CHIP_STYLE, animation: "pop-in 150ms var(--ease-out-quint) both" }}>
+          style={{ left: position.x, top: position.top, bottom: position.bottom, translate: position.shift ?? "-50% 0", ...TOOLTIP_CHIP_STYLE, animation: "pop-in 150ms var(--ease-out-quint) both" }}>
           {label}
         </span>, document.body)}
     </>
