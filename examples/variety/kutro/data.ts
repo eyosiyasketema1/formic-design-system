@@ -75,3 +75,6 @@ export const PEOPLE = [
   { id: "c5", name: "Relay", what: "Deliveries", year: 540000, open: 58000, wait: 24 },
 ];
 export const TAX = { done: 5, steps: 8, due: "Jan 30", vat: 92400 };
+/* Monday to Saturday, what went out */
+export const WEEK = DAYS.slice(-6).map((d, i) => ({ name: d.full.slice(0, 3), value: SPEND.reduce((n, row) => n + row[row.length - 6 + i], 0) }));
+export const week = WEEK.reduce((n, d) => n + d.value, 0);

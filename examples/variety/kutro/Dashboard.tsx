@@ -40,13 +40,12 @@ export default function Dashboard({ onRemind, onOpen }: { onRemind: (id: string)
       {/* the lead: the balance as light on a deep card, its three sources on glass */}
       <Panel
         title="In the bank" icon="building" tone="deep" padding="lg" className="md:col-span-2 xl:col-span-7" bodyClassName="gap-4"
-        actions={<><Tabs variant="subtle" value={range} onChange={(k) => setRange(k as Range)} tabs={[{ key: "1m", label: "1 month" }, { key: "3m", label: "3 months" }, { key: "6m", label: "6 months" }]} /><IconButton label="Download" className="glass text-ink"><Icon name="download" size={16} strokeWidth={1.8} /></IconButton></>}
+        actions={<><Tabs variant="subtle" value={range} onChange={(k) => setRange(k as Range)} tabs={[{ key: "1m", label: "1 month" }, { key: "3m", label: "3 months" }, { key: "6m", label: "6 months" }]} /><IconButton size="md" label="Download" className="glass text-ink"><Icon name="download" size={16} strokeWidth={1.8} /></IconButton></>}
       >
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <Money value={CASH} size="xl" />
-          <span className="flex items-center gap-4 text-caption text-ink-2"><span className="flex items-center gap-2"><span className="h-0.5 w-4 rounded-full bg-ink" />Now</span><span className="flex items-center gap-2"><span className="w-4 border-t-2 border-dotted border-ink-3" />Before</span></span>
+        <div className="flex flex-wrap items-end gap-3">
+          <Money value={CASH} size="xl" /><span className="glass mb-1 flex h-7 items-center gap-1.5 rounded-full px-3 text-caption font-medium"><Icon name="external" size={12} strokeWidth={2.2} />{compact(FLOWS[2].now)} this month</span>
         </div>
-        <GlowArea label="Bank balance by day" points={days} ticks={ticks} height={196} full={(n) => n.toLocaleString("en-US")} />
+        <GlowArea label="Bank balance by day" points={days} ticks={ticks} legend={["Now", "Before"]} height={236} full={(n) => n.toLocaleString("en-US")} />
         <div className="grid grid-cols-3 gap-2">
           {FLOWS.map((f) => (
             <div key={f.name} className="glass flex min-w-0 items-end justify-between gap-3 rounded-md px-3.5 py-3">
@@ -63,14 +62,14 @@ export default function Dashboard({ onRemind, onOpen }: { onRemind: (id: string)
           <div role="img" aria-label={AGES.map((a) => `${a.name} ${compact(a.value)}`).join(", ")} className="flex h-9 gap-1">{AGES.map((a, i) => <span key={a.name} className={`shine-lines rounded-sm ${AGE_TONES[i]}`} style={{ width: `${(a.value / owed) * 100}%` }} />)}</div>
           <div className="mt-2 flex justify-between gap-2">{AGES.map((a, i) => <span key={a.name} className="flex items-center gap-1.5 text-caption text-ink-2"><span className={`size-2 rounded-full ${AGE_TONES[i]}`} />{a.name}<span className="font-medium text-ink tabular-nums">{compact(a.value)}</span></span>)}</div>
         </div>
-        <div className="stacked slip rounded-md p-4">
+        <div className="stacked"><div className="slip rounded-md p-4">
           <div className="flex items-center gap-3">
             <Mark name={first.client} size="lg" />
             <span className="min-w-0 flex-1"><span className="block truncate text-lead font-medium text-ink">{first.client}</span><span className="block truncate text-caption text-ink-2">{first.what}, {first.id}</span></span>
             <span className="text-right"><span className="block text-title leading-tight font-medium text-ink tabular-nums">{first.amount.toLocaleString("en-US")}</span><span className="text-caption font-medium text-red">{-first.days} days late</span></span>
           </div>
           <div className="mt-3 flex gap-2"><Button size="sm" variant="primary" icon="send" className="flex-1" onClick={() => onRemind(first.id)}>Remind</Button><Button size="sm" variant="secondary" icon="phone" className="flex-1" onClick={() => onOpen("clients")}>Call</Button></div>
-        </div>
+        </div></div>
         <ul aria-label="Next invoices" className="flex flex-col gap-3">
           {[...others, next].map((i) => (
             <li key={i.id} className="flex items-center gap-3"><Mark name={i.client} /><span className="min-w-0 flex-1"><span className="block truncate text-body font-medium text-ink">{i.client}</span><span className={`block text-caption ${i.days < 0 ? "text-red" : "text-ink-2"}`}>{i.days < 0 ? `${-i.days} days late` : `Due ${i.due}`}</span></span><Money value={i.amount} size="row" cents={false} /></li>
@@ -88,13 +87,13 @@ export default function Dashboard({ onRemind, onOpen }: { onRemind: (id: string)
 
       <Panel title="Income by client" icon="users" className="xl:col-span-4" onOpen={() => onOpen("clients")} bodyClassName="gap-5">
         <div className="flex items-center gap-2"><Money value={NOW.high} size="md" cents={false} /><Delta tone="up">{change(NOW.high, THEN.high)}%</Delta></div>
-        <BlockBars axis label="December income by client" bars={CLIENTS} height={236} />
+        <BlockBars axis label="December income by client" bars={CLIENTS} height={210} />
       </Panel>
 
       <Panel title="Money to last" icon="target" className="xl:col-span-3" bodyClassName="justify-between gap-4">
         <FanGauge percent={(RUNWAY.months / RUNWAY.goal) * 100} label="of three months of spending" center={<><span className="text-display-lg leading-none text-ink">{RUNWAY.months.toFixed(1)}</span><span className="mt-1 text-caption text-ink-2">of {RUNWAY.goal} months</span></>} />
-        <ul className="flex flex-col gap-2">
-          {[{ name: "Cash", value: CASH, tone: "tone-1" }, { name: "Costs a month", value: NOW.low, tone: "tone-2" }, { name: "Goal", value: NOW.low * RUNWAY.goal, tone: "tone-4" }].map((r) => <li key={r.name} className="flex items-center gap-2 text-body text-ink-2"><span className={`h-4 w-1.5 rounded-full ${r.tone}`} />{r.name}<span className="ml-auto font-medium text-ink tabular-nums">{compact(r.value)}</span></li>)}
+        <ul className="flex flex-col gap-1.5">
+          {[{ name: "Cash", value: CASH, tone: "tone-1" }, { name: "Costs a month", value: NOW.low, tone: "tone-2" }, { name: "Goal", value: NOW.low * RUNWAY.goal, tone: "tone-4" }].map((r) => <li key={r.name} className="flex h-11 items-center gap-2.5 rounded-md bg-inset px-3 text-body text-ink-2"><span className={`shine h-5 w-1.5 rounded-full ${r.tone}`} />{r.name}<span className="ml-auto font-medium text-ink tabular-nums">{compact(r.value)}</span></li>)}
         </ul>
       </Panel>
 

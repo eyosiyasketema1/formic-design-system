@@ -13,7 +13,7 @@ import { Icon } from "./primitives";
 export type GlowPoint = { label: string; value: number; /** the same day one period earlier */ before?: number };
 const DEFAULT_POINTS: GlowPoint[] = Array.from({ length: 48 }, (_, i) => ({ label: `Day ${i + 1}`, value: 600 + i * 9 + 60 * Math.sin(i / 4), before: 560 + i * 5 + 40 * Math.sin(i / 5 + 1) }));
 const nice = (n: number) => { const p = 10 ** Math.floor(Math.log10(n)); return [1, 2, 2.5, 5, 10].map((k) => k * p).find((k) => k >= n) ?? n; };
-export default function GlowArea({ points = DEFAULT_POINTS, ticks = [], format = compact, full = format, label = "Amount by day", height = 230, animate = FORMIC_CONFIG.motion, className = "" }: {
+export default function GlowArea({ points = DEFAULT_POINTS, ticks = [], format = compact, full = format, label = "Amount by day", legend, height = 230, animate = FORMIC_CONFIG.motion, className = "" }: {
   points?: GlowPoint[];
   /** names under the chart, each at its point */
   ticks?: { index: number; label: string }[];
@@ -21,6 +21,8 @@ export default function GlowArea({ points = DEFAULT_POINTS, ticks = [], format =
   /** the amount in the bubble */
   full?: (n: number) => ReactNode;
   label?: string;
+  /** what the two lines are, at the end of the names */
+  legend?: [string, string];
   height?: number;
   animate?: boolean;
   className?: string;
@@ -47,7 +49,7 @@ export default function GlowArea({ points = DEFAULT_POINTS, ticks = [], format =
   const share = width ? Math.min(1, Math.max(0, at.x / width)) : 0;
   return (
     <div className={`flex w-full min-w-0 flex-1 flex-col ${className}`}>
-      <div className="flex min-w-0 flex-1 gap-3">
+      <div className="flex min-w-0 gap-3">
         <div aria-hidden className="relative w-9 shrink-0" style={{ height }}>
           {lines.map((n) => <span key={n} className="absolute right-0 -translate-y-1/2 text-caption leading-none text-ink-3 tabular-nums" style={{ top: y(n) }}>{format(n)}</span>)}
         </div>
@@ -76,7 +78,9 @@ export default function GlowArea({ points = DEFAULT_POINTS, ticks = [], format =
           </span>
         </div>
       </div>
-      <div aria-hidden className="relative mt-2 ml-12 h-5">{ticks.map((t) => <span key={t.index} className="absolute text-caption whitespace-nowrap text-ink-3" style={{ left: `${(t.index / points.length) * 100}%` }}>{t.label}</span>)}</div>
+      <div aria-hidden className="relative mt-2 ml-12 h-5">{ticks.map((t) => <span key={t.index} className="absolute text-caption whitespace-nowrap text-ink-3" style={{ left: `${(t.index / points.length) * 100}%` }}>{t.label}</span>)}
+        {legend && <span className="absolute right-0 flex items-center gap-3 text-caption text-ink-2"><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-full bg-ink" />{legend[0]}</span><span className="flex items-center gap-1.5"><span className="w-4 border-t-2 border-dotted border-ink-3" />{legend[1]}</span></span>}
+      </div>
     </div>
   );
 }

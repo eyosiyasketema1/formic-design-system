@@ -30,7 +30,7 @@ export default function BandChart({ points = DEFAULT_POINTS, names = ["In", "Out
   const { shown, place, props } = useScrub(points.length, last, label, (i) => `${points[i].label}: ${names[0]} ${format(points[i].high)}, ${names[1]} ${format(points[i].low)}, ${names[2]} ${format(points[i].high - points[i].low)}`, 3);
   const top = Math.max(...points.map((p) => p.high)) , floor = Math.min(...points.map((p) => p.low)) * 0.9;
   const x = (i: number) => ((i + 0.5) / points.length) * width, y = (n: number) => 60 + (1 - (n - floor) / (top - floor)) * (height - 80);
-  const step = [50, 100, 200, 250, 500].map((k) => k * 10 ** Math.max(0, Math.floor(Math.log10(top)) - 2)).find((k) => (top - floor) / k <= 4) ?? top;
+  const step = [50, 100, 200, 250, 500].map((k) => k * 10 ** Math.max(0, Math.floor(Math.log10(top)) - 2)).find((k) => (top - floor) / k <= 5) ?? top;
   const lines = axis ? Array.from({ length: 8 }, (_, i) => Math.ceil(floor / step) * step + i * step).filter((n) => n <= top * 1.02) : [];
   /* one calm curve through the months, run level to both edges */
   const curve = (key: "high" | "low") => {
