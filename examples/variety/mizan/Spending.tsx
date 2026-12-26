@@ -13,8 +13,8 @@ const ROWS = DAYS.flatMap((d, c) => KINDS.map((name, r) => ({ id: `${r}-${c}`, n
 export default function Spending() {
   return (
     <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
-      <Panel title="Last two weeks"><MoneyList label="Latest spending" cents={false} rows={ROWS.slice(0, 9)} /></Panel>
-      <Panel title="Before that"><MoneyList label="Earlier spending" cents={false} rows={ROWS.slice(9, 18)} /></Panel>
+      <Panel title="This week"><MoneyList label="Spending this week" cents={false} rows={ROWS.slice(0, 9)} /></Panel>
+      <Panel title="Last week"><MoneyList label="Spending last week" cents={false} rows={ROWS.slice(9, 18)} /></Panel>
     </div>
   );
 }

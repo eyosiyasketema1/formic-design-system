@@ -28,7 +28,7 @@ export default function IconDock({ workspace = { name: "Formic" }, user, pages =
         {pages.map((p) => {
           const on = p.key === active;
           return (
-            <Tooltip key={p.key} label={p.label}>
+            <Tooltip key={p.key} label={p.label} side="right">
               <button type="button" aria-label={p.label} aria-current={on ? "page" : undefined} onClick={() => onSelect?.(p.key)} className={`${round} ${on ? "bg-ink text-canvas" : "text-ink-2 hover:bg-hover-2 hover:text-ink"}`}>
                 <Icon name={p.icon} size={20} strokeWidth={1.8} />
               </button>

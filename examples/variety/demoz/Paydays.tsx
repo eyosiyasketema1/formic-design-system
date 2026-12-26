@@ -6,7 +6,6 @@
    Register: balanced
 */
 import Panel from "@/formic/components/Panel";
-import { Delta } from "@/formic/components/StatCard";
 import { PAYDAYS } from "./data";
 
 export default function Paydays() {
@@ -16,7 +15,7 @@ export default function Paydays() {
       {rows.map((r) => (
         <div key={r.label} className="flex min-h-12 items-center gap-4 rounded-md px-3 odd:bg-inset">
           <span className="flex-1 text-body font-medium text-ink">{r.label}</span>
-          <Delta tone="flat">{Math.abs(r.change)}% {r.change < 0 ? "less" : "more"}</Delta>
+          <span className="text-body text-ink-2 tabular-nums">{Math.abs(r.change)}% {r.change < 0 ? "less" : "more"}</span>
           <span className="w-32 text-right text-lead font-medium text-ink tabular-nums">{r.value.toLocaleString("en-US")}</span>
         </div>
       ))}
