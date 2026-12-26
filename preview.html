@@ -707,6 +707,7 @@ body { background: var(--canvas); color: var(--ink); font-family: "Urbanist", ui
 .frame { --hover-2: var(--frame-selected); }
 /* the bold look: the site's own rails are white cards too, and the page you are on is the ink pill */
 :root[data-look="bold"] .frame { --frame: var(--surface); --frame-hover: var(--fill-hover); --frame-selected: var(--fill-hover-2); }
+:root[data-look="bold"] .frame .tab-on:not([aria-current="page"]) { background-color: var(--hover-2); }
 :root[data-look="bold"] .frame a[aria-current="page"] { background-color: var(--nav-on); color: var(--on-nav); }
 [data-theme="dark"] .shell-logo { filter: brightness(0) invert(1); }
 /* Mirrors the focus block in styles/tokens.css; copy it whole (qa_check.py compares) */

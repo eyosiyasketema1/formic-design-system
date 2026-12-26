@@ -1452,6 +1452,9 @@ body {
   --frame-hover: var(--fill-hover);
   --frame-selected: var(--fill-hover-2);
 }
+:root[data-look="bold"] .frame .tab-on:not([aria-current="page"]) {
+  background-color: var(--hover-2);
+}
 :root[data-look="bold"] .frame a[aria-current="page"] {
   background-color: var(--nav-on);
   color: var(--on-nav);
