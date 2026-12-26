@@ -855,6 +855,8 @@ a:focus-visible { border-radius: var(--radius-sm); }
 :root[data-depth="layered"] .panel[data-tone="plain"] > .panel-body.panel-flush { padding: 0; overflow: hidden; }
 :root[data-depth="layered"] .panel-flush thead tr { background: color-mix(in srgb, var(--bright) 6%, transparent); }
 :root[data-depth="layered"] .panel[data-tone="plain"] > .panel-head :is(.panel-icon, .bg-inset, .bg-surface, [role="tablist"], .primitive-field) { background-color: var(--on-tray); box-shadow: inset 0 0 0 1px var(--raise-edge), var(--lift); }
+/* a field is a step into the surface it lies on, not the page's colour */
+:root[data-depth="layered"] :is(.primitive-field, .field-fill) { --surface: var(--inset); --hover: var(--hover-2); }
 /* a button is a raised sheet with a light edge, so it shows on a slip as well as on a white card */
 :root[data-depth="layered"] .shadow-btn:not(.fill-bright, .fill-ink, .bg-ink) { box-shadow: inset 0 0 0 1px var(--raise-edge); }
 :root[data-depth="layered"] .panel[data-tone="plain"] > .panel-head .panel-icon { color: var(--accent); }

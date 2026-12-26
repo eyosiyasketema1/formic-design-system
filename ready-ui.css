@@ -2799,6 +2799,10 @@ a:focus-visible {
   background-color: var(--on-tray);
   box-shadow: inset 0 0 0 1px var(--raise-edge), var(--lift);
 }
+:root[data-depth="layered"] :is(.primitive-field, .field-fill) {
+  --surface: var(--inset);
+  --hover: var(--hover-2);
+}
 :root[data-depth="layered"] .shadow-btn:not(.fill-bright, .fill-ink, .bg-ink) {
   box-shadow: inset 0 0 0 1px var(--raise-edge);
 }
