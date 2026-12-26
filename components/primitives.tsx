@@ -997,20 +997,24 @@ export const TOOLTIP_CHIP_STYLE: CSSProperties = {
 export function Tooltip({
   label,
   delay = 250,
+  side = "top",
   children,
 }: {
   label: string;
   /** hover delay in ms (focus shows immediately) */
   delay?: number;
+  /** right is for a column of icons, where a label above would cover the next one */
+  side?: "top" | "right";
   children: ReactElement;
 }) {
   const id = useId();
   const anchorRef = useRef<HTMLSpanElement>(null);
   const timerRef = useRef<number | null>(null);
-  const [position, setPosition] = useState<{ x: number; top?: number; bottom?: number } | null>(null);
+  const [position, setPosition] = useState<{ x: number; top?: number; bottom?: number; shift?: string } | null>(null);
   const show = () => {
     const rect = anchorRef.current?.getBoundingClientRect();
     if (!rect) return;
+    if (side === "right") return setPosition({ x: rect.right + 10, top: rect.top + rect.height / 2, shift: "0 -50%" });
     const x = Math.max(40, Math.min(rect.left + rect.width / 2, window.innerWidth - 40));
     setPosition(
       rect.top > 44
@@ -1069,7 +1073,8 @@ export function Tooltip({
               left: position.x,
               top: position.top,
               bottom: position.bottom,
-              transform: "translateX(-50%)",
+              /* not transform: the entrance animates that and would undo the centring */
+              translate: position.shift ?? "-50% 0",
               ...TOOLTIP_CHIP_STYLE,
               animation: "pop-in 150ms var(--ease-out-quint) both",
             }}

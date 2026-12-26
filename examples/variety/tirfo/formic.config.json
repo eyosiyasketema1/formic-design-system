@@ -1,0 +1,21 @@
+{
+  "accent": "#ff5a1f",
+  "palette": "paper",
+  "radius": "default",
+  "cardRadius": "auto",
+  "corners": "smooth",
+  "controls": "scale",
+  "size": "default",
+  "type": "base",
+  "theme": "light",
+  "look": "bold",
+  "mood": "wash",
+  "pattern": "dots",
+  "avatar": "initials",
+  "sidebar": "top",
+  "sidebarState": "expanded",
+  "sidebarLines": true,
+  "font": "Bricolage Grotesque",
+  "layout": "full",
+  "motion": true
+}

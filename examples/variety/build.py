@@ -29,6 +29,9 @@ with tempfile.TemporaryDirectory(dir=TOOLS) as tmp:
     (formic / "scripts" / "qa_check.py").unlink()
     shutil.copy(src / "formic.config.json", formic / "formic.config.json")
     shutil.copytree(src, app / "src" / "app")
+    # new/ holds pieces shown to the maintainer before they join Formic: built as if they already had
+    if (HERE / "new").is_dir():
+        shutil.copytree(HERE / "new", formic / "components", dirs_exist_ok=True)
     (app / "index.html").write_text('<!DOCTYPE html>\n<html lang="en">\n<head></head>\n<body>\n<div id="root"></div>\n</body>\n</html>\n')
     out = subprocess.run([sys.executable, str(formic / "scripts" / "apply_config.py")], capture_output=True, text=True)
     if out.returncode:
@@ -40,7 +43,7 @@ with tempfile.TemporaryDirectory(dir=TOOLS) as tmp:
         bad |= r.returncode
     if "--check" in sys.argv:
         sys.exit(bad)
-    (app / "src" / "main.tsx").write_text('import { createRoot } from "react-dom/client";\nimport ToastProvider from "@/formic/components/Toast";\nimport App from "./app/App";\nconst t = location.hash.slice(1);\nif (t === "dark" || t === "light") {\n  // the address decides: a theme remembered from an earlier press of the switch in any of these apps would win over it\n  document.documentElement.dataset.theme = t;\n  try { localStorage.setItem("formic-theme", t); } catch { /* storage unavailable */ }\n}\ncreateRoot(document.getElementById("root")!).render(<ToastProvider><App /></ToastProvider>);\n')
+    (app / "src" / "main.tsx").write_text('import { createRoot } from "react-dom/client";\nimport ToastProvider from "@/formic/components/Toast";\nimport App from "./app/App";\nconst t = location.hash.slice(1).split(",");\nconst theme = t.find((x) => x === "dark" || x === "light");\nif (theme) {\n  // the address decides: a theme remembered from an earlier press of the switch in any of these apps would win over it\n  document.documentElement.dataset.theme = theme;\n  try { localStorage.setItem("formic-theme", theme); } catch { /* storage unavailable */ }\n}\n// #light,flat or #light,layered shows the same app with the other depth\nif (t.includes("flat")) delete document.documentElement.dataset.depth;\nif (t.includes("layered")) document.documentElement.dataset.depth = "layered";\ncreateRoot(document.getElementById("root")!).render(<ToastProvider><App /></ToastProvider>);\n// #light,Invoices opens that page\nconst page = t.find((x) => !["dark", "light", "flat", "layered", ""].includes(x));\nif (page) setTimeout(() => [...document.querySelectorAll<HTMLElement>("nav button, aside button, header button")].find((b) => b.textContent!.trim().startsWith(decodeURIComponent(page)))?.click(), 60);\n')
     (app / "src" / "index.css").write_text(f'@import "tailwindcss" source(none);\n@import "./formic/styles/formic.css";\n@source "./formic/components";\n@source "./app";\n@source "./main.tsx";\n')
     subprocess.run([str(node_bin("tailwindcss")), "-i", str(app / "src" / "index.css"), "-o", str(app / "app.css"), "--minify"], check=True, cwd=TOOLS, capture_output=True, text=True)
     subprocess.run([str(node_bin("esbuild")), str(app / "src" / "main.tsx"), "--bundle", "--minify", "--jsx=automatic", "--format=iife", "--target=es2020", f"--alias:@={app / 'src'}",

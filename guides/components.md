@@ -4,11 +4,11 @@ Find the line for the component you need; there is no need to read the whole fil
 
 ## Shell and navigation
 
-- **AppShell**: `rail` (defaults to the config; `"chat"` and `"none"` are the page's choice), `sections`, `active`, `onSelect`, `title`, `caption`, `actions`, `user`, `theme` / `onTheme`, `notifications`, `onSearch`, `padding`, `fill`; `chat` {activeTitle, recents, navItems, onNewChat, onPick}.
-- **AppSidebar** (dashboard rail): `sections` with optional `children` sub-menus, or `submenus="none"` for a flat rail; `active`, `onSelect`, `user`, `workspace.logo` (the Formic mark by default); expanded or rail.
+- **AppShell**: `rail` (defaults to the config; `"chat"` and `"none"` are the page's choice), `sections`, `active`, `onSelect`, `title`, `caption`, `actions`, `user`, `theme` / `onTheme`, `notifications`, `onSearch`, `profile` photo | name (the TopBar shows the name and detail), `menuCard` (a small card at the foot of the full rail), `padding`, `fill`; `chat` {activeTitle, recents, navItems, onNewChat, onPick}.
+- **AppSidebar** (dashboard rail): `sections` with optional `children` sub-menus, or `submenus="none"` for a flat rail; `active`, `onSelect`, `user`, `workspace.logo` (the Formic mark by default), `card` (over the account row); expanded or rail.
 - **ProjectSidebar** (workspace rail): `workspaces`, `groups` with `items[].status` unread | live | error, `items[].children` for a second level (opened in place; the parent is not a page) and `onAdd`; `itemActions` + `onItemAction`, `user` + `userMenu`, `onSettings`, `onTheme`, `layout` edge | inset, `open` from `useProjectSidebar()`; with `ProjectSidebarTrigger` and `ProjectInset`.
 - **SidebarNav** (chat rail, mounted by `AppShell rail="chat"`): new chat, recents, search, account row; `theme` / `onTheme`.
-- **TopBar**: `title`, `leading`, `search` / `onSearch`, `theme` / `onTheme`, `notifications`, `user` / `userMenu` / `onUserAction`, `actions`.
+- **TopBar**: `title`, `leading`, `search` / `onSearch`, `theme` / `onTheme`, `notifications`, `user` (with `detail`, the name shows) / `userMenu` / `onUserAction`, `actions`.
 - **CommandPalette**: `open`, `onClose`, `groups` of {key, label, hint?, icon?, keys?, data?}, `onSelect(item, group)`, `search={(q) => groups}` for your own index. A `recent` group shows on an empty query. `useCommandPalette()` wires ⌘K and returns `open` / `show` / `close`.
 - **TopNav** (mounted by `AppShell` for `sidebar: "top"`): the same `sections`; `trailing`.
 - **Tabs**: `variant` pill (a period, in the bold look) | underline (page sections) | subtle (views of one thing, filters, a chart's range picker).
@@ -16,7 +16,7 @@ Find the line for the component you need; there is no need to read the whole fil
 
 ## Containers and structure
 
-- **Panel**: `title`, `caption`, `actions`, `padding`, `tone` plain | bright | ink, `onOpen` (the round arrow).
+- **Panel**: `title`, `icon`, `caption`, `actions`, `padding`, `tone` plain | bright | ink | deep, `bodyClassName` (`panel-flush` for a table to its edges), `onOpen` (the round arrow).
 - **DayPlan**: `rows` {key, name, detail?, blocks: {id, title, start, end, detail?, tone?}[]}, `from`, `to`, `now` (hours as numbers, 9.5 is 9:30), `hour12`, `onPick`.
 - **Board**: `columns` or `defaultColumns` {key, title, count?, cards: {id, title, detail?, badge?, badgeTone?, progress?, people?, lead?, action?}[]}, `onMove` (return false to refuse), `onOpen`.
 - **PickList**: `items` {key, title, detail?, value?, extra?, leading?}, `active`, `onPick`, `tone`; the whole row is the button.
@@ -29,9 +29,13 @@ Find the line for the component you need; there is no need to read the whole fil
 - **StatCard**: `layout` label-first | value-first | chart-middle | inline (icon and number on one row) | tile (a `period` chip at the foot) | key (no card, a coloured rule by `keyTone`, doubles as a chart legend); `size="sm"` for a tile inside a panel; `trendKind` line | bars | stacked with `trendSplit`; `ring` {value, max, label}; `align="center"` for a hero; `chart` slot; `iconTone` neutral | accent.
 - **StatStrip**: three or four headline figures on one bar; `tone` up | down colours a result that is itself a gain or loss.
 - **MetricRow**: `leading` tile or a small `DonutChart`, `detail` (needs a `delta`), `meta` (a muted share after the value), `progress` 0 to 1 beside the value or `progressLayout="under"`, `big`, `trend` as bars or `trendKind="line"`.
-- **Delta**, **CountUp**, **Gauge** (`percent`), **Rating** (stars out of `max`, half stars).
+- **Delta**, **CountUp**, **Gauge** (`percent`, `shape` arc | half | fan with `center`), **Rating** (stars out of `max`, half stars).
 - **LevelTile** (a fill level as a tile): `label`, `value`, `max`, `caption`, `tone`, `size="lg"`, `action`, `onPress`; **LevelTiles** for a set. **Funnel**: `steps` {name, value}, `highlight`, `fill`. **HeatGrid** (in `charts.tsx`): `rows`, `columns`, `values[row][column]`, `label`, `fill`.
 - **Progress**: `segments` for a plan in steps, `vertical` for a ladder, `tone` accent | green | ink.
+- **BankCards** (one or a stack): `cards` {id, name, holder, last4, expires, finish? black | silver | brand, frozen?}[], `active`, `onPick`, `bank`, `mark`, `network`. Its network is made up; pass a real mark only with the right to use it.
+- **Money**: `value`, `currency`, `size` row | md | lg | xl, `cents`, `signed`. **MoneyList**: `rows` {id, name, detail?, amount (below zero went out), icon?, waiting?}[], `onApprove`, `onSkip`, `cents`. **QuickActions**: `actions` {key, label, icon}[], `onAction`; the first is filled.
+- **FlowBars** (in and out by day): `days` {label, in, out}[], `from` (first day in colour), `ticks`, `names`, `format`. **RulerBar** (a target on a scale): `value`, `coming`, `max`, `tag`, `steps`, `format`.
+- **GlowArea** (one amount on a painted Panel): `points` {label, value, before?}[], `ticks`, `legend`, `format`, `full`, `rise` (the bubble may rise over a figure at the left). **BandChart** (room between two lines): `points` {label, high, low}[], `names`, `axis`, `legend`. **BlockBars** (three to five broad bars): `bars` {name, value, change?}[], `axis`. **DotGrid** (days by kind): `columns`, `rows`, `values[row][column]`, `names`, `start`.
 - **PrivacyScope**, **PrivacyToggle**, **Masked** (`Privacy.tsx`): hide figures until the eye is opened. `StatCard`'s `display` and `MetricRow`'s `value` accept a node, so `<CountUp>` and `<Masked>` slot in.
 
 ## Charts (`charts.tsx`)

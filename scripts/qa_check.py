@@ -3,7 +3,7 @@
 Run after every change: python3 scripts/qa_check.py
 Checks: forbidden hardcoded values, WCAG contrast for all modes/palettes,
 token drift between styles/ and preview.html. Exit code 0 = pass."""
-import re, sys, subprocess
+import json, re, sys, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -227,9 +227,11 @@ def _look_blocks():
         for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
             yield sel.strip().splitlines()[-1].strip(), dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", body))
 
-def _root_vars(palette, dark, look, fill=None, mood=None):
+_LOOK_BLOCKS = list(_look_blocks())
+
+def _root_vars(palette, dark, look, fill=None, mood=None, depth=None):
     rows = []
-    for order, (sel, vars_) in enumerate(_look_blocks()):
+    for order, (sel, vars_) in enumerate(_LOOK_BLOCKS):
         if sel in (f".{fill}", f':root[data-theme="dark"] .{fill}'):
             if sel.startswith(":root") and not dark:
                 continue
@@ -237,7 +239,7 @@ def _root_vars(palette, dark, look, fill=None, mood=None):
             continue
         if not re.fullmatch(r":root(?:\[[^\]]+\]|:not\(\[[^\]]+\]\))*", sel):
             continue
-        attrs = {"theme": "dark" if dark else None, "palette": palette if palette != "paper" else None, "look": look, "mood": mood}
+        attrs = {"theme": "dark" if dark else None, "palette": palette if palette != "paper" else None, "look": look, "mood": mood, "depth": depth}
         want = re.findall(r'(:not\()?\[data-([\w-]+)(?:="([^"]+)")?\]', sel)
         if all((attrs.get(k) == v if v else attrs.get(k) is not None) != bool(neg) for neg, k, v in want):
             rows.append((len(want), order, vars_))
@@ -246,40 +248,34 @@ def _root_vars(palette, dark, look, fill=None, mood=None):
         out.update(vars_)
     return out
 
-def _value(expr, vars_, outer=None, depth=0):
-    """hex for a value made of hex, var() and color-mix(in srgb, …), or None"""
-    expr = expr.strip()
-    if depth > 12:
-        return None
-    if re.fullmatch(r"#[0-9a-fA-F]{6}", expr):
-        return expr
-    m = re.fullmatch(r"var\((--[\w-]+)\)", expr)
-    if m:
-        return _value(vars_[m.group(1)], vars_, outer, depth + 1) if m.group(1) in vars_ else None
-    m = re.fullmatch(r"color-mix\(in srgb,\s*(var\(--[\w-]+\)|#\w{6})\s+([\d.]+)%\s*,\s*(var\(--[\w-]+\)|#\w{6})\s*\)", expr)
-    if not m:
-        return None
-    a, b, k = _value(m.group(1), vars_, outer, depth + 1), _value(m.group(3), vars_, outer, depth + 1), float(m.group(2)) / 100
-    if not a or not b:
-        return None
-    return "#%02x%02x%02x" % tuple(round(int(a[i:i + 2], 16) * k + int(b[i:i + 2], 16) * (1 - k)) for i in (1, 3, 5))
+sys.path.insert(0, str(ROOT / "scripts"))
+import css_color as _cc  # noqa: E402
+
+def _value(expr, vars_, over="var(--surface)"):
+    """hex as painted: a see-through value is laid over `over`; None when it cannot be read"""
+    c = _cc.rgba(expr, vars_)
+    if c and c[3] < 1:
+        b = _cc.rgba(over, vars_)
+        c = _cc.over(c, b) if b else None
+    return _cc.to_hex(c) if c else None
 
 _LOOK_PAIRS = [("--on-cta", "--cta", 4.5), ("--on-nav", "--nav-on", 4.5), ("--on-bright", "--bright", 4.5), ("--accent", "--canvas", 4.5), ("--canvas", "--ink", 4.5), ("--canvas", "--red", 4.5), ("--canvas", "--green", 4.5)]
 _LOOK_PAIRS += [(t, b, 4.5) for t in ("--ink", "--ink-2", "--ink-3") for b in ("--canvas", "--fill-card", "--own-surface", "--fill-hover", "--fill-hover-2", "--fill-inset", "--sidebar")] + [("--ink", "--fill-btn-in", 4.5)]
 _LOOK_PAIRS += [(t, b, 4.5) for t in ("--accent", "--green", "--red", "--orange") for b in ("--fill-card",)]
 _LOOK_PAIRS += [(m, b, 3.0) for m in ("--accent", "--stripe", "--line-control", "--chart-2", "--chart-3", "--chart-4", "--chart-5") for b in ("--fill-card", "--canvas")]
+_DEPTH_PAIRS = [(t, b, 4.5) for t in ("--ink", "--ink-2", "--ink-3") for b in ("--well", "--surface", "--inset", "--hover-2")]
 _FILL_PAIRS = [(t, b, 4.5) for t in ("--ink", "--ink-2", "--ink-3") for b in ("--surface", "--inset", "--fill-card", "--hover-2")] + [("--green", "--green-tint", 4.5), ("--red", "--red-tint", 4.5), ("--orange", "--orange-tint", 4.5), ("--accent", "--accent-tint", 4.5), ("--control-on", "--surface", 3.0)] + [("--on-nav", "--nav-on", 4.5), ("--on-cta", "--cta", 4.5), ("--mark", "--surface", 3.0), ("--stripe", "--surface", 3.0)]
 _palettes = ["paper"] + sorted({m.group(1) for sel in themes for m in [re.search(r'data-palette="(\w+)"', sel)] if m})
 _checked = 0
-sys.path.insert(0, str(ROOT / "scripts"))
-from set_accent import nav_pair as _nav_pair  # noqa: E402
+from set_accent import derive as _derive, nav_pair as _nav_pair  # noqa: E402
 for _p in _palettes:
     for _dark in (False, True):
         _root = _root_vars(_p, _dark, "bold")
         if (_root.get("--nav-bright"), _root.get("--on-nav-bright")) != _nav_pair(_value("var(--bright)", _root)):
             fails.append(f"look.css: {_p} {'dark' if _dark else 'light'}, --nav-bright is not what set_accent.nav_pair gives for --bright (run scripts/apply_config.py)")
         _jobs = [("bold look", _root, _LOOK_PAIRS)] + [(f"bold look, {_m} mood", _root_vars(_p, _dark, "bold", None, _m), _LOOK_PAIRS) for _m in ("wash", "frame", "plain")]
-        for _fill in ("fill-bright", "fill-ink"):
+        _jobs += [(f"layered, {_m or 'spark'} mood", _root_vars(_p, _dark, "bold", None, _m, "layered"), _LOOK_PAIRS + _DEPTH_PAIRS) for _m in (None, "wash", "frame", "plain")]
+        for _fill in ("fill-bright", "fill-ink", "fill-deep"):
             # a fill re-points --ink, --surface… for what is inside it; the brand pair comes from the root
             _own = _root_vars(_p, _dark, "bold", _fill)
             for _k in ("--bright", "--on-bright", "--nav-bright", "--on-nav-bright", "--ink-ground"):
@@ -288,6 +284,10 @@ for _p in _palettes:
                 _own["--accent"] = _own["--on-bright"]
             _jobs.append((_fill, _own, _FILL_PAIRS))
         for _what, _vars, _pairs in _jobs:
+            for _k in ("--canvas", "--surface", "--fill-card", *(["--well"] if _what.startswith("layered") else [])):
+                _c = _cc.rgba(f"var({_k})", _vars)
+                if not _c or _c[3] < 1:
+                    fails.append(f"look.css: {_p} {'dark' if _dark else 'light'}, {_what}: {_k} is see-through, and text is painted with it and lies on it")
             for _fg, _bg, _min in _pairs:
                 if _what.endswith("frame mood") and _bg == "--sidebar":
                     continue  # the menu there is a dark piece, checked as fill-ink
@@ -301,6 +301,54 @@ for _p in _palettes:
                 _checked += 1
                 if cr(_f, _b) < _min:
                     fails.append(f"{_where} = {cr(_f, _b):.2f} (min {_min}) [{_f} on {_b}]")
+# Quiet things on layers: a grey picked for a white card disappears on a tinted
+# one, so each quiet fill is measured on every layer it can lie on, in every
+# accent an app can be given. The two fills of a slip come from its own rule.
+_look_css = re.sub(r"/\*.*?\*/", "", (ROOT / "styles/look.css").read_text(), flags=re.S)
+def _rule(sel, prop):
+    m = re.search(re.escape(sel) + r" \{([^}]*)\}", _look_css)
+    m = m and re.search(rf"(?:^|[;{{\s]){prop}:\s*([^;]+);", m[1] + ";")
+    return m[1].strip() if m else ""
+_now, _none, _none_edge = _rule(".mark-now", "background-color"), _rule(".mark-none", "background-color"), _rule(".mark-none", "box-shadow").removeprefix("inset 0 0 0 1px ")
+_slip = re.findall(r"color-mix\(in srgb, var\(--bright\) \d+%, var\(--well\)\)", _rule(':root[data-depth="layered"] .slip', "background"))
+_flat_slip, _slip_edge = _rule(".slip", "background"), _rule(".slip .shadow-btn:not(.bg-ink)", "box-shadow").removeprefix("inset 0 0 0 1px ")
+_tab = {"layered": _rule(':root[data-look="bold"][data-depth="layered"] .tab-on', "background-color"), None: _rule(':root[data-look="bold"] .tab-on', "background-color")}
+if not (_now and _none and _none_edge and len(_slip) == 2 and _flat_slip and _slip_edge and all(_tab.values())):
+    fails.append("look.css: .mark-now, .mark-none, .slip or .tab-on can no longer be read by the gate")
+else:
+    _accents = sorted({a for c in json.loads((ROOT / "guides/looks.json").read_text())["categories"].values() for d in c["directions"] for a in d["accents"]} | {"#5b8cff", "#a5e12a", "#777777"})
+    for _depth in (None, "layered"):
+        for _dark in (False, True):
+            for _p in [""] + _palettes[1:] if _depth else ["", "sage", "plum"]:
+                for _a in (_accents if not _p else [""]):
+                    _v = _root_vars(_p or "paper", _dark, "bold", None, None, _depth)
+                    if _a:
+                        _fit = _derive(_a); _light, _bright = _fit["light"], _fit["dark"]
+                        _v.update({"--bright": _bright, "--accent": _bright if _dark else _light})
+                    _where = f"look.css: {_a or _p}, {'dark' if _dark else 'light'}, {_depth or 'flat'}"
+                    _layers = {"a card": "var(--well)", "the page": "var(--canvas)"}
+                    _layers.update({"a slip": _slip[0], "a slip's foot": _slip[1]} if _depth else {"a slip": _flat_slip})
+                    for _name, _layer in _layers.items():
+                        _b = _value(_layer, _v)
+                        _v["--under"] = _b
+                        _on = lambda e: _value(e, _v, "var(--under)")
+                        _least = [("the chosen tab", cr(_on(_tab[_depth]), _b), 1.2), ("an empty mark", cr(_on(_none), _b), 1.12), ("the edge of an empty mark", cr(_cc.to_hex(_cc.over(_cc.rgba(_none_edge, _v), _cc.rgba(_on(_none), _v))), _b), 1.35), ("the edge of the column being read", cr(_on("var(--accent)"), _b), 3.0)]
+                        if not _depth and "slip" in _name:
+                            _least += [("the edge of a button", cr(_on(_slip_edge), _b), 1.3)]
+                        if _depth:
+                            _least += [("a hovered row", cr(_on("var(--hover)"), _b), 1.1), ("a quiet fill", cr(_on("var(--inset)"), _b), 1.13), ("a hovered control", cr(_on("var(--hover-2)"), _b), 1.18), ("the edge of a button", max(cr(_on("var(--raise)"), _b), cr(_on("var(--raise-edge)"), _b)), 1.3), ("quiet text on a hovered row", cr(_on("var(--ink-2)" if "slip" in _name else "var(--ink-3)"), _on("var(--hover)")), 4.5), ("text on a quiet fill", cr(_on("var(--ink-2)"), _on("var(--hover-2)")), 4.5), ("the chosen tab's text", cr(_on("var(--ink)"), _on(_tab[_depth])), 4.5)]
+                        # the column being read is itself a layer: the empty marks in it still show
+                        _v["--under"] = _on(_now)
+                        _least += [("an empty mark in the column being read", cr(_value(_none, _v, "var(--under)"), _v["--under"]), 1.12)]
+                        for _n in "124":
+                            for _place, _bg in (("", _b), (" in the column being read", _v["--under"])):
+                                _own = (":root[data-theme=\"dark\"] " if _dark and _n == "4" else "") + f".tone-{_n}"
+                                _fill, _edge = _value(_rule(_own, "background-color"), _v), _value(_rule(_own, "--tone-edge"), _v)
+                                _least += [(f"tone-{_n}{_place}", max(cr(_fill, _bg), cr(_edge, _bg)), 3.0 if not _place else 2.5)]
+                        for _what, _r, _min in _least:
+                            _checked += 1
+                            if _r < _min:
+                                fails.append(f"{_where}: {_what} on {_name} = {_r:.2f} (min {_min}); what is quiet takes its colour from what lies under it")
 if _checked < 1500:
     fails.append(f"look.css: only {_checked} contrast pairs were checked, the parser is broken")
 
@@ -591,7 +639,7 @@ try:
             fails.append(f"config: components/config.ts {k} is {_ts_vals.get(k)} but formic.config.json says {want} (run scripts/apply_config.py)")
         if _pv_vals.get(k) != want:
             fails.append(f"config: preview.html FORMIC_CONFIG {k} is {_pv_vals.get(k)} but formic.config.json says {want} (rule 9)")
-    for k in ("accent", "palette", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "look", "mood", "pattern", "avatar", "sidebar", "sidebarState", "sidebarLines", "font", "layout", "motion"):
+    for k in ("accent", "palette", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "look", "mood", "pattern", "depth", "avatar", "sidebar", "sidebarState", "sidebarLines", "font", "layout", "motion"):
         want = str(_cfg.get(k, "auto" if k == "cardRadius" else None)).lower()
         if _cz_vals.get(k, "").strip().lower() != want:
             fails.append(f"config: customizer CZ_DEFAULTS {k} is {_cz_vals.get(k)} but formic.config.json says {want}")
@@ -612,7 +660,7 @@ try:
             fails.append(f"looks.json: {_k} has one direction, so every {_c['name']} app would look the same")
         for _d in _c["directions"]:
             _bad = [f"opening {_d['opening']}"] if _d["opening"] not in _openings else []
-            _bad += [f"{_n} {_v}" for _n, _opts in (("menus", _ac.CHOICES["sidebar"]), ("moods", _ac.CHOICES["mood"]), ("fonts", _ac.FONTS)) for _v in _d[_n] if _v not in _opts]
+            _bad += [f"{_n} {_v}" for _n, _opts in (("menus", _ac.CHOICES["sidebar"]), ("moods", _ac.CHOICES["mood"]), ("depth", _ac.CHOICES["depth"]), ("fonts", _ac.FONTS)) for _v in _d.get(_n, []) if _v not in _opts]
             _bad += [f"accent {_v}" for _v in _d["accents"] if not re.fullmatch(r"#[0-9a-f]{6}", _v)]
             _hues = sorted(_pl.hue_of(_v) for _v in _d["accents"])
             _near = [f"{_a:.0f} and {_b:.0f}" for _a, _b in zip(_hues, _hues[1:] + [_hues[0] + 360]) if _b - _a < 20]

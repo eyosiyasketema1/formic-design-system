@@ -111,8 +111,8 @@ function ChartTip({ tip }: { tip: Tip }) {
      (look.css), and a nudge back in when it would leave the card or the window */
   const place = (el: HTMLDivElement | null) => {
     if (!el || !tip) return;
-    const fill = here.current?.closest(".fill-ink, .fill-bright");
-    if (fill) el.dataset.on = fill.classList.contains("fill-ink") ? "ink" : "bright";
+    const fill = here.current?.closest(".fill-ink, .fill-bright, .fill-deep");
+    if (fill) el.dataset.on = fill.classList.contains("fill-bright") ? "bright" : "ink";
     else delete el.dataset.on;
     const half = el.offsetWidth / 2 + 8;
     const card = here.current?.closest(".rounded-card")?.getBoundingClientRect();
@@ -1057,7 +1057,8 @@ export function ScatterChart({
   const xTicks = niceTicks(0, maxX), yTicks = niceTicks(0, maxY);
   const px = (p: ScatterPoint) => (p.x / maxX) * 100;
   const py = (p: ScatterPoint) => 100 - (p.y / maxY) * 100;
-  const r = (p: ScatterPoint) => 6 + Math.sqrt((p.size ?? 1) / maxS) * 10;
+  /* a cloud of many points with no size of their own is drawn as dots, so they don't cover each other */
+  const r = (p: ScatterPoint) => (p.size === undefined && points.length > 12 ? 5 : 6 + Math.sqrt((p.size ?? 1) / maxS) * 10);
   return (
     <div className={`flex w-full flex-col gap-3 ${className}`}>
       <div className="grid grid-cols-[auto_1fr] grid-rows-[auto_auto]">
@@ -1274,7 +1275,7 @@ const HEAT_VALUES = [
   [42, 58, 61, 55, 38, 12, 9], [96, 121, 148, 132, 88, 24, 18], [88, 140, 176, 151, 102, 41, 30],
   [120, 168, 214, 172, 126, 36, 22], [74, 110, 139, 118, 81, 28, 26], [31, 44, 52, 47, 35, 33, 38],
 ];
-const HEAT_STEPS = ["bg-inset", "fill-stripes", "bg-[color-mix(in_srgb,var(--bright)_42%,var(--surface))]", "bg-bright edge-bright"];
+const HEAT_STEPS = ["mark-none", "fill-stripes", "bg-[color-mix(in_srgb,var(--bright)_42%,var(--surface))]", "bg-bright edge-bright"];
 export function HeatGrid({
   rows = HEAT_HOURS,
   columns = HEAT_DAYS,
@@ -1646,17 +1647,25 @@ export function CountUp({
 /* ═══════════ Gauge ═══════════ */
 /* A ticked radial arc, open at the bottom. Ticks light up in sequence
  * once; the number counts up in the centre. Single-hue: lit ticks are
- * the accent, the rest the track — it shows one quantity, not series. */
+ * the accent, the rest the track — it shows one quantity, not series.
+ * `shape="half"` is half a clock face of thick marks with the figure on
+ * the base line, for a goal on a card of its own; `shape="fan"` is the same
+ * with petals that go from the brand to its neighbour tone. */
 export function Gauge({
   percent = 64,
   label = "of people become clients",
-  ticks = 36,
+  shape = "arc",
+  ticks = shape === "half" ? 21 : shape === "fan" ? 19 : 36,
+  center,
   animate = FORMIC_CONFIG.motion,
   className = "",
 }: {
   percent?: number;
   label?: string;
+  shape?: "arc" | "half" | "fan";
   ticks?: number;
+  /** half and fan: what stands on the base line; the percent by default */
+  center?: ReactNode;
   /** ticks light in sequence and the number counts up once; off for live-updating gauges */
   animate?: boolean;
   className?: string;
@@ -1666,6 +1675,42 @@ export function Gauge({
   /* Two ticks is the floor — a lone tick has no arc to sit on. */
   const n = Math.max(2, Math.round(ticks));
   const lit = Math.round((p / 100) * n);
+  if (shape !== "arc") {
+    const X = 120, Y = 116, IN = 78, OUT = 108;
+    return (
+      <div className={`relative mx-auto w-full max-w-64 ${className}`} role="img" aria-label={`${Math.round(p)} percent ${label}`}>
+        <svg viewBox="0 0 240 124" className="block w-full" aria-hidden="true">
+          {shape === "fan" && Array.from({ length: n }, (_, i) => {
+            const on = i < lit, far = Math.round((i / Math.max(1, lit - 1)) * 100);
+            return (
+              <g key={i} transform={`translate(${X} ${Y}) rotate(${-90 + (i / (n - 1)) * 180})`} style={on && drawing ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}>
+                {/* a petal: narrow at the foot, round and wide at the tip */}
+                <path d="M-3.3 -68Q0 -64 3.3 -68L7.3 -104A7.4 7.4 0 0 0 -7.3 -104Z" className={on ? "" : "fill-chart-track"} style={on ? { fill: `color-mix(in oklab, var(--line-2) ${far}%, var(--accent))` } : undefined} />
+              </g>
+            );
+          })}
+          {shape === "half" && Array.from({ length: n }, (_, i) => {
+            const a = Math.PI + (i / (n - 1)) * Math.PI, on = i < lit;
+            const line = { x1: X + IN * Math.cos(a), y1: Y + IN * Math.sin(a), x2: X + OUT * Math.cos(a), y2: Y + OUT * Math.sin(a) };
+            return (
+              <g key={i} strokeLinecap="round" style={on && drawing ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}>
+                {on && <line {...line} strokeWidth="10.5" className="stroke-accent" />}
+                <line {...line} strokeWidth={on ? 8 : 9} className={on ? "stroke-mark" : "stroke-chart-track"} />
+              </g>
+            );
+          })}
+        </svg>
+        <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">
+          {center ?? (
+            <>
+              <span className="text-display-lg leading-none text-ink">{drawing ? <CountUp value={Math.round(p)} /> : Math.round(p)}%</span>
+              <span className="mt-1 text-caption text-ink-3">{label}</span>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
   const START = 150, SWEEP = 240, CX = 110, CY = 96, R1 = 74, R2 = 92;
   return (
     <div className={`relative mx-auto w-full max-w-55 ${className}`} role="img" aria-label={`${Math.round(p)} percent ${label}`}>

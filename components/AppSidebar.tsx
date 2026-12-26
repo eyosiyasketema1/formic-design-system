@@ -79,6 +79,7 @@ export default function AppSidebar({
   submenus = "nested",
   header = "plain",
   user = DEFAULT_USER,
+  card,
   footer,
   theme,
   onTheme,
@@ -101,6 +102,8 @@ export default function AppSidebar({
   user?: AppSidebarUser | null;
   /** bar: the header is the same 56px as a TopBar with a hairline under it, and the collapse is a raised chevron; for the rail-plus-bar shell */
   header?: "plain" | "bar";
+  /** a small card over the account row: what is due, what is left of a plan. Not in the icon rail, nor on a phone */
+  card?: ReactNode;
   /** replaces the account row entirely */
   footer?: ReactNode;
   /** the theme switch beside the profile, shown when both are given (AppShell gives them) */
@@ -320,6 +323,7 @@ export default function AppSidebar({
       )}
 
       <div className={`mt-auto shrink-0 border-t border-sidebar-line empty:hidden ${rail ? "flex flex-col items-center py-2" : "p-2.5"}`}>
+        {card && !rail && <div className={`max-sm:hidden ${footer !== undefined || user ? "mb-2.5" : ""}`}>{card}</div>}
         {footer !== undefined ? footer : !user ? (themeButton && <div className={`flex ${rail ? "" : "justify-end"}`}>{themeButton}</div>) : (
           rail ? (
             <>

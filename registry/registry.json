@@ -143,6 +143,64 @@
     },
     {
       "dependencies": [],
+      "description": "What came in above, what went out below, and the space they leave filled with upright strokes: wide is good, and a month that spent more than it earned has none.",
+      "files": [
+        {
+          "path": "components/BandChart.tsx",
+          "target": "~/src/formic/components/BandChart.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "band-chart",
+      "registryDependencies": [
+        "https://formicai.dev/r/charts.json",
+        "https://formicai.dev/r/config.json",
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/hooks.json"
+      ],
+      "title": "Band Chart",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
+      "description": "Drawn as the object in your hand: the true proportions and corners of a bank card (85.6 by 54 mm), a gold chip with its contacts, the contactless mark, a raised number and name, and a finish (matte black, brushed silver, or your brand's colour).",
+      "files": [
+        {
+          "path": "components/BankCards.tsx",
+          "target": "~/src/formic/components/BankCards.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "bank-cards",
+      "registryDependencies": [
+        "https://formicai.dev/r/brand.json",
+        "https://formicai.dev/r/formic.json"
+      ],
+      "title": "Bank Cards",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
+      "description": "Each carries its own amount on a tag and its name at the foot, so there is no axis and no legend to look up.",
+      "files": [
+        {
+          "path": "components/BlockBars.tsx",
+          "target": "~/src/formic/components/BlockBars.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "block-bars",
+      "registryDependencies": [
+        "https://formicai.dev/r/charts.json",
+        "https://formicai.dev/r/config.json",
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/primitives.json"
+      ],
+      "title": "Block Bars",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
       "description": "Each column is a stage, each card one thing that moves through them.",
       "files": [
         {
@@ -579,6 +637,26 @@
     },
     {
       "dependencies": [],
+      "description": "Empty where nothing happened, pale, then the neighbour tone, then the brand as it grows, so the heaviest days are found by eye.",
+      "files": [
+        {
+          "path": "components/DotGrid.tsx",
+          "target": "~/src/formic/components/DotGrid.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "dot-grid",
+      "registryDependencies": [
+        "https://formicai.dev/r/charts.json",
+        "https://formicai.dev/r/config.json",
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/hooks.json"
+      ],
+      "title": "Dot Grid",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
       "description": "Side panel on the system scrim — same machinery as Modal (useModalLayer: focus trap + restore, layered Escape, scroll lock) but sliding from an edge and full height.",
       "files": [
         {
@@ -704,6 +782,26 @@
         "https://formicai.dev/r/primitives.json"
       ],
       "title": "Filter Table",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
+      "description": "One thin bar a day: up from the middle for in, down for out.",
+      "files": [
+        {
+          "path": "components/FlowBars.tsx",
+          "target": "~/src/formic/components/FlowBars.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "flow-bars",
+      "registryDependencies": [
+        "https://formicai.dev/r/charts.json",
+        "https://formicai.dev/r/config.json",
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/hooks.json"
+      ],
+      "title": "Flow Bars",
       "type": "registry:item"
     },
     {
@@ -889,6 +987,9 @@
         "https://formicai.dev/r/approval-card.json",
         "https://formicai.dev/r/approval-flow.json",
         "https://formicai.dev/r/ask-user-questions.json",
+        "https://formicai.dev/r/band-chart.json",
+        "https://formicai.dev/r/bank-cards.json",
+        "https://formicai.dev/r/block-bars.json",
         "https://formicai.dev/r/board.json",
         "https://formicai.dev/r/brand.json",
         "https://formicai.dev/r/brand-logos.json",
@@ -912,6 +1013,7 @@
         "https://formicai.dev/r/day-plan.json",
         "https://formicai.dev/r/diff-table.json",
         "https://formicai.dev/r/doodle.json",
+        "https://formicai.dev/r/dot-grid.json",
         "https://formicai.dev/r/drawer.json",
         "https://formicai.dev/r/dropdown-menu.json",
         "https://formicai.dev/r/empty-state.json",
@@ -919,7 +1021,9 @@
         "https://formicai.dev/r/file-tree.json",
         "https://formicai.dev/r/filter-bar.json",
         "https://formicai.dev/r/filter-table.json",
+        "https://formicai.dev/r/flow-bars.json",
         "https://formicai.dev/r/funnel.json",
+        "https://formicai.dev/r/glow-area.json",
         "https://formicai.dev/r/hooks.json",
         "https://formicai.dev/r/image-result.json",
         "https://formicai.dev/r/input.json",
@@ -932,6 +1036,8 @@
         "https://formicai.dev/r/menubar.json",
         "https://formicai.dev/r/modal.json",
         "https://formicai.dev/r/model-selector.json",
+        "https://formicai.dev/r/money.json",
+        "https://formicai.dev/r/money-list.json",
         "https://formicai.dev/r/notification-list.json",
         "https://formicai.dev/r/otp-input.json",
         "https://formicai.dev/r/pagination.json",
@@ -941,8 +1047,10 @@
         "https://formicai.dev/r/privacy.json",
         "https://formicai.dev/r/project-sidebar.json",
         "https://formicai.dev/r/prompt-bar.json",
+        "https://formicai.dev/r/quick-actions.json",
         "https://formicai.dev/r/recommendation-card.json",
         "https://formicai.dev/r/records-table.json",
+        "https://formicai.dev/r/ruler-bar.json",
         "https://formicai.dev/r/select.json",
         "https://formicai.dev/r/selection-actions.json",
         "https://formicai.dev/r/sidebar-nav.json",
@@ -985,6 +1093,27 @@
         "https://formicai.dev/r/formic.json"
       ],
       "title": "Funnel",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
+      "description": "A bright line with a glow under it, the period before it as a dashed line, gridlines with their values, and a bubble that follows the pointer or the arrow keys.",
+      "files": [
+        {
+          "path": "components/GlowArea.tsx",
+          "target": "~/src/formic/components/GlowArea.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "glow-area",
+      "registryDependencies": [
+        "https://formicai.dev/r/charts.json",
+        "https://formicai.dev/r/config.json",
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/hooks.json",
+        "https://formicai.dev/r/primitives.json"
+      ],
+      "title": "Glow Area",
       "type": "registry:item"
     },
     {
@@ -1217,6 +1346,42 @@
     },
     {
       "dependencies": [],
+      "description": "The currency is small, the whole number is the figure, the cents step back.",
+      "files": [
+        {
+          "path": "components/Money.tsx",
+          "target": "~/src/formic/components/Money.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "money",
+      "registryDependencies": [
+        "https://formicai.dev/r/formic.json"
+      ],
+      "title": "Money",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
+      "description": "An arrow down for in, up for out.",
+      "files": [
+        {
+          "path": "components/MoneyList.tsx",
+          "target": "~/src/formic/components/MoneyList.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "money-list",
+      "registryDependencies": [
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/money.json",
+        "https://formicai.dev/r/primitives.json"
+      ],
+      "title": "Money List",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
       "description": "What happened while the reader was away.",
       "files": [
         {
@@ -1389,6 +1554,24 @@
     },
     {
       "dependencies": [],
+      "description": "Round buttons with their word under them; the first is filled.",
+      "files": [
+        {
+          "path": "components/QuickActions.tsx",
+          "target": "~/src/formic/components/QuickActions.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "quick-actions",
+      "registryDependencies": [
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/primitives.json"
+      ],
+      "title": "Quick Actions",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
       "description": "The card holds its shape.",
       "files": [
         {
@@ -1422,6 +1605,25 @@
         "https://formicai.dev/r/primitives.json"
       ],
       "title": "Records Table",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
+      "description": "Filled is what is there, the pattern is what is on its way, and a tag hangs from the end of the fill.",
+      "files": [
+        {
+          "path": "components/RulerBar.tsx",
+          "target": "~/src/formic/components/RulerBar.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "ruler-bar",
+      "registryDependencies": [
+        "https://formicai.dev/r/charts.json",
+        "https://formicai.dev/r/config.json",
+        "https://formicai.dev/r/formic.json"
+      ],
+      "title": "Ruler Bar",
       "type": "registry:item"
     },
     {

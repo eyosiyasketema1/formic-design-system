@@ -80,8 +80,10 @@ def array_len(src, start):
 
 
 SHAPES = {"figure": r"<StatCard\b[^>]*?(?:trend|chart|ring)=", "bars": r"<BarChart\b", "line": r"<LineChart\b", "ring": r"<DonutChart\b", "heat": r"<HeatGrid\b|<ActivityCalendar\b",
-          "level": r"<LevelTiles?\b", "progress": r"<Progress\b", "gauge": r"<Gauge\b", "share": r"<ShareBar\b", "ranking": r"<BarList\b", "list": r"<PickList\b|<Avatar\b", "day": r"<DayPlan\b", "board": r"<Board\b", "funnel": r"<Funnel\b", "radar": r"<RadarChart\b"}
-PAINTED = re.compile(r"""\btone=(?:"bright"|\{[^}]*"bright"[^}]*\})""")
+          "level": r"<LevelTiles?\b", "progress": r"<Progress\b", "gauge": r"<Gauge\b", "share": r"<ShareBar\b", "ranking": r"<BarList\b", "list": r"<PickList\b|<Avatar\b", "day": r"<DayPlan\b", "board": r"<Board\b", "funnel": r"<Funnel\b", "radar": r"<RadarChart\b",
+          "flow": r"<FlowBars\b", "ruler": r"<RulerBar\b", "cards": r"<BankCards\b", "money": r"<MoneyList\b", "scatter": r"<ScatterChart\b",
+          "glow": r"<GlowArea\b", "band": r"<BandChart\b", "blocks": r"<BlockBars\b", "dots": r"<DotGrid\b"}
+PAINTED = re.compile(r"""\btone=(?:"(?:bright|deep)"|\{[^}]*"(?:bright|deep)"[^}]*\})""")
 
 
 def level(path, src):

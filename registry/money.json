@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "dependencies": [],
+  "description": "The currency is small, the whole number is the figure, the cents step back.",
+  "files": [
+    {
+      "content": "\"use client\";\n/* ─────────────────────────────────────────────────────────\n * MONEY: an amount set the way a bank sets it\n * The currency is small, the whole number is the figure, the\n * cents step back. Read aloud it is one plain amount.\n * ───────────────────────────────────────────────────────── */\nexport type MoneySize = \"row\" | \"md\" | \"lg\" | \"xl\";\nconst SIZES: Record<MoneySize, { figure: string; sign: string }> = {\n  row: { figure: \"text-body font-medium\", sign: \"\" },\n  md: { figure: \"text-display leading-none\", sign: \"text-body\" },\n  lg: { figure: \"text-display-lg leading-none\", sign: \"text-lead\" },\n  xl: { figure: \"text-display-xl leading-none\", sign: \"text-heading\" },\n};\nexport default function Money({ value = 684250.4, currency = \"ETB\", size = \"lg\", cents = true, signed = false, className = \"\" }: {\n  value?: number;\n  /** the code or the sign, set small in front; \"\" leaves it out */\n  currency?: string;\n  size?: MoneySize;\n  /** false rounds to the whole number */\n  cents?: boolean;\n  /** a plus in front of money that came in */\n  signed?: boolean;\n  className?: string;\n}) {\n  const [whole, part] = Math.abs(value).toLocaleString(\"en-US\", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 }).split(\".\");\n  const mark = value < 0 ? \"−\" : signed ? \"+\" : \"\";\n  const look = SIZES[size];\n  return (\n    <span className={`inline-flex max-w-full items-baseline whitespace-nowrap text-ink tabular-nums ${look.figure} ${className}`}>\n      {currency && size !== \"row\" && <span className={`mr-1.5 font-medium text-ink-2 ${look.sign}`}>{currency}</span>}\n      <span>{mark}{whole}</span>\n      {part && <span className=\"text-ink-3\">.{part}</span>}\n    </span>\n  );\n}\n",
+      "path": "components/Money.tsx",
+      "target": "~/src/formic/components/Money.tsx",
+      "type": "registry:file"
+    }
+  ],
+  "meta": {
+    "formic": {
+      "file": "components/Money.tsx",
+      "version": "0.6.1"
+    }
+  },
+  "name": "money",
+  "registryDependencies": [
+    "https://formicai.dev/r/formic.json"
+  ],
+  "title": "Money",
+  "type": "registry:item"
+}

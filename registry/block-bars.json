@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "dependencies": [],
+  "description": "Each carries its own amount on a tag and its name at the foot, so there is no axis and no legend to look up.",
+  "files": [
+    {
+      "content": "\"use client\";\nimport type { ReactNode } from \"react\";\nimport { FORMIC_CONFIG } from \"./config\";\nimport { compact, useEntrance } from \"./charts\";\nimport { Icon } from \"./primitives\";\n/* ─────────────────────────────────────────────────────────\n * BLOCK BARS: three to five things as broad blocks\n * Each carries its own amount on a tag and its name at the\n * foot, so there is no axis and no legend to look up. The first\n * is the one the card is about.\n * ───────────────────────────────────────────────────────── */\nexport type BlockBar = { name: string; value: number; /** percent against last time, signed */ change?: number };\nconst DEFAULT_BARS: BlockBar[] = [{ name: \"Design\", value: 58, change: 12 }, { name: \"Build\", value: 41, change: -4 }, { name: \"Travel\", value: 22, change: 3 }];\nconst FILLS = [\"tone-1\", \"tone-3\", \"tone-2\", \"tone-4\", \"tone-4\"];\nexport default function BlockBars({ bars = DEFAULT_BARS, format = compact, label = \"Amount by name\", height = 250, axis = false, animate = FORMIC_CONFIG.motion, className = \"\" }: { bars?: BlockBar[]; format?: (n: number) => ReactNode; label?: string; height?: number; /** gridlines, with their values on the left */ axis?: boolean; animate?: boolean; className?: string }) {\n  const { settled, drawing } = useEntrance(animate);\n  const top = Math.max(1, ...bars.map((b) => b.value));\n  const step = [1, 2, 2.5, 5, 10].map((k) => k * 10 ** Math.floor(Math.log10(top / 4))).find((k) => top / k <= 5) ?? top / 4;\n  const lines = axis ? Array.from({ length: Math.floor(top / step) + 1 }, (_, n) => n * step) : [];\n  return (\n    <div className={`flex w-full min-w-0 flex-1 flex-col ${axis ? \"pl-11\" : \"\"} ${className}`}>\n      <div className=\"relative flex flex-1\" style={{ minHeight: height }}>\n        {lines.map((n) => <span key={n} aria-hidden className=\"absolute right-0 -left-11 flex translate-y-1/2 items-center gap-2\" style={{ bottom: `${(n / top) * 100}%` }}><span className=\"w-9 text-right text-caption leading-none text-ink-3 tabular-nums\">{format(n)}</span><span className=\"flex-1 border-t border-dashed border-line\" /></span>)}\n        <ul aria-label={label} className=\"relative flex w-full min-w-0 items-end gap-2\">\n          {bars.map((b, i) => (\n            <li key={b.name} aria-label={`${b.name}${b.change === undefined ? \"\" : `, ${b.change < 0 ? \"down\" : \"up\"} ${Math.abs(b.change)} percent`}`} className={`flex min-w-0 flex-1 justify-center rounded-md p-1.5 tone-edge shine-lines ${FILLS[i % FILLS.length]}`} style={{ height: `${(b.value / top) * 100}%`, minHeight: 36, clipPath: settled ? \"inset(0 round var(--radius-md))\" : \"inset(100% 0 0 0)\", transition: drawing ? `clip-path 800ms var(--ease-out-quint) ${i * 90}ms` : undefined }}>\n              <span className=\"flex h-6 w-full items-center justify-center gap-0.5 rounded-full bg-surface text-caption leading-none font-medium whitespace-nowrap text-ink tabular-nums\" style={{ boxShadow: \"var(--lift)\" }}>\n                {format(b.value)}{b.change !== undefined && <span aria-hidden title={`${b.change < 0 ? \"−\" : \"+\"}${Math.abs(b.change)}%`} className={b.change < 0 ? \"rotate-90 text-red\" : \"text-green\"}><Icon name=\"external\" size={11} strokeWidth={2.4} /></span>}\n              </span>\n            </li>\n          ))}\n        </ul>\n      </div>\n      <div aria-hidden className=\"mt-2 flex min-h-9 gap-2\">{bars.map((b) => <span key={b.name} className=\"line-clamp-2 min-w-0 flex-1 text-center text-caption leading-tight text-ink-2\">{b.name}</span>)}</div>\n    </div>\n  );\n}\n",
+      "path": "components/BlockBars.tsx",
+      "target": "~/src/formic/components/BlockBars.tsx",
+      "type": "registry:file"
+    }
+  ],
+  "meta": {
+    "formic": {
+      "file": "components/BlockBars.tsx",
+      "version": "0.6.1"
+    }
+  },
+  "name": "block-bars",
+  "registryDependencies": [
+    "https://formicai.dev/r/charts.json",
+    "https://formicai.dev/r/config.json",
+    "https://formicai.dev/r/formic.json",
+    "https://formicai.dev/r/primitives.json"
+  ],
+  "title": "Block Bars",
+  "type": "registry:item"
+}

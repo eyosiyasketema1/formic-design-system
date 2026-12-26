@@ -27,7 +27,7 @@ export type TabsVariant = "underline" | "segmented" | "subtle" | "pill";
 const PILL = {
   list: "inline-flex max-w-full items-center gap-1",
   tab: "corner-smooth h-8 rounded-control px-3",
-  indicator: "corner-smooth top-0 bottom-0 rounded-control tab-on bg-hover-2",
+  indicator: "corner-smooth rounded-control tab-on bg-hover-2",
 };
 const LIST: Record<TabsVariant, string> = {
   underline: "flex w-full items-center gap-1 border-b border-line",
@@ -41,11 +41,13 @@ const TAB: Record<TabsVariant, string> = {
   pill: "h-8 rounded-full px-3.5",
   subtle: PILL.tab,
 };
-/* the moving piece: a bar under the tab, or a pill behind it */
+/* the moving piece: a bar under the tab, or a pill behind it. A pill takes the
+   tab's own box, so the room around it is the same on all four sides whatever
+   padding the list has */
 const INDICATOR: Record<TabsVariant, string> = {
   underline: "bottom-0 h-0.5 rounded-full bg-ink",
   segmented: PILL.indicator,
-  pill: "top-1 bottom-1 rounded-full bg-ink",
+  pill: "rounded-full bg-ink",
   subtle: PILL.indicator,
 };
 const DEFAULT_TABS: TabItem[] = [
@@ -88,7 +90,7 @@ export default function Tabs({
   const activeKey = value !== undefined ? value : internal;
   const active = tabs.find((tab) => tab.key === activeKey);
   const listRef = useRef<HTMLDivElement>(null);
-  const [bar, setBar] = useState<{ left: number; width: number } | null>(null);
+  const [bar, setBar] = useState<{ left: number; width: number; top: number; height: number } | null>(null);
   const tabId = (key: string) => `${id}-tab-${key}`;
   const panelId = (key: string) => `${id}-panel-${key}`;
   const select = (key: string, focus = false) => {
@@ -98,7 +100,7 @@ export default function Tabs({
   };
   const measure = () => {
     const el = activeKey === undefined ? null : document.getElementById(tabId(activeKey));
-    if (el) setBar({ left: el.offsetLeft, width: el.offsetWidth });
+    if (el) setBar({ left: el.offsetLeft, width: el.offsetWidth, top: el.offsetTop, height: el.offsetHeight });
   };
   useLayoutEffect(measure, [activeKey, tabs]);
   useEffect(() => {
@@ -136,6 +138,7 @@ export default function Tabs({
             style={{
               left: bar.left,
               width: bar.width,
+              ...(variant !== "underline" && { top: bar.top, height: bar.height }),
               transition: "left 250ms var(--ease-out-quint), width 250ms var(--ease-out-quint)",
             }}
           />

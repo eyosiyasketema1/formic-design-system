@@ -1,0 +1,22 @@
+{
+  "accent": "#2563ff",
+  "palette": "paper",
+  "radius": 14,
+  "cardRadius": 20,
+  "corners": "smooth",
+  "controls": "scale",
+  "size": "default",
+  "type": "base",
+  "theme": "light",
+  "look": "bold",
+  "mood": "frame",
+  "pattern": "stripes",
+  "avatar": "initials",
+  "sidebar": "topbar",
+  "sidebarState": "expanded",
+  "sidebarLines": true,
+  "font": "Albert Sans",
+  "layout": "full",
+  "motion": true,
+  "depth": "layered"
+}
