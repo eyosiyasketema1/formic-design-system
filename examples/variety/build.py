@@ -27,10 +27,7 @@ with tempfile.TemporaryDirectory(dir=TOOLS) as tmp:
     for d in ("components", "styles", "scripts", "guides"):
         shutil.copytree(ROOT / d, formic / d)
     (formic / "scripts" / "qa_check.py").unlink()
-    # "depth" is not in Formic's config yet: read here, set on <html> below, styled by new/depth.css
-    config = json.loads((src / "formic.config.json").read_text())
-    depth = config.pop("depth", None)
-    (formic / "formic.config.json").write_text(json.dumps(config, indent=2))
+    shutil.copy(src / "formic.config.json", formic / "formic.config.json")
     shutil.copytree(src, app / "src" / "app")
     # new/ holds pieces shown to the maintainer before they join Formic: built as if they already had
     if (HERE / "new").is_dir():
@@ -46,15 +43,13 @@ with tempfile.TemporaryDirectory(dir=TOOLS) as tmp:
         bad |= r.returncode
     if "--check" in sys.argv:
         sys.exit(bad)
-    (app / "src" / "main.tsx").write_text('import { createRoot } from "react-dom/client";\nimport ToastProvider from "@/formic/components/Toast";\nimport App from "./app/App";\nconst t = location.hash.slice(1);\nif (t === "dark" || t === "light") {\n  // the address decides: a theme remembered from an earlier press of the switch in any of these apps would win over it\n  document.documentElement.dataset.theme = t;\n  try { localStorage.setItem("formic-theme", t); } catch { /* storage unavailable */ }\n}\ncreateRoot(document.getElementById("root")!).render(<ToastProvider><App /></ToastProvider>);\n')
-    (app / "src" / "index.css").write_text(f'@import "tailwindcss" source(none);\n@import "./formic/styles/formic.css";\n@import "./formic/components/depth.css";\n@source "./formic/components";\n@source "./app";\n@source "./main.tsx";\n')
+    (app / "src" / "main.tsx").write_text('import { createRoot } from "react-dom/client";\nimport ToastProvider from "@/formic/components/Toast";\nimport App from "./app/App";\nconst t = location.hash.slice(1).split(",");\nconst theme = t.find((x) => x === "dark" || x === "light");\nif (theme) {\n  // the address decides: a theme remembered from an earlier press of the switch in any of these apps would win over it\n  document.documentElement.dataset.theme = theme;\n  try { localStorage.setItem("formic-theme", theme); } catch { /* storage unavailable */ }\n}\n// #light,flat or #light,layered shows the same app with the other depth\nif (t.includes("flat")) delete document.documentElement.dataset.depth;\nif (t.includes("layered")) document.documentElement.dataset.depth = "layered";\ncreateRoot(document.getElementById("root")!).render(<ToastProvider><App /></ToastProvider>);\n')
+    (app / "src" / "index.css").write_text(f'@import "tailwindcss" source(none);\n@import "./formic/styles/formic.css";\n@source "./formic/components";\n@source "./app";\n@source "./main.tsx";\n')
     subprocess.run([str(node_bin("tailwindcss")), "-i", str(app / "src" / "index.css"), "-o", str(app / "app.css"), "--minify"], check=True, cwd=TOOLS, capture_output=True, text=True)
     subprocess.run([str(node_bin("esbuild")), str(app / "src" / "main.tsx"), "--bundle", "--minify", "--jsx=automatic", "--format=iife", "--target=es2020", f"--alias:@={app / 'src'}",
                     '--define:process.env.NODE_ENV="production"', "--external:@dicebear/*", "--log-level=warning", f"--outfile={app / 'app.js'}"], check=True, cwd=app, env=NODE)
     fonts = re.search(r'@import url\("([^"]+)"\)', (formic / "styles" / "fonts.css").read_text())
     tag = re.search(r"<html[^>]*>", (app / "index.html").read_text()).group(0)
-    if depth:
-        tag = tag.replace("<html", f'<html data-depth="{depth}"')
     head = f'<link rel="stylesheet" href="{fonts.group(1)}">' if fonts else ""
     if fonts and opt("--font"):
         family = re.search(r"family=([^:&]+)", fonts.group(1)).group(1).replace("+", " ")

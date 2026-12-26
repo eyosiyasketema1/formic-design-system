@@ -143,6 +143,26 @@
     },
     {
       "dependencies": [],
+      "description": "What came in above, what went out below, and the space they leave filled with upright strokes: wide is good.",
+      "files": [
+        {
+          "path": "components/BandChart.tsx",
+          "target": "~/src/formic/components/BandChart.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "band-chart",
+      "registryDependencies": [
+        "https://formicai.dev/r/charts.json",
+        "https://formicai.dev/r/config.json",
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/hooks.json"
+      ],
+      "title": "Band Chart",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
       "description": "Drawn as the object in your hand: the true proportions and corners of a bank card (85.6 by 54 mm), a gold chip with its contacts, the contactless mark, a raised number and name, and a finish (matte black, brushed silver, or your brand's colour).",
       "files": [
         {
@@ -157,6 +177,26 @@
         "https://formicai.dev/r/formic.json"
       ],
       "title": "Bank Cards",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
+      "description": "Each carries its own amount on a tag and its name at the foot, so there is no axis and no legend to look up.",
+      "files": [
+        {
+          "path": "components/BlockBars.tsx",
+          "target": "~/src/formic/components/BlockBars.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "block-bars",
+      "registryDependencies": [
+        "https://formicai.dev/r/charts.json",
+        "https://formicai.dev/r/config.json",
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/primitives.json"
+      ],
+      "title": "Block Bars",
       "type": "registry:item"
     },
     {
@@ -597,6 +637,26 @@
     },
     {
       "dependencies": [],
+      "description": "Quiet where little happened, pattern, brand and ink as it grows, so the heaviest days are found by eye.",
+      "files": [
+        {
+          "path": "components/DotGrid.tsx",
+          "target": "~/src/formic/components/DotGrid.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "dot-grid",
+      "registryDependencies": [
+        "https://formicai.dev/r/charts.json",
+        "https://formicai.dev/r/config.json",
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/hooks.json"
+      ],
+      "title": "Dot Grid",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
       "description": "Side panel on the system scrim — same machinery as Modal (useModalLayer: focus trap + restore, layered Escape, scroll lock) but sliding from an edge and full height.",
       "files": [
         {
@@ -927,7 +987,9 @@
         "https://formicai.dev/r/approval-card.json",
         "https://formicai.dev/r/approval-flow.json",
         "https://formicai.dev/r/ask-user-questions.json",
+        "https://formicai.dev/r/band-chart.json",
         "https://formicai.dev/r/bank-cards.json",
+        "https://formicai.dev/r/block-bars.json",
         "https://formicai.dev/r/board.json",
         "https://formicai.dev/r/brand.json",
         "https://formicai.dev/r/brand-logos.json",
@@ -951,6 +1013,7 @@
         "https://formicai.dev/r/day-plan.json",
         "https://formicai.dev/r/diff-table.json",
         "https://formicai.dev/r/doodle.json",
+        "https://formicai.dev/r/dot-grid.json",
         "https://formicai.dev/r/drawer.json",
         "https://formicai.dev/r/dropdown-menu.json",
         "https://formicai.dev/r/empty-state.json",
@@ -960,6 +1023,7 @@
         "https://formicai.dev/r/filter-table.json",
         "https://formicai.dev/r/flow-bars.json",
         "https://formicai.dev/r/funnel.json",
+        "https://formicai.dev/r/glow-area.json",
         "https://formicai.dev/r/hooks.json",
         "https://formicai.dev/r/image-result.json",
         "https://formicai.dev/r/input.json",
@@ -1029,6 +1093,27 @@
         "https://formicai.dev/r/formic.json"
       ],
       "title": "Funnel",
+      "type": "registry:item"
+    },
+    {
+      "dependencies": [],
+      "description": "A bright line with a glow under it, the period before it as a dashed line, gridlines with their values, and a bubble that follows the pointer or the arrow keys.",
+      "files": [
+        {
+          "path": "components/GlowArea.tsx",
+          "target": "~/src/formic/components/GlowArea.tsx",
+          "type": "registry:file"
+        }
+      ],
+      "name": "glow-area",
+      "registryDependencies": [
+        "https://formicai.dev/r/charts.json",
+        "https://formicai.dev/r/config.json",
+        "https://formicai.dev/r/formic.json",
+        "https://formicai.dev/r/hooks.json",
+        "https://formicai.dev/r/primitives.json"
+      ],
+      "title": "Glow Area",
       "type": "registry:item"
     },
     {

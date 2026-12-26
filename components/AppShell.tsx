@@ -83,6 +83,8 @@ export default function AppShell({
   onTheme,
   notifications,
   onSearch,
+  profile = "photo",
+  menuCard,
   chat,
   padding = true,
   fill = true,
@@ -110,6 +112,10 @@ export default function AppShell({
   /** unread count for the TopBar's bell */
   notifications?: number;
   onSearch?: (query: string) => void;
+  /** the account in the TopBar: the photo alone, or beside its name and detail on a wide screen */
+  profile?: "photo" | "name";
+  /** a small card at the foot of the full rail: what is due, what is left of a plan */
+  menuCard?: ReactNode;
   /** the chat rail's content when `rail="chat"`: recents, new chat, pick */
   chat?: AppShellChat;
   /** page padding around the content; false when the page draws its own */
@@ -211,7 +217,7 @@ export default function AppShell({
   );
   if (isBare) {
     return (
-      <div className={`flex ${height} min-w-0 flex-col ${className}`}>
+      <div className={`app-shell flex ${height} min-w-0 flex-col ${className}`}>
         {strip(true)}
         <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
       </div>
@@ -219,7 +225,7 @@ export default function AppShell({
   }
   if (isChat) {
     return (
-      <div className={`flex ${height} min-w-0 ${className}`}>
+      <div className={`app-shell flex ${height} min-w-0 ${className}`}>
         <SidebarNav
           activeTitle={chat?.activeTitle ?? (typeof title === "string" ? title : null)}
           recents={chat?.recents}
@@ -233,7 +239,7 @@ export default function AppShell({
           theme={themeNow}
           onTheme={onThemeNow}
         />
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="app-page flex min-w-0 flex-1 flex-col">
           {strip(false)}
           <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
         </div>
@@ -242,7 +248,7 @@ export default function AppShell({
   }
   if (rail === "top") {
     return (
-      <div className={`flex ${height} min-w-0 flex-col ${className}`}>
+      <div className={`app-shell flex ${height} min-w-0 flex-col ${className}`}>
         <TopNav sections={sections} active={active} onSelect={onSelect} workspace={workspace} user={user} theme={themeNow} onTheme={onThemeNow} />
         <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
       </div>
@@ -250,7 +256,7 @@ export default function AppShell({
   }
   if (isProject) {
     return (
-      <div className={`flex ${height} min-w-0 ${rail === "inset" ? "bg-sidebar" : ""} ${className}`}>
+      <div className={`app-shell flex ${height} min-w-0 ${rail === "inset" ? "bg-sidebar" : ""} ${className}`}>
         {project.open && <button type="button" aria-label="Close menu" onClick={() => project.setOpen(false)} className="rail-scrim" />}
         <ProjectSidebar
           layout={rail}
@@ -270,31 +276,32 @@ export default function AppShell({
         {/* the rail's trigger sits in the page's top-left corner, where every
             app keeps it, not beside a title that may be centred by the layout */}
         {rail === "inset"
-          ? <ProjectInset>{trigger}{content}</ProjectInset>
-          : <main className="relative min-w-0 flex-1 overflow-y-auto">{trigger}{content}</main>}
+          ? <ProjectInset className="app-page">{trigger}{content}</ProjectInset>
+          : <main className="app-page relative min-w-0 flex-1 overflow-y-auto">{trigger}{content}</main>}
       </div>
     );
   }
   return (
-    <div className={`flex ${height} min-w-0 ${className}`}>
+    <div className={`app-shell flex ${height} min-w-0 ${className}`}>
       <AppSidebar
         sections={sections}
         active={active}
         onSelect={onSelect}
         workspace={workspace}
         user={isTopBar ? null : user}
+        card={menuCard}
         header={isTopBar ? "bar" : "plain"}
         theme={isTopBar ? undefined : themeNow}
         onTheme={isTopBar ? undefined : onThemeNow}
       />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="app-page flex min-w-0 flex-1 flex-col">
         {isTopBar && (
           <TopBar
             title={title}
             theme={themeNow}
             onTheme={onThemeNow}
             notifications={notifications}
-            user={user === null ? null : user ? { name: user.name, src: user.src, kind: user.kind } : undefined}
+            user={user === null ? null : user ? { name: user.name, detail: profile === "name" ? user.detail : undefined, src: user.src, kind: user.kind } : undefined}
             onSearch={onSearch}
             actions={actions}
           />

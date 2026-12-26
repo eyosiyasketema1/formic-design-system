@@ -28,7 +28,7 @@ export default function BandChart({ points = DEFAULT_POINTS, names = ["In", "Out
   const { settled, drawing } = useEntrance(animate);
   const last = points.length - 1;
   const { shown, place, props } = useScrub(points.length, last, label, (i) => `${points[i].label}: ${names[0]} ${format(points[i].high)}, ${names[1]} ${format(points[i].low)}, ${names[2]} ${format(points[i].high - points[i].low)}`, 3);
-  const top = Math.max(...points.map((p) => p.high)) , floor = Math.min(...points.map((p) => p.low)) * 0.9;
+  const top = Math.max(...points.map((p) => p.high)), floor = Math.min(...points.map((p) => p.low)) * 0.9;
   const x = (i: number) => ((i + 0.5) / points.length) * width, y = (n: number) => 60 + (1 - (n - floor) / (top - floor)) * (height - 80);
   const step = [50, 100, 200, 250, 500].map((k) => k * 10 ** Math.max(0, Math.floor(Math.log10(top)) - 2)).find((k) => (top - floor) / k <= 5) ?? top;
   const lines = axis ? Array.from({ length: 8 }, (_, i) => Math.ceil(floor / step) * step + i * step).filter((n) => n <= top * 1.02) : [];
@@ -60,7 +60,7 @@ export default function BandChart({ points = DEFAULT_POINTS, names = ["In", "Out
               <path d={curve("low")} fill="none" strokeWidth="2" stroke="var(--bright-2)" />
             </g>
             <rect x={x(shown) - 17} y={hi - 17} width="34" height={lo - hi + 34} rx="17" strokeWidth="2" className="stroke-accent" style={{ fill: "color-mix(in oklab, var(--bright) 30%, transparent)", backdropFilter: "blur(4px)", transition: "x 200ms var(--ease-move), y 200ms var(--ease-move), height 200ms var(--ease-move)" }} />
-            {[hi, lo].map((cy, i) => <g key={i}><circle cx={x(shown)} cy={cy} r="7" fill="#ffffff" /><circle cx={x(shown)} cy={cy} r="4" style={{ fill: i ? "var(--bright-2)" : "var(--accent)" }} /></g>)}
+            {[hi, lo].map((cy, i) => <g key={i}><circle cx={x(shown)} cy={cy} r="7" className="fill-surface" /><circle cx={x(shown)} cy={cy} r="4" style={{ fill: i ? "var(--bright-2)" : "var(--accent)" }} /></g>)}
           </svg>
         )}
         <span aria-hidden className="pointer-events-none absolute z-10 flex h-8 items-center gap-2 rounded-full bg-ink px-3 text-caption leading-none font-medium whitespace-nowrap text-canvas tabular-nums" style={{ left: `${place}%`, top: Math.max(0, hi - 60), transform: `translateX(-${place}%)` }}>{names[2]}<span>{format(p.high - p.low)}</span></span>

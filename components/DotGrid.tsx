@@ -8,7 +8,8 @@ import { useScrub } from "./hooks";
  * grows, so the heaviest days are found by eye. Point at a day
  * to read it; the line on top says what it held.
  * ───────────────────────────────────────────────────────── */
-const DEFAULT_COLUMNS = ["M", "T", "W", "T", "F", "S", "S"], DEFAULT_ROWS = ["Food", "Travel", "Tools"];
+const DEFAULT_COLUMNS = ["M", "T", "W", "T", "F", "S", "S"];
+const DEFAULT_ROWS = ["Food", "Travel", "Tools"];
 const DEFAULT_VALUES = DEFAULT_ROWS.map((_, r) => DEFAULT_COLUMNS.map((_, c) => ((r * 5 + c * 7) % 11) * 100));
 const STEPS = ["bg-inset", "tone-4 shine", "tone-2 shine-lines", "tone-1 shine-lines"];
 export default function DotGrid({ columns = DEFAULT_COLUMNS, names = columns, rows = DEFAULT_ROWS, values = DEFAULT_VALUES, start, label = "Amount by day", format = compact, animate = FORMIC_CONFIG.motion, className = "" }: {

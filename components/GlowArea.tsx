@@ -5,10 +5,11 @@ import { compact, useEntrance } from "./charts";
 import { useScrub, useWidth } from "./hooks";
 import { Icon } from "./primitives";
 /* ─────────────────────────────────────────────────────────
- * GLOW AREA: one amount through time, as light on a deep card
+ * GLOW AREA: one amount through time, as light on a painted card
  * A bright line with a glow under it, the period before it as a
  * dashed line, gridlines with their values, and a bubble that
- * follows the pointer or the arrow keys. For the card that leads.
+ * follows the pointer or the arrow keys. For the card that leads,
+ * a Panel in tone deep, bright or ink; it draws in that card's ink.
  * ───────────────────────────────────────────────────────── */
 export type GlowPoint = { label: string; value: number; /** the same day one period earlier */ before?: number };
 const DEFAULT_POINTS: GlowPoint[] = Array.from({ length: 48 }, (_, i) => ({ label: `Day ${i + 1}`, value: 600 + i * 9 + 60 * Math.sin(i / 4), before: 560 + i * 5 + 40 * Math.sin(i / 5 + 1) }));
@@ -70,7 +71,7 @@ export default function GlowArea({ points = DEFAULT_POINTS, ticks = [], format =
               <circle cx={at.x} cy={at.y} r="11" className="fill-ink" fillOpacity="0.28" /><circle cx={at.x} cy={at.y} r="5" className="fill-ink" />
             </svg>
           )}
-          <span aria-hidden className="pointer-events-none absolute z-10 flex flex-col gap-1 rounded-md bg-ink px-3.5 py-2.5 whitespace-nowrap text-canvas" style={{ left: `${share * 100}%`, top: at.y, transform: `translate(-${share * 100}%, calc(-100% - 20px))`, boxShadow: "var(--lift-2)" }}>
+          <span aria-hidden className="pointer-events-none absolute z-10 flex flex-col gap-1 rounded-md bg-ink px-3.5 py-2.5 whitespace-nowrap text-canvas" style={{ left: `${share * 100}%`, top: at.y, transform: `translate(-${share * 100}%, calc(-100% - 20px))`, boxShadow: "var(--lift)" }}>
             <span className="flex items-center gap-2 text-title leading-none font-medium tabular-nums">{full(p.value)}
               {moved !== undefined && <span className="flex h-6 items-center gap-1 rounded-full bg-canvas px-2 text-caption leading-none font-medium text-ink"><Icon name="external" size={11} strokeWidth={2.4} className={moved < 0 ? "rotate-90" : ""} />{Math.abs(moved)}%</span>}
             </span>

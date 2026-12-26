@@ -338,8 +338,10 @@ a:focus-visible { border-radius: var(--radius-sm); }
  *      frame   the menu is a dark frame around the page
  *      plain   a white page, grey cards, colour only in the marks
  *    data-pattern says how "the rest" is drawn: stripes (default) | dots | lines | tint.
+ *    data-depth="layered" builds the page in layers instead of flat cards; its
+ *    own block is at the end of this file.
  *    scripts/apply_config.py writes them from formic.config.json ("look",
- *    "mood", "pattern"), and scripts/set_accent.py keeps --bright in step.
+ *    "mood", "pattern", "depth"), and scripts/set_accent.py keeps --bright in step.
  *
  * --bright is the accent's dark-mode shade used as a FILL in both modes.
  * It is fitted to 4.5:1 on the dark canvas, so --on-bright (that same
@@ -726,6 +728,131 @@ a:focus-visible { border-radius: var(--radius-sm); }
   :root[data-look="bold"] aside[data-variant] > div:last-child { margin: 0; padding: 0 8px 0 0; border: 0; }
   :root[data-look="bold"] aside[data-variant] > div:last-child button:has([role="img"]) { display: none; }
 }
+
+/* ── Depth ─────────────────────────────────────────────────
+   Shared pieces first. Flat until the app asks for depth, so a screen built
+   with them works both ways:
+     .fill-deep     a container in the brand's colour at night, white on it
+     .tone-1 to -4  the brand, its neighbour, its dark and its pale shade
+     .fill-pane     a small pane on a deep card
+     .stacked       a slip with more of its kind showing behind it (.slip in it)
+     .shine         light on the top edge; .shine-lines adds fine strokes */
+:root {
+  --bright-2: oklch(from var(--bright) calc(l + 0.06) calc(c * 0.8) calc(h + 32)); /* the neighbour tone */
+  --deep: color-mix(in srgb, var(--bright) 36%, #08080f);
+  --well: var(--surface); --lift: none;
+}
+.fill-deep {
+  --surface: var(--deep); --canvas: var(--deep);
+  --ink: #ffffff; --ink-title: #ffffff; --ink-2: color-mix(in srgb, #ffffff 94%, var(--bright)); --ink-3: color-mix(in srgb, #ffffff 90%, var(--bright));
+  --accent: #ffffff; --chart-1: #ffffff; --mark: #ffffff; --control-on: #ffffff; --cta: #ffffff; --on-cta: var(--deep); --nav-on: #ffffff; --on-nav: var(--deep);
+  --inset: color-mix(in srgb, #ffffff 11%, var(--deep)); --hover: var(--inset); --hover-2: color-mix(in srgb, #ffffff 17%, var(--deep)); --btn: var(--inset); --btn-hover: var(--hover-2);
+  --field: var(--inset); --fill-card: var(--inset); --fill-field: var(--inset); --fill-hover: var(--hover-2); --fill-hover-2: var(--hover-2); --fill-inset: var(--hover-2); --fill-btn: var(--btn); --fill-btn-hover: var(--btn-hover); --fill-btn-in: var(--btn-hover); --fill-btn-in-hover: var(--hover-2); --box: var(--inset); --box-hover: var(--hover-2);
+  --own-surface: var(--inset); --own-field: var(--inset); --own-inset: var(--hover-2); --own-hover: var(--hover-2); --own-hover-2: var(--hover-2);
+  --green: #ffffff; --red: #ffffff; --orange: #ffffff; --green-tint: var(--inset); --red-tint: var(--inset); --orange-tint: var(--inset); --accent-tint: var(--inset);
+  --chart-track: color-mix(in srgb, #ffffff 26%, var(--deep)); --line: color-mix(in srgb, #ffffff 24%, var(--deep)); --line-soft: var(--line); --line-control: #ffffff; --stripe: color-mix(in srgb, #ffffff 70%, var(--deep));
+  background-color: var(--deep); color: #ffffff;
+}
+.fill-pane { background-color: var(--inset); }
+.tone-1 { background-color: var(--bright); color: var(--on-bright); }
+.tone-2 { background-color: var(--bright-2); color: var(--on-bright); }
+.tone-3 { background-color: color-mix(in srgb, var(--bright) 26%, #08080f); color: #ffffff; }
+.tone-4 { background-color: color-mix(in srgb, var(--bright) 30%, #ffffff); color: #131312; }
+:root[data-theme="dark"] .tone-3 { background-color: color-mix(in srgb, var(--bright) 48%, #08080f); }
+:root[data-theme="dark"] .tone-4 { background-color: color-mix(in srgb, var(--bright) 16%, #2b2c31); color: #ffffff; }
+.stacked { position: relative; isolation: isolate; margin-top: 16px; }
+.stacked::before, .stacked::after {
+  content: ""; position: absolute; z-index: -1; height: 40px; border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bright) 16%, var(--well)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bright) 30%, var(--well));
+}
+.stacked::before { inset: -8px 12px auto; }
+.stacked::after { inset: -16px 26px auto; z-index: -2; opacity: 0.6; }
+.slip { background: color-mix(in srgb, var(--bright) 9%, var(--well)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bright) 26%, var(--well)); }
+
+/* <html data-depth="layered">, with the bold look. Every part is made from
+   --bright, so each accent has its own version:
+     ground  a soft light in the brand's colour behind the page
+     tray    a Panel is two surfaces: a frosted frame with the title and its
+             controls, and a clean sheet with the content
+     deep    the lead card is a gradient with fine upright grain
+     lift    what lies higher casts a wide, soft shadow */
+:root[data-depth="layered"] {
+  --shade: color-mix(in srgb, var(--bright) 22%, #0a0a14);
+  --lift: 0 1px 2px color-mix(in srgb, var(--shade) 6%, transparent), 0 3px 10px -2px color-mix(in srgb, var(--shade) 6%, transparent);
+  --lift-2: 0 1px 1px color-mix(in srgb, var(--shade) 3%, transparent), 0 18px 40px -22px color-mix(in srgb, var(--shade) 32%, transparent);
+  --lift-3: 0 1px 2px rgb(0 0 0 / 0.2), 0 30px 70px -20px rgb(0 0 0 / 0.55);
+  --tray: color-mix(in srgb, var(--surface) 56%, transparent); --tray-edge: color-mix(in srgb, #ffffff 95%, transparent); --well-edge: transparent; --on-tray: var(--well);
+  --glow-1: oklch(from var(--bright) 0.86 0.09 h / 0.7); --glow-2: oklch(from var(--bright-2) 0.86 0.1 h / 0.85);
+}
+:root[data-depth="layered"][data-theme="dark"] {
+  --well: color-mix(in srgb, var(--canvas) 72%, var(--surface));
+  --lift: 0 1px 2px rgb(0 0 0 / 0.3); --lift-2: 0 20px 44px -20px rgb(0 0 0 / 0.7);
+  --tray: color-mix(in srgb, var(--line-strong) 40%, transparent); --tray-edge: color-mix(in srgb, #ffffff 11%, transparent); --well-edge: color-mix(in srgb, #ffffff 5%, transparent); --on-tray: color-mix(in srgb, #ffffff 7%, transparent);
+  --glow-1: oklch(from var(--bright) 0.4 0.13 h / 0.4); --glow-2: oklch(from var(--bright-2) 0.42 0.14 h / 0.5);
+}
+/* the default greys lean to the brand too; a background the app chose stays as it is */
+:root[data-look="bold"][data-depth="layered"]:not([data-palette]) {
+  --inset: color-mix(in srgb, var(--bright) 7%, #ececee); --hover: color-mix(in srgb, var(--bright) 5%, #f3f3f5); --hover-2: color-mix(in srgb, var(--bright) 8%, #e9e9ec);
+  --line: color-mix(in srgb, var(--bright) 9%, #dddde0); --line-strong: color-mix(in srgb, var(--bright) 11%, #cfcfd3);
+}
+:root[data-look="bold"][data-depth="layered"][data-theme="dark"]:not([data-palette]) {
+  --canvas: color-mix(in srgb, var(--bright) 3%, #0c0d10); --surface: color-mix(in srgb, var(--bright) 6%, #17181b);
+  --inset: color-mix(in srgb, var(--bright) 8%, #202125); --hover: color-mix(in srgb, var(--bright) 8%, #202125); --hover-2: color-mix(in srgb, var(--bright) 7%, #25262b);
+  --line: color-mix(in srgb, var(--bright) 9%, #2a2b30); --line-strong: color-mix(in srgb, var(--bright) 9%, #30323a);
+}
+/* ground */
+:root[data-depth="layered"] :is(.app-shell, .app-shell > .app-page) {
+  background: radial-gradient(42rem 26rem at 104% -8%, var(--glow-2), transparent 72%), radial-gradient(40rem 26rem at -6% 62%, var(--glow-1), transparent 74%), var(--canvas);
+}
+:root[data-depth="layered"]:not([data-mood="frame"]) .app-shell > .app-page { background: none; }
+/* the cards dissolve under the bar instead of the bar being painted over a light */
+:root[data-depth="layered"] .app-shell .top-bar::before { display: none; }
+:root[data-depth="layered"] .app-shell :is(.top-bar, .top-nav) ~ * { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18px); mask-image: linear-gradient(to bottom, transparent, #000 18px); }
+:root[data-depth="layered"] .top-bar :is(.primitive-field, .bg-surface, .bg-inset) { background-color: var(--on-tray); box-shadow: var(--lift), inset 0 0 0 1px var(--well-edge); }
+@media (min-width: 640px) {
+  :root[data-depth="layered"]:not([data-mood="frame"]) .app-shell > aside { background-color: var(--tray); box-shadow: inset 0 0 0 1px var(--tray-edge), var(--lift-2); }
+  /* a dark menu: the menu lies on a dark ground with a light in it, and the page is a sheet on top */
+  :root[data-depth="layered"][data-mood="frame"] .app-shell:has(> aside) {
+    background: radial-gradient(38rem 30rem at -4% 104%, oklch(from var(--bright) 0.5 0.19 h / 0.75), transparent 70%), radial-gradient(26rem 22rem at 12% -8%, oklch(from var(--bright-2) 0.4 0.12 h / 0.5), transparent 70%), color-mix(in srgb, var(--bright) 3%, #0a0b10);
+  }
+  :root[data-depth="layered"][data-mood="frame"][data-look="bold"] .app-shell > aside[aria-label] { background-color: transparent; --sidebar: transparent; --sidebar-line: transparent; --inset: rgb(255 255 255 / 0.12); --hover: rgb(255 255 255 / 0.08); --hover-2: rgb(255 255 255 / 0.18); --btn: rgb(255 255 255 / 0.1); }
+  :root[data-depth="layered"][data-mood="frame"] .app-shell > .app-page { margin: 10px 10px 10px 2px; border-radius: calc(var(--radius-card) + 8px); overflow: hidden; box-shadow: var(--lift-3), inset 0 1px 0 rgb(255 255 255 / 0.3); }
+  :root[data-depth="layered"] .app-shell nav button[aria-current="page"] { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent 60%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 10px 24px -10px oklch(from var(--bright) 0.45 0.2 h / 0.8); }
+}
+/* tray and sheet */
+:root[data-depth="layered"] .panel[data-tone="plain"] { padding: 6px; background: var(--tray); box-shadow: inset 0 0 0 1px var(--tray-edge), var(--lift-2); }
+:root[data-depth="layered"] .panel[data-tone="plain"] > .panel-head { padding: 8px 8px 8px 10px; }
+:root[data-depth="layered"] .panel[data-tone="plain"] > .panel-body { margin-top: 2px; padding: 16px; border-radius: max(var(--radius-card) - 6px, var(--radius-card) / 2); background: var(--well); box-shadow: var(--lift), inset 0 0 0 1px var(--well-edge); }
+:root[data-depth="layered"] .panel[data-tone="plain"] > .panel-body:first-child { margin-top: 0; }
+.panel-flush .shadow-card { background: transparent; box-shadow: none; }
+:root[data-depth="layered"] .panel[data-tone="plain"] > .panel-body.panel-flush { padding: 0; overflow: hidden; }
+:root[data-depth="layered"] .panel-flush thead tr { background: color-mix(in srgb, var(--bright) 6%, transparent); }
+:root[data-depth="layered"] .panel[data-tone="plain"] > .panel-head :is(.panel-icon, .bg-inset, .bg-surface, [role="tablist"], .primitive-field) { background-color: var(--on-tray); box-shadow: var(--lift), inset 0 0 0 1px var(--well-edge); }
+:root[data-depth="layered"] .panel[data-tone="plain"] > .panel-head .panel-icon { color: var(--accent); }
+:root[data-depth="layered"] .panel > .panel-head [role="tablist"] { border-radius: var(--radius-control); padding: 3px; }
+:root[data-depth="layered"][data-theme="dark"] .panel > .panel-head [role="tablist"] .tab-on { background-color: rgb(255 255 255 / 0.16); }
+/* a card that is not a Panel, and a painted one, are lifted as they are */
+:root[data-depth="layered"] main .bg-surface.shadow-card:not(.panel, .bg-surface.shadow-card *, .fill-bright, .fill-ink, .fill-deep) { box-shadow: inset 0 0 0 1px var(--tray-edge), var(--lift-2); }
+:root[data-depth="layered"] :is(.panel, .shadow-card):is(.fill-bright, .fill-ink) { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.16), transparent 50%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), var(--lift-2); }
+/* deep: the glows stay dark enough for white text at their brightest */
+:root[data-depth="layered"] .fill-deep {
+  --inset: rgb(255 255 255 / 0.14); --hover-2: rgb(255 255 255 / 0.24); --chart-track: rgb(255 255 255 / 0.28); --line: rgb(255 255 255 / 0.2);
+  position: relative; isolation: isolate; overflow: hidden;
+  background:
+    radial-gradient(70% 90% at 92% 108%, oklch(from var(--bright-2) 0.57 0.17 h / 0.88), transparent 62%),
+    radial-gradient(60% 80% at 30% 120%, oklch(from var(--bright) 0.54 0.2 h / 0.9), transparent 66%),
+    linear-gradient(168deg, oklch(from var(--bright) 0.2 0.09 h), oklch(from var(--bright) 0.32 0.16 h) 46%, oklch(from var(--bright) 0.45 0.2 h));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 48px -24px oklch(from var(--bright) 0.35 0.18 h / 0.75);
+}
+:root[data-depth="layered"] .fill-deep::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 9px); -webkit-mask-image: linear-gradient(to top, #000, transparent 75%); mask-image: linear-gradient(to top, #000, transparent 75%); }
+:root[data-depth="layered"] .fill-pane { background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.05)), rgb(0 0 20 / 0.18); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+:root[data-depth="layered"] .fill-deep > .panel-head [role="tablist"] { background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+:root[data-depth="layered"] .slip { background: linear-gradient(180deg, color-mix(in srgb, var(--bright) 5%, var(--well)), color-mix(in srgb, var(--bright) 12%, var(--well))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bright) 26%, var(--well)), var(--lift); }
+/* light from above, on the main button and on marks */
+:root[data-depth="layered"] .bg-cta { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.24), transparent 60%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 10px 20px -10px oklch(from var(--bright) 0.5 0.2 h / 0.8); }
+:root[data-depth="layered"] :is(.shine, .shine-lines, .mark-lead) { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 58%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+:root[data-depth="layered"] .shine-lines { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0) 60%), repeating-linear-gradient(135deg, rgb(255 255 255 / 0.13) 0 2px, transparent 2px 8px); }
+@media (prefers-contrast: more) { :root[data-depth="layered"] .panel[data-tone="plain"] { background: var(--surface); } }
 /* end look */
 /* the search window */
 @keyframes fade-in { from { opacity:0 } to { opacity:1 } }

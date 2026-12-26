@@ -16,7 +16,7 @@ import { FORMIC_CONFIG } from "./config";
  * One line, 56px, every control in it 40px, hairline below, on --canvas so the page reads as
  * one surface with it. Fluid: the search field gives way first.
  * ───────────────────────────────────────────────────────── */
-export type TopBarUser = { name: string; src?: string; kind?: AvatarKind };
+export type TopBarUser = { name: string; /** a second line: the name then stands beside the photo */ detail?: string; src?: string; kind?: AvatarKind };
 const DEFAULT_USER_MENU: MenuEntry[] = [
   { key: "profile", label: "Profile", icon: "user" },
   { key: "settings", label: "Settings", icon: "gear" },
@@ -97,8 +97,12 @@ export default function TopBar({
         )}
         {user && (
           <DropdownMenu align="end" menuWidth={220} items={userMenu} onSelect={(key) => onUserAction?.(key)}>
-            <button type="button" aria-label="Open account menu" className="corner-smooth flex rounded-avatar transition-opacity duration-150 hover:opacity-90">
-              <Avatar name={user.name} src={user.src} kind={user.kind ?? FORMIC_CONFIG.avatar} size="lg" className="corner-smooth" />
+            <button type="button" aria-label={user.detail ? `${user.name}, open account menu` : "Open account menu"} className={user.detail ? "flex h-10 items-center gap-2.5 rounded-control bg-surface pr-3 pl-1 text-left shadow-btn transition-colors duration-150 hover:bg-hover" : "corner-smooth flex rounded-avatar transition-opacity duration-150 hover:opacity-90"}>
+              {user.detail
+                ? <Avatar name={user.name} src={user.src} kind={user.kind ?? FORMIC_CONFIG.avatar} size="md" className="corner-smooth" />
+                : <Avatar name={user.name} src={user.src} kind={user.kind ?? FORMIC_CONFIG.avatar} size="lg" className="corner-smooth" />}
+              {user.detail && <span className="hidden min-w-0 lg:block"><span className="block truncate text-body leading-tight font-medium text-ink">{user.name}</span><span className="block truncate text-caption leading-tight text-ink-2">{user.detail}</span></span>}
+              {user.detail && <Icon name="chevron" size={14} strokeWidth={2} className="hidden shrink-0 text-ink-3 lg:block" />}
             </button>
           </DropdownMenu>
         )}

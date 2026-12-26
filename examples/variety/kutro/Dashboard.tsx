@@ -10,12 +10,11 @@ import BandChart from "@/formic/components/BandChart";
 import BlockBars from "@/formic/components/BlockBars";
 import Button from "@/formic/components/Button";
 import DotGrid from "@/formic/components/DotGrid";
-import FanGauge from "@/formic/components/FanGauge";
 import GlowArea from "@/formic/components/GlowArea";
 import Money from "@/formic/components/Money";
 import Panel from "@/formic/components/Panel";
 import Tabs from "@/formic/components/Tabs";
-import { compact } from "@/formic/components/charts";
+import { Gauge, compact } from "@/formic/components/charts";
 import { Delta } from "@/formic/components/StatCard";
 import { Badge, Icon, IconButton } from "@/formic/components/primitives";
 import type { Page } from "./App";
@@ -37,16 +36,16 @@ export default function Dashboard({ onRemind, onOpen }: { onRemind: (id: string)
   const byKind = KINDS.map((name, i) => ({ name, value: SPEND[i].reduce((a, b) => a + b, 0) }));
   return (
     <div className="motion-cards grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-12">
-      {/* the lead: the balance as light on a deep card, its three sources on glass */}
+      {/* the lead: the balance as light on a deep card, its three sources on panes */}
       <Panel
         title="In the bank" icon="building" tone="deep" padding="lg" className="md:col-span-2 xl:col-span-7" bodyClassName="gap-4"
-        actions={<><Tabs variant="subtle" value={range} onChange={(k) => setRange(k as Range)} tabs={[{ key: "1m", label: "1 month" }, { key: "3m", label: "3 months" }, { key: "6m", label: "6 months" }]} /><IconButton size="md" label="Download" className="glass text-ink max-sm:hidden"><Icon name="download" size={16} strokeWidth={1.8} /></IconButton></>}
+        actions={<><Tabs variant="subtle" value={range} onChange={(k) => setRange(k as Range)} tabs={[{ key: "1m", label: "1 month" }, { key: "3m", label: "3 months" }, { key: "6m", label: "6 months" }]} /><IconButton size="md" label="Download" className="fill-pane text-ink max-sm:hidden"><Icon name="download" size={16} strokeWidth={1.8} /></IconButton></>}
       >
         <Money value={CASH} size="xl" />
         <GlowArea label="Bank balance by day" points={days} ticks={ticks} legend={["Now", "Before"]} height={236} full={(n) => n.toLocaleString("en-US")} />
         <div className="grid grid-cols-3 gap-2">
           {FLOWS.map((f) => (
-            <div key={f.name} className="glass flex min-w-0 items-end justify-between gap-3 rounded-md px-3.5 py-3">
+            <div key={f.name} className="fill-pane flex min-w-0 items-end justify-between gap-3 rounded-md px-3.5 py-3">
               <span className="min-w-0"><span className="block text-caption text-ink-2">{f.name}</span><span className="mt-1 flex items-center gap-2 text-title leading-none font-medium tabular-nums">{compact(f.now)}<span className="text-caption text-ink-2 max-sm:hidden">+{change(f.now, f.then)}%</span></span></span>
               <span aria-hidden className="flex h-9 items-end gap-1 max-sm:hidden">{f.bars.map((v, i) => <span key={i} className={`w-1.5 rounded-full ${i === f.bars.length - 1 ? "bg-ink" : "bg-hover-2"}`} style={{ height: `${(v / Math.max(...f.bars)) * 100}%` }} />)}</span>
             </div>
@@ -89,7 +88,7 @@ export default function Dashboard({ onRemind, onOpen }: { onRemind: (id: string)
       </Panel>
 
       <Panel title="Money to last" icon="target" className="xl:col-span-3" bodyClassName="justify-between gap-4">
-        <FanGauge percent={(RUNWAY.months / RUNWAY.goal) * 100} label="of three months of spending" center={<><span className="text-display-lg leading-none text-ink">{RUNWAY.months.toFixed(1)}</span><span className="mt-1 text-caption text-ink-2">of {RUNWAY.goal} months</span></>} />
+        <Gauge shape="fan" percent={(RUNWAY.months / RUNWAY.goal) * 100} label="of three months of spending" center={<><span className="text-display-lg leading-none text-ink">{RUNWAY.months.toFixed(1)}</span><span className="mt-1 text-caption text-ink-2">of {RUNWAY.goal} months</span></>} />
         <ul className="flex flex-col gap-1.5">
           {[{ name: "Cash", value: CASH, tone: "tone-1" }, { name: "Costs a month", value: NOW.low, tone: "tone-2" }, { name: "Goal", value: NOW.low * RUNWAY.goal, tone: "tone-4" }].map((r) => <li key={r.name} className="flex h-11 items-center gap-2.5 rounded-md bg-inset px-3 text-body text-ink-2"><span className={`shine h-5 w-1.5 rounded-full ${r.tone}`} />{r.name}<span className="ml-auto font-medium text-ink tabular-nums">{compact(r.value)}</span></li>)}
         </ul>

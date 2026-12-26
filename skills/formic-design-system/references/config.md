@@ -39,6 +39,7 @@ For a colour chosen at runtime (a theme picker), call `setAccent(hex)` from `com
 | `look` | `classic` or `bold`: larger corners and type, one bright card; `scripts/pick_look.py` sets it for a new app (`guides/variety.md`) |
 | `mood` | with `bold`, where the colour goes: `spark` (one card), `wash` (the page too), `frame` (a dark menu), `plain` (only the marks) |
 | `pattern` | with `bold`, how a chart draws the rest: `stripes`, `dots`, `lines`, `tint` |
+| `depth` | with `bold`, `flat` (default) or `layered`: a light behind the page, cards in two surfaces, a gradient on the lead card (`guides/variety.md`, section 4) |
 | `corners` | `smooth` (squircle) or `round` (plain arcs) |
 | `controls` | `scale`, or `pill`: buttons, inputs and chips become capsules, cards stay as they are |
 | `size` | `default`, `comfortable`, `spacious` |

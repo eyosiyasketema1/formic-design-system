@@ -59,7 +59,7 @@ def pick(data, category, name, other=0, direction=None):
     # a page washed in blue or violet comes out lavender, app after app
     moods = [m for m in d["moods"] if not (m == "wash" and 200 < hue_of(accent) < 320)] or ["spark"]
     cfg = {
-        "look": "bold", "mood": choose(1, moods), "accent": accent, "palette": choose(5, grounds(accent)), "pattern": choose(6, PATTERNS), "sidebar": choose(18, d["menus"]), "font": choose(4, d["fonts"]),
+        "look": "bold", "mood": choose(1, moods), "accent": accent, "palette": choose(5, grounds(accent)), "pattern": choose(6, PATTERNS), "depth": choose(20, d.get("depth", ["flat"])), "sidebar": choose(18, d["menus"]), "font": choose(4, d["fonts"]),
         "radius": 10 if crisp else "default", "cardRadius": 16 if crisp else "auto", "controls": "scale",
     }
     return cat, d, cfg

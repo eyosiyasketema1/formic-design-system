@@ -1171,8 +1171,10 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
  *      frame   the menu is a dark frame around the page
  *      plain   a white page, grey cards, colour only in the marks
  *    data-pattern says how "the rest" is drawn: stripes (default) | dots | lines | tint.
+ *    data-depth="layered" builds the page in layers instead of flat cards; its
+ *    own block is at the end of this file.
  *    scripts/apply_config.py writes them from formic.config.json ("look",
- *    "mood", "pattern"), and scripts/set_accent.py keeps --bright in step.
+ *    "mood", "pattern", "depth"), and scripts/set_accent.py keeps --bright in step.
  *
  * --bright is the accent's dark-mode shade used as a FILL in both modes.
  * It is fitted to 4.5:1 on the dark canvas, so --on-bright (that same
@@ -1559,6 +1561,131 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) { animation-name:
   :root[data-look="bold"] aside[data-variant] > div:last-child { margin: 0; padding: 0 8px 0 0; border: 0; }
   :root[data-look="bold"] aside[data-variant] > div:last-child button:has([role="img"]) { display: none; }
 }
+
+/* ── Depth ─────────────────────────────────────────────────
+   Shared pieces first. Flat until the app asks for depth, so a screen built
+   with them works both ways:
+     .fill-deep     a container in the brand's colour at night, white on it
+     .tone-1 to -4  the brand, its neighbour, its dark and its pale shade
+     .fill-pane     a small pane on a deep card
+     .stacked       a slip with more of its kind showing behind it (.slip in it)
+     .shine         light on the top edge; .shine-lines adds fine strokes */
+:root {
+  --bright-2: oklch(from var(--bright) calc(l + 0.06) calc(c * 0.8) calc(h + 32)); /* the neighbour tone */
+  --deep: color-mix(in srgb, var(--bright) 36%, #08080f);
+  --well: var(--surface); --lift: none;
+}
+.fill-deep {
+  --surface: var(--deep); --canvas: var(--deep);
+  --ink: #ffffff; --ink-title: #ffffff; --ink-2: color-mix(in srgb, #ffffff 94%, var(--bright)); --ink-3: color-mix(in srgb, #ffffff 90%, var(--bright));
+  --accent: #ffffff; --chart-1: #ffffff; --mark: #ffffff; --control-on: #ffffff; --cta: #ffffff; --on-cta: var(--deep); --nav-on: #ffffff; --on-nav: var(--deep);
+  --inset: color-mix(in srgb, #ffffff 11%, var(--deep)); --hover: var(--inset); --hover-2: color-mix(in srgb, #ffffff 17%, var(--deep)); --btn: var(--inset); --btn-hover: var(--hover-2);
+  --field: var(--inset); --fill-card: var(--inset); --fill-field: var(--inset); --fill-hover: var(--hover-2); --fill-hover-2: var(--hover-2); --fill-inset: var(--hover-2); --fill-btn: var(--btn); --fill-btn-hover: var(--btn-hover); --fill-btn-in: var(--btn-hover); --fill-btn-in-hover: var(--hover-2); --box: var(--inset); --box-hover: var(--hover-2);
+  --own-surface: var(--inset); --own-field: var(--inset); --own-inset: var(--hover-2); --own-hover: var(--hover-2); --own-hover-2: var(--hover-2);
+  --green: #ffffff; --red: #ffffff; --orange: #ffffff; --green-tint: var(--inset); --red-tint: var(--inset); --orange-tint: var(--inset); --accent-tint: var(--inset);
+  --chart-track: color-mix(in srgb, #ffffff 26%, var(--deep)); --line: color-mix(in srgb, #ffffff 24%, var(--deep)); --line-soft: var(--line); --line-control: #ffffff; --stripe: color-mix(in srgb, #ffffff 70%, var(--deep));
+  background-color: var(--deep); color: #ffffff;
+}
+.fill-pane { background-color: var(--inset); }
+.tone-1 { background-color: var(--bright); color: var(--on-bright); }
+.tone-2 { background-color: var(--bright-2); color: var(--on-bright); }
+.tone-3 { background-color: color-mix(in srgb, var(--bright) 26%, #08080f); color: #ffffff; }
+.tone-4 { background-color: color-mix(in srgb, var(--bright) 30%, #ffffff); color: #131312; }
+:root[data-theme="dark"] .tone-3 { background-color: color-mix(in srgb, var(--bright) 48%, #08080f); }
+:root[data-theme="dark"] .tone-4 { background-color: color-mix(in srgb, var(--bright) 16%, #2b2c31); color: #ffffff; }
+.stacked { position: relative; isolation: isolate; margin-top: 16px; }
+.stacked::before, .stacked::after {
+  content: ""; position: absolute; z-index: -1; height: 40px; border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bright) 16%, var(--well)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bright) 30%, var(--well));
+}
+.stacked::before { inset: -8px 12px auto; }
+.stacked::after { inset: -16px 26px auto; z-index: -2; opacity: 0.6; }
+.slip { background: color-mix(in srgb, var(--bright) 9%, var(--well)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bright) 26%, var(--well)); }
+
+/* <html data-depth="layered">, with the bold look. Every part is made from
+   --bright, so each accent has its own version:
+     ground  a soft light in the brand's colour behind the page
+     tray    a Panel is two surfaces: a frosted frame with the title and its
+             controls, and a clean sheet with the content
+     deep    the lead card is a gradient with fine upright grain
+     lift    what lies higher casts a wide, soft shadow */
+:root[data-depth="layered"] {
+  --shade: color-mix(in srgb, var(--bright) 22%, #0a0a14);
+  --lift: 0 1px 2px color-mix(in srgb, var(--shade) 6%, transparent), 0 3px 10px -2px color-mix(in srgb, var(--shade) 6%, transparent);
+  --lift-2: 0 1px 1px color-mix(in srgb, var(--shade) 3%, transparent), 0 18px 40px -22px color-mix(in srgb, var(--shade) 32%, transparent);
+  --lift-3: 0 1px 2px rgb(0 0 0 / 0.2), 0 30px 70px -20px rgb(0 0 0 / 0.55);
+  --tray: color-mix(in srgb, var(--surface) 56%, transparent); --tray-edge: color-mix(in srgb, #ffffff 95%, transparent); --well-edge: transparent; --on-tray: var(--well);
+  --glow-1: oklch(from var(--bright) 0.86 0.09 h / 0.7); --glow-2: oklch(from var(--bright-2) 0.86 0.1 h / 0.85);
+}
+:root[data-depth="layered"][data-theme="dark"] {
+  --well: color-mix(in srgb, var(--canvas) 72%, var(--surface));
+  --lift: 0 1px 2px rgb(0 0 0 / 0.3); --lift-2: 0 20px 44px -20px rgb(0 0 0 / 0.7);
+  --tray: color-mix(in srgb, var(--line-strong) 40%, transparent); --tray-edge: color-mix(in srgb, #ffffff 11%, transparent); --well-edge: color-mix(in srgb, #ffffff 5%, transparent); --on-tray: color-mix(in srgb, #ffffff 7%, transparent);
+  --glow-1: oklch(from var(--bright) 0.4 0.13 h / 0.4); --glow-2: oklch(from var(--bright-2) 0.42 0.14 h / 0.5);
+}
+/* the default greys lean to the brand too; a background the app chose stays as it is */
+:root[data-look="bold"][data-depth="layered"]:not([data-palette]) {
+  --inset: color-mix(in srgb, var(--bright) 7%, #ececee); --hover: color-mix(in srgb, var(--bright) 5%, #f3f3f5); --hover-2: color-mix(in srgb, var(--bright) 8%, #e9e9ec);
+  --line: color-mix(in srgb, var(--bright) 9%, #dddde0); --line-strong: color-mix(in srgb, var(--bright) 11%, #cfcfd3);
+}
+:root[data-look="bold"][data-depth="layered"][data-theme="dark"]:not([data-palette]) {
+  --canvas: color-mix(in srgb, var(--bright) 3%, #0c0d10); --surface: color-mix(in srgb, var(--bright) 6%, #17181b);
+  --inset: color-mix(in srgb, var(--bright) 8%, #202125); --hover: color-mix(in srgb, var(--bright) 8%, #202125); --hover-2: color-mix(in srgb, var(--bright) 7%, #25262b);
+  --line: color-mix(in srgb, var(--bright) 9%, #2a2b30); --line-strong: color-mix(in srgb, var(--bright) 9%, #30323a);
+}
+/* ground */
+:root[data-depth="layered"] :is(.app-shell, .app-shell > .app-page) {
+  background: radial-gradient(42rem 26rem at 104% -8%, var(--glow-2), transparent 72%), radial-gradient(40rem 26rem at -6% 62%, var(--glow-1), transparent 74%), var(--canvas);
+}
+:root[data-depth="layered"]:not([data-mood="frame"]) .app-shell > .app-page { background: none; }
+/* the cards dissolve under the bar instead of the bar being painted over a light */
+:root[data-depth="layered"] .app-shell .top-bar::before { display: none; }
+:root[data-depth="layered"] .app-shell :is(.top-bar, .top-nav) ~ * { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18px); mask-image: linear-gradient(to bottom, transparent, #000 18px); }
+:root[data-depth="layered"] .top-bar :is(.primitive-field, .bg-surface, .bg-inset) { background-color: var(--on-tray); box-shadow: var(--lift), inset 0 0 0 1px var(--well-edge); }
+@media (min-width: 640px) {
+  :root[data-depth="layered"]:not([data-mood="frame"]) .app-shell > aside { background-color: var(--tray); box-shadow: inset 0 0 0 1px var(--tray-edge), var(--lift-2); }
+  /* a dark menu: the menu lies on a dark ground with a light in it, and the page is a sheet on top */
+  :root[data-depth="layered"][data-mood="frame"] .app-shell:has(> aside) {
+    background: radial-gradient(38rem 30rem at -4% 104%, oklch(from var(--bright) 0.5 0.19 h / 0.75), transparent 70%), radial-gradient(26rem 22rem at 12% -8%, oklch(from var(--bright-2) 0.4 0.12 h / 0.5), transparent 70%), color-mix(in srgb, var(--bright) 3%, #0a0b10);
+  }
+  :root[data-depth="layered"][data-mood="frame"][data-look="bold"] .app-shell > aside[aria-label] { background-color: transparent; --sidebar: transparent; --sidebar-line: transparent; --inset: rgb(255 255 255 / 0.12); --hover: rgb(255 255 255 / 0.08); --hover-2: rgb(255 255 255 / 0.18); --btn: rgb(255 255 255 / 0.1); }
+  :root[data-depth="layered"][data-mood="frame"] .app-shell > .app-page { margin: 10px 10px 10px 2px; border-radius: calc(var(--radius-card) + 8px); overflow: hidden; box-shadow: var(--lift-3), inset 0 1px 0 rgb(255 255 255 / 0.3); }
+  :root[data-depth="layered"] .app-shell nav button[aria-current="page"] { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent 60%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 10px 24px -10px oklch(from var(--bright) 0.45 0.2 h / 0.8); }
+}
+/* tray and sheet */
+:root[data-depth="layered"] .panel[data-tone="plain"] { padding: 6px; background: var(--tray); box-shadow: inset 0 0 0 1px var(--tray-edge), var(--lift-2); }
+:root[data-depth="layered"] .panel[data-tone="plain"] > .panel-head { padding: 8px 8px 8px 10px; }
+:root[data-depth="layered"] .panel[data-tone="plain"] > .panel-body { margin-top: 2px; padding: 16px; border-radius: max(var(--radius-card) - 6px, var(--radius-card) / 2); background: var(--well); box-shadow: var(--lift), inset 0 0 0 1px var(--well-edge); }
+:root[data-depth="layered"] .panel[data-tone="plain"] > .panel-body:first-child { margin-top: 0; }
+.panel-flush .shadow-card { background: transparent; box-shadow: none; }
+:root[data-depth="layered"] .panel[data-tone="plain"] > .panel-body.panel-flush { padding: 0; overflow: hidden; }
+:root[data-depth="layered"] .panel-flush thead tr { background: color-mix(in srgb, var(--bright) 6%, transparent); }
+:root[data-depth="layered"] .panel[data-tone="plain"] > .panel-head :is(.panel-icon, .bg-inset, .bg-surface, [role="tablist"], .primitive-field) { background-color: var(--on-tray); box-shadow: var(--lift), inset 0 0 0 1px var(--well-edge); }
+:root[data-depth="layered"] .panel[data-tone="plain"] > .panel-head .panel-icon { color: var(--accent); }
+:root[data-depth="layered"] .panel > .panel-head [role="tablist"] { border-radius: var(--radius-control); padding: 3px; }
+:root[data-depth="layered"][data-theme="dark"] .panel > .panel-head [role="tablist"] .tab-on { background-color: rgb(255 255 255 / 0.16); }
+/* a card that is not a Panel, and a painted one, are lifted as they are */
+:root[data-depth="layered"] main .bg-surface.shadow-card:not(.panel, .bg-surface.shadow-card *, .fill-bright, .fill-ink, .fill-deep) { box-shadow: inset 0 0 0 1px var(--tray-edge), var(--lift-2); }
+:root[data-depth="layered"] :is(.panel, .shadow-card):is(.fill-bright, .fill-ink) { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.16), transparent 50%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), var(--lift-2); }
+/* deep: the glows stay dark enough for white text at their brightest */
+:root[data-depth="layered"] .fill-deep {
+  --inset: rgb(255 255 255 / 0.14); --hover-2: rgb(255 255 255 / 0.24); --chart-track: rgb(255 255 255 / 0.28); --line: rgb(255 255 255 / 0.2);
+  position: relative; isolation: isolate; overflow: hidden;
+  background:
+    radial-gradient(70% 90% at 92% 108%, oklch(from var(--bright-2) 0.57 0.17 h / 0.88), transparent 62%),
+    radial-gradient(60% 80% at 30% 120%, oklch(from var(--bright) 0.54 0.2 h / 0.9), transparent 66%),
+    linear-gradient(168deg, oklch(from var(--bright) 0.2 0.09 h), oklch(from var(--bright) 0.32 0.16 h) 46%, oklch(from var(--bright) 0.45 0.2 h));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 48px -24px oklch(from var(--bright) 0.35 0.18 h / 0.75);
+}
+:root[data-depth="layered"] .fill-deep::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 9px); -webkit-mask-image: linear-gradient(to top, #000, transparent 75%); mask-image: linear-gradient(to top, #000, transparent 75%); }
+:root[data-depth="layered"] .fill-pane { background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.05)), rgb(0 0 20 / 0.18); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+:root[data-depth="layered"] .fill-deep > .panel-head [role="tablist"] { background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+:root[data-depth="layered"] .slip { background: linear-gradient(180deg, color-mix(in srgb, var(--bright) 5%, var(--well)), color-mix(in srgb, var(--bright) 12%, var(--well))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bright) 26%, var(--well)), var(--lift); }
+/* light from above, on the main button and on marks */
+:root[data-depth="layered"] .bg-cta { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.24), transparent 60%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 10px 20px -10px oklch(from var(--bright) 0.5 0.2 h / 0.8); }
+:root[data-depth="layered"] :is(.shine, .shine-lines, .mark-lead) { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 58%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+:root[data-depth="layered"] .shine-lines { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0) 60%), repeating-linear-gradient(135deg, rgb(255 255 255 / 0.13) 0 2px, transparent 2px 8px); }
+@media (prefers-contrast: more) { :root[data-depth="layered"] .panel[data-tone="plain"] { background: var(--surface); } }
 /* end look */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
@@ -12187,17 +12314,23 @@ function CountUp({
   return <span className="tabular-nums">{format(reduced ? value : shown)}</span>;
 }
 
-function Gauge({ percent = 64, label = "of people become clients", shape = "arc", ticks = shape === "half" ? 21 : 36, center, animate = FORMIC_CONFIG.motion, className = "", }) {
+function Gauge({ percent = 64, label = "of people become clients", shape = "arc", ticks = shape === "half" ? 21 : shape === "fan" ? 19 : 36, center, animate = FORMIC_CONFIG.motion, className = "", }) {
   const { drawing } = useEntrance(animate);
   const p = Math.max(0, Math.min(100, percent));
   /* Two ticks is the floor — a lone tick has no arc to sit on. */
   const n = Math.max(2, Math.round(ticks));
   const lit = Math.round((p / 100) * n);
-  if (shape === "half") {
+  if (shape !== "arc") {
     const X = 120, Y = 116, IN = 78, OUT = 108;
     return (<div className={`relative mx-auto w-full max-w-64 ${className}`} role="img" aria-label={`${Math.round(p)} percent ${label}`}>
     <svg viewBox="0 0 240 124" className="block w-full" aria-hidden="true">
-      {Array.from({ length: n }, (_, i) => {
+      {shape === "fan" && Array.from({ length: n }, (_, i) => {
+        const on = i < lit, far = Math.round((i / Math.max(1, lit - 1)) * 100);
+        return (<g key={i} transform={`translate(${X} ${Y}) rotate(${-90 + (i / (n - 1)) * 180})`} style={on && drawing ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}>
+        <path d="M-3.3 -68Q0 -64 3.3 -68L7.3 -104A7.4 7.4 0 0 0 -7.3 -104Z" className={on ? "" : "fill-chart-track"} style={on ? { fill: `color-mix(in oklab, var(--bright-2) ${far}%, var(--accent))` } : undefined}/>
+        </g>);
+      })}
+      {shape === "half" && Array.from({ length: n }, (_, i) => {
         const a = Math.PI + (i / (n - 1)) * Math.PI, on = i < lit;
         const line = { x1: X + IN * Math.cos(a), y1: Y + IN * Math.sin(a), x2: X + OUT * Math.cos(a), y2: Y + OUT * Math.sin(a) };
         return (<g key={i} strokeLinecap="round" style={on && drawing ? { animation: `fade-in 300ms var(--ease-out-quint) ${i * 34}ms both` } : undefined}>
@@ -12565,9 +12698,10 @@ function Masked({ children, placeholder = "•••••" }) {
 }
 
 /* ═══════════ Panel (mirrors components/Panel.tsx) ═══════════ */
-const PANEL_TONES = { plain: "", bright: "fill-bright", ink: "fill-ink" };
+const PANEL_TONES = { plain: "", bright: "fill-bright", ink: "fill-ink", deep: "fill-deep" };
 function Panel({
   title,
+  icon,
   caption,
   actions,
   onOpen,
@@ -12580,12 +12714,13 @@ function Panel({
 }) {
   const hasHeader = title || caption || actions || onOpen;
   return (
-    <Card className={`flex h-full min-w-0 flex-col ${PANEL_TONES[tone]} ${padding === "lg" ? "p-5" : "p-4"} ${className}`}>
+    <Card data-tone={tone} className={`panel flex h-full min-w-0 flex-col ${PANEL_TONES[tone]} ${padding === "lg" ? "p-5" : "p-4"} ${className}`}>
       {hasHeader && (
-        <div className={`panel-head flex shrink-0 justify-between gap-3 ${caption ? "items-start" : "items-center"}`}>
-          <div className="min-w-0">
+        <div className={`panel-head flex shrink-0 justify-between gap-3 ${caption && !icon ? "items-start" : "items-center"}`}>
+          {icon && <span aria-hidden className="panel-icon flex size-9 shrink-0 items-center justify-center rounded-control bg-inset text-ink"><Icon name={icon} size={18} strokeWidth={1.8} /></span>}
+          <div className={icon ? "min-w-0 flex-1" : "min-w-0"}>
             {title && <h3 className="panel-title truncate text-body font-medium text-ink">{title}</h3>}
-            {caption && <p className="mt-0.5 text-body text-ink-2">{caption}</p>}
+            {caption && <p className={icon ? "truncate text-caption text-ink-2" : "mt-0.5 text-body text-ink-2"}>{caption}</p>}
           </div>
           {(actions || onOpen) && (
             <div className="flex shrink-0 items-center gap-2">
@@ -12599,7 +12734,7 @@ function Panel({
           )}
         </div>
       )}
-      <div className={`flex min-h-0 flex-1 flex-col ${hasHeader ? "mt-3" : ""} ${bodyClassName}`}>{children}</div>
+      <div className={`panel-body flex min-h-0 flex-1 flex-col ${hasHeader ? "mt-3" : ""} ${bodyClassName}`}>{children}</div>
     </Card>
   );
 }
@@ -12652,6 +12787,7 @@ function AppSidebar({
   submenus = "nested",
   header = "plain",
   user = APPSB_USER,
+  card,
   footer,
   theme,
   onTheme,
@@ -12868,6 +13004,7 @@ function AppSidebar({
       )}
 
       <div className={`mt-auto shrink-0 border-t border-sidebar-line empty:hidden ${rail ? "flex flex-col items-center py-2" : "p-2.5"}`}>
+        {card && !rail && <div className={`max-sm:hidden ${footer !== undefined || user ? "mb-2.5" : ""}`}>{card}</div>}
         {footer !== undefined ? footer : !user ? (themeButton && <div className={`flex ${rail ? "" : "justify-end"}`}>{themeButton}</div>) : (
           rail ? (
             <>
@@ -14882,8 +15019,12 @@ function TopBar({
         )}
         {user && (
           <DropdownMenu align="end" menuWidth={220} items={userMenu} onSelect={(key) => onUserAction?.(key)}>
-            <button type="button" aria-label="Open account menu" className="corner-smooth flex rounded-avatar transition-opacity duration-150 hover:opacity-90">
-              <Avatar name={user.name} src={user.src} kind={user.kind ?? FORMIC_CONFIG.avatar} size="lg" className="corner-smooth" />
+            <button type="button" aria-label={user.detail ? `${user.name}, open account menu` : "Open account menu"} className={user.detail ? "flex h-10 items-center gap-2.5 rounded-control bg-surface pr-3 pl-1 text-left shadow-btn transition-colors duration-150 hover:bg-hover" : "corner-smooth flex rounded-avatar transition-opacity duration-150 hover:opacity-90"}>
+              {user.detail
+                ? <Avatar name={user.name} src={user.src} kind={user.kind ?? FORMIC_CONFIG.avatar} size="md" className="corner-smooth" />
+                : <Avatar name={user.name} src={user.src} kind={user.kind ?? FORMIC_CONFIG.avatar} size="lg" className="corner-smooth" />}
+              {user.detail && <span className="hidden min-w-0 lg:block"><span className="block truncate text-body leading-tight font-medium text-ink">{user.name}</span><span className="block truncate text-caption leading-tight text-ink-2">{user.detail}</span></span>}
+              {user.detail && <Icon name="chevron" size={14} strokeWidth={2} className="hidden shrink-0 text-ink-3 lg:block" />}
             </button>
           </DropdownMenu>
         )}
@@ -15278,6 +15419,9 @@ function Page_charts() {
       </GalleryCard>
       <GalleryCard label="Gauge" wide>
         <Gauge percent={64} label="of people become clients" />
+      </GalleryCard>
+      <GalleryCard label="A fan that changes tone" wide>
+        <Gauge shape="fan" percent={69} label="of three months" center={<><span className="text-display-lg leading-none text-ink">2.1</span><span className="mt-1 text-caption text-ink-2">of 3 months</span></>} />
       </GalleryCard>
       <GalleryCard label="Half gauge, for a goal" wide>
         <Gauge shape="half" percent={72} label="of the goal" />
@@ -15958,6 +16102,170 @@ function FlowBars({ days = FLB_DAYS, from, ticks = [], names = ["In", "Out"], la
   </div>);
 }
 
+/* ── GlowArea (GlowArea.tsx) ── */
+const GLA_POINTS = Array.from({ length: 48 }, (_, i) => ({ label: `Day ${i + 1}`, value: 600 + i * 9 + 60 * Math.sin(i / 4), before: 560 + i * 5 + 40 * Math.sin(i / 5 + 1) }));
+const glaStep = (n) => { const p = 10 ** Math.floor(Math.log10(n)); return [1, 2, 2.5, 5, 10].map((k) => k * p).find((k) => k >= n) ?? n; };
+function GlowArea({ points = GLA_POINTS, ticks = [], format = compact, full = format, label = "Amount by day", legend, height = 230, animate = FORMIC_CONFIG.motion, className = "" }) {
+  const id = useId();
+  const [ref, width] = useWidth();
+  const { settled, drawing } = useEntrance(animate);
+  const last = points.length - 1;
+  const { shown, props } = useScrub(points.length, last, label, (i) => `${points[i].label}: ${format(points[i].value)}`);
+  const all = points.flatMap((p) => (p.before === undefined ? [p.value] : [p.value, p.before]));
+  const low = Math.min(...all), high = Math.max(...all), step = glaStep((high - low) / 3 || 1);
+  const floor = Math.max(0, Math.floor((low - step * 0.4) / step) * step), roof = Math.ceil((high + step * 0.15) / step) * step;
+  const TOP = 14, BASE = height - 6;
+  const x = (i) => ((i + 0.5) / points.length) * width, y = (n) => TOP + (1 - (n - floor) / (roof - floor)) * (BASE - TOP);
+  const curve = (key) => points.map((p, i) => {
+    const to = [x(i), y(p[key] ?? p.value)];
+    if (!i)
+      return `M0 ${to[1]}L${to[0]} ${to[1]}`;
+    const from = [x(i - 1), y(points[i - 1][key] ?? points[i - 1].value)], mid = (from[0] + to[0]) / 2;
+    return `C${mid} ${from[1]} ${mid} ${to[1]} ${to[0]} ${to[1]}`;
+  }).join("") + `L${width} ${y(points[last][key] ?? points[last].value)}`;
+  const lines = Array.from({ length: Math.round((roof - floor) / step) + 1 }, (_, i) => floor + i * step);
+  const p = points[shown], at = { x: x(shown), y: y(p.value) };
+  const moved = p.before ? Math.round(((p.value - p.before) / p.before) * 100) : undefined;
+  const share = width ? Math.min(1, Math.max(0, at.x / width)) : 0;
+  return (<div className={`flex w-full min-w-0 flex-1 flex-col ${className}`}>
+    <div className="flex min-w-0 gap-3 max-sm:pt-12">
+    <div aria-hidden className="relative w-9 shrink-0" style={{ height }}>
+      {lines.map((n) => <span key={n} className="absolute right-0 -translate-y-1/2 text-caption leading-none text-ink-3 tabular-nums" style={{ top: y(n) }}>{format(n)}</span>)}
+    </div>
+    <div ref={ref} {...props} className="relative min-w-0 flex-1 touch-pan-y rounded-sm" style={{ height }}>
+      {width > 0 && (<svg aria-hidden="true" width={width} height={height} className="absolute inset-0 overflow-visible">
+        <defs>
+        <linearGradient id={`${id}f`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--ink)" stopOpacity="0.42"/><stop offset="1" stopColor="var(--ink)" stopOpacity="0"/></linearGradient>
+        <clipPath id={`${id}c`}><rect y="-30" width={settled ? width : 0} height={height + 60} style={{ transition: drawing ? "width 1100ms var(--ease-out-quint)" : undefined }}/></clipPath>
+        </defs>
+        {lines.map((n) => <line key={n} x1="0" x2={width} y1={y(n)} y2={y(n)} strokeDasharray={n === lines[0] ? undefined : "2 5"} className="stroke-ink" strokeOpacity={n === lines[0] ? 0.34 : 0.24}/>)}
+        <g clipPath={`url(#${id}c)`}>
+        <path d={`${curve("value")}L${width} ${BASE}L0 ${BASE}Z`} fill={`url(#${id}f)`}/>
+        {points[0]?.before !== undefined && <path d={curve("before")} fill="none" strokeWidth="1.5" strokeDasharray="4 5" className="stroke-ink" strokeOpacity="0.6"/>}
+        <path d={curve("value")} fill="none" strokeWidth="2.5" strokeLinejoin="round" className="stroke-ink" style={{ filter: "drop-shadow(0 6px 10px color-mix(in oklab, var(--ink) 55%, transparent))" }}/>
+        </g>
+        <line x1={at.x} x2={at.x} y1={at.y} y2={BASE} className="stroke-ink" strokeOpacity="0.7"/>
+        <circle cx={at.x} cy={at.y} r="11" className="fill-ink" fillOpacity="0.28"/><circle cx={at.x} cy={at.y} r="5" className="fill-ink"/>
+      </svg>)}
+      <span aria-hidden className="pointer-events-none absolute z-10 flex flex-col gap-1 rounded-md bg-ink px-3.5 py-2.5 whitespace-nowrap text-canvas" style={{ left: `${share * 100}%`, top: at.y, transform: `translate(-${share * 100}%, calc(-100% - 20px))`, boxShadow: "var(--lift)" }}>
+      <span className="flex items-center gap-2 text-title leading-none font-medium tabular-nums">{full(p.value)}
+        {moved !== undefined && <span className="flex h-6 items-center gap-1 rounded-full bg-canvas px-2 text-caption leading-none font-medium text-ink"><Icon name="external" size={11} strokeWidth={2.4} className={moved < 0 ? "rotate-90" : ""}/>{Math.abs(moved)}%</span>}
+      </span>
+      <span className="text-caption leading-none">{p.label}</span>
+      </span>
+    </div>
+    </div>
+    <div aria-hidden className="relative mt-2 ml-12 h-5">{ticks.map((t) => <span key={t.index} className="absolute text-caption whitespace-nowrap text-ink-3" style={{ left: `${(t.index / points.length) * 100}%` }}>{t.label}</span>)}
+    {legend && <span className="absolute right-0 flex items-center gap-3 text-caption text-ink-2 max-sm:hidden"><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-full bg-ink"/>{legend[0]}</span><span className="flex items-center gap-1.5"><span className="w-4 border-t-2 border-dotted border-ink-3"/>{legend[1]}</span></span>}
+    </div>
+  </div>);
+}
+
+
+/* ── BandChart (BandChart.tsx) ── */
+const BDC_POINTS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map((label, i) => ({ label, high: 80 + ((i * 13) % 30), low: 34 + ((i * 11) % 20) }));
+function BandChart({ points = BDC_POINTS, names = ["In", "Out", "Left"], label = "In and out by month", format = compact, height = 230, axis = false, animate = FORMIC_CONFIG.motion, className = "" }) {
+  const id = useId();
+  const [ref, width] = useWidth();
+  const { settled, drawing } = useEntrance(animate);
+  const last = points.length - 1;
+  const { shown, place, props } = useScrub(points.length, last, label, (i) => `${points[i].label}: ${names[0]} ${format(points[i].high)}, ${names[1]} ${format(points[i].low)}, ${names[2]} ${format(points[i].high - points[i].low)}`, 3);
+  const top = Math.max(...points.map((p) => p.high)), floor = Math.min(...points.map((p) => p.low)) * 0.9;
+  const x = (i) => ((i + 0.5) / points.length) * width, y = (n) => 60 + (1 - (n - floor) / (top - floor)) * (height - 80);
+  const step = [50, 100, 200, 250, 500].map((k) => k * 10 ** Math.max(0, Math.floor(Math.log10(top)) - 2)).find((k) => (top - floor) / k <= 5) ?? top;
+  const lines = axis ? Array.from({ length: 8 }, (_, i) => Math.ceil(floor / step) * step + i * step).filter((n) => n <= top * 1.02) : [];
+  /* one calm curve through the months, run level to both edges */
+  const curve = (key) => {
+    const at = points.map((p, i) => [x(i), y(p[key])]);
+    let d = `M0 ${at[0][1]}L${at[0][0]} ${at[0][1]}`;
+    for (let i = 1; i < at.length; i++) {
+      const mid = (at[i - 1][0] + at[i][0]) / 2;
+      d += `C${mid} ${at[i - 1][1]} ${mid} ${at[i][1]} ${at[i][0]} ${at[i][1]}`;
+    }
+    return `${d}L${width} ${at[last][1]}`;
+  };
+  const p = points[shown], hi = y(p.high), lo = y(p.low);
+  return (<div className={`flex w-full min-w-0 flex-1 flex-col ${axis ? "pl-11" : ""} ${className}`}>
+    <div ref={ref} {...props} className="relative w-full touch-pan-y rounded-sm" style={{ height }}>
+    {width > 0 && (<svg aria-hidden="true" width={width} height={height} className="absolute inset-0 overflow-visible">
+      <defs>
+        <pattern id={`${id}s`} width="7" height="10" patternUnits="userSpaceOnUse"><rect width="2.5" height="10" fill={`url(#${id}g)`}/></pattern>
+        <linearGradient id={`${id}g`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={height}><stop offset="0.2" stopColor="var(--accent)"/><stop offset="1" stopColor="var(--bright-2)"/></linearGradient>
+        <clipPath id={`${id}c`}><rect width={settled ? width : 0} height={height} style={{ transition: drawing ? "width 1000ms var(--ease-out-quint)" : undefined }}/></clipPath>
+        <mask id={`${id}m`}><path d={`${curve("low")}L${width} -20L0 -20Z`} fill="white"/></mask>
+      </defs>
+      {lines.map((n) => (<g key={n}><line x1="0" x2={width} y1={y(n)} y2={y(n)} strokeDasharray="2 5" className="stroke-line"/><text x="-12" y={y(n) + 4} textAnchor="end" className="fill-ink-3 text-caption tabular-nums">{format(n)}</text></g>))}
+      <g clipPath={`url(#${id}c)`}>
+        <path mask={`url(#${id}m)`} d={`${curve("high")}L${width} ${height + 20}L0 ${height + 20}Z`} fill={`url(#${id}s)`} opacity="0.55"/>
+        <path d={curve("high")} fill="none" strokeWidth="2.5" className="stroke-accent"/>
+        <path d={curve("low")} fill="none" strokeWidth="2" stroke="var(--bright-2)"/>
+      </g>
+      <rect x={x(shown) - 17} y={hi - 17} width="34" height={lo - hi + 34} rx="17" strokeWidth="2" className="stroke-accent" style={{ fill: "color-mix(in oklab, var(--bright) 30%, transparent)", backdropFilter: "blur(4px)", transition: "x 200ms var(--ease-move), y 200ms var(--ease-move), height 200ms var(--ease-move)" }}/>
+      {[hi, lo].map((cy, i) => <g key={i}><circle cx={x(shown)} cy={cy} r="7" className="fill-surface"/><circle cx={x(shown)} cy={cy} r="4" style={{ fill: i ? "var(--bright-2)" : "var(--accent)" }}/></g>)}
+      </svg>)}
+    <span aria-hidden className="pointer-events-none absolute z-10 flex h-8 items-center gap-2 rounded-full bg-ink px-3 text-caption leading-none font-medium whitespace-nowrap text-canvas tabular-nums" style={{ left: `${place}%`, top: Math.max(0, hi - 60), transform: `translateX(-${place}%)` }}>{names[2]}<span>{format(p.high - p.low)}</span></span>
+    </div>
+    <div aria-hidden className="mt-2 flex h-5">{points.map((q, i) => <span key={i} className={`flex min-w-0 flex-1 justify-center text-caption ${i === shown ? "font-medium text-ink" : "text-ink-3"}`}>{q.label}</span>)}</div>
+  </div>);
+}
+
+
+/* ── BlockBars (BlockBars.tsx) ── */
+const BKB_BARS = [{ name: "Design", value: 58, change: 12 }, { name: "Build", value: 41, change: -4 }, { name: "Travel", value: 22, change: 3 }];
+const BKB_FILLS = ["tone-1", "tone-3", "tone-2", "tone-4", "tone-4"];
+function BlockBars({ bars = BKB_BARS, format = compact, label = "Amount by name", height = 250, axis = false, animate = FORMIC_CONFIG.motion, className = "" }) {
+  const { settled, drawing } = useEntrance(animate);
+  const top = Math.max(1, ...bars.map((b) => b.value));
+  const step = [1, 2, 2.5, 5, 10].map((k) => k * 10 ** Math.floor(Math.log10(top / 4))).find((k) => top / k <= 5) ?? top / 4;
+  const lines = axis ? Array.from({ length: Math.floor(top / step) + 1 }, (_, n) => n * step) : [];
+  return (<div className={`flex w-full min-w-0 flex-1 flex-col ${axis ? "pl-11" : ""} ${className}`}>
+    <div className="relative flex flex-1" style={{ minHeight: height }}>
+    {lines.map((n) => <span key={n} aria-hidden className="absolute right-0 -left-11 flex translate-y-1/2 items-center gap-2" style={{ bottom: `${(n / top) * 100}%` }}><span className="w-9 text-right text-caption leading-none text-ink-3 tabular-nums">{format(n)}</span><span className="flex-1 border-t border-dashed border-line"/></span>)}
+    <ul aria-label={label} className="relative flex w-full min-w-0 items-end gap-2">
+      {bars.map((b, i) => (<li key={b.name} aria-label={b.name} className={`flex min-w-0 flex-1 justify-center rounded-md p-1.5 shine-lines ${BKB_FILLS[i % BKB_FILLS.length]}`} style={{ height: `${(b.value / top) * 100}%`, minHeight: 40, clipPath: settled ? "inset(0 round var(--radius-md))" : "inset(100% 0 0 0)", transition: drawing ? `clip-path 800ms var(--ease-out-quint) ${i * 90}ms` : undefined }}>
+        <span className="flex h-6 w-full items-center justify-center gap-0.5 rounded-full bg-surface text-caption leading-none font-medium text-ink tabular-nums" style={{ boxShadow: "var(--lift)" }}>
+        {format(b.value)}{b.change !== undefined && <span aria-label={b.change < 0 ? "down" : "up"} className={b.change < 0 ? "rotate-90 text-red" : "text-green"}><Icon name="external" size={11} strokeWidth={2.4}/></span>}
+        </span>
+      </li>))}
+    </ul>
+    </div>
+    <div aria-hidden className="mt-2 flex min-h-9 gap-2">{bars.map((b) => <span key={b.name} className="line-clamp-2 min-w-0 flex-1 text-center text-caption leading-tight text-ink-2">{b.name}</span>)}</div>
+  </div>);
+}
+
+
+/* ── DotGrid (DotGrid.tsx) ── */
+const DTG_COLUMNS = ["M", "T", "W", "T", "F", "S", "S"];
+const DTG_ROWS = ["Food", "Travel", "Tools"];
+const DTG_VALUES = DTG_ROWS.map((_, r) => DTG_COLUMNS.map((_, c) => ((r * 5 + c * 7) % 11) * 100));
+const DTG_STEPS = ["bg-inset", "tone-4 shine", "tone-2 shine-lines", "tone-1 shine-lines"];
+function DotGrid({ columns = DTG_COLUMNS, names = columns, rows = DTG_ROWS, values = DTG_VALUES, start, label = "Amount by day", format = compact, animate = FORMIC_CONFIG.motion, className = "" }) {
+  const { settled, drawing } = useEntrance(animate);
+  const all = values.flat().filter((v) => v > 0).sort((a, b) => a - b);
+  const cut = [all[Math.floor(all.length * 0.4)] ?? 0, all[Math.floor(all.length * 0.78)] ?? 0];
+  const step = (v) => (v <= 0 ? 0 : v < cut[0] ? 1 : v < cut[1] ? 2 : 3);
+  const sum = (c) => values.reduce((n, row) => n + (row[c] ?? 0), 0);
+  const said = (c) => { const parts = rows.map((r, i) => ({ r, v: values[i][c] })).filter((p) => p.v > 0); return parts.length ? parts.map((p) => `${p.r} ${format(p.v)}`).join(", ") : "nothing"; };
+  const { at, shown, props } = useScrub(columns.length, start ?? columns.length - 1, label, (c) => `${names[c]}: ${said(c)}`);
+  return (<div className={`flex w-full min-w-0 flex-1 flex-col gap-4 ${className}`}>
+    <p aria-hidden className="flex h-7 items-center gap-2 text-body text-ink-2"><span className="flex h-7 shrink-0 items-center rounded-full bg-ink px-3 text-caption leading-none font-medium text-canvas">{names[shown]}</span><span className="text-lead font-medium text-ink tabular-nums">{format(sum(shown))}</span><span className="min-w-0 truncate max-sm:hidden">{said(shown)}</span></p>
+    <div className="flex min-w-0 flex-1 gap-3">
+    <div aria-hidden className="flex shrink-0 flex-col justify-around pb-7 text-body text-ink-2">{rows.map((r) => <span key={r}>{r}</span>)}</div>
+    <div {...props} className="min-w-0 flex-1 touch-pan-y rounded-sm">
+      <div aria-hidden className="flex h-full">
+      {columns.map((c, x) => (<span key={x} className={`flex min-w-0 flex-1 flex-col items-center rounded-full pt-0.5 ${at === x ? "bg-hover" : ""}`}>
+        {rows.map((r, y) => (<span key={r} className="flex w-full flex-1 items-center justify-center p-0.5">
+          <span className={`aspect-square w-full max-w-11 rounded-full ${DTG_STEPS[step(values[y][x])]}`} style={{ transform: settled ? "none" : "scale(0)", transition: drawing ? `transform 500ms var(--ease-out-quint) ${x * 26 + y * 60}ms` : undefined }}/>
+          </span>))}
+        <span className="flex h-7 items-end text-caption text-ink-3 tabular-nums">{c}</span>
+        </span>))}
+      </div>
+    </div>
+    </div>
+  </div>);
+}
+
+
 /* ── BankCards (BankCards.tsx) ── */
 const BC_CARDS = [
   { id: "shop", name: "Shop", holder: "Hana Tesfaye", last4: "4471", expires: "09/29", finish: "black" },
@@ -16090,6 +16398,38 @@ function Page_flowbars() {
     </>
   );
 }
+const GLA_TICKS = [{ index: 6, label: "Nov" }, { index: 28, label: "Dec" }];
+function Page_glowarea() {
+  return (
+    <>
+      <GalleryCard label="On a deep card, with last year" full><Panel tone="deep" padding="lg" icon="building" title="In the bank" bodyClassName="gap-4"><Money value={1032000} size="xl" cents={false} /><GlowArea ticks={GLA_TICKS} format={(n) => `${Math.round(n)}K`} legend={["Now", "Before"]} /></Panel></GalleryCard>
+      <GalleryCard label="One line on an ink card" full><Panel tone="ink" title="Visits this month"><GlowArea ticks={GLA_TICKS} points={GLA_POINTS.map(({ before, ...p }) => p)} format={(n) => String(Math.round(n))} label="Visits by day" height={180} /></Panel></GalleryCard>
+    </>
+  );
+}
+function Page_bandchart() {
+  return (
+    <>
+      <GalleryCard label="Six months, with values at the side" full><Panel title="In and out"><BandChart axis format={(n) => `${n}K`} /></Panel></GalleryCard>
+      <GalleryCard label="Hours sold and hours worked" full><Panel title="Studio hours"><BandChart names={["Worked", "Sold", "Unpaid"]} label="Hours by month" format={(n) => `${n}h`} height={190} /></Panel></GalleryCard>
+    </>
+  );
+}
+function Page_blockbars() {
+  return (
+    <>
+      <GalleryCard label="Where the money came from" wide><Panel title="Income by client"><BlockBars axis height={210} format={(n) => `${n}K`} /></Panel></GalleryCard>
+      <GalleryCard label="No scale, amounts on the blocks" wide><Panel title="Hours by person"><BlockBars height={200} label="Hours by person" bars={[{ name: "Hana", value: 38 }, { name: "Yonas", value: 31 }, { name: "Liya", value: 24 }, { name: "Samuel", value: 12 }]} format={(n) => `${n}h`} /></Panel></GalleryCard>
+    </>
+  );
+}
+function Page_dotgrid() {
+  return (
+    <>
+      <GalleryCard label="A week of spending by kind" full><Panel title="Spending by day"><DotGrid names={["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]} start={4} /></Panel></GalleryCard>
+    </>
+  );
+}
 function Page_rulerbar() {
   return (
     <>
@@ -16130,9 +16470,38 @@ function Page_funnel() {
     </>
   );
 }
+/* the same cards on a page with depth: a scope of its own, since the site stays flat */
+function DepthDemo() {
+  const ready = useCzScope();
+  const read = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+  const [theme, setTheme] = useState(read);
+  useEffect(() => { const mo = new MutationObserver(() => setTheme(read())); mo.observe(document.documentElement, { attributeFilter: ["data-theme"] }); return () => mo.disconnect(); }, []);
+  return (
+    <CzReady.Provider value={ready}>
+      <CzScope cfg={{ ...CZ_DEFAULTS, look: "bold", depth: "layered", accent: "#5b8cff" }} mode={theme} className="app-shell w-full rounded-card p-5">
+        <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[7fr_5fr]">
+          <Panel tone="deep" padding="lg" icon="building" title="In the bank" bodyClassName="justify-between gap-6">
+            <Money value={1284300} size="xl" cents={false} />
+            <div className="grid grid-cols-3 gap-2">{[["In", "948K"], ["Out", "617K"], ["Kept", "331K"]].map(([k, v]) => <span key={k} className="fill-pane rounded-md px-3.5 py-3"><span className="block text-caption text-ink-2">{k}</span><span className="text-title font-medium tabular-nums">{v}</span></span>)}</div>
+          </Panel>
+          <Panel icon="receipt" title="Still to come in" onOpen={() => {}}>
+            <div className="stacked"><div className="slip rounded-md p-4"><p className="flex items-baseline justify-between text-lead font-medium text-ink">Tosca<span className="tabular-nums">84,000</span></p><p className="text-caption text-red">14 days late</p></div></div>
+          </Panel>
+        </div>
+      </CzScope>
+    </CzReady.Provider>
+  );
+}
 function Page_panel() {
   return (
     <>
+      <GalleryCard label="With layered depth switched on" full><DepthDemo /></GalleryCard>
+      <GalleryCard label="Deep, and a mark by the title" full>
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <Panel tone="deep" icon="wallet" title="Kept in December" onOpen={() => {}}><Money value={331000} size="lg" cents={false} /></Panel>
+          <Panel icon="users" title="Clients" caption="Five active" actions={<Badge>2 new</Badge>}><p className="text-display-lg leading-none text-ink">18 days</p></Panel>
+        </div>
+      </GalleryCard>
       <GalleryCard label="Painted, with an arrow to its page" full>
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <Panel tone="bright" title="December target" onOpen={() => {}}>
@@ -16898,6 +17267,10 @@ const PAGES = [
   { id: "moneylist", group: "Dashboard", title: "MoneyList & Money", note: "Payments in and out, and amounts set like a bank's.", keywords: "transactions finance amount currency approve bills", file: "components/MoneyList.tsx components/Money.tsx", Component: Page_moneylist },
   { id: "quickactions", group: "Dashboard", title: "QuickActions", note: "A few round buttons for what people do every day.", keywords: "send request top up wallet shortcuts", file: "components/QuickActions.tsx", Component: Page_quickactions },
   { id: "flowbars", group: "Dashboard", title: "FlowBars", note: "What came in and what went out, day by day.", keywords: "cash flow income expenses chart finance", file: "components/FlowBars.tsx", Component: Page_flowbars },
+  { id: "glowarea", group: "Dashboard", title: "GlowArea", note: "One amount through time, as light on a painted card.", keywords: "area chart balance revenue line trend", file: "components/GlowArea.tsx", Component: Page_glowarea },
+  { id: "bandchart", group: "Dashboard", title: "BandChart", note: "The room between two lines, like money in and money out.", keywords: "range profit margin income expenses area chart", file: "components/BandChart.tsx", Component: Page_bandchart },
+  { id: "blockbars", group: "Dashboard", title: "BlockBars", note: "Three to five things as broad blocks, each with its amount.", keywords: "bar chart ranking compare", file: "components/BlockBars.tsx", Component: Page_blockbars },
+  { id: "dotgrid", group: "Dashboard", title: "DotGrid", note: "Days across, kinds down, and a dot for how much.", keywords: "heatmap calendar activity matrix", file: "components/DotGrid.tsx", Component: Page_dotgrid },
   { id: "rulerbar", group: "Dashboard", title: "RulerBar", note: "How far along a target is, read off a scale.", keywords: "progress goal budget tax savings", file: "components/RulerBar.tsx", Component: Page_rulerbar },
   { id: "privacy", group: "Dashboard", title: "Privacy", note: "Hides sensitive numbers until someone asks to see them.", keywords: "privacyscope privacytoggle masked eye money", file: "components/Privacy.tsx", Component: Page_privacy },
   { id: "recordstable", group: "Data", title: "RecordsTable", note: "A spreadsheet with columns that AI fills in.", keywords: "grid", file: "components/RecordsTable.tsx", Component: Page_recordstable },
@@ -19171,6 +19544,8 @@ function AppShell({
   onTheme,
   notifications,
   onSearch,
+  profile = "photo",
+  menuCard,
   chat,
   padding = true,
   fill = true,
@@ -19268,7 +19643,7 @@ function AppShell({
   );
   if (isBare) {
     return (
-      <div className={`flex ${height} min-w-0 flex-col ${className}`}>
+      <div className={`app-shell flex ${height} min-w-0 flex-col ${className}`}>
         {strip(true)}
         <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
       </div>
@@ -19276,7 +19651,7 @@ function AppShell({
   }
   if (isChat) {
     return (
-      <div className={`flex ${height} min-w-0 ${className}`}>
+      <div className={`app-shell flex ${height} min-w-0 ${className}`}>
         <SidebarNav
           activeTitle={chat?.activeTitle ?? (typeof title === "string" ? title : null)}
           recents={chat?.recents}
@@ -19290,7 +19665,7 @@ function AppShell({
           theme={themeNow}
           onTheme={onThemeNow}
         />
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="app-page flex min-w-0 flex-1 flex-col">
           {strip(false)}
           <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
         </div>
@@ -19299,7 +19674,7 @@ function AppShell({
   }
   if (rail === "top") {
     return (
-      <div className={`flex ${height} min-w-0 flex-col ${className}`}>
+      <div className={`app-shell flex ${height} min-w-0 flex-col ${className}`}>
         <TopNav sections={sections} active={active} onSelect={onSelect} workspace={workspace} user={user} theme={themeNow} onTheme={onThemeNow} />
         <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
       </div>
@@ -19307,7 +19682,7 @@ function AppShell({
   }
   if (isProject) {
     return (
-      <div className={`flex ${height} min-w-0 ${rail === "inset" ? "bg-sidebar" : ""} ${className}`}>
+      <div className={`app-shell flex ${height} min-w-0 ${rail === "inset" ? "bg-sidebar" : ""} ${className}`}>
         {project.open && <button type="button" aria-label="Close menu" onClick={() => project.setOpen(false)} className="rail-scrim" />}
         <ProjectSidebar
           layout={rail}
@@ -19327,16 +19702,16 @@ function AppShell({
         {/* the rail's trigger sits in the page's top-left corner, where every
             app keeps it, not beside a title that may be centred by the layout */}
         {rail === "inset"
-          ? <ProjectInset>{trigger}{content}</ProjectInset>
-          : <main className="relative min-w-0 flex-1 overflow-y-auto">{trigger}{content}</main>}
+          ? <ProjectInset className="app-page">{trigger}{content}</ProjectInset>
+          : <main className="app-page relative min-w-0 flex-1 overflow-y-auto">{trigger}{content}</main>}
       </div>
     );
   }
   return (
-    <div className={`flex ${height} min-w-0 ${className}`}>
-      <AppSidebar sections={sections} active={active} onSelect={onSelect} workspace={workspace} user={isTopBar ? null : user} header={isTopBar ? "bar" : "plain"} theme={isTopBar ? undefined : themeNow} onTheme={isTopBar ? undefined : onThemeNow} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        {isTopBar && <TopBar title={title} theme={themeNow} onTheme={onThemeNow} notifications={notifications} user={user === null ? null : user ? { name: user.name, src: user.src, kind: user.kind } : undefined} onSearch={onSearch} actions={actions} />}
+    <div className={`app-shell flex ${height} min-w-0 ${className}`}>
+      <AppSidebar sections={sections} active={active} onSelect={onSelect} workspace={workspace} user={isTopBar ? null : user} card={menuCard} header={isTopBar ? "bar" : "plain"} theme={isTopBar ? undefined : themeNow} onTheme={isTopBar ? undefined : onThemeNow} />
+      <div className="app-page flex min-w-0 flex-1 flex-col">
+        {isTopBar && <TopBar title={title} theme={themeNow} onTheme={onThemeNow} notifications={notifications} user={user === null ? null : user ? { name: user.name, detail: profile === "name" ? user.detail : undefined, src: user.src, kind: user.kind } : undefined} onSearch={onSearch} actions={actions} />}
         <main className="relative min-w-0 flex-1 overflow-y-auto">{content}</main>
       </div>
     </div>
@@ -19374,8 +19749,8 @@ function AppShellDemo() {
    samples are scoped copies of the real token blocks, built from
    the live stylesheet, so they cannot drift. State lives in the URL,
    so a designer can send the link to a developer. */
-const CZ_KEYS = ["look", "mood", "pattern", "accent", "palette", "paletteColor", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "avatar", "sidebar", "sidebarState", "sidebarLines", "font", "layout", "motion"];
-const CZ_DEFAULTS = { accent: "#a5e12a", palette: "paper", paletteColor: "#a5e12a", radius: "default", cardRadius: "auto", corners: "smooth", controls: "scale", size: "default", type: "base", theme: "light", look: "classic", mood: "spark", pattern: "stripes", avatar: "initials", sidebar: "full", sidebarState: "expanded", sidebarLines: true, font: "Urbanist", layout: "full", motion: true };
+const CZ_KEYS = ["look", "mood", "pattern", "depth", "accent", "palette", "paletteColor", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "avatar", "sidebar", "sidebarState", "sidebarLines", "font", "layout", "motion"];
+const CZ_DEFAULTS = { accent: "#a5e12a", palette: "paper", paletteColor: "#a5e12a", radius: "default", cardRadius: "auto", corners: "smooth", controls: "scale", size: "default", type: "base", theme: "light", look: "classic", mood: "spark", pattern: "stripes", depth: "flat", avatar: "initials", sidebar: "full", sidebarState: "expanded", sidebarLines: true, font: "Urbanist", layout: "full", motion: true };
 /* the approved faces (mirror of FONTS in scripts/apply_config.py): variable
    weight through 300–800 on Google Fonts, a full x-height range, tabular figures */
 const CZ_FONTS = [
@@ -19417,6 +19792,7 @@ const CZ_CHOICES = {
   look: ["classic", "bold"],
   mood: ["spark", "wash", "frame", "plain"],
   pattern: ["stripes", "dots", "lines", "tint"],
+  depth: ["flat", "layered"],
   sidebar: ["full", "inset", "edge", "topbar", "top"],
   sidebarState: ["expanded", "rail"],
   font: CZ_FONTS.map((f) => f.id),
@@ -19586,8 +19962,8 @@ function czBuildScope() {
            @supports (color-mix fallback), and the declarations after it
            live in nested rules that only the full serialisation keeps */
         if (scoped.length) out.push(r.cssText.replace(/^[^{]+/, `${scoped.join(", ")} `));
-      } else if (r.cssRules && !r.media) {
-        walk(r.cssRules); // @layer, @supports; never @media, those rules are conditional
+      } else if (r.cssRules && (!r.media || (/min-width|width >=/.test(r.media.mediaText) && matchMedia(r.media.mediaText).matches))) {
+        walk(r.cssRules); // @layer, @supports; of @media only what this wide screen takes, never a phone's
       }
     }
   };
@@ -19620,7 +19996,7 @@ function useCzScope() {
    the middle is a real screen built from the real components, wearing every
    choice so far, so a change is seen where it will live. */
 const CZ_TOPICS = [
-  { id: "look", icon: "bolt", label: "Look", note: "Quiet, or bold with one bright card.", keys: ["look", "mood", "pattern"] },
+  { id: "look", icon: "bolt", label: "Look", note: "Quiet, or bold with one bright card.", keys: ["look", "depth", "mood", "pattern"] },
   { id: "accent", icon: "sparkles", label: "Accent colour", note: "Your brand colour. Each theme gets a shade that stays readable.", keys: ["accent"] },
   { id: "palette", icon: "layers", label: "Background", note: "The greys behind everything.", keys: ["palette", "paletteColor"] },
   { id: "font", icon: "typography", label: "Font", note: "The typeface and how large it reads.", keys: ["font", "type"] },
@@ -19635,6 +20011,7 @@ const CZ_NAMES = {
   look: { classic: "Classic", bold: "Bold" },
   mood: { spark: "Bright card", wash: "Tinted page", frame: "Dark menu", plain: "Only the charts" },
   pattern: { stripes: "Stripes", dots: "Dots", lines: "Lines", tint: "Plain tint" },
+  depth: { flat: "Flat", layered: "Layered" },
   size: { default: "Default", comfortable: "Comfortable", spacious: "Spacious" },
   type: { base: "Default", lg: "Large", xl: "Extra large" },
   sidebar: { full: "Full", inset: "Inset", edge: "Edge", topbar: "Top bar", top: "Top menu" },
@@ -19664,7 +20041,7 @@ const czCornerName = (cfg) => [
 ].filter(Boolean).join(", ");
 /* what a topic is set to, in a word or two */
 function czValue(id, cfg) {
-  if (id === "look") return cfg.look === "classic" ? "Classic" : `Bold, ${CZ_NAMES.mood[cfg.mood].toLowerCase()}, ${CZ_NAMES.pattern[cfg.pattern].toLowerCase()}`;
+  if (id === "look") return cfg.look === "classic" ? "Classic" : `Bold, ${cfg.depth === "layered" ? "layered, " : ""}${CZ_NAMES.mood[cfg.mood].toLowerCase()}, ${CZ_NAMES.pattern[cfg.pattern].toLowerCase()}`;
   if (id === "accent") return cfg.accent.toUpperCase();
   if (id === "palette") return czPaletteName(cfg);
   if (id === "font") return cfg.type === "base" ? cfg.font : `${cfg.font}, ${CZ_NAMES.type[cfg.type].toLowerCase()}`;
@@ -19696,6 +20073,7 @@ function CzScope({ cfg, mode = cfg.theme, className = "", children }) {
       data-look={cfg.look === "bold" ? "bold" : undefined}
       data-mood={cfg.look === "bold" && cfg.mood !== "spark" ? cfg.mood : undefined}
       data-pattern={cfg.pattern !== "stripes" ? cfg.pattern : undefined}
+      data-depth={cfg.look === "bold" && cfg.depth !== "flat" ? cfg.depth : undefined}
       data-palette={cfg.palette !== "paper" ? cfg.palette : undefined}
       data-radius={radiusIsCustom(cfg) ? "custom" : cfg.radius !== "default" ? cfg.radius : undefined}
       data-corners={cfg.corners !== "smooth" ? cfg.corners : undefined}
@@ -19815,13 +20193,13 @@ function CzCornerFit({ cfg }) {
 function CzLookView({ cfg }) {
   const bright = cfg.look === "bold" && cfg.mood !== "plain";
   return (
-    <CzScope cfg={cfg} className="flex flex-1 gap-2 p-2">
+    <CzScope cfg={cfg} className="app-shell flex flex-1 gap-2 p-2">
       <aside aria-label="Menu" className="flex w-7 shrink-0 flex-col items-center gap-1.5 rounded-md bg-sidebar py-2"><span className="h-2 w-4 rounded-full bg-nav-on" /><span className="h-2 w-4 rounded-full bg-hover-2" /></aside>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <div className="grid h-7 grid-cols-2 gap-1.5"><span className={`rounded-md bg-surface shadow-card ${bright ? "fill-bright" : ""}`} /><span className="rounded-md bg-surface shadow-card" /></div>
-        <div className="flex min-h-0 flex-1 items-end gap-1 rounded-md bg-surface p-1.5 shadow-card">
+        <div className="grid h-7 grid-cols-2 gap-1.5"><span className={`rounded-md bg-surface shadow-card ${!bright ? "" : cfg.depth === "layered" ? "fill-deep" : "fill-bright"}`} /><span className="rounded-md bg-surface shadow-card" /></div>
+        <div data-tone="plain" className="panel flex min-h-0 flex-1 flex-col rounded-md bg-surface shadow-card" style={{ padding: 3 }}><div className="panel-body flex min-h-0 flex-1 items-end gap-1" style={{ padding: 5, margin: 0, borderRadius: "calc(var(--radius-md) - 3px)" }}>
           {[45, 70, 55, 100].map((h, i) => <span key={i} style={{ height: `${h}%` }} className={`flex-1 ${cfg.look === "bold" ? "rounded-full" : "rounded-[2px]"} ${i === 3 ? "bg-mark" : cfg.look === "bold" ? "fill-stripes" : "bg-chart-track"}`} />)}
-        </div>
+        </div></div>
       </div>
     </CzScope>
   );
@@ -19897,6 +20275,8 @@ function CzEditor({ id, cfg, set }) {
       <CzTiles label="Look" hideLabel value={cfg.look} onChange={(v) => set("look", v)} view="h-28" cols="grid-cols-2"
         options={Object.entries(CZ_NAMES.look).map(([v, label]) => ({ id: v, label, view: <CzLookView cfg={{ ...cfg, look: v }} /> }))} />
       {cfg.look === "bold" && <>
+        <CzTiles label="Depth" value={cfg.depth} onChange={(v) => set("depth", v)} view="h-28" cols="grid-cols-2"
+          options={Object.entries(CZ_NAMES.depth).map(([v, label]) => ({ id: v, label, view: <CzLookView cfg={{ ...cfg, depth: v }} /> }))} />
         <CzTiles label="Where the colour goes" value={cfg.mood} onChange={(v) => set("mood", v)} view="h-28" cols="grid-cols-2"
           options={Object.entries(CZ_NAMES.mood).map(([v, label]) => ({ id: v, label, view: <CzLookView cfg={{ ...cfg, mood: v }} /> }))} />
         <CzTiles label="Pattern in charts" value={cfg.pattern} onChange={(v) => set("pattern", v)} view="h-24" cols="grid-cols-2"
@@ -20074,7 +20454,7 @@ function CzScreen({ cfg, mode, onMode, menu }) {
   const page = "min-w-0 flex-1 overflow-y-auto";
   if (!menu) return <div className={`h-full ${page}`}>{content}</div>;
   if (sidebar === "top") return (
-    <div className="flex h-full min-w-0 flex-col">
+    <div className="app-shell flex h-full min-w-0 flex-col">
       <TopNav active={active} onSelect={setActive} user={me} theme={mode} onTheme={flip} />
       <div className={page}>{content}</div>
     </div>
@@ -20082,17 +20462,17 @@ function CzScreen({ cfg, mode, onMode, menu }) {
   if (project) {
     const strip = <div className="rail-trigger -mb-3 flex h-9 shrink-0 items-center px-2 pt-1"><ProjectSidebarTrigger open={open} toggle={() => setOpen((o) => !o)} /></div>;
     return (
-      <div className={`flex h-full min-w-0 ${sidebar === "inset" ? "bg-sidebar" : ""}`}>
+      <div className={`app-shell flex h-full min-w-0 ${sidebar === "inset" ? "bg-sidebar" : ""}`}>
         <ProjectSidebar open={open} user={me} layout={sidebar} groups={toGroups(APPSB_SECTIONS)} active={active} onSelect={setActive} theme={mode} onTheme={flip} />
         {/* not ProjectInset: that is a <main>, and this page has one */}
-        {sidebar === "inset" ? <div className="corner-apart m-2 flex min-w-0 flex-1 flex-col overflow-y-auto rounded-card bg-canvas shadow-card">{strip}{content}</div> : <div className={page}>{strip}{content}</div>}
+        {sidebar === "inset" ? <div className="app-page corner-apart m-2 flex min-w-0 flex-1 flex-col overflow-y-auto rounded-card bg-canvas shadow-card">{strip}{content}</div> : <div className={`app-page ${page}`}>{strip}{content}</div>}
       </div>
     );
   }
   return (
-    <div className="flex h-full min-w-0">
+    <div className="app-shell flex h-full min-w-0">
       <AppSidebar variant={open ? "expanded" : "rail"} onVariantChange={(v) => setOpen(v !== "rail")} active={active} onSelect={setActive} user={topbar ? null : me} header={topbar ? "bar" : "plain"} theme={topbar ? undefined : mode} onTheme={topbar ? undefined : flip} />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="app-page flex min-w-0 flex-1 flex-col">
         {topbar && <TopBar title="Northwind proposal" theme={mode} onTheme={flip} notifications={3} user={me} />}
         <div className={page}>{content}</div>
       </div>

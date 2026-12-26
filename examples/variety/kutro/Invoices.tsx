@@ -20,7 +20,7 @@ export default function Invoices({ onRemind }: { onRemind: (id: string) => void 
       {AGES.map((a, i) => (
         <Panel key={a.name} title={a.name} icon={ICONS[i]} tone={i ? "plain" : "deep"} actions={<Badge>{a.rows.length}</Badge>} bodyClassName="justify-between gap-4">
           <Money value={a.value} size="lg" cents={false} />
-          <ul className="flex flex-wrap gap-2">{a.rows.map((r) => <li key={r.id} className={`flex h-10 items-center gap-2 rounded-control pr-3 pl-1.5 text-body text-ink-2 ${i ? "bg-inset" : "glass"}`}><Mark name={r.client} size="sm" />{r.client}</li>)}</ul>
+          <ul className="flex flex-wrap gap-2">{a.rows.map((r) => <li key={r.id} className={`flex h-10 items-center gap-2 rounded-control pr-3 pl-1.5 text-body text-ink-2 ${i ? "bg-inset" : "fill-pane"}`}><Mark name={r.client} size="sm" />{r.client}</li>)}</ul>
         </Panel>
       ))}
       <Panel title="All invoices" icon="receipt" className="md:col-span-3" bodyClassName="panel-flush" actions={<Badge>{INVOICES.length}</Badge>}>

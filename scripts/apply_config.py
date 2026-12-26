@@ -14,6 +14,7 @@ edited by hand. Every key is optional; a missing key keeps the system default.
       "look": "classic",           classic (the look Formic had until 0.6) | bold (large corners, one bright lead, white cards on grey)
       "mood": "spark",             with look "bold": how the colour is spread. spark (one bright card) | wash (the page takes a tint) | frame (a dark menu) | plain (a white page, grey cards)
       "pattern": "stripes",        how a chart draws "the rest" beside its bright mark: stripes | dots | lines | tint
+      "depth": "flat",             with look "bold": flat cards | layered (a lit ground, cards in two layers, a gradient on the lead card)
       "palette": "paper",          paper | sage | twilight | clay | ocean | slate | sand | rose | plum | forest | custom
       "paletteColor": "#7C3AED",   with palette "custom": the colour the neutrals are tinted toward (scripts/palette.py)
       "radius":  "default",        sharp | default | rounded | full, or a number: the radius of buttons, fields and chips in px (0-32); everything else derives from it
@@ -78,6 +79,7 @@ DEFAULTS = {
     "look": "classic",
     "mood": "spark",
     "pattern": "stripes",
+    "depth": "flat",
     "avatar": "initials",
     "sidebar": "full",
     "sidebarState": "expanded",
@@ -176,6 +178,7 @@ CHOICES = {
     "look": ("classic", "bold"),
     "mood": ("spark", "wash", "frame", "plain"),
     "pattern": ("stripes", "dots", "lines", "tint"),
+    "depth": ("flat", "layered"),
     "avatar": ("initials", "doodle", "photo"),
     "sidebar": ("full", "inset", "edge", "topbar", "top"),
     "sidebarState": ("expanded", "rail"),
@@ -257,7 +260,7 @@ def write_preview_mirrors(cfg):
     src = path.read_text()
     fc = f'const FORMIC_CONFIG = {{ avatar: "{cfg["avatar"]}", sidebar: "{cfg["sidebar"]}", sidebarState: "{cfg["sidebarState"]}", motion: {"true" if cfg["motion"] else "false"} }};'
     cz = (f'const CZ_DEFAULTS = {{ accent: "{(cfg["accent"] or DEFAULTS_ACCENT).lower()}", palette: "{cfg["palette"]}", paletteColor: "{(cfg["paletteColor"] or cfg["accent"] or DEFAULTS_ACCENT).lower()}", radius: {cfg["radius"] if isinstance(cfg["radius"], int) else json.dumps(cfg["radius"])}, cardRadius: {cfg["cardRadius"] if isinstance(cfg["cardRadius"], int) else json.dumps(cfg["cardRadius"])}, corners: "{cfg["corners"]}", controls: "{cfg["controls"]}", '
-          f'size: "{cfg["size"]}", type: "{cfg["type"]}", theme: "{cfg["theme"]}", look: "{cfg["look"]}", mood: "{cfg["mood"]}", pattern: "{cfg["pattern"]}", avatar: "{cfg["avatar"]}", sidebar: "{cfg["sidebar"]}", sidebarState: "{cfg["sidebarState"]}", sidebarLines: {"true" if cfg["sidebarLines"] else "false"}, '
+          f'size: "{cfg["size"]}", type: "{cfg["type"]}", theme: "{cfg["theme"]}", look: "{cfg["look"]}", mood: "{cfg["mood"]}", pattern: "{cfg["pattern"]}", depth: "{cfg["depth"]}", avatar: "{cfg["avatar"]}", sidebar: "{cfg["sidebar"]}", sidebarState: "{cfg["sidebarState"]}", sidebarLines: {"true" if cfg["sidebarLines"] else "false"}, '
           f'font: "{cfg["font"]}", layout: "{cfg["layout"]}", motion: {"true" if cfg["motion"] else "false"} }};')
     new, n1 = re.subn(r"const FORMIC_CONFIG = \{[^}]*\};", fc, src, count=1)
     new, n2 = re.subn(r"const CZ_DEFAULTS = \{[^}]*\};", cz, new, count=1)
@@ -288,7 +291,7 @@ def write_html_attrs(path, cfg):
     if not m:
         raise SystemExit(f"{path}: no <html> tag")
     attrs = m.group(1)
-    attrs = re.sub(r'\s+data-(theme|look|mood|pattern|palette|radius|corners|controls|size|type|layout|sidebar-lines)="[^"]*"', "", attrs)
+    attrs = re.sub(r'\s+data-(theme|look|mood|pattern|depth|palette|radius|corners|controls|size|type|layout|sidebar-lines)="[^"]*"', "", attrs)
     add = []
     if cfg["theme"] == "dark":
         add.append('data-theme="dark"')
@@ -296,6 +299,8 @@ def write_html_attrs(path, cfg):
         add.append(f'data-look="{cfg["look"]}"')
         if cfg["mood"] != "spark":
             add.append(f'data-mood="{cfg["mood"]}"')
+        if cfg["depth"] != "flat":
+            add.append(f'data-depth="{cfg["depth"]}"')
     if cfg["pattern"] != "stripes":
         add.append(f'data-pattern="{cfg["pattern"]}"')
     if cfg["palette"] != "paper":
@@ -444,7 +449,7 @@ def main():
 
     # html attributes
     idx = app_index()
-    attrs = [f"{k}={cfg[k]}" for k in ("theme", "look", "mood", "pattern", "palette", "radius", "corners", "controls", "size", "type", "layout")] + [f"sidebarLines={str(cfg['sidebarLines']).lower()}"]
+    attrs = [f"{k}={cfg[k]}" for k in ("theme", "look", "mood", "pattern", "depth", "palette", "radius", "corners", "controls", "size", "type", "layout")] + [f"sidebarLines={str(cfg['sidebarLines']).lower()}"]
     if idx:
         added = write_html_attrs(idx, cfg)
         print(f"  html     {', '.join(attrs)} -> <html {' '.join(added) if added else '(defaults, no attributes)'}> in {idx.name}")

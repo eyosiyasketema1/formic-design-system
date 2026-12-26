@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "dependencies": [],
+  "description": "Quiet where little happened, pattern, brand and ink as it grows, so the heaviest days are found by eye.",
+  "files": [
+    {
+      "content": "\"use client\";\nimport { FORMIC_CONFIG } from \"./config\";\nimport { compact, useEntrance } from \"./charts\";\nimport { useScrub } from \"./hooks\";\n/* ─────────────────────────────────────────────────────────\n * DOT GRID: days across, kinds down, a round mark for each\n * Quiet where little happened, pattern, brand and ink as it\n * grows, so the heaviest days are found by eye. Point at a day\n * to read it; the line on top says what it held.\n * ───────────────────────────────────────────────────────── */\nconst DEFAULT_COLUMNS = [\"M\", \"T\", \"W\", \"T\", \"F\", \"S\", \"S\"];\nconst DEFAULT_ROWS = [\"Food\", \"Travel\", \"Tools\"];\nconst DEFAULT_VALUES = DEFAULT_ROWS.map((_, r) => DEFAULT_COLUMNS.map((_, c) => ((r * 5 + c * 7) % 11) * 100));\nconst STEPS = [\"bg-inset\", \"tone-4 shine\", \"tone-2 shine-lines\", \"tone-1 shine-lines\"];\nexport default function DotGrid({ columns = DEFAULT_COLUMNS, names = columns, rows = DEFAULT_ROWS, values = DEFAULT_VALUES, start, label = \"Amount by day\", format = compact, animate = FORMIC_CONFIG.motion, className = \"\" }: {\n  /** short, under each column */\n  columns?: string[];\n  /** in full, for the line on top */\n  names?: string[];\n  rows?: string[];\n  /** values[row][column] */\n  values?: number[][];\n  /** the column read when nobody points; the last by default */\n  start?: number;\n  label?: string;\n  format?: (n: number) => string;\n  animate?: boolean;\n  className?: string;\n}) {\n  const { settled, drawing } = useEntrance(animate);\n  const all = values.flat().filter((v) => v > 0).sort((a, b) => a - b);\n  const cut = [all[Math.floor(all.length * 0.4)] ?? 0, all[Math.floor(all.length * 0.78)] ?? 0];\n  const step = (v: number) => (v <= 0 ? 0 : v < cut[0] ? 1 : v < cut[1] ? 2 : 3);\n  const sum = (c: number) => values.reduce((n, row) => n + (row[c] ?? 0), 0);\n  const said = (c: number) => { const parts = rows.map((r, i) => ({ r, v: values[i][c] })).filter((p) => p.v > 0); return parts.length ? parts.map((p) => `${p.r} ${format(p.v)}`).join(\", \") : \"nothing\"; };\n  const { at, shown, props } = useScrub(columns.length, start ?? columns.length - 1, label, (c) => `${names[c]}: ${said(c)}`);\n  return (\n    <div className={`flex w-full min-w-0 flex-1 flex-col gap-4 ${className}`}>\n      <p aria-hidden className=\"flex h-7 items-center gap-2 text-body text-ink-2\"><span className=\"flex h-7 shrink-0 items-center rounded-full bg-ink px-3 text-caption leading-none font-medium text-canvas\">{names[shown]}</span><span className=\"text-lead font-medium text-ink tabular-nums\">{format(sum(shown))}</span><span className=\"min-w-0 truncate max-sm:hidden\">{said(shown)}</span></p>\n      <div className=\"flex min-w-0 flex-1 gap-3\">\n        <div aria-hidden className=\"flex shrink-0 flex-col justify-around pb-7 text-body text-ink-2\">{rows.map((r) => <span key={r}>{r}</span>)}</div>\n        <div {...props} className=\"min-w-0 flex-1 touch-pan-y rounded-sm\">\n          <div aria-hidden className=\"flex h-full\">\n            {columns.map((c, x) => (\n              <span key={x} className={`flex min-w-0 flex-1 flex-col items-center rounded-full pt-0.5 ${at === x ? \"bg-hover\" : \"\"}`}>\n                {rows.map((r, y) => (\n                  <span key={r} className=\"flex w-full flex-1 items-center justify-center p-0.5\">\n                    <span className={`aspect-square w-full max-w-11 rounded-full ${STEPS[step(values[y][x])]}`} style={{ transform: settled ? \"none\" : \"scale(0)\", transition: drawing ? `transform 500ms var(--ease-out-quint) ${x * 26 + y * 60}ms` : undefined }} />\n                  </span>\n                ))}\n                <span className=\"flex h-7 items-end text-caption text-ink-3 tabular-nums\">{c}</span>\n              </span>\n            ))}\n          </div>\n        </div>\n      </div>\n    </div>\n  );\n}\n",
+      "path": "components/DotGrid.tsx",
+      "target": "~/src/formic/components/DotGrid.tsx",
+      "type": "registry:file"
+    }
+  ],
+  "meta": {
+    "formic": {
+      "file": "components/DotGrid.tsx",
+      "version": "0.6.1"
+    }
+  },
+  "name": "dot-grid",
+  "registryDependencies": [
+    "https://formicai.dev/r/charts.json",
+    "https://formicai.dev/r/config.json",
+    "https://formicai.dev/r/formic.json",
+    "https://formicai.dev/r/hooks.json"
+  ],
+  "title": "Dot Grid",
+  "type": "registry:item"
+}

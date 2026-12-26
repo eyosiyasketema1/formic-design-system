@@ -227,7 +227,7 @@ def _look_blocks():
         for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
             yield sel.strip().splitlines()[-1].strip(), dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", body))
 
-def _root_vars(palette, dark, look, fill=None, mood=None):
+def _root_vars(palette, dark, look, fill=None, mood=None, depth=None):
     rows = []
     for order, (sel, vars_) in enumerate(_look_blocks()):
         if sel in (f".{fill}", f':root[data-theme="dark"] .{fill}'):
@@ -237,7 +237,7 @@ def _root_vars(palette, dark, look, fill=None, mood=None):
             continue
         if not re.fullmatch(r":root(?:\[[^\]]+\]|:not\(\[[^\]]+\]\))*", sel):
             continue
-        attrs = {"theme": "dark" if dark else None, "palette": palette if palette != "paper" else None, "look": look, "mood": mood}
+        attrs = {"theme": "dark" if dark else None, "palette": palette if palette != "paper" else None, "look": look, "mood": mood, "depth": depth}
         want = re.findall(r'(:not\()?\[data-([\w-]+)(?:="([^"]+)")?\]', sel)
         if all((attrs.get(k) == v if v else attrs.get(k) is not None) != bool(neg) for neg, k, v in want):
             rows.append((len(want), order, vars_))
@@ -268,6 +268,7 @@ _LOOK_PAIRS = [("--on-cta", "--cta", 4.5), ("--on-nav", "--nav-on", 4.5), ("--on
 _LOOK_PAIRS += [(t, b, 4.5) for t in ("--ink", "--ink-2", "--ink-3") for b in ("--canvas", "--fill-card", "--own-surface", "--fill-hover", "--fill-hover-2", "--fill-inset", "--sidebar")] + [("--ink", "--fill-btn-in", 4.5)]
 _LOOK_PAIRS += [(t, b, 4.5) for t in ("--accent", "--green", "--red", "--orange") for b in ("--fill-card",)]
 _LOOK_PAIRS += [(m, b, 3.0) for m in ("--accent", "--stripe", "--line-control", "--chart-2", "--chart-3", "--chart-4", "--chart-5") for b in ("--fill-card", "--canvas")]
+_DEPTH_PAIRS = [(t, b, 4.5) for t in ("--ink", "--ink-2", "--ink-3") for b in ("--well", "--surface", "--inset", "--hover-2")]
 _FILL_PAIRS = [(t, b, 4.5) for t in ("--ink", "--ink-2", "--ink-3") for b in ("--surface", "--inset", "--fill-card", "--hover-2")] + [("--green", "--green-tint", 4.5), ("--red", "--red-tint", 4.5), ("--orange", "--orange-tint", 4.5), ("--accent", "--accent-tint", 4.5), ("--control-on", "--surface", 3.0)] + [("--on-nav", "--nav-on", 4.5), ("--on-cta", "--cta", 4.5), ("--mark", "--surface", 3.0), ("--stripe", "--surface", 3.0)]
 _palettes = ["paper"] + sorted({m.group(1) for sel in themes for m in [re.search(r'data-palette="(\w+)"', sel)] if m})
 _checked = 0
@@ -279,7 +280,8 @@ for _p in _palettes:
         if (_root.get("--nav-bright"), _root.get("--on-nav-bright")) != _nav_pair(_value("var(--bright)", _root)):
             fails.append(f"look.css: {_p} {'dark' if _dark else 'light'}, --nav-bright is not what set_accent.nav_pair gives for --bright (run scripts/apply_config.py)")
         _jobs = [("bold look", _root, _LOOK_PAIRS)] + [(f"bold look, {_m} mood", _root_vars(_p, _dark, "bold", None, _m), _LOOK_PAIRS) for _m in ("wash", "frame", "plain")]
-        for _fill in ("fill-bright", "fill-ink"):
+        _jobs += [(f"layered, {_m or 'spark'} mood", _root_vars(_p, _dark, "bold", None, _m, "layered"), _LOOK_PAIRS + _DEPTH_PAIRS) for _m in (None, "wash", "frame", "plain")]
+        for _fill in ("fill-bright", "fill-ink", "fill-deep"):
             # a fill re-points --ink, --surface… for what is inside it; the brand pair comes from the root
             _own = _root_vars(_p, _dark, "bold", _fill)
             for _k in ("--bright", "--on-bright", "--nav-bright", "--on-nav-bright", "--ink-ground"):
@@ -591,7 +593,7 @@ try:
             fails.append(f"config: components/config.ts {k} is {_ts_vals.get(k)} but formic.config.json says {want} (run scripts/apply_config.py)")
         if _pv_vals.get(k) != want:
             fails.append(f"config: preview.html FORMIC_CONFIG {k} is {_pv_vals.get(k)} but formic.config.json says {want} (rule 9)")
-    for k in ("accent", "palette", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "look", "mood", "pattern", "avatar", "sidebar", "sidebarState", "sidebarLines", "font", "layout", "motion"):
+    for k in ("accent", "palette", "radius", "cardRadius", "corners", "controls", "size", "type", "theme", "look", "mood", "pattern", "depth", "avatar", "sidebar", "sidebarState", "sidebarLines", "font", "layout", "motion"):
         want = str(_cfg.get(k, "auto" if k == "cardRadius" else None)).lower()
         if _cz_vals.get(k, "").strip().lower() != want:
             fails.append(f"config: customizer CZ_DEFAULTS {k} is {_cz_vals.get(k)} but formic.config.json says {want}")
@@ -612,7 +614,7 @@ try:
             fails.append(f"looks.json: {_k} has one direction, so every {_c['name']} app would look the same")
         for _d in _c["directions"]:
             _bad = [f"opening {_d['opening']}"] if _d["opening"] not in _openings else []
-            _bad += [f"{_n} {_v}" for _n, _opts in (("menus", _ac.CHOICES["sidebar"]), ("moods", _ac.CHOICES["mood"]), ("fonts", _ac.FONTS)) for _v in _d[_n] if _v not in _opts]
+            _bad += [f"{_n} {_v}" for _n, _opts in (("menus", _ac.CHOICES["sidebar"]), ("moods", _ac.CHOICES["mood"]), ("depth", _ac.CHOICES["depth"]), ("fonts", _ac.FONTS)) for _v in _d.get(_n, []) if _v not in _opts]
             _bad += [f"accent {_v}" for _v in _d["accents"] if not re.fullmatch(r"#[0-9a-f]{6}", _v)]
             _hues = sorted(_pl.hue_of(_v) for _v in _d["accents"])
             _near = [f"{_a:.0f} and {_b:.0f}" for _a, _b in zip(_hues, _hues[1:] + [_hues[0] + 360]) if _b - _a < 20]
