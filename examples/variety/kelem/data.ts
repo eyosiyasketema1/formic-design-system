@@ -33,9 +33,8 @@ export const profit = sum(month, (d) => d.in - d.out), GOAL = 450000;
 export const SPENT = [
   { name: "Wages", value: sum(month, (d) => d.wages) },
   { name: "Flour", value: sum(month, (d) => d.flour) },
-  { name: "Rent", value: sum(month, (d) => d.rent) },
-  { name: "Other", value: sum(month, (d) => d.other) },
-].sort((a, b) => b.value - a.value);
+  { name: "Rent and other", value: sum(month, (d) => d.rent + d.other) },
+];
 export const spentTotal = SPENT.reduce((n, s) => n + s.value, 0);
 
 export const BALANCE = 684250.4;

@@ -21,7 +21,7 @@ import { ChartLegend, DonutChart, Sparkline, compact } from "@/formic/components
 import { Badge } from "@/formic/components/primitives";
 import { CARDS, DAYS, GOAL, POTS, SPENT, TAX, TICKS, WEEK_FROM, inChange, outChange, profit, spentTotal, weekIn, weekOut } from "./data";
 
-const COLORS = ["bright", "ink", "rest", 5] as const;
+const COLORS = ["bright", "ink", "rest"] as const;
 const MARK = <span className="flex size-6 items-center justify-center rounded-sm bg-bright text-caption font-semibold text-on-bright">K</span>;
 
 export default function Dashboard({ balance, bills, moves, onPay, onLater, onAction, onOpen }: {
@@ -68,7 +68,7 @@ export default function Dashboard({ balance, bills, moves, onPay, onLater, onAct
           </Panel>
 
           <Panel title="Pay next" onOpen={() => onOpen("payments")}>
-            <MoneyList label="Bills to pay" rows={bills} cents={false} onApprove={onPay} onSkip={onLater} />
+            <MoneyList label="Bills to pay" rows={bills} cents={false} onApprove={onPay} onSkip={onLater} className={bills.length < 3 ? "justify-start!" : ""} />
           </Panel>
 
           <Panel title="Set aside for tax" bodyClassName="justify-between gap-5">
@@ -89,7 +89,7 @@ export default function Dashboard({ balance, bills, moves, onPay, onLater, onAct
 
         <Panel title="Where it went">
           <DonutChart
-            thick legend="list" size={150} label="Spent in December" className="flex-1" format={compact}
+            thick legend="list" size={184} label="Spent in December" className="flex-1 content-between justify-center" format={compact}
             center={<><span className="text-heading font-medium text-ink">{compact(spentTotal)}</span><span className="text-caption text-ink-2">December</span></>}
             segments={SPENT.map((s, i) => ({ ...s, color: COLORS[i] }))}
           />

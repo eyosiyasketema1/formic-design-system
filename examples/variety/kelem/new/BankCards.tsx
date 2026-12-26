@@ -47,7 +47,7 @@ export default function BankCards({ cards = DEFAULT_CARDS, active, onPick, mark 
 }) {
   const [own, setOwn] = useState(cards[0]?.id);
   const front = Math.max(0, cards.findIndex((c) => c.id === (active ?? own)));
-  const peek = 18;
+  const peek = 42; // enough to read a card's name behind the front one, and to press it
   return (
     <div role="group" aria-label="Your cards" className={`relative w-full ${className}`} style={{ paddingTop: peek * (cards.length - 1) }}>
       {/* holds the height: the front card's own shape */}
@@ -64,14 +64,14 @@ export default function BankCards({ cards = DEFAULT_CARDS, active, onPick, mark 
             className={`absolute inset-x-0 bottom-0 aspect-[1.62] origin-top overflow-hidden rounded-md text-left shadow-hairline ${TONES[card.tone ?? "ink"]}`}
             style={{
               zIndex: cards.length - back,
-              transform: `translateY(${-peek * back}px) scale(${1 - back * 0.07})`,
+              transform: `translateY(${-peek * back}px) scale(${1 - back * 0.05})`,
               transition: "transform var(--duration-slow) var(--ease-move)",
             }}
           >
             {/* a glow of the brand from the far corner, so a dark card is not a flat black box */}
             {card.tone !== "bright" && <span aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--bright) 46%, transparent), transparent 72%)" }} />}
             <Tibeb />
-            <span className="relative flex h-full flex-col justify-between p-5 pr-18">
+            <span className="relative flex h-full flex-col justify-between p-5 pt-4 pr-18">
               <span className="flex items-center gap-2 text-lead font-medium text-ink">{mark}{card.name}</span>
               <span className="flex items-center gap-3 text-ink-2">
                 <span aria-hidden className="grid h-7 w-9.5 grid-cols-3 gap-px overflow-hidden rounded-sm bg-ink-3 p-px">
