@@ -29,6 +29,10 @@ with tempfile.TemporaryDirectory(dir=TOOLS) as tmp:
     (formic / "scripts" / "qa_check.py").unlink()
     shutil.copy(src / "formic.config.json", formic / "formic.config.json")
     shutil.copytree(src, app / "src" / "app")
+    # pieces shown to the maintainer before they join Formic: built as if they already had
+    if (src / "new").is_dir():
+        shutil.copytree(src / "new", formic / "components", dirs_exist_ok=True)
+        shutil.rmtree(app / "src" / "app" / "new")
     (app / "index.html").write_text('<!DOCTYPE html>\n<html lang="en">\n<head></head>\n<body>\n<div id="root"></div>\n</body>\n</html>\n')
     out = subprocess.run([sys.executable, str(formic / "scripts" / "apply_config.py")], capture_output=True, text=True)
     if out.returncode:
