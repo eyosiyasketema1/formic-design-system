@@ -311,8 +311,9 @@ def _rule(sel, prop):
     return m[1].strip() if m else ""
 _now, _none, _none_edge = _rule(".mark-now", "background-color"), _rule(".mark-none", "background-color"), _rule(".mark-none", "box-shadow").removeprefix("inset 0 0 0 1px ")
 _slip = re.findall(r"color-mix\(in srgb, var\(--bright\) \d+%, var\(--well\)\)", _rule(':root[data-depth="layered"] .slip', "background"))
+_flat_slip, _slip_edge = _rule(".slip", "background"), _rule(".slip .shadow-btn:not(.bg-ink)", "box-shadow").removeprefix("inset 0 0 0 1px ")
 _tab = {"layered": _rule(':root[data-look="bold"][data-depth="layered"] .tab-on', "background-color"), None: _rule(':root[data-look="bold"] .tab-on', "background-color")}
-if not (_now and _none and _none_edge and len(_slip) == 2 and all(_tab.values())):
+if not (_now and _none and _none_edge and len(_slip) == 2 and _flat_slip and _slip_edge and all(_tab.values())):
     fails.append("look.css: .mark-now, .mark-none, .slip or .tab-on can no longer be read by the gate")
 else:
     _accents = sorted({a for c in json.loads((ROOT / "guides/looks.json").read_text())["categories"].values() for d in c["directions"] for a in d["accents"]} | {"#5b8cff", "#a5e12a", "#777777"})
@@ -326,13 +327,14 @@ else:
                         _v.update({"--bright": _bright, "--accent": _bright if _dark else _light})
                     _where = f"look.css: {_a or _p}, {'dark' if _dark else 'light'}, {_depth or 'flat'}"
                     _layers = {"a card": "var(--well)", "the page": "var(--canvas)"}
-                    if _depth:
-                        _layers.update({"a slip": _slip[0], "a slip's foot": _slip[1]})
+                    _layers.update({"a slip": _slip[0], "a slip's foot": _slip[1]} if _depth else {"a slip": _flat_slip})
                     for _name, _layer in _layers.items():
                         _b = _value(_layer, _v)
                         _v["--under"] = _b
                         _on = lambda e: _value(e, _v, "var(--under)")
                         _least = [("the chosen tab", cr(_on(_tab[_depth]), _b), 1.2), ("an empty mark", cr(_on(_none), _b), 1.12), ("the edge of an empty mark", cr(_cc.to_hex(_cc.over(_cc.rgba(_none_edge, _v), _cc.rgba(_on(_none), _v))), _b), 1.35), ("the edge of the column being read", cr(_on("var(--accent)"), _b), 3.0)]
+                        if not _depth and "slip" in _name:
+                            _least += [("the edge of a button", cr(_on(_slip_edge), _b), 1.3)]
                         if _depth:
                             _least += [("a hovered row", cr(_on("var(--hover)"), _b), 1.1), ("a quiet fill", cr(_on("var(--inset)"), _b), 1.13), ("a hovered control", cr(_on("var(--hover-2)"), _b), 1.18), ("the edge of a button", max(cr(_on("var(--raise)"), _b), cr(_on("var(--raise-edge)"), _b)), 1.3), ("quiet text on a hovered row", cr(_on("var(--ink-2)" if "slip" in _name else "var(--ink-3)"), _on("var(--hover)")), 4.5), ("text on a quiet fill", cr(_on("var(--ink-2)"), _on("var(--hover-2)")), 4.5), ("the chosen tab's text", cr(_on("var(--ink)"), _on(_tab[_depth])), 4.5)]
                         # the column being read is itself a layer: the empty marks in it still show

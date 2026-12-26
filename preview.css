@@ -6500,6 +6500,21 @@ html[data-morph="zoom-out"]::view-transition-new(motion-piece) {
   @supports (color: color-mix(in lab, red, red)) {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bright) 26%, var(--well));
   }
+  --btn: var(--well);
+  --btn-hover: var(--step);
+  @supports (color: color-mix(in lab, red, red)) {
+    --btn-hover: color-mix(in srgb, var(--step) 8%, var(--well));
+  }
+}
+:root[data-theme="dark"] .slip {
+  --btn: color-mix(in srgb, #ffffff 12%, transparent);
+  --btn-hover: color-mix(in srgb, #ffffff 20%, transparent);
+}
+.slip .shadow-btn:not(.bg-ink) {
+  box-shadow: inset 0 0 0 1px var(--step);
+  @supports (color: color-mix(in lab, red, red)) {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--step) 17%, transparent);
+  }
 }
 :root[data-depth="layered"] {
   --step: var(--bright);
