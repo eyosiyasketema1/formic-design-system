@@ -50,6 +50,9 @@ export default function GlowArea({ points = DEFAULT_POINTS, ticks = [], format =
   const lines = Array.from({ length: Math.round((roof - floor) / step) + 1 }, (_, i) => floor + i * step);
   const p = points[shown], at = { x: x(shown), y: y(p.value) };
   const moved = p.before ? Math.round(((p.value - p.before) / p.before) * 100) : undefined;
+  /* the names under the chart keep clear of the legend and of the edge */
+  const wide = (s: string) => s.length * 7, end = width - (legend && width > 420 ? 54 + wide(legend[0]) + wide(legend[1]) : 0);
+  const named = ticks.filter((t) => width === 0 || (t.index / points.length) * width + wide(t.label) <= end);
   const share = width ? Math.min(1, Math.max(0, at.x / width)) : 0;
   return (
     <div className={`flex w-full min-w-0 flex-1 flex-col ${className}`}>
@@ -82,7 +85,7 @@ export default function GlowArea({ points = DEFAULT_POINTS, ticks = [], format =
           </span>
         </div>
       </div>
-      <div aria-hidden className="relative mt-2 ml-12 h-5">{ticks.map((t) => <span key={t.index} className="absolute text-caption whitespace-nowrap text-ink-3" style={{ left: `${(t.index / points.length) * 100}%` }}>{t.label}</span>)}
+      <div aria-hidden className="relative mt-2 ml-12 h-5">{named.map((t) => <span key={t.index} className="absolute text-caption whitespace-nowrap text-ink-3" style={{ left: `${(t.index / points.length) * 100}%` }}>{t.label}</span>)}
         {legend && <span className="absolute right-0 flex items-center gap-3 text-caption text-ink-2 max-sm:hidden"><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded-full bg-ink" />{legend[0]}</span><span className="flex items-center gap-1.5"><span className="w-4 border-t-2 border-dotted border-ink-3" />{legend[1]}</span></span>}
       </div>
     </div>
