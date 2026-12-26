@@ -46,7 +46,7 @@ export default function Dashboard({ onOpen }: { onOpen: (page: "holdings" | "com
         </Panel>
         <Panel title="Where it sits"><Bubbles label="Your money by kind" parts={KINDS} height={270} /></Panel>
         <Panel title="Monthly plan" onOpen={() => onOpen("coming")} bodyClassName="justify-between gap-4">
-          <BankCards cards={CARDS} bank="Tirfo" mark={<span className="flex size-6 items-center justify-center rounded-full bg-bright text-caption font-semibold text-on-bright">A</span>} />
+          <BankCards cards={CARDS} bank="Tirfo" mark={<span className="flex size-6 items-center justify-center rounded-full bg-bright text-caption font-semibold text-on-bright">T</span>} />
           <div className="flex items-end justify-between gap-3">
             <p className="min-w-0"><Money value={PLAN.amount} size="md" cents={false} /><span className="mt-1.5 block truncate text-body text-ink-2">{PLAN.day}</span></p>
             <Button size="sm" variant="primary" onClick={() => toast({ title: "January is skipped" })}>Skip once</Button>
