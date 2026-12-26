@@ -11239,6 +11239,8 @@ function BarChart({
       ? series.reduce((n, s) => n + (s.values[i] ?? 0), 0)
       : Math.max(0, ...series.map((s) => s.values[i] ?? 0)),
   );
+  /* what a column says over its bar: a loss reads as a loss, not as nothing */
+  const columnValue = (i) => (!stacked && series.length === 1 ? series[0].values[i] ?? 0 : columnPeak[i]);
   const max = niceMax(Math.max(0, ...columnPeak));
   /* grouped bars may go below zero (a month's net): the baseline then
      sits inside the plot and bars hang from it */
@@ -11351,7 +11353,7 @@ function BarChart({
               >
                 {labelValues && valuePosition === "top" && (
                   <span className="text-center text-caption font-medium text-ink tabular-nums">
-                    {format(columnPeak[i])}
+                    {format(columnValue(i))}
                   </span>
                 )}
                 {callout && <span aria-hidden className="h-8 shrink-0" />}
@@ -11365,9 +11367,9 @@ function BarChart({
                   {labelValues && valuePosition === "bar" && (
                     <span
                       className="pointer-events-none absolute inset-x-0 text-center text-caption leading-none font-medium text-ink tabular-nums"
-                      style={{ bottom: `calc(${(columnPeak[i] / max) * 100}% + 4px)`, opacity: settled ? 1 : 0, transition: drawing ? `opacity 400ms var(--ease-out-quint) ${600 + i * 60}ms` : undefined }}
+                      style={{ bottom: `calc(${((columnPeak[i] - minV) / span) * 100}% + 4px)`, opacity: settled ? 1 : 0, transition: drawing ? `opacity 400ms var(--ease-out-quint) ${600 + i * 60}ms` : undefined }}
                     >
-                      {format(columnPeak[i])}
+                      {format(columnValue(i))}
                     </span>
                   )}
                   {callout && highlight === i && (

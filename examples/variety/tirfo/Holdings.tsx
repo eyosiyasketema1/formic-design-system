@@ -10,7 +10,7 @@ import Money from "@/formic/components/Money";
 import Panel from "@/formic/components/Panel";
 import PickList from "@/formic/components/PickList";
 import { Delta } from "@/formic/components/StatCard";
-import { BarChart, LineChart, ShareBar, compact } from "@/formic/components/charts";
+import { BarChart, DonutChart, LineChart, compact } from "@/formic/components/charts";
 import { Badge, IconTile } from "@/formic/components/primitives";
 import { HOLDINGS, KINDS, MONTHS, PAID_OUT, TOTAL, paidOut, storyOf } from "./data";
 
@@ -32,13 +32,9 @@ export default function Holdings() {
         </dl>
       </Panel>
 
-      <Panel title="Change this year" className="lg:col-span-7"><BarChart fill height={220} shape="capsule" rest="stripes" highlight={0} labels={RANK.map((h) => h.name.split(" ")[0])} series={[{ name: "Change", values: RANK.map((h) => h.change) }]} format={(n) => `${String(n).replace("-", "−")}%`} /></Panel>
-      <div className="flex min-w-0 flex-col gap-3.5 lg:col-span-5">
-        <Panel title="Kinds"><ShareBar parts={KINDS.map((k, i) => ({ ...k, color: COLORS[i] }))} /></Panel>
-        <Panel title="Paid out to you" className="flex-1" bodyClassName="justify-between gap-4" actions={<Badge>{compact(paidOut)}</Badge>}>
-          <BarChart fill horizontal height={150} labels={PAID_OUT.map((q) => q.label)} rest="stripes" highlight={1} series={[{ name: "Paid out", values: PAID_OUT.map((q) => q.value) }]} />
-        </Panel>
-      </div>
+      <Panel title="Change this year" className="lg:col-span-5"><BarChart fill height={220} shape="capsule" rest="stripes" highlight={0} labels={RANK.map((h) => h.name.split(" ")[0])} series={[{ name: "Change", values: RANK.map((h) => h.change) }]} format={(n) => `${String(n).replace("-", "−")}%`} /></Panel>
+      <Panel title="Kinds" className="lg:col-span-4" bodyClassName="justify-center"><DonutChart thick legend="list" size={150} label="Your money by kind" center={<><span className="text-heading font-medium text-ink">{compact(TOTAL)}</span><span className="text-caption text-ink-2">in all</span></>} segments={KINDS.map((k, i) => ({ ...k, color: COLORS[i] }))} /></Panel>
+      <Panel title="Paid out" className="lg:col-span-3" actions={<Badge>{compact(paidOut)}</Badge>}><BarChart fill height={200} rest="stripes" shape="capsule" highlight={1} labels={PAID_OUT.map((q) => q.label)} series={[{ name: "Paid out", values: PAID_OUT.map((q) => q.value) }]} /></Panel>
     </div>
   );
 }

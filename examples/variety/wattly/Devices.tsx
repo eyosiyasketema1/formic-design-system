@@ -27,7 +27,7 @@ export default function Devices({ charging, onCharging }: { charging: boolean; o
       <Panel title="Running now" tone="bright" padding="lg" className="lg:col-span-4" bodyClassName="justify-between gap-6" actions={<Badge>{all.filter((d) => isOn(d.id)).length} on</Badge>}>
         <p className="text-display-xl leading-none font-medium text-ink tabular-nums">{one(now)}<span className="text-title"> kW</span></p>
         <div>
-          <div aria-hidden className="flex h-10 gap-1">{all.filter((d) => isOn(d.id)).map((d, i) => <span key={d.id} className={`min-w-2 rounded-sm ${i % 2 ? "fill-stripes" : "bg-ink"}`} style={{ flexGrow: RUNS[d.id], flexBasis: 0 }} />)}</div>
+          <div aria-hidden className="flex h-20 gap-1">{all.filter((d) => isOn(d.id)).map((d, i) => <span key={d.id} className={`min-w-2 rounded-sm ${i % 2 ? "fill-stripes" : "bg-ink"}`} style={{ flexGrow: RUNS[d.id], flexBasis: 0 }} />)}</div>
           <p className="mt-3 flex justify-between text-body text-ink-2"><span>The panels give</span><span className="font-medium text-ink tabular-nums">{one(madeNow)} kW</span></p>
         </div>
       </Panel>

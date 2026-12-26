@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><title>The pages behind the menus</title>
-<style>body{margin:8px;background:#888;display:grid;gap:8px}div{position:relative;overflow:hidden}iframe{position:absolute;inset:0 auto auto 0;border:0;transform-origin:0 0}</style></head>
+<style>body{margin:8px;background:#888;display:grid;gap:8px}div{position:relative;overflow:hidden}</style></head>
 <body><script>
 // Every page behind a menu of the test apps, opened by pressing its name.
 // pages.html?only=kelem,zemat&columns=2&width=1440&height=1500&from=0#dark ; without anything it shows all of them.
 const q = new URLSearchParams(location.search), columns = +(q.get("columns") ?? 3), width = +(q.get("width") ?? 1440), height = +(q.get("height") ?? 1000);
 document.body.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
 const PAGES = { kelem: ["Payments", "Cards"], zemat: ["People", "Paydays"], tirfo: ["What you own", "Coming up"], kutro: ["Invoices", "Spending", "Clients"], tosca: ["Orders", "Bookings"], wattly: ["Days", "Devices"], kidane: ["Pupils", "Classes"], abugida: ["Pupils", "Classes"], selam: ["Dashboard", "Waiting", "Rooms"], relay: ["Dispatch", "Riders", "Today"] };
+const style = document.createElement("template");
+style.innerHTML = "<style>iframe{position:absolute;inset:0 auto auto 0;border:0;transform-origin:0 0}</style>";
 const only = q.get("only")?.split(",") ?? Object.keys(PAGES);
 for (const [app, page] of only.flatMap((app) => PAGES[app].map((page) => [app, page])).slice(+(q.get("from") ?? 0))) {
   const d = document.createElement("div"), f = document.createElement("iframe");
@@ -16,7 +18,8 @@ for (const [app, page] of only.flatMap((app) => PAGES[app].map((page) => [app, p
   Object.assign(f.style, { width: `${width}px`, height: `${height}px` });
   f.src = `${app}.html?${page}${location.hash}`; f.title = `${app}, ${page}`;
   f.onload = () => setTimeout(() => [...f.contentDocument.querySelectorAll("button")].find((b) => (b.textContent.trim() || b.getAttribute("aria-label") || "").startsWith(page))?.click(), 400);
-  d.append(f); document.body.append(d);
+  // a closed root keeps the pages out of the way of whatever reads this sheet
+  d.attachShadow({ mode: "closed" }).append(style.content.cloneNode(true), f); document.body.append(d);
   f.style.transform = `scale(${d.clientWidth / width})`;
 }
 </script></body></html>
