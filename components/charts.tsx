@@ -1057,7 +1057,8 @@ export function ScatterChart({
   const xTicks = niceTicks(0, maxX), yTicks = niceTicks(0, maxY);
   const px = (p: ScatterPoint) => (p.x / maxX) * 100;
   const py = (p: ScatterPoint) => 100 - (p.y / maxY) * 100;
-  const r = (p: ScatterPoint) => 6 + Math.sqrt((p.size ?? 1) / maxS) * 10;
+  /* a cloud of many points with no size of their own is drawn as dots, so they don't cover each other */
+  const r = (p: ScatterPoint) => (p.size === undefined && points.length > 12 ? 5 : 6 + Math.sqrt((p.size ?? 1) / maxS) * 10);
   return (
     <div className={`flex w-full flex-col gap-3 ${className}`}>
       <div className="grid grid-cols-[auto_1fr] grid-rows-[auto_auto]">

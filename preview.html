@@ -11726,7 +11726,7 @@ function ScatterChart({
   const xTicks = niceTicks(0, maxX), yTicks = niceTicks(0, maxY);
   const px = (p) => (p.x / maxX) * 100;
   const py = (p) => 100 - (p.y / maxY) * 100;
-  const r = (p) => 6 + Math.sqrt((p.size ?? 1) / maxS) * 10;
+  const r = (p) => (p.size === undefined && points.length > 12 ? 5 : 6 + Math.sqrt((p.size ?? 1) / maxS) * 10);
   return (
     <div className={`flex w-full flex-col gap-3 ${className}`}>
       <div className="grid grid-cols-[auto_1fr] grid-rows-[auto_auto]">
