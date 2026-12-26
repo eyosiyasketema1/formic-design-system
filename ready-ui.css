@@ -2681,7 +2681,7 @@ a:focus-visible {
     --chart-track: color-mix(in srgb, var(--step) 22%, transparent);
   }
 }
-:root[data-look="bold"][data-depth="layered"]:not([data-theme="dark"]):not([data-mood="wash"]):not([data-mood="plain"]) {
+:root[data-look="bold"][data-depth="layered"]:not([data-theme="dark"]):not([data-mood="wash"]) {
   --canvas: var(--step);
   @supports (color: color-mix(in lab, red, red)) {
     --canvas: color-mix(in srgb, var(--step) 5%, var(--surface));

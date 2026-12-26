@@ -504,7 +504,7 @@
 }
 :root[data-look="bold"][data-depth="layered"][data-theme="dark"][data-depth="layered"][data-depth="layered"][data-depth="layered"] { --ink-3: color-mix(in srgb, var(--ink) 74%, var(--canvas)); --hover: color-mix(in srgb, var(--step) 7%, transparent); --inset: color-mix(in srgb, var(--step) 10%, transparent); --hover-2: color-mix(in srgb, var(--step) 13%, transparent); --chart-track: color-mix(in srgb, var(--step) 22%, transparent); }
 /* the page is mixed from --inset elsewhere, which is see-through here */
-:root[data-look="bold"][data-depth="layered"]:not([data-theme="dark"]):not([data-mood="wash"]):not([data-mood="plain"]) { --canvas: color-mix(in srgb, var(--step) 5%, var(--surface)); }
+:root[data-look="bold"][data-depth="layered"]:not([data-theme="dark"]):not([data-mood="wash"]) { --canvas: color-mix(in srgb, var(--step) 5%, var(--surface)); }
 /* the default greys lean to the brand too; a background the app chose stays as it is */
 :root[data-look="bold"][data-depth="layered"]:not([data-palette]) { --line: color-mix(in srgb, var(--bright) 9%, #dddde0); --line-strong: color-mix(in srgb, var(--bright) 11%, #cfcfd3); }
 :root[data-look="bold"][data-depth="layered"][data-theme="dark"]:not([data-palette]) {
