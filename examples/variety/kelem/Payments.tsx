@@ -26,7 +26,7 @@ export default function Payments({ balance, moves, bills, onPay, onLater }: { ba
     <div className="motion-cards grid grid-cols-1 gap-3.5 lg:grid-cols-12">
       <Panel title="Left after the bills" tone="bright" padding="lg" className="lg:col-span-7" actions={<Badge>Next 10 days</Badge>} bodyClassName="gap-4">
         <Money value={left[left.length - 1]} cents={false} />
-        <LineChart fill height={170} curve="step" floor={false} points="hover" labels={NEXT_DAYS} series={[{ name: "In the account", color: "bright", values: left }]} />
+        <LineChart fill height={170} axis curve="step" floor={false} points="hover" labels={NEXT_DAYS} series={[{ name: "In the account", color: "bright", values: left }]} />
       </Panel>
       <Panel title="Who paid in December" padding="lg" className="lg:col-span-5" bodyClassName="gap-5">
         <Money value={monthIn} cents={false} />
@@ -39,9 +39,9 @@ export default function Payments({ balance, moves, bills, onPay, onLater }: { ba
       >
         {rows.length ? <MoneyList label="Payments" rows={rows} className="justify-start!" /> : <EmptyState size="sm" kind="search" query={words.trim()} />}
       </Panel>
-      <div className="flex min-w-0 flex-col gap-3.5 lg:col-span-5">
+      <div className="grid min-w-0 grid-rows-[auto_1fr] gap-3.5 lg:col-span-5">
         <Panel title="Pay next" actions={<Badge>{bills.length}</Badge>}>{bills.length ? <MoneyList className="justify-start!" label="Bills to pay" rows={bills} cents={false} onApprove={onPay} onSkip={onLater} /> : <EmptyState size="sm" title="Nothing to pay" />}</Panel>
-        <Panel title="Goes out by itself" className="flex-1" bodyClassName="justify-between">
+        <Panel title="Goes out by itself" bodyClassName="justify-between">
           {REGULAR.map((r) => <MetricRow key={r.name} icon={r.icon} label={r.name} value={r.amount.toLocaleString("en-US")} meta={r.when} />)}
         </Panel>
       </div>

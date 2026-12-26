@@ -37,7 +37,7 @@ export default function Cards() {
       <div className="grid min-w-0 grid-cols-1 gap-3.5 md:grid-cols-2 md:grid-rows-[1fr_auto]">
         <Panel title="Spent by day" padding="lg" className="md:col-span-2" actions={<Tabs variant="subtle" value={picked} onChange={setPicked} tabs={CARDS.map((c) => ({ key: c.id, label: c.name }))} />} bodyClassName="gap-4">
           <Money value={use.days.reduce((n, d) => n + d, 0)} cents={false} />
-          <BarChart key={picked} fill axis height={200} showValues={false} shape="capsule" rest="stripes" highlight={use.days.indexOf(Math.max(...use.days))} labels={CARD_DAYS} series={[{ name: "Spent", values: use.days }]} />
+          <BarChart key={picked} fill axis height={200} showValues={false} shape="capsule" rest="stripes" highlight={use.days.lastIndexOf(Math.max(...use.days))} labels={CARD_DAYS} series={[{ name: "Spent", values: use.days }]} />
         </Panel>
         <Panel title="What it pays for"><BarList key={picked} fill items={use.places} format={compact} /></Panel>
         <Panel title="Last payments"><MoneyList label={`Last payments with the ${card.name} card`} rows={use.moves} cents={false} /></Panel>
