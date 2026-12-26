@@ -45,7 +45,7 @@ export default function Bookings({ seated, onSeat }: { seated: string[]; onSeat:
         <DayPlan
           label="Tables tonight, who sits now and who comes next" from={19} to={23} now={nowHour} hour12={false}
           rows={TABLES.map((t) => ({
-            key: String(t.booking.table), name: `Table ${t.booking.table}`, detail: `${t.booking.guests} to come`,
+            key: String(t.booking.table), name: `Table ${t.booking.table}`, detail: `${t.booking.guests} ${seated.includes(t.booking.id) ? "seated" : "to come"}`,
             blocks: [
               ...(t.now ? [{ id: `${t.booking.id}-now`, title: `${t.now.guests} at dinner`, start: t.now.from, end: t.now.to }] : []),
               { id: t.booking.id, title: t.booking.name, detail: t.booking.note, start: t.from, end: t.to, tone: seated.includes(t.booking.id) ? "ink" as const : t.booking.id === next?.id ? "bright" as const : "rest" as const },
