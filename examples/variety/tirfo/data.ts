@@ -4,8 +4,8 @@ export type Holding = { id: string; name: string; detail: string; value: number;
 export const HOLDINGS: Holding[] = [
   { id: "bills", name: "Treasury bills", detail: "Six months, to April", value: 1240000, change: 7.2, icon: "shield", kind: "Bills" },
   { id: "cement", name: "Highland Cement", detail: "2,400 shares", value: 684000, change: 14.6, icon: "building", kind: "Shares" },
-  { id: "power", name: "Abay Power", detail: "1,850 shares", value: 462500, change: 9.1, icon: "bolt", kind: "Shares" },
-  { id: "hotels", name: "Tana Hotels", detail: "900 shares", value: 198000, change: -3.4, icon: "home", kind: "Shares" },
+  { id: "power", name: "Semay Power", detail: "1,850 shares", value: 462500, change: 9.1, icon: "bolt", kind: "Shares" },
+  { id: "hotels", name: "Wofa Hotels", detail: "900 shares", value: 198000, change: -3.4, icon: "home", kind: "Shares" },
   { id: "gold", name: "Gold", detail: "28 grams", value: 341600, change: 18.3, icon: "star", kind: "Gold" },
   { id: "cash", name: "Savings account", detail: "Ready any day", value: 322500, change: 6, icon: "wallet", kind: "Cash" },
 ];
@@ -20,10 +20,10 @@ export const YEAR = shape.map((v, i) => ({ label: day(364 - i, { month: "short",
 export const RANGES = { "1m": 31, "3m": 92, "6m": 183 } as const;
 export const GREW = TOTAL - YEAR[0].value;
 export const PLAN = { amount: 25000, day: "Friday, Jan 1", into: "Treasury bills" };
-export const CARDS: BankCard[] = [{ id: "adey", name: "Savings", holder: "Selam Haile", last4: "3096", expires: "05/30", finish: "brand", status: "Active" }];
+export const CARDS: BankCard[] = [{ id: "tirfo", name: "Savings", holder: "Selam Haile", last4: "3096", expires: "05/30", finish: "brand", status: "Active" }];
 export const EVENTS = [
   { id: "e1", name: "Highland Cement pays a dividend", when: "Dec 30", amount: 16800 },
   { id: "e2", name: "Monthly plan", when: "Jan 1", amount: -25000 },
-  { id: "e3", name: "Tana Hotels pays a dividend", when: "Jan 14", amount: 4500 },
+  { id: "e3", name: "Wofa Hotels pays a dividend", when: "Jan 14", amount: 4500 },
   { id: "e4", name: "Treasury bills end", when: "Apr 9", amount: 1240000 },
 ];

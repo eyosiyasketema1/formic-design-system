@@ -22,7 +22,7 @@ export default function App() {
   const title = { home: <>Selam, your money grew by {compact(GREW)} birr this year</>, holdings: "What you own", coming: "Coming up" }[page];
   return (
     <IconDock
-      workspace={{ name: "Adey" }}
+      workspace={{ name: "Tirfo" }}
       user={{ name: "Selam Haile" }}
       pages={[{ key: "home", label: "Home", icon: "home" }, { key: "holdings", label: "What you own", icon: "layers" }, { key: "coming", label: "Coming up", icon: "calendar" }]}
       active={page}

@@ -15,21 +15,21 @@ export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "
 export const NOW = MONTHS[MONTHS.length - 1], THEN = MONTHS[MONTHS.length - 2];
 export const change = (a: number, b: number) => Math.round(((a - b) / b) * 100);
 export const CLIENTS = [
-  { name: "Abay Bank", value: 412000, change: 38 },
-  { name: "Selam Clinic", value: 266000, change: 12 },
+  { name: "Lalo Foods", value: 412000, change: 38 },
+  { name: "Sunbird Clinic", value: 266000, change: 12 },
   { name: "Tosca", value: 168000, change: -9 },
   { name: "Others", value: 102000, change: 4 },
 ]; // adds up to December's income
 export type Invoice = { id: string; client: string; what: string; amount: number; due: string; days: number };
 export const INVOICES: Invoice[] = [
   { id: "0418", client: "Tosca", what: "Menu and signs", amount: 84000, due: "Dec 12", days: -14 },
-  { id: "0421", client: "Selam Clinic", what: "Booking pages", amount: 133000, due: "Dec 21", days: -5 },
-  { id: "0424", client: "Abay Bank", what: "App, second part", amount: 206000, due: "Dec 30", days: 4 },
+  { id: "0421", client: "Sunbird Clinic", what: "Booking pages", amount: 133000, due: "Dec 21", days: -5 },
+  { id: "0424", client: "Lalo Foods", what: "Packaging, second part", amount: 206000, due: "Dec 30", days: 4 },
   { id: "0425", client: "Kidane School", what: "Year book", amount: 47500, due: "Jan 5", days: 10 },
   { id: "0426", client: "Relay", what: "Van colors", amount: 58000, due: "Jan 9", days: 14 },
 ];
 export const owed = INVOICES.reduce((n, i) => n + i.amount, 0), late = INVOICES.filter((i) => i.days < 0);
 export const CASH = 1284300, RUNWAY = { months: CASH / NOW.low, goal: 3 };
 /* the year's paid invoices: the larger, the longer the wait */
-const WHO = ["Abay Bank", "Selam Clinic", "Tosca", "Kidane School", "Relay"];
+const WHO = ["Lalo Foods", "Sunbird Clinic", "Tosca", "Kidane School", "Relay"];
 export const PAID = Array.from({ length: 30 }, (_, i) => { const size = 16000 + ((i * 53) % 30) * 6400; return { name: WHO[i % 5], x: Math.max(3, Math.round(6 + size / 6800 + (((i * 37) % 23) - 11))), y: size, color: 1 as const }; });

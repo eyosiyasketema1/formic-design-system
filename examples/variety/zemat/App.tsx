@@ -23,7 +23,7 @@ export default function App() {
   const ready = (id: string) => { setPeople((all) => all.map((p) => (p.id === id ? { ...p, state: "Ready" } : p))); toast({ title: `${people.find((p) => p.id === id)?.name} is ready` }); };
   return (
     <PageHero
-      workspace={{ name: "Demoz" }}
+      workspace={{ name: "Zemat" }}
       user={{ name: "Eleni Worku" }}
       pages={[{ key: "overview", label: "Overview" }, { key: "people", label: "People", count: String(people.length) }, { key: "paydays", label: "Paydays" }]}
       active={page}

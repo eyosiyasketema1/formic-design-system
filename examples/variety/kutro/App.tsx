@@ -22,7 +22,7 @@ export default function App() {
   const remind = (id: string) => toast({ title: `Reminder ready for ${INVOICES.find((i) => i.id === id)?.client}` });
   return (
     <AppShell
-      workspace={{ name: "Mizan" }}
+      workspace={{ name: "Kutro" }}
       user={{ name: "Yonas Admasu" }}
       sections={[{ items: [{ key: "overview", label: "Overview", icon: "chart" }, { key: "invoices", label: "Invoices", icon: "receipt", count: String(late.length) }, { key: "spending", label: "Spending", icon: "wallet" }] }]}
       active={page}
