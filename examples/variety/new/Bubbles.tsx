@@ -9,7 +9,7 @@ import { compact, useEntrance } from "./charts";
  * ───────────────────────────────────────────────────────── */
 export type Bubble = { name: string; value: number };
 const DEFAULT_BUBBLES: Bubble[] = [{ name: "Design", value: 58 }, { name: "Build", value: 27 }, { name: "Travel", value: 15 }];
-const FILLS = ["fill-bright", "fill-ink", "bg-hover-2 text-ink", "bg-inset fill-stripes text-ink", "bg-hover-2 text-ink", "bg-inset text-ink"];
+const FILLS = ["fill-bright", "fill-ink", "bg-hover-2 text-ink", "bg-inset text-ink", "bg-hover-2 text-ink"];
 type Placed = { x: number; y: number; r: number };
 /** each circle goes where it touches two others and lies nearest the middle; `wide` favours a lying shape */
 function pack(values: number[], wide = 1.25): { all: Placed[]; w: number; h: number } {

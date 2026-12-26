@@ -14,7 +14,7 @@ export type HeroFigure = { label: string; value: ReactNode; note?: string };
 /* The picture is the same in light and dark; what lies on it is always light. */
 export const ON_PICTURE: CSSProperties = {
   "--ink": "oklch(0.985 0.003 90)", "--ink-title": "oklch(0.985 0.003 90)", "--ink-2": "oklch(0.985 0.003 90 / 0.86)", "--ink-3": "oklch(0.985 0.003 90 / 0.8)",
-  "--inset": "oklch(1 0 0 / 0.14)", "--hover": "oklch(1 0 0 / 0.14)", "--hover-2": "oklch(1 0 0 / 0.24)", "--chart-track": "oklch(1 0 0 / 0.32)", "--canvas": "oklch(0.18 0.015 90)",
+  "--inset": "oklch(1 0 0 / 0.14)", "--hover": "oklch(1 0 0 / 0.14)", "--hover-2": "oklch(1 0 0 / 0.24)", "--chart-track": "oklch(1 0 0 / 0.32)", "--canvas": "oklch(0.18 0.015 90)", "--fill-btn": "oklch(1 0 0 / 0.24)",
 } as CSSProperties;
 const FLUTES: CSSProperties = {
   background: [

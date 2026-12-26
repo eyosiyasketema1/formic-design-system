@@ -40,7 +40,7 @@ export default function GlowStage({ points = DEFAULT_POINTS, head, actions, foot
   const here = of(points[shown].value);
   return (
     <section className={`relative flex w-full min-w-0 flex-col gap-5 overflow-hidden rounded-card p-5 text-ink sm:p-7 ${className}`} style={{ ...GROUND, ...ON_PICTURE }}>
-      <div className="flex flex-wrap items-start justify-between gap-4">{head}{actions}</div>
+      <div className="flex flex-wrap items-start justify-between gap-4">{head}{actions && <div className="shrink-0">{actions}</div>}</div>
       <div {...props} className="relative w-full touch-pan-y rounded-sm" style={{ height }}>
         <div aria-hidden className="absolute inset-x-0 top-14 bottom-0 flex items-end">
           {points.map((p, i) => (
