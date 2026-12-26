@@ -38,8 +38,8 @@
     radial-gradient(26rem 22rem at 12% -8%, oklch(from var(--bright-2) 0.4 0.12 h / 0.5), transparent 70%),
     oklch(from var(--bright) 0.165 0.022 h);
 }
-:root[data-depth="layered"][data-mood="frame"][data-mood="frame"] .app-shell > aside[aria-label] { background-color: transparent; --sidebar: transparent; --sidebar-line: transparent; --inset: rgb(255 255 255 / 0.12); --hover: rgb(255 255 255 / 0.08); --hover-2: rgb(255 255 255 / 0.18); --btn: rgb(255 255 255 / 0.1); }
 @media (min-width: 640px) {
+  :root[data-depth="layered"][data-mood="frame"][data-mood="frame"] .app-shell > aside[aria-label] { background-color: transparent; --sidebar: transparent; --sidebar-line: transparent; --inset: rgb(255 255 255 / 0.12); --hover: rgb(255 255 255 / 0.08); --hover-2: rgb(255 255 255 / 0.18); --btn: rgb(255 255 255 / 0.1); }
   :root[data-depth="layered"][data-mood="frame"] .app-page {
     margin: 10px 10px 10px 2px; border-radius: calc(var(--radius-card) + 8px); overflow: hidden; box-shadow: var(--lift-3), inset 0 1px 0 rgb(255 255 255 / 0.3);
   }
