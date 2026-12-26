@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { FORMIC_CONFIG } from "./config";
 import { compact, useEntrance } from "./charts";
 import { ON_PICTURE } from "./PageHero";
-import { useScrub } from "./scrub";
+import { useScrub } from "./hooks";
 /* ─────────────────────────────────────────────────────────
  * GLOW STAGE: one long history across the whole page
  * A bar a day, thin and close, on a ground that burns from dark

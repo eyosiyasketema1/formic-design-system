@@ -9,11 +9,10 @@ import BandChart from "@/formic/components/BandChart";
 import BlockBars from "@/formic/components/BlockBars";
 import Button from "@/formic/components/Button";
 import DotGrid from "@/formic/components/DotGrid";
-import HalfGauge from "@/formic/components/HalfGauge";
 import Money from "@/formic/components/Money";
 import MoneyList from "@/formic/components/MoneyList";
 import Panel from "@/formic/components/Panel";
-import { ChartLegend, ScatterChart, compact } from "@/formic/components/charts";
+import { ChartLegend, Gauge, ScatterChart, compact } from "@/formic/components/charts";
 import { Delta } from "@/formic/components/StatCard";
 import { Badge } from "@/formic/components/primitives";
 import { CLIENTS, DAYS, INVOICES, KINDS, MONTHS, NOW, PAID, RUNWAY, SPEND, THEN, change, late, owed, spent } from "./data";
@@ -47,7 +46,7 @@ export default function Dashboard({ onRemind, onOpen }: { onRemind: (id: string)
         <DotGrid label="Spending by day" columns={DAYS.map((d) => d.short)} names={DAYS.map((d) => d.full)} rows={KINDS} values={SPEND} start={DAYS.length - 2} />
       </Panel>
       <Panel title="Months covered" padding="lg" className="xl:col-span-4" bodyClassName="justify-center gap-3">
-        <HalfGauge percent={(RUNWAY.months / RUNWAY.goal) * 100} label="of three months of spending" center={<><span className="text-display-lg leading-none text-ink">{RUNWAY.months.toFixed(1)}</span><span className="mt-1 text-caption text-ink-2">of {RUNWAY.goal} months</span></>} />
+        <Gauge shape="half" percent={(RUNWAY.months / RUNWAY.goal) * 100} label="of three months of spending" center={<><span className="text-display-lg leading-none text-ink">{RUNWAY.months.toFixed(1)}</span><span className="mt-1 text-caption text-ink-2">of {RUNWAY.goal} months</span></>} />
       </Panel>
       <Panel title="Size and wait" padding="lg" className="xl:col-span-4"><ScatterChart points={PAID} xLabel="Days to pay" yLabel="Amount" formatX={(n) => `${n}d`} formatY={compact} legend={false} height={210} /></Panel>
       <Panel title="Next in" padding="lg" className="md:col-span-2 xl:col-span-4" onOpen={() => onOpen("invoices")}>

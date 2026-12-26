@@ -9,7 +9,6 @@
 import { useState } from "react";
 import BankCards from "@/formic/components/BankCards";
 import FlowBars from "@/formic/components/FlowBars";
-import HalfGauge from "@/formic/components/HalfGauge";
 import Money from "@/formic/components/Money";
 import MoneyList, { type MoneyRow } from "@/formic/components/MoneyList";
 import Panel from "@/formic/components/Panel";
@@ -17,7 +16,7 @@ import QuickActions from "@/formic/components/QuickActions";
 import RulerBar from "@/formic/components/RulerBar";
 import { Delta } from "@/formic/components/StatCard";
 import Tabs from "@/formic/components/Tabs";
-import { ChartLegend, DonutChart, Sparkline, compact } from "@/formic/components/charts";
+import { ChartLegend, DonutChart, Gauge, Sparkline, compact } from "@/formic/components/charts";
 import { Badge } from "@/formic/components/primitives";
 import { CARDS, DAYS, GOAL, POTS, SPENT, TAX, TICKS, WEEK_FROM, inChange, outChange, profit, spentTotal, weekIn, weekOut } from "./data";
 
@@ -77,7 +76,7 @@ export default function Dashboard({ balance, bills, moves, onPay, onLater, onAct
           </Panel>
 
           <Panel title="December goal" className="md:col-span-2 lg:col-span-1" bodyClassName="justify-end gap-3">
-            <HalfGauge percent={(profit / GOAL) * 100} center={<><span className="text-display-lg leading-none text-ink">{Math.round((profit / GOAL) * 100)}%</span><span className="mt-1 text-caption text-ink-2">of {compact(GOAL)} profit</span></>} />
+            <Gauge shape="half" percent={(profit / GOAL) * 100} center={<><span className="text-display-lg leading-none text-ink">{Math.round((profit / GOAL) * 100)}%</span><span className="mt-1 text-caption text-ink-2">of {compact(GOAL)} profit</span></>} />
           </Panel>
         </div>
       </div>

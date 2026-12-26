@@ -73,6 +73,9 @@ const VIEWS: Record<(typeof GROUPS)[number], () => ReactNode> = {
     <Item name="StatStrip" wide><F.StatStrip /></Item>
     <Item name="PickList"><F.Panel title="Who to chase"><F.PickList /></F.Panel></Item>
     <Item name="LevelTiles" wide><F.LevelTiles onPick={() => {}} /></Item>
+    <Item name="BankCards"><F.BankCards /></Item>
+    <Item name="MoneyList"><F.Panel title="Payments"><F.MoneyList onApprove={() => {}} onSkip={() => {}} /></F.Panel></Item>
+    <Item name="QuickActions"><F.QuickActions /></Item>
     <Item name="Board" wide><F.Board onOpen={() => {}} /></Item>
     <Item name="DayPlan" wide><F.Panel title="Today at the studio"><F.DayPlan now={13.4} /></F.Panel></Item>
     <Item name="InsightCards" wide><F.CompareCard /></Item>
@@ -87,6 +90,9 @@ const VIEWS: Record<(typeof GROUPS)[number], () => ReactNode> = {
     <Item name="Funnel"><F.Panel title="From visit to signature"><F.Funnel /></F.Panel></Item>
     <Item name="HeatGrid"><F.Panel title="When people visit"><F.HeatGrid /></F.Panel></Item>
     <Item name="DonutChart"><F.Panel title="Where it came from"><F.DonutChart thick legend="list" segments={[{ name: "Websites", value: 46, color: "bright" }, { name: "Brand", value: 28, color: "ink" }, { name: "Other", value: 26, color: "rest" }]} /></F.Panel></Item>
+    <Item name="FlowBars" wide><F.Panel title="In and out"><F.FlowBars /></F.Panel></Item>
+    <Item name="RulerBar"><F.Panel title="Tax set aside"><F.RulerBar /></F.Panel></Item>
+    <Item name="Gauge, half"><F.Panel title="Goal"><F.Gauge shape="half" percent={72} label="of the goal" /></F.Panel></Item>
     <Item name="Gauge"><F.Panel title="Target"><F.Gauge percent={72} /></F.Panel></Item>
     <Item name="BarList"><F.Panel title="Top services"><F.BarList /></F.Panel></Item>
     <Item name="ShareBar"><F.Panel title="Share"><F.ShareBar /></F.Panel></Item>

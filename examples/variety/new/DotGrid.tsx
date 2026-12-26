@@ -1,7 +1,7 @@
 "use client";
 import { FORMIC_CONFIG } from "./config";
 import { compact, useEntrance } from "./charts";
-import { useScrub } from "./scrub";
+import { useScrub } from "./hooks";
 /* ─────────────────────────────────────────────────────────
  * DOT GRID: days across, kinds down, a round mark for each
  * Quiet where little happened, pattern, brand and ink as it

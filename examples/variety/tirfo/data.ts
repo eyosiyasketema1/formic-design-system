@@ -20,7 +20,7 @@ export const YEAR = shape.map((v, i) => ({ label: day(364 - i, { month: "short",
 export const RANGES = { "1m": 31, "3m": 92, "6m": 183 } as const;
 export const GREW = TOTAL - YEAR[0].value;
 export const PLAN = { amount: 25000, day: "Friday, Jan 1", into: "Treasury bills" };
-export const CARDS: BankCard[] = [{ id: "tirfo", name: "Savings", holder: "Selam Haile", last4: "3096", expires: "05/30", finish: "brand", status: "Active" }];
+export const CARDS: BankCard[] = [{ id: "tirfo", name: "Savings", holder: "Selam Haile", last4: "3096", expires: "05/30", finish: "brand" }];
 export const EVENTS = [
   { id: "e1", name: "Highland Cement pays a dividend", when: "Dec 30", amount: 16800 },
   { id: "e2", name: "Monthly plan", when: "Jan 1", amount: -25000 },

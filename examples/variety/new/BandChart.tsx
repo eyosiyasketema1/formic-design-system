@@ -3,7 +3,7 @@ import { useId } from "react";
 import { FORMIC_CONFIG } from "./config";
 import { compact, useEntrance } from "./charts";
 import { useWidth } from "./hooks";
-import { useScrub } from "./scrub";
+import { useScrub } from "./hooks";
 /* ─────────────────────────────────────────────────────────
  * BAND CHART: the room between two lines
  * What came in above, what went out below, and the space they

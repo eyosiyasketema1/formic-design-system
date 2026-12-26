@@ -1,7 +1,7 @@
 "use client";
 import { FORMIC_CONFIG } from "./config";
 import { compact, useEntrance } from "./charts";
-import { useScrub } from "./scrub";
+import { useScrub } from "./hooks";
 /* ─────────────────────────────────────────────────────────
  * SPIKE LINE: a long run of amounts as hairlines on a base
  * For something that happens at intervals: paydays, rent days,
