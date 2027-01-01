@@ -1,0 +1,84 @@
+/* ─────────────────────────────────────────────────────────
+ * TAILWIND v4 THEME BRIDGE
+ *
+ * Generates the utility classes the components use
+ * (text-ink, bg-hover, rounded-control, shadow-card,
+ * text-body, ease-out-quint, …) from the runtime tokens.
+ *
+ * In a Tailwind v4 project, import in this order:
+ *   @import "./fonts.css";        (first — a later @import is dropped)
+ *   @import "tailwindcss";
+ *   @import "./tokens.css";
+ *   @import "./themes.css";      (optional, for the 5 palettes)
+ *   @import "./tailwind-theme.css";
+ *
+ * `inline` makes utilities reference var(--token) directly,
+ * so light/dark and all palettes keep working at runtime.
+ * ───────────────────────────────────────────────────────── */
+@theme inline {
+  /* Colors */
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-title: var(--ink-title);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-control: var(--line-control);
+  --color-line-soft: var(--line-soft);
+  --color-hover: var(--hover);
+  --color-hover-2: var(--hover-2);
+  --color-inset: var(--inset);
+  --color-accent: var(--accent);
+  --color-orange: var(--orange);
+  --color-green: var(--green);
+  --color-red: var(--red);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-field: var(--field);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-line: var(--sidebar-line);
+  --color-green-tint: var(--green-tint);
+  --color-red-tint: var(--red-tint);
+  --color-accent-tint: var(--accent-tint);
+  --color-orange-tint: var(--orange-tint);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-track: var(--chart-track);
+
+  /* Typography */
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --text-lead: var(--text-lead);
+  --text-body: var(--text-body);
+  --text-caption: var(--text-caption);
+  --text-small: var(--text-small);
+  --text-tiny: var(--text-tiny);
+  --text-micro: var(--text-micro);
+  --text-nano: var(--text-nano);
+  --text-title: var(--text-title);
+  --text-heading: var(--text-heading);
+  --text-display: var(--text-display);
+  --text-display-lg: var(--text-display-lg);
+  --text-display-xl: var(--text-display-xl);
+
+  /* Radii */
+  --radius-sm: var(--radius-sm);
+  --radius-chip: var(--radius-chip);
+  --radius-control: var(--radius-control);
+  --radius-md: var(--radius-md);
+  --radius-card: var(--radius-card);
+  --radius-capsule: var(--radius-capsule);
+  --radius-avatar: var(--radius-avatar);
+
+  /* Shadows */
+  --shadow-btn: var(--shadow-btn);
+  --shadow-card: var(--shadow-card);
+  --shadow-overlay: var(--shadow-overlay);
+  --shadow-field: var(--shadow-field);
+
+  /* Motion */
+  --ease-out-quint: var(--ease-out-quint);
+}

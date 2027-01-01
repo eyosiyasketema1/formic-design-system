@@ -1,0 +1,42 @@
+{
+  "name": "formic-design-system",
+  "version": "0.6.1",
+  "private": true,
+  "description": "Formic AI Design System: token-driven React UI component library for AI product interfaces. Independent open-source project, not affiliated with Formic AI Ltd. or Formic Technologies",
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18",
+    "@phosphor-icons/react": ">=2.1.0",
+    "@dicebear/core": "^9.2.2",
+    "@dicebear/notionists": "^9.2.2"
+  },
+  "peerDependenciesMeta": {
+    "@dicebear/core": {
+      "optional": true
+    },
+    "@dicebear/notionists": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "check": "python3 scripts/qa_check.py && python3 scripts/check_sri.py",
+    "test:cli": "bash cli/test/run.sh"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eyosiyasketema1/formic-design-system.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/eyosiyasketema1/formic-design-system/issues"
+  },
+  "homepage": "https://github.com/eyosiyasketema1/formic-design-system#readme",
+  "devDependencies": {
+    "@tailwindcss/cli": "4.1.11",
+    "esbuild": "0.28.1",
+    "tailwindcss": "4.1.11"
+  }
+}

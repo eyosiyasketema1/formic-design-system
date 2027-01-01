@@ -1,0 +1,16 @@
+{
+  "name": "formicai",
+  "version": "0.6.1",
+  "description": "The Formic AI Design System command line (an independent open-source UI component library, not affiliated with Formic AI Ltd. or Formic Technologies): init, add, docs, update, doctor, gates, inventory, migrate, mcp, preset, key",
+  "type": "module",
+  "bin": { "formicai": "bin/formicai.js" },
+  "files": ["bin/", "lib/", "templates/", "README.md"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "bash test/run.sh" },
+  "keywords": ["formic", "design-system", "react", "tailwind", "registry", "cli", "mcp"],
+  "author": "Eyosiyas Ketema",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/eyosiyasketema1/formic-design-system.git", "directory": "cli" },
+  "homepage": "https://formicai.dev",
+  "bugs": { "url": "https://github.com/eyosiyasketema1/formic-design-system/issues" }
+}

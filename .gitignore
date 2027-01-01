@@ -1,0 +1,31 @@
+.DS_Store
+node_modules/
+dist/
+*.log
+__pycache__/
+
+# one-off edit scripts, backups and scratch pages left in the root by AI sessions;
+# real scripts live in scripts/, the only root pages are index.html, preview.html, ready-ui.html and ai-guide.html
+/*.py
+/*.js
+/*.jsx
+!/landing.jsx
+/*.txt
+/*.html
+!/index.html
+!/preview.html
+!/ai-guide.html
+!/ready-ui.html
+/landing page/
+!/landing.js
+!/robots.txt
+!/llms.txt
+!/llms-full.txt
+!/abb25a763d901eb0c3774df385cead71.txt
+/.build/
+.env
+.env.*
+/test-app*/
+
+# local hand-off notes, never published
+/HANDOFF.md

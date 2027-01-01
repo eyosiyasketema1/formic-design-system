@@ -1,0 +1,185 @@
+"use client";
+import { useState } from "react";
+import { useStream } from "./hooks";
+import { AvatarStack, Chip, Disclosure, fadeUp, IconButton, StreamCaret } from "./primitives";
+/* ─────────────────────────────────────────────────────────
+ * STREAMING TEXT
+ * Words resolve out of blur, inline citations appear in
+ * context, then actions and follow-up prompts become usable.
+ * ───────────────────────────────────────────────────────── */
+const WORD_MS = 55;
+const HOLD_MS = 3400;
+export type StreamToken = { text: string; /** index into `sources` for an inline citation chip */ cite?: number };
+export type Source = { name: string; domain: string; href: string; image: string };
+const DEFAULT_TOKENS: StreamToken[] = [
+  ..."Formic ships 70+ components in 240+ variants, and every one passes AA contrast in light and dark."
+    .split(" ")
+    .map((text) => ({ text })),
+  { text: "", cite: 0 },
+  ..."The install is one command; after that you only prompt."
+    .split(" ")
+    .map((text) => ({ text })),
+];
+const DEFAULT_FOLLOW_UPS = [
+  "Which rail should the app use",
+  "Compare the ten palettes",
+];
+const SOURCE_IMAGES = {
+  scoop:
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f7a5f'/%3E%3Cpath d='M20 36c0 7 5.4 12 12 12s12-5 12-12H20Z' fill='%23fff'/%3E%3Ccircle cx='32' cy='25' r='11' fill='%23bff3dd'/%3E%3Cpath d='M24 24c4-7 13-7 17 0' fill='none' stroke='%231f7a5f' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E",
+  trends:
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f6fec'/%3E%3Cpath d='M15 43 27 31l8 7 14-18' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='49' cy='20' r='5' fill='%23bfe0ff'/%3E%3C/svg%3E",
+  market:
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e56d24'/%3E%3Cpath d='M17 45V25h8v20h-8Zm11 0V16h8v29h-8Zm11 0V30h8v15h-8Z' fill='%23fff'/%3E%3Cpath d='M16 49h32' stroke='%23ffd6b8' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E",
+};
+const DEFAULT_SOURCES: Source[] = [
+  { name: "Formic", domain: "formicai.dev", href: "https://formicai.dev/", image: SOURCE_IMAGES.scoop },
+  { name: "Gallery", domain: "formicai.dev/preview", href: "https://formicai.dev/preview.html", image: SOURCE_IMAGES.trends },
+  { name: "Customize", domain: "formicai.dev/customize", href: "https://formicai.dev/customize", image: SOURCE_IMAGES.market },
+];
+function sourceImage(source: Source) {
+  return source.image;
+}
+function SourceChip({ source }: { source: Source }) {
+  return (
+    <Chip
+      as="a"
+      tone="inset"
+      size="xs"
+      mono
+      href={source.href}
+      target="_blank"
+      rel="noreferrer"
+      className="-my-1 ml-0 mr-1 translate-y-[-1px] align-middle hover:bg-hover hover:text-ink"
+      style={{ animation: "pop-in 250ms var(--ease-out-quint) both" }}
+    >
+      <img src={sourceImage(source)} alt="" className="source-avatar size-3 rounded-[3px]" />
+      <span>{source.domain}</span>
+    </Chip>
+  );
+}
+const ACTION_ICONS: React.ReactNode[] = [
+  <g key="copy"><rect x="9" y="9" width="12" height="12" rx="2.5" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></g>,
+  <path key="retry" d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />,
+  <path key="up" d="M7 10v12M15 5.88L14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88z" />,
+  <path key="down" d="M17 14V2M9 18.12L10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88z" />,
+];
+export default function StreamingText({
+  tokens = DEFAULT_TOKENS,
+  sources = DEFAULT_SOURCES,
+  followUps = DEFAULT_FOLLOW_UPS,
+  sourceCount,
+  loop = true,
+  fill = false,
+  onDone,
+  onFollowUp,
+}: {
+  /** words to stream, with optional inline citations; defaults to demo content */
+  tokens?: StreamToken[];
+  /** cited sources; chips and the sources list read from here */
+  sources?: Source[];
+  /** follow-up prompts shown when the stream settles */
+  followUps?: string[];
+  /** total source count label (defaults to sources.length) */
+  sourceCount?: number;
+  /** restart the stream after a hold; turn off when embedding in a real thread */
+  loop?: boolean;
+  /** fill the parent width instead of the gallery's fixed measure */
+  fill?: boolean;
+  onDone?: () => void;
+  /** called with the prompt text when a follow-up is clicked */
+  onFollowUp?: (text: string) => void;
+}) {
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const { count, done } = useStream(tokens.length, {
+    intervalMs: WORD_MS,
+    holdMs: HOLD_MS,
+    loop,
+    onDone,
+  });
+  return (
+    <div className={fill ? "w-full" : "min-h-[15.5rem] w-full max-w-95"}>
+      <p className="text-body leading-relaxed text-ink" aria-live="polite" aria-busy={!done}>
+        {tokens.slice(0, count).map((token, i) =>
+          token.cite !== undefined && sources[token.cite] ? (
+            <SourceChip key={i} source={sources[token.cite]} />
+          ) : (
+            <span
+              key={i}
+              className="inline [will-change:filter,opacity]"
+              style={{ animation: "stream-in 420ms var(--ease-out-quint) both" }}
+            >
+              {token.text}{" "}
+            </span>
+          ),
+        )}
+        {!done && <StreamCaret />}
+      </p>
+      {/* action icons row */}
+      <div
+        className="mt-2 flex items-center gap-0.5 transition-opacity duration-400"
+        style={{ opacity: done ? 1 : 0, pointerEvents: done ? "auto" : "none" }}
+      >
+        {ACTION_ICONS.map((icon, i) => (
+          <IconButton key={i} label="Action" className="text-ink-3 hover:bg-hover-2 hover:text-ink-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              {icon}
+            </svg>
+          </IconButton>
+        ))}
+        <button
+          type="button"
+          aria-expanded={sourcesOpen}
+          onClick={() => setSourcesOpen((current) => !current)}
+          className="ml-1.5 flex items-center gap-1.5 rounded-sm px-1 py-0.5 text-left transition-colors duration-150 hover:bg-hover"
+        >
+          <AvatarStack srcs={sources.map(sourceImage)} />
+          <span className="text-caption text-ink-2">{sourceCount ?? sources.length} sources</span>
+        </button>
+      </div>
+      <Disclosure open={done && sourcesOpen} innerClassName="overflow-hidden">
+          <div className="mt-1.5 flex flex-col rounded-md bg-inset p-1 shadow-hairline">
+            {sources.map((source) => (
+              <a
+                key={source.domain}
+                href={source.href}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 nested-corner px-1.5 py-1 text-caption text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink"
+              >
+                <img src={sourceImage(source)} alt="" className="source-avatar size-4 rounded-[4px]" />
+                <span className="animated-underline">{source.name}</span>
+                <span className="ml-auto font-mono text-caption text-ink-3">{source.domain}</span>
+              </a>
+            ))}
+          </div>
+      </Disclosure>
+      {/* follow-ups */}
+      <div
+        className="mt-2.5 transition-opacity duration-400"
+        style={{ opacity: done ? 1 : 0, pointerEvents: done ? "auto" : "none" }}
+      >
+        <p className="text-caption font-medium text-ink-2">Follow-ups</p>
+        <div className="mt-0.5 flex flex-col">
+          {followUps.map((text, i) => (
+            <button
+              key={text}
+              type="button"
+              onClick={() => onFollowUp?.(text)}
+              className="-mx-1.5 flex items-center gap-2 rounded-sm border-b border-line
+                px-1.5 py-1.5 text-left text-body text-ink transition-colors
+                duration-150 hover:bg-hover-2"
+              style={done ? fadeUp(i, { duration: 350, stagger: 90 }) : { opacity: 0 }}
+            >
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                <path d="M9 10l-5 5 5 5" />
+                <path d="M20 4v7a4 4 0 0 1-4 4H4" />
+              </svg>
+              {text}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

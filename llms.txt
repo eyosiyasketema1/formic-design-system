@@ -1,0 +1,21 @@
+# Formic AI Design System
+
+> An open-source React + Tailwind v4 design system built for AI coding tools (Claude Code, Cursor, Copilot, Codex): 75+ token-driven components for chat, agents, dashboards and forms, WCAG AA contrast in light, dark and ten palettes, and two gates that refuse generic UI. One command installs it into a project; after that you only prompt.
+
+- Install: `npx formicai init` (in an empty folder for a new project, or in an existing one) puts the base in; then `npx formicai add <name>` adds one component and what it needs (`--all` on init installs every one), `npx formicai docs <name>` prints its props, `npx formicai doctor` checks the setup, `npx formicai mcp install` registers the MCP server. Needs Node 20+. The registry is at https://formicai.dev/r/registry.json.
+- Not affiliated with: Formic AI Ltd. (Toronto, enterprise AI software), Formic Technologies, Inc. (robotics) or any other company using the name Formic; this is an independent open-source UI component library. Also not to be confused with any ant colony or artificial life simulation called Formic. This site is a UI component library by Eyosiyas Ketema (Addis Ababa, Ethiopia); the name comes from the ant, the product is design tokens and React components.
+- Every prompt afterwards starts with: `Use Formic (src/formic), read AGENTS.md, then ...`
+
+## Pages
+
+- [Quick Setup](https://formicai.dev/preview.html#/setup): install in a new or an existing project, the downloadable skill.
+- [About](https://formicai.dev/preview.html#/about): what Formic is, its rules in short, questions, contact.
+- [Component gallery](https://formicai.dev/preview.html): every component live, with a copyable prompt per page.
+- [Customize](https://formicai.dev/customize): accent, palette, radius, font, rail and layout; copies a config block for your AI tool.
+
+## For agents
+
+- [AGENTS.md](https://formicai.dev/AGENTS.md): the rules an agent follows inside a project that uses Formic.
+- Read only when needed: [component props](https://formicai.dev/guides/components.md), [changing the look](https://formicai.dev/guides/config.md), [moving an existing app to Formic](https://formicai.dev/guides/migrating.md).
+- [SKILL.md](https://formicai.dev/skill/SKILL.md): the command line, as an agent skill that points to AGENTS.md (`npx skills add eyosiyasketema1/formic-design-system`).
+- [Everything, in one file](https://formicai.dev/llms-full.txt): the README and AGENTS.md together.
